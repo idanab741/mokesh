@@ -566,17 +566,17 @@ function nextView(age) {
     <div class="nxhd"><small>המסלול של ${esc(S.name.split(' ')[0])}</small><h1>לאן ממשיכים מכאן?</h1></div>
     <div class="nxmap">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        <path d="M50 100 C 50 88, 76 86, 76 76 S 50 66, 50 58" class="rd"/>
-        ${xs.map((x, q) => `<path d="M50 58 C 50 46, ${x} 44, ${x} 30" class="${q === draft.door ? 'go' : 'no'}"/>`).join('')}
+        <path d="M50 100 C 50 90, 76 88, 76 79 S 50 70, 50 60" class="rd"/>
+        ${xs.map((x, q) => `<path d="M50 60 C 50 50, ${x} 50, ${x} 41" class="${q === draft.door ? 'go' : 'no'}"/>`).join('')}
       </svg>
-      ${past.map((m, q) => `<div class="nxn past" style="${q ? 'left:76%;top:64%' : 'left:50%;top:86%'}"><img src="${IMG(m.img)}" alt=""><small>גיל ${m.age}</small></div>`).join('')}
-      <div class="nxn me" style="left:50%;top:52%"><img src="${IMG(S.img)}" alt=""><b>גיל ${age}</b></div>
+      ${past.map((m, q) => `<div class="nxn past" style="${q ? 'left:76%;top:70%' : 'left:50%;top:88%'}"><img src="${IMG(m.img)}" alt=""><small>גיל ${m.age}</small></div>`).join('')}
+      <div class="nxn me" style="left:50%;top:53%"><img src="${IMG(S.img)}" alt=""><b>גיל ${age}</b></div>
       ${DR.map((d, q) => `<div class="nxn nxo ${q === draft.door ? 'on' : ''}" data-door="${q}" style="left:${xs[q]}%;top:2%"><img src="${IMG(d.img)}" alt=""><b>${esc(d.t)}</b></div>`).join('')}
-      <span class="nxyr" style="left:50%;top:45%">גיל ${age + 1}</span>
+      <span class="nxyr" style="left:50%;top:47%">גיל ${age + 1}</span>
     </div>
     <div class="nxjr"><small>${f ? 'היומן שלי' : 'היומן שלי'}</small><h2>החלטות לגיל ${age + 1}</h2>
       ${lines.map(t => `<div class="ln on"><i></i>${esc(t)}</div>`).join('')}
-      ${up.filter(u => u.th !== ({ love: 'love', family: 'love', promo: 'career', study: 'career' }[D0.goal] || '-')).slice(0, 2).map(u => `<div class="ln"><i></i>${esc(u.t)}</div>`).join('')}</div></div>`;
+      ${up.filter(u => u.th !== ({ love: 'love', family: 'love', promo: 'career', study: 'career' }[D0.goal] || '-')).slice(0, 1).map(u => `<div class="ln"><i></i>${esc(u.t)}</div>`).join('')}</div></div>`;
 }
 // מילה אחת שמתארת את השנה
 function yearWord(R) {
