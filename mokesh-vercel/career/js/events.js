@@ -419,7 +419,7 @@ const CORE = [
       const price = REGIONS[S.region].price, help = S.family === 'rich' ? price * 0.1 : 0, down = price * 0.25 - help;
       const pay = Math.round(price * 0.75 * 0.0052);
       return [
-        { e: '🔑', t: 'לקנות', cost: down, do: S => { S.money -= down; S.property = price; S.mortgage = price * 0.75; S.mortgagePay = pay; S.home = 'own'; S.happiness = clamp(S.happiness + 8); S.stress = clamp(S.stress + 5); return `משכנתא: ${kshekel(pay)} בחודש.`; } },
+        { e: '🔑', t: 'לבנות תמהיל משכנתא', hint: `הון עצמי מ-${kshekel(down)}${help ? ' (עם עזרה מההורים)' : ''}`, do: (S, api) => api.mortgage(S, price, help) },
         { e: '📈', t: 'דירה להשקעה', cost: 300000, off: S => S.money < 300000, need: 'צריך ₪300K',
           do: S => { S.money -= 300000; S.property += 1100000; S.mortgage += 800000; return 'השכירות מכסה את המשכנתא.'; } },
         { e: '📄', t: 'להמשיך לשכור', text: 'עוד לא.' },

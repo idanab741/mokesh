@@ -6,6 +6,9 @@
 import { has, clamp, ri, pick, kshekel, newPerson, kidAge, NAMES, who } from './engine.js';
 
 export function makePartner(S, p) {
+  // המשיכה מתגלה מתוך הבחירות, לא משאלה בהתחלה
+  S.attract = !S.attract ? p.g : S.attract !== p.g ? 'b' : S.attract;
+  S.planDirty = true;
   S.partner = true;
   S.people.partner = { role: 'partner', g: p.g, name: p.name, close: 72, alive: true, img: p.img || PIMG[p.g][0] };
   S.partnerIncome = ri(7000, 14000);
@@ -130,6 +133,24 @@ export const LIFE = [
     choices: [
       { e: '💝', t: 'לשלם בשקט', eff: { money: -12000, close: { parents: 10 }, happiness: 3 }, text: 'היא גילתה. בכתה. כעסה. חיבקה.' },
       { e: '🛒', t: 'למלא להם מקרר', eff: { money: -2500, close: { parents: 5 } }, text: 'אבא: "מה אנחנו, נזקקים?" אבל אכל.' },
+    ] },
+
+  { id: 'coming_out', m: true, once: true, e: '🏳️‍🌈', tone: 'life', who: 'mom', w: 6,
+    if: { who: ['mom', 'partner'], test: S => S.people.partner.g === S.gender },
+    msg: S => (S.gender === 'f' ? 'מתי תביאי כבר בחור הביתה? 😏 אני לא נעשית צעירה' : 'מתי תביא כבר בחורה הביתה? 😏 אני לא נעשית צעירה'),
+    title: 'אמא שואלת', text: '',
+    choices: [
+      { e: '❤️', t: 'לספר לה על @partner', chance: 0.7,
+        win: { eff: { close: { mom: 12 }, happiness: 8, stress: -6 }, text: 'שתיקה ארוכה בטלפון. ואז: "{תביא|תביאי} את @partner לשישי."', mem: 'סיפרת לאמא על @partner', me: '🏳️‍🌈' },
+        lose: { eff: { close: { mom: -18 }, happiness: -8, stress: 8, queue: 'mom_accepts' }, text: 'היא ניתקה. בערב אבא התקשר, בשקט: "תן לה זמן."'.replace('תן', '{תן|תני}') } },
+      { e: '🤐', t: '"עוד לא מצאתי"', eff: { close: { mom: -3, partner: -6 }, stress: 4 }, text: '@partner שמע[partner:|ה] את השיחה. לא אמר[partner:|ה] כלום.' },
+    ] },
+  { id: 'mom_accepts', m: true, once: true, e: '🍽️', tone: 'life', who: 'mom', w: 3, forced: false,
+    if: { who: ['mom', 'partner'], test: S => S.seen.coming_out != null && S.age - S.seen.coming_out >= 1 },
+    msg: 'הכנתי שולחן לשניים בשישי. תבואו? גם @partner.', title: 'אמא', text: '',
+    choices: [
+      { e: '🫂', t: 'לבוא, ביחד', eff: { close: { mom: 20, partner: 8 }, happiness: 10 }, text: 'אמא חיבקה את @partner ראשון[partner:|ה].', mem: 'השישי הראשון אצל אמא, עם @partner', me: '🍽️', img: 'm_shabbat' },
+      { e: '⏳', t: 'צריך עוד זמן', eff: { close: { mom: -4 } }, text: 'היא הבינה. הדלת פתוחה.' },
     ] },
 
   // ================= חברים =================
@@ -413,7 +434,7 @@ export const LIFE = [
         lose: { eff: { happiness: -3 }, text: 'אווירה קרה במטבח. לשבועיים.' } },
       { e: '🔑', t: 'לעבור לבד', off: S2 => S2.money < 15000, need: 'צריך ₪15K', eff: { home: 'rent', money: -10000, happiness: 6 }, text: 'דירה קטנה, שקטה, שלך.' },
     ] },
-  { id: 'leave_home', m: true, once: true, e: '🧳', tone: 'life', w: 3, if: { home: ['parents'], age: [21, 30] },
+  { id: 'leave_home', m: true, fork: true, once: true, e: '🧳', tone: 'life', w: 3, if: { home: ['parents'], age: [21, 30] },
     title: 'החדר מהתיכון',
     text: 'עדיין פוסטרים על הקיר. אמא עדיין מעירה אותך בשבע.',
     choices: [

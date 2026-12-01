@@ -70,8 +70,8 @@ function fill(S, k) {
     case 'study': return S.study ? QUALS[S.study.q].n : '';
     case 'region': return REGIONS[S.region].n;
     case 'city': return S.city;
-    case 'one': return { m: 'מישהו', f: 'מישהי', b: 'מישהו או מישהי' }[S.attract] || 'מישהו';
-    case 'spouse': return { m: 'בן זוג', f: 'בת זוג', b: 'בן או בת זוג' }[S.attract] || 'בן זוג';
+    case 'one': return { m: 'מישהו', f: 'מישהי' }[S.attract] || 'מישהו או מישהי';
+    case 'spouse': return { m: 'בן זוג', f: 'בת זוג' }[S.attract] || 'בן או בת זוג';
     case 'salary': return j ? shekel(j.salary) : '';
     default: return '';
   }
@@ -94,7 +94,7 @@ export function createCharacter(o) {
   const S = {
     v: 2, fullName: full || (o.gender === 'f' ? 'נועה כהן' : 'איתי לוי'),
     name: (full.split(/\s+/)[0]) || (o.gender === 'f' ? 'נועה' : 'איתי'), gender: o.gender,
-    city: REGIONS[region].n, region, family, bagrut, track: null, attract: o.attract || (o.gender === 'f' ? 'm' : 'f'),
+    city: REGIONS[region].n, region, family, bagrut, track: null, attract: o.attract || null,
     charm: ri(40, 72), dream: null, ach: [], fails: [],
     age: o.gender === 'f' ? 20 : 21, year: 2026,
     money: FAMILIES[family].money, apt: BAGRUT[bagrut].apt + ri(-8, 8),
@@ -110,7 +110,8 @@ export function createCharacter(o) {
   S.img = o.gender === 'f' ? 'me_f' : 'me_m';
   S.chats = {};
   S.people.sib = newPerson(S, 'sib', null, { close: 58, older: rnd() < 0.5 });
-  nextScreen(S);
+  S.plan = { ...DEFAULT_PLAN };
+  startYear(S);
   return S;
 }
 
@@ -345,75 +346,234 @@ function condOk(S, c) {
 export function storyById(id) { return STORY.find(e => e.id === id); }
 
 const fresh = (S, e) => !(e.once && S.seen[e.id] != null) && (S.seen[e.id] == null || S.age - S.seen[e.id] >= (e.cool || 4));
-function chooseStory(S) {
+const V_ = (S, v, ...a) => (typeof v === 'function' ? v(S, ...a) : v);
+const W_ = (S, e) => (typeof e.w === 'function' ? e.w(S) : e.w ?? 1);
+const CHAT_ROLES = ['mom', 'dad', 'sib', 'friend', 'partner', 'coworker', 'boss', 'ex', 'kid'];
+
+// ---------- תכנון השבוע ורמת חיים ----------
+export const PLAN_KEYS = ['work', 'love', 'friends', 'health', 'me'];
+export const DEFAULT_PLAN = { work: 40, love: 20, friends: 15, health: 10, me: 15, life: 1 };
+export const LIFESTYLE = [
+  { n: 'חסכוני', mult: 0.8, creep: 0.2, happy: -4 },
+  { n: 'רגיל', mult: 1, creep: 0.38, happy: 0 },
+  { n: 'נוח', mult: 1.3, creep: 0.5, happy: 3 },
+  { n: 'מפנק', mult: 1.7, creep: 0.62, happy: 5 },
+];
+export function setPlan(S, plan) {
+  S.plan = { ...DEFAULT_PLAN, ...plan };
+  S.planAge = S.age;
+  S.inbox = (S.inbox || []).filter(i => i.kind !== 'plan');
+}
+const planDue = S => S.track && (S.planAge == null || S.age - S.planAge >= 4 || S.planDirty);
+
+// ---------- כסף: מסגרת אשראי ----------
+export function creditLimit(S) {
+  const sal = S.job ? netOf(S.job.salary) : 0;
+  return Math.min(300000, 15000 + sal * 3 + (S.property ? 100000 : 0));
+}
+export const canAfford = (S, cost) => S.money - cost >= -creditLimit(S);
+
+// ---------- סוג האירוע: שיחה / החלטה / רגע שקורה מעצמו ----------
+function initData(S, e) {
+  const data = e.init ? e.init(S) : {};
+  if (e.if && e.if.kidAge && data.kid == null) {
+    const idx = S.children.map((k, i) => [k, i]).filter(([k]) => kidAge(S, k) >= e.if.kidAge[0] && kidAge(S, k) <= e.if.kidAge[1]).map(([, i]) => i);
+    data.kid = pick(idx);
+  }
+  return data;
+}
+export function kindOf(S, e, data) {
+  S._kid = data.kid;
+  if (e.fork) return 'fork';
+  const wr = e.who ? V_(S, e.who, data) : null;
+  const w = wr ? who(S, wr) : null;
+  if (w && CHAT_ROLES.includes(wr) && e.msg) return 'chat';
+  return e.m && !e.forced ? 'auto' : 'fork';
+}
+function pushItem(S, e) {
+  const data = initData(S, e);
+  const kind = kindOf(S, e, data);
+  S.seen[e.id] = S.age;
+  if (kind === 'auto') { autoResolve(S, e, data); return; }
+  S.inbox.push({ id: e.id, data, kind });
+}
+function drainQueue(S) {
   while (S.queue.length) {
     const id = S.queue.shift();
     const e = storyById(id);
-    if (e && condOk(S, e.if)) return e;
+    if (e && condOk(S, e.if)) pushItem(S, e);
   }
-  // רגע מהחיים לפני ההחלטה הגדולה של השנה
-  if (!S.momentDone && S.track && rnd() < 0.62) {
-    S.momentDone = true;
-    const ms = STORY.filter(e => e.m && !e.forced && condOk(S, e.if) && fresh(S, e));
-    const m = wpick(ms, e => (typeof e.w === 'function' ? e.w(S) : e.w ?? 1));
-    if (m) return m;
+}
+const pool = (S, f) => STORY.filter(e => !e.forced && condOk(S, e.if) && fresh(S, e) && f(e));
+
+// תחילת שנה: מה יחכה בטלפון
+export function startYear(S) {
+  S.inbox = [];
+  S.feed = [];
+  S.yearStart = yearSnap(S);
+  S.screen = null;
+  drainQueue(S);
+  if (!S.track) return;
+  if (planDue(S)) { S.inbox.unshift({ id: 'plan', kind: 'plan', data: {} }); S.planDirty = false; }
+  const hasFork = S.inbox.some(i => i.kind === 'fork');
+  if (!S.job && !S.study && !S.inbox.some(i => i.id === 'unemployed')) pushItem(S, storyById('unemployed'));
+  else if (!hasFork && rnd() < 0.8) {
+    const e = wpick(pool(S, e => !e.m || e.fork), e => W_(S, e));
+    if (e) pushItem(S, e);
   }
-  if (!S.job && !S.study) return storyById('unemployed');
-  const cands = STORY.filter(e => !e.forced && !e.m && condOk(S, e.if)
-    && !(e.once && S.seen[e.id] != null)
-    && (S.seen[e.id] == null || S.age - S.seen[e.id] >= (e.cool || 4)));
-  const e = wpick(cands, e => (typeof e.w === 'function' ? e.w(S) : e.w ?? 1));
-  return e || storyById('quiet_year');
+  // שיחות עם אנשים
+  for (const p of [0.9, 0.5]) {
+    if (rnd() > p) continue;
+    const e = wpick(pool(S, e => e.m && e.msg && !S.inbox.some(i => i.id === e.id) && kindOf(S, e, initData(S, e)) === 'chat'), e => W_(S, e));
+    if (e) pushItem(S, e);
+  }
+  // רגעים קטנים שקורים מעצמם לפי סדרי העדיפויות
+  for (const p of [0.85, 0.5]) {
+    if (rnd() > p) continue;
+    const e = wpick(pool(S, e => e.m && !e.fork && !e.msg), e => W_(S, e));
+    if (e) pushItem(S, e);
+  }
+  if (S.age >= END_AGE) endGame(S, 'retire');
 }
 
-export function nextScreen(S) {
-  if (S.age >= END_AGE) return endGame(S, 'retire');
-  const e = chooseStory(S);
-  S.seen[e.id] = S.age;
-  const data = e.init ? e.init(S) : {};
-  if (e.if && e.if.kidAge && data.kid == null) {
-    const idx = (S.children || []).map((k, i) => [k, i]).filter(([k]) => kidAge(S, k) >= e.if.kidAge[0] && kidAge(S, k) <= e.if.kidAge[1]).map(([, i]) => i);
-    data.kid = pick(idx);
+export function openItem(S, idx) {
+  const it = S.inbox[idx];
+  if (!it) return;
+  if (it.kind === 'plan') { S.screen = { kind: 'plan', item: idx }; return; }
+  S.screen = { kind: 'story', id: it.id, data: it.data, item: idx };
+}
+function closeItem(S) {
+  const idx = S.screen && S.screen.item;
+  if (idx != null) S.inbox.splice(idx, 1);
+  S.screen = null;
+  drainQueue(S);
+}
+export const forksLeft = S => (S.inbox || []).filter(i => i.kind === 'fork' || i.kind === 'plan').length;
+
+// סוף השנה בלחיצה של השחקן
+export function endTurn(S) {
+  for (const it of S.inbox) {
+    if (it.kind !== 'chat') continue;
+    const e = storyById(it.id); S._kid = it.data.kid;
+    const wr = V_(S, e.who, it.data); const p = who(S, wr);
+    if (p) { p.close = clamp(p.close - 5); feed(S, '👀', `${p.name} {נשאר|נשארה} על "נקרא"`.replace('{נשאר|נשארה}', p.g === 'f' ? 'נשארה' : 'נשאר'), 'לא ענית. זה נרשם.'); }
   }
-  S.screen = { kind: 'story', id: e.id, data };
+  S.inbox = [];
+  endYear(S);
+  if (S.ended) return;
+  S.screen = { kind: 'recap', age: S.age - 1, feed: S.feed };
 }
 
-// בחירות של אירוע: נשמרות כמזהה, נבנות מחדש בהצגה (כדי שאפשר יהיה לשמור משחק)
-export function storyView(S) {
-  const e = storyById(S.screen.id);
-  const data = S.screen.data;
+// ---------- תצוגת אירוע ----------
+export function viewOf(S, e, data) {
   S._kid = data.kid;
-  const val = (v, ...a) => (typeof v === 'function' ? v(S, ...a) : v);
-  const choices = val(e.choices, data)
+  const choices = V_(S, e.choices, data)
     .filter(c => !c.if || c.if(S, data))
     .map(c => {
-      const off = c.off ? c.off(S, data) : false;
-      return { ...c, t: g(S, c.t), off, need: off && c.need ? c.need : '',
-               p: c.chance != null ? val(c.chance, data) : null, cost: c.cost || 0 };
+      let off = c.off ? c.off(S, data) : false, need = off && c.need ? c.need : '';
+      const cost = c.cost || (c.eff && typeof c.eff === 'object' && c.eff.money < 0 ? -c.eff.money : 0);
+      if (!off && cost && !canAfford(S, cost)) { off = true; need = 'אין מסגרת'; }
+      return { ...c, t: g(S, c.t), hint: c.hint ? g(S, V_(S, c.hint, data)) : '', off, need, p: c.chance != null ? V_(S, c.chance, data) : null, cost };
     });
-  const wr = e.who ? val(e.who, data) : null;
+  // כשאין כסף לאף אפשרות: תמיד יש דרך לוותר
+  if (choices.length && choices.every(c => c.off)) choices.push({ e: '🤷', t: 'אין כסף לזה כרגע', eff: { happiness: -3 }, text: 'לא הפעם. זה כאב.', off: false, need: '', p: null, cost: 0, hint: '' });
+  const wr = e.who ? V_(S, e.who, data) : null;
   const w = wr ? who(S, wr) : null;
   const key = !w ? null : wr === 'kid' ? 'kid' + (data.kid ?? S.children.length - 1) : wr;
-  let img = val(e.img, data) || null;
+  let img = V_(S, e.img, data) || null;
   if (!img && (e.tone === 'career' || e.tone === 'crisis') && S.job) img = clusterImg(S.job);
   if (!img && e.tone === 'life' && !e.m) img = REGIONS[S.region].img;
-  return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, key } : null, moment: !!e.m,
-           id: e.id, img, msg: e.msg ? g(S, val(e.msg, data)) : '', data,
-           title: g(S, val(e.title, data)), text: g(S, val(e.text, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
+  return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, g: w.g, key } : null, moment: !!e.m,
+           id: e.id, img, msg: e.msg ? g(S, V_(S, e.msg, data)) : '', data,
+           title: g(S, V_(S, e.title, data)), text: g(S, V_(S, e.text, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
 }
+export function storyView(S) { return viewOf(S, storyById(S.screen.id), S.screen.data); }
 
 function snapshot(S) {
   const ppl = {};
   for (const [r, p] of Object.entries(S.people || {})) if (p && p.alive !== false && r !== 'fallen') ppl[r] = { name: p.name, close: p.close };
   (S.children || []).forEach((k, i) => { ppl['kid' + i] = { name: k.name, close: k.close }; });
-  return { money: netWorth(S), health: S.health, happiness: S.happiness, network: S.network, reputation: S.reputation, stress: S.stress, ppl };
+  return { money: netWorth(S), cash: S.money, health: S.health, happiness: S.happiness, network: S.network, reputation: S.reputation, stress: S.stress, ppl,
+           job: S.job ? jobTitle(S, S.job) + ' · ' + S.job.company : '', salary: S.job ? S.job.salary : 0, partner: S.people.partner ? S.people.partner.name : '', home: S.home, region: S.region };
+}
+const yearSnap = snapshot;
+
+// ---------- תחזית: מה כל בחירה צפויה לעשות ----------
+function diffOf(a, b) {
+  const d = {};
+  for (const k of ['money', 'health', 'happiness', 'stress', 'reputation']) { const v = b[k] - a[k]; if (Math.abs(v) >= (k === 'money' ? 500 : 1)) d[k] = Math.round(v); }
+  const ppl = [];
+  for (const [r, p] of Object.entries(b.ppl)) {
+    if (r === 'boss' || r === 'coworker' || r === 'rm') continue;
+    const was = a.ppl[r];
+    if (!was) ppl.push({ name: p.name, d: 'new' });
+    else if (Math.abs(p.close - was.close) >= 2) ppl.push({ name: p.name, d: Math.round(p.close - was.close) });
+  }
+  if (ppl.length) d.ppl = ppl;
+  if (a.job !== b.job) d.job = b.job || 'בלי עבודה';
+  if (a.partner && !b.partner) d.breakup = a.partner;
+  if (a.home !== b.home) d.home = b.home;
+  if (a.region !== b.region) d.region = REGIONS[b.region].n;
+  return d;
+}
+function dry(S, data, branch) {
+  const C = structuredClone(S);
+  C._next = null; C._evImg = S._evImg;
+  const before = snapshot(C);
+  let text = '';
+  try { text = runBranch(C, branch, data); } catch (err) { return { d: {}, text: '', opens: null }; }
+  return { d: diffOf(before, snapshot(C)), text: g(C, text), opens: C._next ? C._next.kind : null };
+}
+export function previewChoice(S, c, data) {
+  if (c.chance != null) return { p: c.p, win: dry(S, data, c.win), lose: dry(S, data, c.lose) };
+  return { res: dry(S, data, c) };
 }
 
-export function choose(S, idx) {
+// בחירה אוטומטית לפי סדרי העדיפויות של השחקן
+function scoreDiff(S, d) {
+  const P = S.plan || DEFAULT_PLAN;
+  let s = 0;
+  s += (d.money || 0) / 4000 * (P.life <= 0 ? 1.6 : P.life >= 3 ? 0.4 : 1);
+  s += (d.health || 0) * (0.3 + P.health / 25);
+  s += (d.happiness || 0) * (0.4 + P.me / 30);
+  s -= (d.stress || 0) * (0.3 + P.me / 40);
+  s += (d.reputation || 0) * (0.2 + P.work / 60);
+  for (const p of d.ppl || []) if (p.d !== 'new') s += p.d * (0.25 + (P.love + P.friends) / 70);
+  if (d.job) s -= 6;
+  if (d.breakup) s -= 15;
+  return s;
+}
+function autoResolve(S, e, data) {
+  const view = viewOf(S, e, data);
+  const opts = [];
+  view.choices.forEach((c, i) => {
+    if (c.off) return;
+    const pv = previewChoice(S, c, data);
+    const opens = c.chance != null ? (pv.win.opens || pv.lose.opens) : pv.res.opens;
+    if (opens) return;
+    const sc = c.chance != null ? c.p * scoreDiff(S, pv.win.d) + (1 - c.p) * scoreDiff(S, pv.lose.d) : scoreDiff(S, pv.res.d);
+    opts.push({ i, c, sc: sc + (rnd() - 0.5) * 3 });
+  });
+  if (!opts.length) { S.inbox.push({ id: e.id, data, kind: 'fork' }); return; }
+  opts.sort((a, b) => b.sc - a.sc);
+  const { c } = opts[0];
+  S._kid = data.kid; S._evImg = view.img;
+  const before = snapshot(S);
+  let text;
+  if (c.chance != null) { const win = rnd() < c.p; text = runBranch(S, win ? c.win : c.lose, data); }
+  else text = runBranch(S, c, data);
+  const d = diffOf(before, snapshot(S));
+  feed(S, view.e, `${view.title}`, `${c.e || ''} ${c.t}${text ? ' · ' + g(S, text) : ''}`.trim(), d, view.img);
+}
+
+export function feed(S, e, title, text, d, img) { (S.feed ||= []).push({ e, t: g(S, title), x: g(S, text || ''), d: d || null, img: img || null }); }
+
+// ---------- בחירה ----------
+export function choose(S, idx, value) {
   const sc = S.screen;
+  if (!sc) return;
   if (sc.kind === 'story') {
     const view = storyView(S);
-    const ev = storyById(sc.id);
     const c = view.choices[idx];
     if (!c || c.off) return;
     S._kid = sc.data.kid;
@@ -421,60 +581,81 @@ export function choose(S, idx) {
     const before = snapshot(S);
     let text = '';
     S._next = null;
-    if (c.chance != null) {
-      const p = typeof c.chance === 'function' ? c.chance(S, sc.data) : c.chance;
-      const win = rnd() < p;
-      S._won = win;
-      const branch = win ? c.win : c.lose;
-      text = runBranch(S, branch, sc.data);
-    } else {
-      text = runBranch(S, c, sc.data);
-    }
+    let won = null;
+    if (c.chance != null) { won = rnd() < c.p; text = runBranch(S, won ? c.win : c.lose, sc.data); }
+    else text = runBranch(S, c, sc.data);
     checkAch(S);
     if (S.ended) { S.screen = { kind: 'end' }; return; }
-    if (!text && c.stay && !S._next) { nextScreen(S); return; }
-    if (S._next) { S.screen = { ...S._next, prevText: g(S, text) }; S._next = null; return; }
-    S.screen = { kind: 'outcome', e: (c.chance != null ? (S._won ? '✅' : '❌') : c.e) || '✨', text: g(S, text), before, year: !c.stay && !ev.m };
+    if (S._next) { S.screen = { ...S._next, item: sc.item, prevText: g(S, text) }; S._next = null; return; }
+    if (!text && c.stay) { closeItem(S); return; }
+    S.screen = { kind: 'outcome', item: sc.item, e: (won == null ? c.e : won ? '✅' : '❌') || '✨', text: g(S, text), before, chose: c.t };
     return;
   }
   if (sc.kind === 'offers') {
+    if (idx < sc.offers.length) { S.screen = { kind: 'negotiate', item: sc.item, offer: sc.offers[idx], onTake: sc.onTake }; return; }
     const before = snapshot(S);
-    if (idx < sc.offers.length) {
-      const j = sc.offers[idx];
-      setJob(S, j);
-      if (sc.onTake === 'abroad') { tag(S, 'abroad'); S.happiness -= 4; }
-      S.screen = { kind: 'outcome', e: '🎉', text: g(S, '{התקבלת|התקבלת}!'), job: true, before, year: true };
-    } else {
-      const t = sc.declineText || 'אולי בפעם הבאה.';
-      if (sc.declineEff) applyEff(S, sc.declineEff);
-      S.screen = { kind: 'outcome', text: g(S, t), before, year: true };
+    if (sc.declineEff) applyEff(S, sc.declineEff);
+    S.screen = { kind: 'outcome', item: sc.item, text: g(S, sc.declineText || 'אולי בפעם הבאה.'), before };
+    return;
+  }
+  if (sc.kind === 'negotiate') {
+    const before = snapshot(S);
+    const j = { ...sc.offer };
+    const pct = Math.max(0, Math.min(35, +value || 0));
+    let text, e = '🎉';
+    if (idx === 0 || pct === 0) { text = '{חתמת|חתמת} על ההצעה כמו שהיא.'; }
+    else {
+      const p = clamp(0.9 - pct / 35 * 0.75 + (skill(S, j.d) - 35) / 250 + S.reputation / 500, 0.08, 0.95);
+      const r = rnd();
+      if (r < p) { j.bonus *= 1 + pct / 100; text = `הם הסכימו! +${pct}% על השכר.`; }
+      else if (r < p + (1 - p) * 0.55) { j.bonus *= 1 + pct / 200; text = `נפגשתם באמצע: +${Math.round(pct / 2)}%.`; e = '🤝'; }
+      else { S.screen = { kind: 'outcome', item: sc.item, e: '📵', text: 'הם משכו את ההצעה. "לא נוכל לעמוד בזה."', before }; return; }
     }
+    setJob(S, j);
+    if (sc.onTake === 'abroad') { tag(S, 'abroad'); }
+    S.planDirty = true;
+    checkAch(S);
+    S.screen = { kind: 'outcome', item: sc.item, e, text: g(S, text), job: true, before };
+    return;
+  }
+  if (sc.kind === 'mortgage') {
+    const before = snapshot(S);
+    if (idx !== 0) { S.screen = { kind: 'outcome', item: sc.item, e: '📄', text: 'נשארים בשכירות. בינתיים.', before }; return; }
+    const m = mortgageCalc(S, sc.price, sc.help, value);
+    if (!m.ok) return;
+    S.money -= m.cash; S.property = sc.price; S.mortgage = m.loan; S.mortgagePay = m.monthly; S.home = 'own';
+    S.happiness = clamp(S.happiness + 8); S.stress = clamp(S.stress + 4);
+    remember(S, '🔑', 'הדירה הראשונה שלך', REGIONS[S.region].img);
+    checkAch(S);
+    S.screen = { kind: 'outcome', item: sc.item, e: '🔑', text: `המפתחות אצלך. משכנתא של ${shekel(m.monthly)} בחודש ל-${m.years} שנה.`, before };
     return;
   }
   if (sc.kind === 'study') {
     const before = snapshot(S);
     if (idx < sc.options.length) {
       const q = sc.options[idx];
-      const p = admitChance(S, q);
-      if (rnd() < p) {
+      if (rnd() < admitChance(S, q)) {
         if (S.job && !sc.evening) leaveJob(S, '{עזבת|עזבת} את העבודה כדי ללמוד.');
         startStudy(S, q, sc.evening);
-        S.screen = { kind: 'outcome', e: '🎓', text: g(S, `{התקבלת|התקבלת} ל${QUALS[q].s || QUALS[q].n}!`), before, year: true };
+        S.planDirty = true;
+        S.screen = { kind: 'outcome', item: sc.item, e: '🎓', text: g(S, `{התקבלת|התקבלת} ל${QUALS[q].s || QUALS[q].n}!`), before };
       } else {
-        S.apt += 3;
-        S.happiness -= 6;
-        S.screen = { kind: 'outcome', e: '📭', text: g(S, 'לא {התקבלת|התקבלת} הפעם.'), before, year: true };
+        S.apt += 3; S.happiness -= 6;
+        S.screen = { kind: 'outcome', item: sc.item, e: '📭', text: g(S, 'לא {התקבלת|התקבלת} הפעם. הציון לא הספיק.'), before };
       }
-    } else {
-      S.screen = { kind: 'outcome', e: '👌', text: 'בפעם אחרת.', before, year: true };
-    }
+    } else S.screen = { kind: 'outcome', item: sc.item, e: '👌', text: 'בפעם אחרת.', before };
     return;
   }
-  if (sc.kind === 'outcome') {
-    if (sc.year) endYear(S);
-    if (!S.ended) nextScreen(S);
-    return;
-  }
+  if (sc.kind === 'outcome') { closeItem(S); return; }
+  if (sc.kind === 'recap') { startYear(S); return; }
+}
+
+export function mortgageCalc(S, price, help, v = {}) {
+  const downPct = Math.max(25, Math.min(70, v.down || 25)), years = v.years || 25;
+  const down = price * downPct / 100, cash = Math.max(0, down - (help || 0));
+  const loan = price - down, r = 0.045 / 12, n = years * 12;
+  const monthly = Math.round(loan * r / (1 - Math.pow(1 + r, -n)));
+  return { downPct, years, down, cash, loan, monthly, ok: S.money - cash >= -creditLimit(S) * 0.3 };
 }
 
 function runBranch(S, b, data) {
@@ -513,121 +694,212 @@ export const API = {
     const options = (list || Object.keys(QUALS)).filter(q => canStudy(S, q));
     S._next = { kind: 'study', options, intro: g(S, extra.intro || ''), evening: !!extra.evening };
   },
+  mortgage(S, price, help) { S._next = { kind: 'mortgage', price, help: help || 0 }; },
   setJob, leaveJob, promote, startStudy, addLog, tag, untag, makeOffer, salaryOf, jobTitle, newPerson, remember, closeAdd,
 };
 
 // ---------- סוף שנה ----------
 export function netOf(gross) {
-  // קירוב גס למס הכנסה + ביטוח לאומי + פנסיה
   const f = gross < 7000 ? 0.9 : gross < 12000 ? 0.83 : gross < 20000 ? 0.76 : gross < 35000 ? 0.68 : gross < 60000 ? 0.62 : 0.56;
   return gross * f;
 }
 
 export function yearBudget(S) {
   const R = REGIONS[S.region];
-  const housing = S.home === 'parents' ? 1200 : S.home === 'shared' ? 3600 * R.cost
-    : S.home === 'rent' ? 5200 * R.cost : S.home === 'own' ? S.mortgagePay : 1200;
-  let living = 3600 + (S.partner ? 2500 : 0) + S.kids * 2900 + (S.age > 30 ? 1200 : 0);
-  let income = 0;
+  const L = LIFESTYLE[(S.plan || DEFAULT_PLAN).life];
+  const housing = S.home === 'parents' ? 300 : S.home === 'shared' ? 2600 * R.cost
+    : S.home === 'rent' ? 4400 * R.cost : S.home === 'own' ? S.mortgagePay : 300;
+  // אוכל, טלפון, תחבורה; מגיל 26 גם רכב; ילדים: גן, חוגים, קייטנות
+  let living = (S.home === 'parents' ? 1300 : 3000) + (S.age >= 26 ? 1500 : 0) + (S.age > 35 ? 800 : 0) + (S.partner ? 3000 : 0) + S.kids * 3400;
+  let income = 0, salary = 0, side = 0;
   const j = S.job;
   if (j) {
     let gross = j.salary;
-    const vol = ROLES[j.role].volatile;
-    if (vol) gross *= (j.luck ?? 1);
+    if (ROLES[j.role].volatile) gross *= (j.luck ?? 1);
     if (j.paused) gross *= 0.6;
-    income += netOf(gross);
-  }
-  if (S.study) income += S.studentJob === 'field' ? 6500 : S.studentJob === 'shift' ? 4200 : S.studentJob === 'parents' ? 2500 : 0;
-  if (S.partner) income += S.partnerIncome || 9000;
-  income += S.pension + S.sideIncome;
-  // רמת החיים עולה עם ההכנסה: רכב, חופשות, מסעדות
-  living += Math.max(0, income - 9000) * 0.38;
+    salary = netOf(gross); income += salary;
+  } else if (!S.study) { side = 2600; income += side; }
+  if (S.study) { side = S.studentJob === 'field' ? 6500 : S.studentJob === 'shift' ? 4200 : S.studentJob === 'parents' ? 2500 : 1500; income += side; }
+  const partnerInc = S.partner ? (S.partnerIncome || 9000) : 0;
+  income += partnerInc + S.pension + S.sideIncome;
+  living = living * L.mult + Math.max(0, income - 9000) * L.creep;
   const tuition = S.study ? QUALS[S.study.q].cost : 0;
-  return { income: income * 12, housing: housing * 12, living: living * 12, tuition };
+  return { income: income * 12, salary: salary * 12, side: side * 12, partner: partnerInc * 12, other: (S.pension + S.sideIncome) * 12, housing: housing * 12, living: living * 12, tuition };
 }
 
+const NEAR = ['mom', 'dad', 'sib', 'friend', 'partner'];
 export function endYear(S) {
-  const j = S.job;
-  // תנודות הכנסה לעצמאים ובעלי עסקים
+  const j = S.job, P = S.plan || DEFAULT_PLAN, RG = REGIONS[S.region], L = LIFESTYLE[P.life];
+  const ys = S.yearStart || snapshot(S);
   if (j && ROLES[j.role].volatile) {
-    const vol = ROLES[j.role].volatile;
-    const edge = (skill(S, j.d) - 40) / 200 + (S.network - 40) / 400;
-    j.luck = clamp(1 + (rnd() - 0.5) * 2 * vol + edge, 0.25, 2.2);
+    const edge = (skill(S, j.d) - 40) / 200 + (S.network - 40) / 400 + (P.work - 40) / 300;
+    j.luck = clamp(1 + (rnd() - 0.5) * 2 * ROLES[j.role].volatile + edge, 0.25, 2.2);
   }
   const b = yearBudget(S);
-  S.money += b.income - b.housing - b.living - b.tuition;
+  const net = b.income - b.housing - b.living - b.tuition;
+  S.money += net;
   S.lastBudget = b;
-
-  // חסכונות/חובות
-  if (S.money > 0) S.money *= 1.03; else S.money *= 1.06;
+  if (S.money > 0) S.money *= 1.025; else S.money *= 1.08;
   if (S.property) {
     S.property *= 1.035;
     if (S.mortgage > 0) S.mortgage = Math.max(0, S.mortgage - S.mortgagePay * 12 * 0.55);
-    if (S.mortgage === 0 && S.mortgagePay) { S.mortgagePay = 0; addLog(S, 'סיימת לשלם את המשכנתא.'); }
+    if (S.mortgage === 0 && S.mortgagePay) { S.mortgagePay = 0; feed(S, '🏡', 'המשכנתא נסגרה', 'הדירה כולה שלך.'); }
   }
 
-  // מיומנויות ומוניטין
+  // עבודה ולימודים, לפי כמה זמן הושקע
+  const wf = Math.max(0.4, Math.min(1.6, P.work / 40));
   if (j) {
-    const gain = Math.max(1, 8 - skill(S, j.d) / 14) * (j.role === 'mgr' ? 0.6 : 1);
-    addSkill(S, j.d, gain);
+    addSkill(S, j.d, Math.max(1, 8 - skill(S, j.d) / 14) * (j.role === 'mgr' ? 0.6 : 1) * wf);
     if (j.role === 'mgr' || j.role === 'own') addSkill(S, 'business', 2);
-    S.network = clamp(S.network + 1.5 + j.lvl * 0.5);
-    S.reputation = clamp(S.reputation + 0.3 + j.lvl * 0.35 - (S.reputation > 60 ? 0.6 : 0));
+    S.network = clamp(S.network + (1 + j.lvl * 0.5) * (0.5 + P.friends / 30));
+    S.reputation = clamp(S.reputation + (0.3 + j.lvl * 0.35) * wf - (S.reputation > 60 ? 0.6 : 0));
+    j.like += P.work > 55 ? -2 : 0;
     j.years++;
     if (j.paused) j.paused = false;
-  } else if (!S.study) {
-    S.network = clamp(S.network - 1);
-  }
+    // קידום שקט אחרי שנים טובות
+    if (j.role !== 'own' && j.role !== 'ind' && j.lvl < 5 && j.years >= 3 && skill(S, j.d) >= 20 + (j.lvl + 1) * 15 && rnd() < 0.25 * wf) {
+      promote(S); S._quietPromo = j.years;
+    } else if (j.years % 2 === 0 && rnd() < 0.5) { j.bonus *= 1.03; j.salary = salaryOf(j); }
+  } else if (!S.study) S.network = clamp(S.network - 1);
   if (S.study) {
     const Q = QUALS[S.study.q];
-    for (const [d, v] of Object.entries(Q.grants)) addSkill(S, d, v / (Q.years + 1));
+    for (const [d, v] of Object.entries(Q.grants)) addSkill(S, d, v / (Q.years + 1) * wf);
     if (S.studentJob === 'field') S.network = clamp(S.network + 3);
     S.study.left--;
     if (S.study.left <= 0) {
-      S.quals.push(S.study.q);
-      S.lastQual = S.study.q;
+      S.quals.push(S.study.q); S.lastQual = S.study.q;
       for (const [d, v] of Object.entries(Q.grants)) addSkill(S, d, v * 0.5);
       if (S.study.q === 'adv:mba') S.network = clamp(S.network + 10);
       addLog(S, `🎓 ${Q.s || Q.n}`);
       remember(S, '🎓', `{סיימת|סיימת} ${Q.s || Q.n}`, 'm_grad');
-      S.study = null;
+      S.study = null; S.planDirty = true;
       if (S.studentJob !== 'keep') S.queue.unshift('graduated');
       S.studentJob = null;
     }
   }
 
   // לחץ, בריאות ואושר
-  const RG = REGIONS[S.region];
-  let st = 15 + S.kids * 3 + (S.money < 0 ? 12 : 0) + (S.study ? (S.study.evening ? 14 : 8) : 0) + (j && j.sector !== 'abroad' ? RG.commute : 0);
-  if (j) st += DOMAINS[j.d].stress + ROLES[j.role].stress + SECTORS[j.sector].stress + j.lvl * 2;
+  let st = 12 + S.kids * 3 + (S.money < 0 ? 10 : 0) + (S.study ? (S.study.evening ? 14 : 8) : 0) + (j && j.sector !== 'abroad' ? RG.commute : 0);
+  if (j) st += (DOMAINS[j.d].stress + ROLES[j.role].stress + SECTORS[j.sector].stress + j.lvl * 2) * (0.6 + P.work / 100);
   if (!j && !S.study && S.age > 23) st += 10;
+  st += -(P.me - 15) * 0.5 - (P.health - 10) * 0.3;
   S.stress = clamp(S.stress + (st - S.stress) * 0.45);
   const aging = S.age > 45 ? (S.age - 45) / 18 : 0;
-  S.health = clamp(S.health - Math.max(0, S.stress - 55) / 4 - aging + (S.stress < 40 ? 1.5 : 0));
-  // אנשים: קשר שלא משקיעים בו נחלש
-  const decay = { mom: 2, dad: 2, sib: 2, friend: 3, partner: 2.5, boss: 0, coworker: 1 };
-  for (const [r, p] of Object.entries(S.people)) if (p && p.alive !== false && decay[r]) p.close = clamp(p.close - decay[r] + (r === 'partner' && S.stress < 45 ? 1.5 : 0));
-  S.children.forEach(k => { const a = kidAge(S, k); k.close = clamp(k.close - (a >= 13 && a <= 19 ? 3 : 1)); });
-  const near = [...Object.entries(S.people).filter(([r, p]) => p && p.alive !== false && ['mom', 'dad', 'sib', 'friend', 'partner'].includes(r)).map(([, p]) => p.close), ...S.children.map(k => k.close)];
+  S.health = clamp(S.health - Math.max(0, S.stress - 55) / 4 - aging + (S.stress < 40 ? 1.5 : 0) + (P.health - 10) / 6);
+  // אנשים: הזמן שהוקדש להם
+  const fam = (P.love - 20) / 5, fr = (P.friends - 15) / 4;
+  const decay = { mom: 2 - fam * 0.6, dad: 2 - fam * 0.6, sib: 2 - fam * 0.5, friend: 3 - fr, partner: 2.5 - fam, coworker: 1 };
+  for (const [r, p] of Object.entries(S.people)) if (p && p.alive !== false && decay[r] != null) p.close = clamp(p.close - decay[r] + (r === 'partner' && S.stress < 45 ? 1.5 : 0));
+  S.children.forEach(k => { const a = kidAge(S, k); k.close = clamp(k.close - (a >= 13 && a <= 19 ? 3 : 1) + fam * 0.7); });
+  const near = [...Object.entries(S.people).filter(([r, p]) => p && p.alive !== false && NEAR.includes(r)).map(([, p]) => p.close), ...S.children.map(k => k.close)];
   const bond = near.length ? near.reduce((a, b) => a + b, 0) / near.length : 40;
-  let ht = 46 + RG.nature * 0.8 + (bond - 50) * 0.3 + (S.partner ? 6 : 0) + Math.min(S.kids, 3) * 2 - (S.stress - 40) * 0.35 + (S.money < 0 ? -10 : 0) + (S.health < 50 ? -10 : 0);
+  let ht = 46 + RG.nature * 0.8 + (bond - 50) * 0.3 + (S.partner ? 6 : 0) + Math.min(S.kids, 3) * 2 - (S.stress - 40) * 0.35 + (S.money < 0 ? -8 : 0) + (S.health < 50 ? -10 : 0) + L.happy + (P.me - 15) * 0.2;
   if (j) ht += j.like * 0.8 + (j.years > 6 && j.lvl < 2 ? -6 : 0);
   else if (!S.study && S.age > 23) ht -= 12;
   S.happiness = clamp(S.happiness + (ht - S.happiness) * 0.35);
 
+  // אשראי: חריגה מהמסגרת מחייבת קיצוצים
+  const lim = creditLimit(S);
+  if (S.money < -lim) {
+    if (['rent', 'shared'].includes(S.home) && who(S, 'mom')) { S.home = 'parents'; feed(S, '🏠', 'חזרה להורים', `המינוס עבר את המסגרת (${kshekel(-lim)}). {חזרת|חזרת} לגור אצל ההורים כדי לסגור אותו.`); }
+    if (S.plan && S.plan.life > 0) { S.plan.life = 0; feed(S, '✂️', 'קיצוצים', 'הבנק דרש תוכנית. עברת לרמת חיים חסכונית.'); }
+  }
+
+  writeRecap(S, ys, b, net, P);
   S.age++; S.year++;
-  S.momentDone = false;
-  const P = S.people;
-  if (P.partner && P.partner.close < 25 && (S.seen.couple_crisis == null || S.age - S.seen.couple_crisis >= 3)) S.queue.push('couple_crisis');
-  if (P.friend && P.friend.close < 22 && S.seen.friend_drift == null) S.queue.push('friend_drift');
-  if (S.money < -100000 && (S.seen.debt == null || S.age - S.seen.debt >= 4) && !S.queue.includes('debt')) S.queue.unshift('debt');
+  const PP = S.people;
+  if (PP.partner && PP.partner.close < 25 && (S.seen.couple_crisis == null || S.age - S.seen.couple_crisis >= 3)) S.queue.push('couple_crisis');
+  if (PP.friend && PP.friend.close < 22 && S.seen.friend_drift == null) S.queue.push('friend_drift');
+  if (S.money < -lim * 0.8 && (S.seen.debt == null || S.age - S.seen.debt >= 4) && !S.queue.includes('debt')) S.queue.unshift('debt');
   if (S.health < 25) S.queue.unshift('health_crisis');
-  if (S.money < -250000 && !S.queue.includes('bankruptcy') && (S.seen.bankruptcy == null || S.age - S.seen.bankruptcy >= 6)) S.queue.unshift('bankruptcy');
+  if (S.money < -lim * 1.5 && !S.queue.includes('bankruptcy') && (S.seen.bankruptcy == null || S.age - S.seen.bankruptcy >= 6)) S.queue.unshift('bankruptcy');
   if (S.stress >= 86 && S.job && !S.queue.includes('collapse') && (S.seen.collapse == null || S.age - S.seen.collapse >= 4)) S.queue.unshift('collapse');
   checkAch(S);
   if (S.health <= 3) { S.health = 0; return endGame(S, 'health_end'); }
   if (S.age >= END_AGE) endGame(S, 'retire');
 }
+
+// סיכום השנה: למה קרה מה שקרה
+function writeRecap(S, ys, b, net, P) {
+  const now = snapshot(S), j = S.job;
+  if (j) {
+    let x = `${shekel(netOf(j.salary))} נטו בחודש.`;
+    if (ys.job && ys.job !== now.job && ys.job.split(' · ').pop() === j.company) { x = `📈 {עלית|עלית} דרגה: ${levelTitle(S, j)}${S._quietPromo ? ` (אחרי ${S._quietPromo} שנים של עבודה טובה)` : ''}. ` + x; S._quietPromo = 0; }
+    else if (ys.job !== now.job) x = `{התחלת|התחלת} עבודה חדשה. ` + x;
+    else if (j.salary > ys.salary * 1.02) x += ` העלאה של ${Math.round((j.salary / ys.salary - 1) * 100)}%.`;
+    feed(S, DOMAINS[j.d].e, `${j.spec} · ${j.company}`, x + (P.work >= 55 ? ' {עבדת|עבדת} הרבה, וזה ניכר.' : P.work <= 25 ? ' השקעת מעט בעבודה השנה.' : ''));
+  } else if (S.study) feed(S, QUALS[S.study.q].e, QUALS[S.study.q].s, `עוד ${S.study.left} ${S.study.left === 1 ? 'שנה' : 'שנים'} לתואר.`);
+  else if (S.track) feed(S, '🔎', 'בלי עבודה קבועה', 'עבודות מזדמנות: בערך ₪2,600 בחודש.');
+  const out = b.housing + b.living + b.tuition;
+  const parts = [`דיור ${kshekel(b.housing)}`, `מחיה ${kshekel(b.living)}`].concat(b.tuition ? [`לימודים ${kshekel(b.tuition)}`] : []);
+  feed(S, net >= 0 ? '💰' : '💸', net >= 0 ? `{חסכת|חסכת} ${kshekel(net)}` : `{הפסדת|הפסדת} ${kshekel(-net)}`,
+    `נכנסו ${kshekel(b.income)}, יצאו ${kshekel(out)} (${parts.join(', ')}). רמת חיים: ${LIFESTYLE[P.life].n}.` + (S.money < 0 ? ` מינוס של ${kshekel(-S.money)} מתוך מסגרת של ${kshekel(creditLimit(S))}.` : ''));
+  const lines = [];
+  for (const [r, p] of Object.entries(now.ppl)) {
+    if (r === 'boss' || r === 'coworker' || r === 'rm' || r === 'ex' || r === 'oldfriend') continue;
+    const was = ys.ppl[r]; if (!was) continue;
+    const d = Math.round(p.close - was.close);
+    if (Math.abs(d) < 4) continue;
+    const famRole = r !== 'friend';
+    const why = d < 0 ? (famRole ? (P.love < 15 ? 'כמעט לא היה זמן למשפחה' : 'השנה לקחה אתכם למקומות אחרים') : (P.friends < 12 ? 'לא היה זמן לחברים' : 'פחות נפגשתם'))
+                      : (famRole ? 'הזמן שהקדשת עשה את שלו' : 'נפגשתם, דיברתם, הייתם שם');
+    lines.push(`${p.name} ${d > 0 ? '❤️+' + d : '💔' + d} · ${why}`);
+  }
+  if (lines.length) feed(S, '👥', 'האנשים שלך', lines.join('\n'));
+  if (S.stress > 65) feed(S, '🔥', `לחץ ${Math.round(S.stress)}`, P.work >= 50 ? 'יותר מחצי מהזמן הלך לעבודה.' : S.kids ? 'ילדים, עבודה, ובלי רגע לנשום.' : S.money < 0 ? 'המינוס לא נותן לישון.' : 'השנה הייתה עמוסה.');
+  if (Math.abs(S.health - ys.health) >= 4) feed(S, S.health > ys.health ? '💪' : '🩺', `בריאות ${Math.round(S.health)}`, S.health > ys.health ? (P.health >= 15 ? 'ספורט קבוע עושה את שלו.' : 'שנה טובה לגוף.') : (P.health < 8 ? 'כמעט לא היה זמן לגוף.' : 'הגוף מרגיש את הלחץ.'));
+  news(S);
+}
+
+// חדשות מהחיים של האנשים שלך
+function news(S) {
+  const items = NEWS.filter(n => { const p = n.who === 'kid' ? null : who(S, n.who); return (n.who === 'kid' || p) && !(S.newsSeen || []).includes(n.id + (n.who === 'kid' ? '' : '')) && n.if(S, p); });
+  const kidNews = [];
+  S.children.forEach((k, i) => { const a = kidAge(S, k) + 1; const m = KID_MILESTONES[a]; if (m) kidNews.push({ k, i, m }); });
+  kidNews.forEach(({ k, m }) => feed(S, k.g === 'f' ? '👧' : '👦', k.name, m[k.g === 'f' ? 1 : 0]));
+  const pickN = items.sort(() => rnd() - 0.5).slice(0, rnd() < 0.5 ? 1 : 2);
+  for (const n of pickN) {
+    (S.newsSeen ||= []).push(n.id);
+    const p = who(S, n.who);
+    const t = n.t.replace(/@/g, p.name).replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, a, b2) => (p.g === 'f' ? b2 : a));
+    feed(S, n.e, p.name, t);
+    if (n.do) n.do(S, p);
+  }
+}
+const KID_MILESTONES = {
+  1: ['עשה את הצעדים הראשונים. נפל, קם, צחק.', 'עשתה את הצעדים הראשונים. נפלה, קמה, צחקה.'],
+  3: ['אמר את המשפט הראשון: "לא רוצה."', 'אמרה את המשפט הראשון: "לא רוצה."'],
+  4: ['התחיל גן. בכה רק ביום הראשון.', 'התחילה גן. בכתה רק ביום הראשון.'],
+  9: ['קיבל טלפון ראשון. נעלם לתוכו.', 'קיבלה טלפון ראשון. נעלמה לתוכו.'],
+  12: ['כמעט בגובה שלך.', 'כמעט בגובה שלך.'],
+  15: ['הביא הביתה חברה ראשונה. אף אחד לא אמר כלום.', 'הביאה הביתה חבר ראשון. אף אחד לא אמר כלום.'],
+  17: ['עבר טסט. המפתחות של האוטו כבר לא שלך.', 'עברה טסט. המפתחות של האוטו כבר לא שלך.'],
+  21: ['השתחרר מהצבא. אותו גיל שהיית {אתה|את} בהתחלה.', 'השתחררה מהצבא. אותו גיל שהיית {אתה|את} בהתחלה.'],
+};
+const NEWS = [
+  { id: 'f_move', who: 'friend', e: '📦', if: S => S.age > 23, t: '@ [עבר|עברה] לגור ברמת גן. "דירה עם מרפסת!"' },
+  { id: 'f_study', who: 'friend', e: '📚', if: S => S.age > 24, t: '@ [התחיל|התחילה] ללמוד משפטים. בגיל הזה.' },
+  { id: 'f_love', who: 'friend', e: '💞', if: S => S.age > 24, t: '@ [התאהב|התאהבה]. מעלה סטוריז כל שעה.' },
+  { id: 'f_abroad', who: 'friend', e: '✈️', if: S => S.age > 28, t: '@ [קיבל|קיבלה] רילוקיישן לאמסטרדם. מבטיח[|ה] לבקר.', do: (S, p) => { p.close = clamp(p.close - 8); } },
+  { id: 'f_back', who: 'friend', e: '🏠', if: S => (S.newsSeen || []).includes('f_abroad'), t: '@ [חזר|חזרה] לארץ. "התגעגעתי לחומוס."', do: (S, p) => { p.close = clamp(p.close + 6); } },
+  { id: 'f_baby', who: 'friend', e: '🍼', if: S => S.age > 28, t: 'ל@ נולד תינוק. התמונות בקבוצה לא נגמרות.' },
+  { id: 'f_band', who: 'friend', e: '🎸', if: S => S.age > 30, t: '@ [פתח|פתחה] להקה. ההופעה הראשונה בבר בפלורנטין.' },
+  { id: 'f_divorce', who: 'friend', e: '💔', if: S => S.age > 36, t: '@ [התגרש|התגרשה]. ביקש[|ה] לבוא לדבר.' },
+  { id: 's_engaged', who: 'sib', e: '💍', if: S => S.age > 23 && !S.seen.sib_wedding, t: '@ [התארס|התארסה]. אמא כבר מתכננת את האולם.' },
+  { id: 's_job', who: 'sib', e: '💼', if: S => S.age > 24, t: '@ [התחיל|התחילה] עבודה חדשה. סוף סוף משהו [שהוא|שהיא] [אוהב|אוהבת].' },
+  { id: 's_apt', who: 'sib', e: '🏠', if: S => S.age > 28, t: '@ [קנה|קנתה] דירה. ההורים עזרו. אף אחד לא מדבר על זה.' },
+  { id: 's_fight', who: 'sib', e: '😤', if: S => S.age > 26, t: '@ [רב|רבה] עם אבא. שוב. ואת/ה באמצע.'.replace('את/ה', 'אתה') },
+  { id: 'm_pension', who: 'mom', e: '🌷', if: S => S.age > 30, t: 'אמא יצאה לפנסיה. נרשמה לחוג קרמיקה ולחוג ספרדית.' },
+  { id: 'm_fb', who: 'mom', e: '📱', if: S => S.age > 22, t: 'אמא גילתה את הסטוריז. מגיבה על כל אחד.' },
+  { id: 'm_trip', who: 'mom', e: '🧳', if: S => S.age > 33, t: 'ההורים טסו לפורטוגל. אבא שלח 300 תמונות של אריחים.' },
+  { id: 'd_bike', who: 'dad', e: '🚲', if: S => S.age > 25, t: 'אבא קנה אופניים חשמליים. אמא לא מדברת איתו.' },
+  { id: 'd_knee', who: 'dad', e: '🦵', if: S => S.age > 34, t: 'אבא עבר ניתוח בברך. מתלונן, אבל מחייך.' },
+  { id: 'd_grand', who: 'dad', e: '👴', if: S => S.kids > 0, t: 'אבא לימד את הנכד לדוג. חזרו בלי דגים ומאושרים.' },
+  { id: 'p_promo', who: 'partner', e: '📈', if: S => true, t: '@ [קיבל|קיבלה] קידום. חגגתם בסושי.', do: S => { S.partnerIncome = Math.round((S.partnerIncome || 9000) * 1.12); } },
+  { id: 'p_hobby', who: 'partner', e: '🎨', if: S => true, t: '@ [התחיל|התחילה] לצייר. הסלון מלא בקנבסים.' },
+  { id: 'p_fired', who: 'partner', e: '📉', if: S => S.age > 28, t: '@ [פוטר|פוטרה]. חודשיים עד שנמצאה עבודה חדשה.', do: S => { S.money -= 15000; } },
+  { id: 'p_run', who: 'partner', e: '🏃', if: S => S.age > 30, t: '@ [רץ|רצה] מרתון. בכית בקו הסיום.' },
+];
 
 export function endGame(S, why) {
   if (S.job) leaveJob(S, null);

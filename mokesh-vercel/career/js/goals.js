@@ -35,9 +35,9 @@ export const ACH = [
   { id: 'parent', e: '👶', t: S => g2(S, 'אבא', 'אמא'), test: S => S.kids >= 1 },
   { id: 'bigfam', e: '👨‍👩‍👧‍👦', t: 'משפחה גדולה', test: S => S.kids >= 3 },
   { id: 'grand', e: '👵', t: S => g2(S, 'סבא', 'סבתא'), test: S => S.tags.includes('grandkid') },
-  { id: 'bestie', e: '🤜', t: 'חבר לכל החיים', test: S => S.age >= 45 && who(S, 'friend') && who(S, 'friend').close >= 85 },
+  { id: 'bestie', e: '🤜', t: 'חבר לכל החיים', test: S => S.age >= 45 && who(S, 'friend') && who(S, 'friend').close >= 93 },
   { id: 'world', e: '🌍', t: 'חיים בחו"ל', test: S => S.tags.includes('abroad') },
-  { id: 'fit', e: '💪', t: 'בריאות של ברזל', test: S => S.age >= 64 && S.health >= 94 },
+  { id: 'fit', e: '💪', t: 'בריאות של ברזל', test: S => S.age >= 64 && S.health >= 97 },
   // צלקות
   { id: 'bankrupt', bad: true, e: '💸', t: 'פשיטת רגל', test: S => S.tags.includes('bankrupt') },
   { id: 'fired', bad: true, e: '✂️', t: S => g2(S, 'פוטרת', 'פוטרת'), test: S => S.tags.includes('fired') },

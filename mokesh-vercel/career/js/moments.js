@@ -14,7 +14,7 @@ const setTitle = (S, spec, role, lvl, sector, extra = {}) => { const j = S.job; 
 // ---------- הכרויות ----------
 function meet(id, o) {
   return {
-    id, m: true, e: o.e, tone: 'life', w: S => (o.w || 1.4) * REGIONS[S.region].dating, cool: o.cool || 5, once: o.once,
+    id, m: true, fork: true, e: o.e, tone: 'life', w: S => (o.w || 1.4) * REGIONS[S.region].dating, cool: o.cool || 5, once: o.once,
     if: { no: ['partner'], ...(o.if || {}) }, img: o.img,
     init: S => ({ c: candidates(S, o.n || 1) }),
     title: o.title, text: o.text,
@@ -273,7 +273,7 @@ export const MOMENTS = [
       e: R.e, t: R.n, hint: R.desc,
       do: (S2, api) => { S2.region = k; S2.city = R.n; S2.network = clamp(S2.network - 5); if (S2.people.friend) S2.people.friend.close = clamp(S2.people.friend.close - 6); if (S2.job && S2.job.role !== 'ind' && S2.job.sector !== 'abroad') { api.leaveJob(S2, 'מעבר אזור'); } return `שלום ${R.n}! ${R.desc}.`; }, mem: `עברנו ל${R.n}`, me: R.e, img: R.img }))
       .concat([{ e: '🏠', t: 'להישאר', text: 'פה הבית.' }]) },
-  { id: 'rent_hike', m: true, e: '📈', tone: 'life', w: 2, cool: 4, if: { region: ['center', 'sharon', 'jlm'], home: ['rent', 'shared'] },
+  { id: 'rent_hike', m: true, fork: true, e: '📈', tone: 'life', w: 2, cool: 4, if: { region: ['center', 'sharon', 'jlm'], home: ['rent', 'shared'] },
     title: 'שכר הדירה עולה', text: '"עוד ₪900 בחודש, או שתפנו עד סוף החודש."',
     choices: [
       { e: '💸', t: 'לשלם', eff: { money: -10800, stress: 3 }, text: 'עוד חודש. עוד העלאה.' },
@@ -310,7 +310,7 @@ export const MOMENTS = [
       { e: '🔑', t: 'לקנות ולנהל', do: (S, api) => { S.money -= 250000; api.leaveJob(S, null); api.setJob(S, { d: 'hospitality', spec: 'צימר בגליל', role: 'own', lvl: 2, sector: 'small', bonus: 1, like: 18, company: 'צימר הנוף' }); return 'בוקר, נוף, ואורחים מתל אביב.'; }, mem: 'הצימר בגליל', me: '🏡', img: 'r_north' },
       { e: '🙅', t: 'לא', text: 'חלום ששמור לפנסיה.' },
     ] },
-  { id: 'kibbutz', m: true, e: '🌾', tone: 'life', w: 1.5, once: true, if: { region: ['north', 'south'], age: [25, 50] },
+  { id: 'kibbutz', m: true, fork: true, e: '🌾', tone: 'life', w: 1.5, once: true, if: { region: ['north', 'south'], age: [25, 50] },
     title: 'קהילה', text: 'הקיבוץ קולט משפחות צעירות. גן, חדר אוכל, וכולם מכירים את כולם.',
     choices: [
       { e: '🏘️', t: 'להצטרף', eff: { happiness: 8, network: 6, stress: -6, close: { partner: 5, kids: 8 } }, text: 'הילדים רצים יחפים. אתם נושמים.', mem: 'הצטרפנו לקהילה', me: '🌾', img: 'r_north' },
