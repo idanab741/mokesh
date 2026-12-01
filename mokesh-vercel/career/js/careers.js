@@ -238,3 +238,15 @@ export function clusterOf(j) {
   return 'biz';
 }
 export const clusterImg = j => (j && j.d === 'hospitality' ? 'w_kitchen' : CLUSTERS[clusterOf(j)]?.img);
+
+// תחביבים
+export const HOBBIES = {
+  guitar: { n: 'גיטרה', e: '🎸', happy: 3, social: 1, creative: 4 },
+  running: { n: 'ריצה', e: '🏃', happy: 2, health: 3 },
+  painting: { n: 'ציור', e: '🎨', happy: 3, creative: 5 },
+  surf: { n: 'גלישה', e: '🏄', happy: 4, health: 2 },
+  cooking: { n: 'בישול', e: '🍳', happy: 3, social: 1 },
+  gaming: { n: 'גיימינג', e: '🎮', happy: 3, health: -1 },
+  photo: { n: 'צילום', e: '📷', happy: 2, creative: 5 },
+  volunteer: { n: 'התנדבות', e: '🤲', happy: 4, social: 2 },
+};

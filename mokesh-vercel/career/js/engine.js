@@ -1,6 +1,7 @@
 // מנוע המשחק — בלי DOM, כדי שאפשר יהיה להריץ אותו גם בבדיקות ובאפליקציה בעתיד.
-import { DOMAINS, ROLES, SECTORS, ARMY_RANKS, QUALS, ANY_DEGREE, specName, specReq, clusterOf, clusterImg } from './careers.js';
-import { checkAch } from './goals.js';
+import { DOMAINS, ROLES, SECTORS, ARMY_RANKS, QUALS, ANY_DEGREE, specName, specReq, clusterOf, clusterImg, HOBBIES } from './careers.js';
+export { HOBBIES };
+import { checkAch, DREAMS } from './goals.js';
 import { STORY, ARMY_TRACKS, REGIONS, FAMILIES, BAGRUT } from './events.js';
 
 export const END_AGE = 67;
@@ -33,10 +34,10 @@ export function g(S, text) {
 
 // ---------- אנשים ----------
 export const NAMES = {
-  m: ['עומר', 'איתי', 'יונתן', 'דניאל', 'נועם', 'אורי', 'עידו', 'רועי', 'אלון', 'תומר', 'יואב', 'אביב', 'אמיר', 'מתן', 'גיא', 'אסף', 'שחר', 'ניר', 'עמית', 'אלמוג', 'יאיר', 'בן', 'אדם', 'אריאל', 'אליה', 'נדב', 'רז', 'אופיר'],
-  f: ['נועה', 'מאיה', 'שירה', 'תמר', 'יעל', 'רוני', 'מיכל', 'הדר', 'אור', 'עדי', 'שני', 'גל', 'דנה', 'אביגיל', 'טל', 'ענבל', 'קרן', 'שקד', 'אגם', 'ליה', 'הילה', 'רותם', 'אלה', 'נגה', 'שחר', 'עלמה', 'אורין'],
+  m: ['עומר', 'איתי', 'יונתן', 'דניאל', 'אורי', 'עידו', 'רועי', 'אלון', 'תומר', 'יואב', 'אמיר', 'מתן', 'גיא', 'אסף', 'ניר', 'יאיר', 'אדם', 'נדב', 'דוד', 'איתמר', 'אלעד', 'ערן', 'בועז', 'רפאל', 'יוסף', 'משה', 'אבי', 'אסי', 'שמעון', 'ברק'],
+  f: ['נועה', 'מאיה', 'שירה', 'תמר', 'יעל', 'מיכל', 'אביגיל', 'ענבל', 'קרן', 'ליה', 'הילה', 'אלה', 'עלמה', 'רחל', 'שרה', 'דנה', 'אפרת', 'לימור', 'אורית', 'סיון', 'רונית', 'אלינור', 'מירב', 'רבקה', 'אסתר', 'חן', 'יפית', 'נטע', 'שלומית', 'גלית'],
 };
-const AV = { sib: ['sib_m', 'sib_f'], friend: ['friend_m', 'friend_f'], boss: ['boss_m', 'boss_f'], coworker: ['co_m', 'co_f'], rm: ['co_m', 'co_f'], oldfriend: ['friend_m', 'friend_f'] };
+const AV = { sib: ['sib_m', 'sib_f'], friend: ['friend_m', 'friend_f'], boss: ['boss_m', 'boss_f'], coworker: ['co_m', 'co_f'], rm: ['co_m', 'co_f'], oldfriend: ['friend_m', 'friend_f'], buddy: ['co_m', 'co_f'] };
 export const avatarFor = (role, gg) => (AV[role] ? AV[role][gg === 'f' ? 1 : 0] : null);
 export function newPerson(S, role, gender, extra = {}) {
   const gg = gender || pick(['m', 'f']);
@@ -105,11 +106,19 @@ export function createCharacter(o) {
     jobsHeld: [], log: [], seen: {}, queue: ['service'], screen: null, ended: false, peak: null,
     people: {}, children: [], memories: [], momentDone: false,
   };
-  S.people.mom = { role: 'mom', g: 'f', name: 'אמא', close: 72, alive: true, img: 'mom' };
-  S.people.dad = { role: 'dad', g: 'm', name: 'אבא', close: 64, alive: true, img: 'dad' };
+  // אופי: לא נשאל, נקבע בלידה ומשפיע על החיים
+  const t = () => ri(15, 90);
+  S.traits = { loyal: t(), ambition: t(), social: t(), risk: t(), creative: t() };
+  const or = rnd();
+  S.orient = or < 0.9 ? 'straight' : or < 0.96 ? 'gay' : 'bi';
+  S.attract = S.orient === 'straight' ? (S.gender === 'f' ? 'm' : 'f') : S.orient === 'gay' ? S.gender : 'b';
+  S.followers = ri(150, 600); S.posts = []; S.hobby = null; S.acts = { calls: [], trip: null, posts: 0 }; S.callLog = [];
+  S.people.mom = { role: 'mom', g: 'f', name: 'אמא', close: 72, alive: true, img: 'mom', loc: region, age: S.age + 27 };
+  S.people.dad = { role: 'dad', g: 'm', name: 'אבא', close: 64, alive: true, img: 'dad', loc: region, age: S.age + 30 };
   S.img = o.gender === 'f' ? 'me_f' : 'me_m';
   S.chats = {};
-  S.people.sib = newPerson(S, 'sib', null, { close: 58, older: rnd() < 0.5 });
+  S.people.sib = newPerson(S, 'sib', null, { close: 58, older: rnd() < 0.5, loc: rnd() < 0.6 ? region : pick(Object.keys(REGIONS)) });
+  S.people.sib.age = S.age + (S.people.sib.older ? ri(2, 5) : -ri(2, 4));
   S.plan = { ...DEFAULT_PLAN };
   startYear(S);
   return S;
@@ -125,7 +134,9 @@ export function applyTrack(S, key) {
   S.tags.push('army:' + key, ...(t.tags || []));
   if (t.officer || (key !== 'national' && rnd() < 0.2)) { S.tags.push('officer'); S.age += t.officer ? 0 : 1; S.network = clamp(S.network + 8); S.reputation += 5; }
   for (const [d, v] of Object.entries(t.skills || {})) S.skills[d] = v;
-  S.people.friend = newPerson(S, 'friend', rnd() < 0.6 ? S.gender : null, { close: 75 });
+  S.people.friend = newPerson(S, 'friend', rnd() < 0.65 ? S.gender : null, { close: 75, loc: rnd() < 0.5 ? S.region : pick(Object.keys(REGIONS)), age: S.age });
+  S.people.buddy2 = newPerson(S, 'buddy', null, { close: 55, loc: pick(Object.keys(REGIONS)), age: S.age, group: 'unit' });
+  S.people.buddy3 = newPerson(S, 'buddy', null, { close: 50, loc: pick(Object.keys(REGIONS)), age: S.age + 1, group: 'unit' });
   if (key === 'combat' || key === 'pilot') S.people.fallen = newPerson(S, 'fallen', S.gender, { close: 0 });
   addLog(S, g(S, `שירות: ${t.n}${has(S, 'officer') && !t.officer ? ' · {קצין|קצינה}' : ''}`));
 }
@@ -257,8 +268,8 @@ export function makeOffers(S, n = 3, o = {}) {
 export function setJob(S, j) {
   if (S.job) leaveJob(S, null);
   S.job = { ...j, years: 0, startAge: S.age };
-  S.people.boss = (j.role === 'ind' || j.role === 'own') ? null : newPerson(S, 'boss', null, { close: 50 });
-  S.people.coworker = (j.role === 'ind' || j.sector === 'army') ? null : newPerson(S, 'coworker', null, { close: 45 });
+  S.people.boss = (j.role === 'ind' || j.role === 'own') ? null : newPerson(S, 'boss', null, { close: 50, loc: S.region, age: S.age + ri(8, 20) });
+  S.people.coworker = (j.role === 'ind' || j.sector === 'army') ? null : newPerson(S, 'coworker', null, { close: 45, loc: S.region, age: S.age + ri(-3, 4) });
   S.job.salary = salaryOf(S.job);
   if (j.d === 'law' && !has(S, 'bar')) tag(S, 'bar_pending');
   if (j.d === 'accounting' && hasQual(S, 'deg:acc') && !has(S, 'cpa')) tag(S, 'cpa_pending');
@@ -385,7 +396,10 @@ function initData(S, e) {
 export function kindOf(S, e, data) {
   S._kid = data.kid;
   if (e.fork) return 'fork';
+  if (e.via === 'call') return 'call';
+  if (e.via === 'insta') return 'insta';
   const wr = e.who ? V_(S, e.who, data) : null;
+  if (e.group && e.msg) return 'chat';
   const w = wr ? who(S, wr) : null;
   if (w && CHAT_ROLES.includes(wr) && e.msg) return 'chat';
   return e.m && !e.forced ? 'auto' : 'fork';
@@ -402,6 +416,7 @@ function drainQueue(S) {
     const id = S.queue.shift();
     const e = storyById(id);
     if (e && condOk(S, e.if)) pushItem(S, e);
+    else if (e && e.forced && (S.retry ||= {})[id] !== S.age && ((S.retry[id + '_n'] = (S.retry[id + '_n'] || 0) + 1) <= 6)) { S.retry[id] = S.age; (S.later ||= []).push(id); }
   }
 }
 const pool = (S, f) => STORY.filter(e => !e.forced && condOk(S, e.if) && fresh(S, e) && f(e));
@@ -412,6 +427,7 @@ export function startYear(S) {
   S.feed = [];
   S.yearStart = yearSnap(S);
   S.screen = null;
+  if (S.later && S.later.length) { S.queue.push(...S.later); S.later = []; }
   drainQueue(S);
   if (!S.track) return;
   if (planDue(S)) { S.inbox.unshift({ id: 'plan', kind: 'plan', data: {} }); S.planDirty = false; }
@@ -447,15 +463,26 @@ function closeItem(S) {
   if (idx != null) S.inbox.splice(idx, 1);
   S.screen = null;
   drainQueue(S);
+  pruneInbox(S);
 }
-export const forksLeft = S => (S.inbox || []).filter(i => i.kind === 'fork' || i.kind === 'plan').length;
+// פריטים שהאנשים שלהם כבר לא בחיים שלך (פרידה, פיטורים) נעלמים מהתיבה
+export function pruneInbox(S) {
+  S.inbox = (S.inbox || []).filter(it => {
+    if (it.kind === 'plan') return true;
+    const e = storyById(it.id);
+    if (!e) return false;
+    if (e.who) { S._kid = it.data.kid; const wr = V_(S, e.who, it.data); if (wr && !who(S, wr)) return false; }
+    return e.forced || condOk(S, e.if);
+  });
+}
+export const forksLeft = S => (S.inbox || []).filter(i => i.kind !== 'chat').length;
 
 // סוף השנה בלחיצה של השחקן
 export function endTurn(S) {
   for (const it of S.inbox) {
     if (it.kind !== 'chat') continue;
     const e = storyById(it.id); S._kid = it.data.kid;
-    const wr = V_(S, e.who, it.data); const p = who(S, wr);
+    const wr = V_(S, e.who, it.data); const p = wr ? who(S, wr) : null;
     if (p) { p.close = clamp(p.close - 5); feed(S, '👀', `${p.name} {נשאר|נשארה} על "נקרא"`.replace('{נשאר|נשארה}', p.g === 'f' ? 'נשארה' : 'נשאר'), 'לא ענית. זה נרשם.'); }
   }
   S.inbox = [];
@@ -479,11 +506,12 @@ export function viewOf(S, e, data) {
   if (choices.length && choices.every(c => c.off)) choices.push({ e: '🤷', t: 'אין כסף לזה כרגע', eff: { happiness: -3 }, text: 'לא הפעם. זה כאב.', off: false, need: '', p: null, cost: 0, hint: '' });
   const wr = e.who ? V_(S, e.who, data) : null;
   const w = wr ? who(S, wr) : null;
-  const key = !w ? null : wr === 'kid' ? 'kid' + (data.kid ?? S.children.length - 1) : wr;
+  const key = e.group ? 'grp_' + V_(S, e.group, data) : !w ? null : wr === 'kid' ? 'kid' + (data.kid ?? S.children.length - 1) : wr;
   let img = V_(S, e.img, data) || null;
   if (!img && (e.tone === 'career' || e.tone === 'crisis') && S.job) img = clusterImg(S.job);
   if (!img && e.tone === 'life' && !e.m) img = REGIONS[S.region].img;
-  return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, g: w.g, key } : null, moment: !!e.m,
+  const caller = e.via === 'call' ? (w ? { name: w.name, img: w.img } : { name: g(S, V_(S, e.caller, data) || ''), icon: e.e }) : null;
+  return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, g: w.g, key } : (key ? { name: GROUPS[V_(S, e.group, data)]?.n || '', key, group: true } : null), moment: !!e.m, caller, group: e.group ? V_(S, e.group, data) : null,
            id: e.id, img, msg: e.msg ? g(S, V_(S, e.msg, data)) : '', data,
            title: g(S, V_(S, e.title, data)), text: g(S, V_(S, e.text, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
 }
@@ -680,6 +708,7 @@ export function applyEff(S, e) {
   if (e.like && S.job) S.job.like += e.like;
   if (e.salaryPct && S.job) { S.job.bonus = (S.job.bonus || 1) * (1 + e.salaryPct / 100); S.job.salary = salaryOf(S.job); }
   if (e.queue) S.queue.push(...[].concat(e.queue));
+  if (e.later) (S.later ||= []).push(...[].concat(e.later));
   if (e.home) S.home = e.home;
   if (e.close) for (const [r, n] of Object.entries(e.close)) closeAdd(S, r, n);
 }
@@ -697,6 +726,118 @@ export const API = {
   mortgage(S, price, help) { S._next = { kind: 'mortgage', price, help: help || 0 }; },
   setJob, leaveJob, promote, startStudy, addLog, tag, untag, makeOffer, salaryOf, jobTitle, newPerson, remember, closeAdd,
 };
+
+
+// ---------- קבוצות וואטסאפ ----------
+export const GROUPS = {
+  unit: { n: 'הצוות מהצבא 🪖', members: ['friend', 'buddy2', 'buddy3'] },
+  family: { n: 'המשפחה ❤️', members: ['mom', 'dad', 'sib'] },
+  couples: { n: 'זוגות 🍷', members: ['partner'] },
+};
+
+// ---------- פעולות יזומות מהטלפון ----------
+export const actionsLeft = S => Math.max(0, 2 + Math.round(((S.plan || DEFAULT_PLAN).love + (S.plan || DEFAULT_PLAN).friends) / 20) - (S.acts.calls || []).length);
+const CALL_LINES = {
+  mom: ['"סוף סוף! אכלת משהו היום?"', '"אבא שואל עלייך כל יום."', '"שמעתי ש... טוב, לא משנה. מתי באים?"'],
+  dad: ['"מה עם הרכב? שמן החלפת?"', '"ראית את המשחק אתמול?"', '"אני גאה בך. אל תגיד לאמא שאמרתי."'],
+  sib: ['"אתה לא תאמין מה אמא עשתה הפעם"', '"בוא נקבע כבר משהו, רק שנינו."', '"צריך לדבר על ההורים. הם מזדקנים."'],
+  friend: ['"אחי/אחותי! מתי בירה?"', '"זוכר את השמירה ההיא בשלוש בלילה?"', '"חשבתי עליך בדיוק עכשיו."'],
+  partner: ['"מתגעגע/ת. תחזור/י מוקדם?"', '"קניתי לנו כרטיסים להופעה."', '"סתם, רציתי לשמוע את הקול שלך."'],
+  kid: ['"אבא/אמא! תשמע/י מה קרה בבית ספר..."', '"אפשר להביא חבר הביתה?"', '"אני בסדר. די כבר לדאוג."'],
+};
+export function callPerson(S, key) {
+  if (actionsLeft(S) <= 0 || (S.acts.calls || []).includes(key)) return null;
+  const p = key.startsWith('kid') ? S.children[+key.slice(3)] : S.people[key];
+  if (!p) return null;
+  const role = key.startsWith('kid') ? 'kid' : p.role === 'buddy' ? 'friend' : p.role;
+  const gain = Math.round(4 + (100 - p.close) / 12 + rnd() * 3);
+  p.close = clamp(p.close + gain);
+  S.acts.calls.push(key);
+  const lines = CALL_LINES[role] || ['"טוב לשמוע ממך."'];
+  const line = g(S, pick(lines).replace('אחי/אחותי', S.gender === 'f' ? 'אחותי' : 'אחי').replace('עלייך', S.gender === 'f' ? 'עלייך' : 'עליך')
+    .replace('אבא/אמא', S.gender === 'f' ? 'אמא' : 'אבא').replace('תשמע/י', S.gender === 'f' ? 'תשמעי' : 'תשמע').replace('תחזור/י', S.gender === 'f' ? 'תחזרי' : 'תחזור')
+    .replace('מתגעגע/ת', p.g === 'f' ? 'מתגעגעת' : 'מתגעגע').replace('זוכר', S.gender === 'f' ? 'זוכרת' : 'זוכר').replace('תגיד', 'תגיד').replace('בוא', S.gender === 'f' ? 'בואי' : 'בוא').replace('עליך', S.gender === 'f' ? 'עלייך' : 'עליך'));
+  S.callLog.unshift({ name: p.name, img: p.img, age: S.age, out: true, line });
+  feed(S, '📞', `שיחה עם ${p.name}`, `${line} ❤️+${gain}`);
+  return { line, gain, name: p.name };
+}
+
+export const TRIPS = [
+  { id: 'eilat', n: 'אילת', e: '🏖️', cost: 3000, joy: 4, img: 'm_kinneret' },
+  { id: 'greece', n: 'יוון', e: '🇬🇷', cost: 6500, joy: 7, img: 'm_greece' },
+  { id: 'amsterdam', n: 'אמסטרדם', e: '🇳🇱', cost: 8000, joy: 7, img: 'm_airport' },
+  { id: 'thailand', n: 'תאילנד', e: '🇹🇭', cost: 12000, joy: 10, img: 'm_trip' },
+  { id: 'nyc', n: 'ניו יורק', e: '🇺🇸', cost: 15000, joy: 9, img: 'm_airport' },
+  { id: 'japan', n: 'יפן', e: '🇯🇵', cost: 20000, joy: 12, img: 'm_trip' },
+];
+export function tripParty(S, withWho) {
+  if (withWho === 'partner') return S.people.partner ? [S.people.partner.name] : null;
+  if (withWho === 'friends') return [S.people.friend, S.people.buddy2, S.people.buddy3].filter(p => p && p.alive !== false).map(p => p.name);
+  if (withWho === 'family') return S.people.partner || S.kids ? [S.people.partner && S.people.partner.name, ...S.children.map(k => k.name)].filter(Boolean) : null;
+  if (withWho === 'parents') return who(S, 'mom') || who(S, 'dad') ? [who(S, 'mom') && 'אמא', who(S, 'dad') && 'אבא'].filter(Boolean) : null;
+  return [];
+}
+export function tripCost(S, trip, withWho) {
+  const party = tripParty(S, withWho) || [];
+  const payers = withWho === 'friends' ? 1 : withWho === 'parents' ? 1 + party.length * 0.5 : 1 + party.length;
+  return Math.round(trip.cost * payers * LIFESTYLE[(S.plan || DEFAULT_PLAN).life].mult / 100) * 100;
+}
+export function bookTrip(S, tripId, withWho) {
+  if (S.acts.trip) return null;
+  const trip = TRIPS.find(t => t.id === tripId);
+  const party = tripParty(S, withWho);
+  if (!trip || !party) return null;
+  const cost = tripCost(S, trip, withWho);
+  if (!canAfford(S, cost)) return null;
+  S.money -= cost;
+  S.happiness = clamp(S.happiness + trip.joy); S.stress = clamp(S.stress - trip.joy);
+  const keys = withWho === 'partner' ? ['partner'] : withWho === 'friends' ? ['friend', 'buddy2', 'buddy3'] : withWho === 'parents' ? ['mom', 'dad'] : withWho === 'family' ? ['partner', 'kids'] : [];
+  keys.forEach(k => closeAdd(S, k, 8));
+  S.acts.trip = tripId;
+  const withTxt = party.length ? ` עם ${party.join(', ')}` : ' לבד';
+  remember(S, trip.e, `${trip.n}${withTxt}`, trip.img);
+  feed(S, '✈️', `${trip.n}${withTxt}`, `${kshekel(cost)}. חזרת עם חיוך ותמונות.`, null, trip.img);
+  return { cost, trip };
+}
+
+
+export function setHobby(S, k) { S.hobby = HOBBIES[k] ? k : null; }
+
+export const POST_TYPES = [
+  { id: 'life', n: 'רגע מהחיים', e: '📸', mult: 1 },
+  { id: 'funny', n: 'סרטון מצחיק', e: '😂', mult: 1.6, risk: true },
+  { id: 'deep', n: 'פוסט אישי וכן', e: '💬', mult: 1.3 },
+  { id: 'pro', n: 'משהו מהעבודה', e: '💼', mult: 0.9, rep: true },
+];
+export const postsLeft = S => Math.max(0, 2 + Math.round((S.plan || DEFAULT_PLAN).me / 15) - (S.acts.posts || 0));
+export function post(S, typeId, img) {
+  if (postsLeft(S) <= 0) return null;
+  const T = POST_TYPES.find(t => t.id === typeId) || POST_TYPES[0];
+  const cr = S.traits.creative;
+  let rate = (0.05 + cr / 700 + rnd() * 0.08) * T.mult;
+  let viral = false;
+  if (T.risk && rnd() < cr / 500) { rate *= 6; viral = true; }
+  const gain = Math.round(S.followers * rate + 20 + cr * (0.5 + rnd()));
+  const before = S.followers;
+  S.followers += gain;
+  if (T.rep && S.job) S.reputation = clamp(S.reputation + 1);
+  S.happiness = clamp(S.happiness + (viral ? 6 : 1));
+  S.acts.posts = (S.acts.posts || 0) + 1;
+  S.posts.unshift({ img: img || (S.memories.filter(m => m.img).slice(-1)[0] || {}).img || S.img, likes: Math.round(S.followers * (0.05 + rnd() * 0.1)), age: S.age, t: T.n });
+  for (const [th, id] of [[10000, 'insta_10k'], [100000, 'insta_100k'], [1000000, 'insta_1m']]) if (before < th && S.followers >= th) S.queue.push(id);
+  feed(S, T.e, viral ? 'ויראלי!' : 'פוסט חדש', `+${gain.toLocaleString('he-IL')} עוקבים. עכשיו ${S.followers.toLocaleString('he-IL')}.`);
+  return { gain, viral };
+}
+
+// סיפוק מהחיים: אושר, אנשים, חלום, בריאות וביטחון כלכלי
+export function satisfaction(S) {
+  const near = [...Object.entries(S.people).filter(([r, p]) => p && p.alive !== false && NEAR.includes(r)).map(([, p]) => p.close), ...S.children.map(k => k.close)];
+  const bond = near.length ? near.reduce((a, b) => a + b, 0) / near.length : 30;
+  const D = S.dream && DREAMS[S.dream];
+  const dream = D ? Math.max(0, Math.min(1, D.p(S))) * 100 : 40;
+  const money = S.money < -creditLimit(S) * 0.5 ? 10 : S.money < 0 ? 35 : Math.min(100, 50 + Math.log10(Math.max(1, netWorth(S))) * 6);
+  return Math.round(S.happiness * 0.4 + bond * 0.25 + dream * 0.15 + S.health * 0.1 + money * 0.1);
+}
 
 // ---------- סוף שנה ----------
 export function netOf(gross) {
@@ -805,8 +946,21 @@ export function endYear(S) {
     if (S.plan && S.plan.life > 0) { S.plan.life = 0; feed(S, '✂️', 'קיצוצים', 'הבנק דרש תוכנית. עברת לרמת חיים חסכונית.'); }
   }
 
+  // תחביב
+  const H = S.hobby && HOBBIES[S.hobby];
+  if (H) { S.happiness = clamp(S.happiness + H.happy); if (H.health) S.health = clamp(S.health + H.health); if (H.social) S.network = clamp(S.network + H.social); if (H.creative) S.traits.creative = Math.min(100, S.traits.creative + 1); }
+  // מרחק: מי שגר רחוק מתרחק
+  for (const p of Object.values(S.people)) if (p && p.alive !== false && p.loc && p.loc !== S.region && ['mom', 'dad', 'sib', 'friend'].includes(p.role)) p.close = clamp(p.close - (String(p.loc).startsWith('abroad') ? 2 : 0.8));
+  // עוקבים שלא מקבלים תוכן נוטשים קצת
+  if (!S.acts.posts) S.followers = Math.max(100, Math.round(S.followers * 0.97));
   writeRecap(S, ys, b, net, P);
+  // דיכאון: שנתיים רצופות של אושר נמוך
+  S.lowYears = S.happiness < 25 ? (S.lowYears || 0) + 1 : 0;
+  if (S.lowYears >= 2 && !S.tags.includes('depressed')) { S.tags.push('depressed'); S.queue.unshift('depression'); }
+  if (S.tags.includes('depressed') && S.happiness > 45) { S.tags = S.tags.filter(t => t !== 'depressed'); feed(S, '🌤️', 'יוצאים מזה', 'בפעם הראשונה מזמן, הבקרים קלים יותר.'); }
+  S.acts = { calls: [], trip: null, posts: 0 };
   S.age++; S.year++;
+  for (const p of Object.values(S.people)) if (p && p.age != null) p.age++;
   const PP = S.people;
   if (PP.partner && PP.partner.close < 25 && (S.seen.couple_crisis == null || S.age - S.seen.couple_crisis >= 3)) S.queue.push('couple_crisis');
   if (PP.friend && PP.friend.close < 22 && S.seen.friend_drift == null) S.queue.push('friend_drift');

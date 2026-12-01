@@ -10,15 +10,16 @@ export function makePartner(S, p) {
   S.attract = !S.attract ? p.g : S.attract !== p.g ? 'b' : S.attract;
   S.planDirty = true;
   S.partner = true;
-  S.people.partner = { role: 'partner', g: p.g, name: p.name, close: 72, alive: true, img: p.img || PIMG[p.g][0] };
+  S.people.partner = { role: 'partner', g: p.g, name: p.name, close: 72, alive: true, img: p.img || PIMG[p.g][0], loyal: p.loyal ?? ri(25, 95), loc: S.region, age: S.age + ri(-3, 3) };
   S.partnerIncome = ri(7000, 14000);
 }
-function breakUp(S) {
+export function breakUp(S) {
   const p = S.people.partner;
   if (!p) return;
   S.people.ex = { ...p, role: 'ex', close: 20, alive: true };
   S.people.partner = null;
   S.partner = false;
+  if (S.kids > 0) S.queue.unshift('divorce_kids');
   if (S.married) { S.tags.push('divorced'); S.married = false; S.money -= 40000; if (S.property) { S.money += (S.property - S.mortgage) / 2 - (S.property - S.mortgage); } }
   S.happiness = clamp(S.happiness - 15);
 }
@@ -63,7 +64,7 @@ export const LIFE = [
       { e: '☕', t: 'לדבר חצי שעה', eff: { close: { mom: 7 }, stress: -2 }, text: 'היא סיפרה על השכנה. היה נעים, באמת.' },
       { e: '❤️', t: 'לשלוח לב', eff: { close: { mom: -2 } }, text: '"נו, תתקשר כשיש לך זמן."'.replace('תתקשר', '{תתקשר|תתקשרי}') },
     ] },
-  { id: 'seder', m: true, e: '🍷', tone: 'life', w: 1.5, cool: 4, if: { who: ['mom'] },
+  { id: 'seder', m: true, e: '🍷', tone: 'life', who: 'mom', group: 'family', w: 1.5, cool: 4, if: { who: ['mom'] },
     title: 'ליל הסדר',
     text: '26 איש בסלון של ההורים. דוד שמעון כבר מתווכח עם כולם.',
     choices: [
@@ -102,9 +103,9 @@ export const LIFE = [
       { e: '🎉', t: 'לארגן ביחד', eff: { money: -4000, close: { parents: 12, sib: 8 } }, text: 'אבא נאם. אף אחד לא ידע שהוא יודע לדבר ככה.', mem: 'מסיבת ה-40 של ההורים', me: '🎂' },
       { e: '💐', t: 'זר פרחים', eff: { close: { parents: 2, sib: -4 } }, text: '@sib [sib:ארגן|ארגנה] לבד.' },
     ] },
-  { id: 'parent_ill', once: true, e: '🏥', tone: 'crisis', who: 'dad', w: 1.8, if: { who: ['dad'], age: [36, 62] },
+  { id: 'parent_ill', once: true, via: 'call', e: '🏥', tone: 'crisis', who: 'sib', w: 1.8, if: { who: ['dad'], age: [36, 62] },
     title: 'אבא אושפז',
-    text: 'טלפון בשתיים בלילה. @sib כבר בדרך לבית החולים.',
+    text: '"אבא אושפז. אני בדרך לבית החולים. {תבוא|תבואי}?"',
     choices: [
       { e: '🫂', t: 'להיות שם כל ערב', eff: { close: { dad: 15, sib: 8 }, stress: 10, like: -3 }, do: S => { if (S.job) S.job.paused = true; }, text: 'ישבת לידו ערב ערב. הוא סיפר דברים שלא ידעת.', mem: 'הערבים עם אבא בבית החולים', me: '🏥' },
       { e: '💳', t: 'לממן מטפל', eff: { money: -40000, close: { dad: 3, sib: -8 }, stress: 4 }, text: 'הוא בידיים טובות. @sib [sib:מרגיש|מרגישה] קצת לבד בזה.' },
@@ -154,7 +155,7 @@ export const LIFE = [
     ] },
 
   // ================= חברים =================
-  { id: 'friend_trip', m: true, e: '🏕️', tone: 'life', who: 'friend', w: 2.5, cool: 3, if: { who: ['friend'], age: [21, 40] },
+  { id: 'friend_trip', m: true, e: '🏕️', tone: 'life', who: 'friend', group: 'unit', w: 2.5, cool: 3, if: { who: ['friend'], age: [21, 40] },
     title: 'סופ"ש בצפון',
     text: '@friend [friend:מארגן|מארגנת] את כל החבר\'ה מהצבא. בקתה, מנגל, בלי טלפונים.',
     choices: [

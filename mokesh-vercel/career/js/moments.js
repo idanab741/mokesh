@@ -54,7 +54,7 @@ export const MOMENTS = [
     ] },
 
   // ===== קריירה: כללי =====
-  { id: 'headhunter', e: '🎯', tone: 'career', title: 'צייד ראשים', w: 2.5, cool: 4,
+  { id: 'headhunter', via: 'call', caller: 'צייד ראשים', e: '🎯', tone: 'career', title: 'צייד ראשים', w: 2.5, cool: 4,
     if: { employed: true, rep: 50, role: ['pro', 'mgr'], lvl: [2, 4], notSector: ['army'] },
     text: 'חברה גדולה מחפשת {מנהל בכיר|מנהלת בכירה}. השם שלך עלה שלוש פעמים.',
     choices: [

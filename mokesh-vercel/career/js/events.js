@@ -5,6 +5,7 @@ import { DOMAINS, QUALS } from './careers.js';
 import { has, skill, hasQual, hasDegree, clamp, ri, pick, kshekel, netWorth, applyTrack, newPerson, who } from './engine.js';
 import { LIFE } from './life.js';
 import { MOMENTS } from './moments.js';
+import { DRAMA } from './drama.js';
 
 export const ARMY_TRACKS = {
   combat:  { e: '🪖', t: 'קרבי', n: 'שירות קרבי', skills: { security: 22 }, health: 8, network: 10, deposit: 20000, tags: ['army_combat'], keva: 'חי"ר' },
@@ -80,11 +81,11 @@ function crossroads(S, release) {
     { e: '🎖️', t: 'לחתום קבע', if: () => release && !t.noKeva,
       do: (S, api) => { api.setJob(S, { d: 'security', spec: t.keva, role: 'pro', lvl: t.pilot ? 1 : 0, sector: 'army', ladder: has(S, 'officer') ? 'officer' : 'nco', bonus: 1, like: 6, company: 'צה"ל' }); return '{חתמת|חתמת} קבע.'; } },
     { e: '🎒', t: 'טיול גדול', off: S => S.money < 12000, need: 'צריך ₪12K',
-      do: S => { const c = Math.min(S.money - 2000, 28000); S.money -= c; S.happiness = clamp(S.happiness + 16); S.stress = clamp(S.stress - 18); S.tags.push('traveled'); S.queue.push('crossroads'); return 'חצי שנה בדרום אמריקה.'; }, mem: 'הטיול הגדול', me: '🎒', img: 'm_trip' },
+      do: S => { const c = Math.min(S.money - 2000, 28000); S.money -= c; S.happiness = clamp(S.happiness + 16); S.stress = clamp(S.stress - 18); S.tags.push('traveled'); (S.later ||= []).push('crossroads'); return 'חצי שנה בדרום אמריקה.'; }, mem: 'הטיול הגדול', me: '🎒', img: 'm_trip' },
     { e: '💰', t: 'עבודה וחיסכון', if: () => release,
-      do: (S, api) => { api.setJob(S, { d: 'security', spec: 'הגנת מתקנים', role: 'pro', lvl: 0, sector: 'small', bonus: 0.85, like: -6, company: 'חברת אבטחה' }); S.money += 11000; S.queue.push('end_temp'); return 'שנה של משמרות + מענק.'; } },
+      do: (S, api) => { api.setJob(S, { d: 'security', spec: 'הגנת מתקנים', role: 'pro', lvl: 0, sector: 'small', bonus: 0.85, like: -6, company: 'חברת אבטחה' }); S.money += 11000; (S.later ||= []).push('end_temp'); return 'שנה של משמרות + מענק.'; } },
     { e: '📝', t: 'פסיכומטרי',
-      do: S => { S.money -= 9000; S.apt += has(S, 'prepped') ? 4 : 13; S.tags.push('prepped'); S.queue.push('choose_study'); return 'שנה של סימולציות.'; } },
+      do: S => { S.money -= 9000; S.apt += has(S, 'prepped') ? 4 : 13; S.tags.push('prepped'); (S.later ||= []).push('choose_study'); return 'שנה של סימולציות.'; } },
     { e: '🎓', t: 'ללמוד', do: (S, api) => api.study(S, null) },
     { e: '🚀', t: 'הייטק דרך חבר מהיחידה', if: S => has(S, 'army_tech') || has(S, 'army_intel'),
       do: (S, api) => api.offers(S, 3, { domains: ['hitech_dev', 'cyber', 'data', 'product'], maxLvl: 1 }) },
@@ -120,7 +121,7 @@ const CORE = [
         win: { text: 'יש משרה בתחום!', do: S => { S.studentJob = 'field'; } },
         lose: { text: 'אין. בסוף משמרות.', do: S => { S.studentJob = 'shift'; } } },
       { e: '🏡', t: 'עזרה מההורים', if: S => S.family !== 'poor', do: S => { S.studentJob = 'parents'; S.apt += 3; return 'זמן ללמוד.'; } },
-      { e: '🏦', t: 'הלוואה', do: S => { S.studentJob = 'loan'; S.money += 30000; S.queue.push('loan_repay'); return '+₪30K. להחזיר אחר כך.'; } },
+      { e: '🏦', t: 'הלוואה', do: S => { S.studentJob = 'loan'; S.money += 30000; (S.later ||= []).push('loan_repay'); return '+₪30K. להחזיר אחר כך.'; } },
     ] },
   { id: 'loan_repay', forced: true, e: '🏦', tone: 'life', title: 'החזר הלוואה', if: { studying: false }, text: 'הזמן להחזיר.',
     choices: [{ e: '💸', t: 'לשלם', eff: { money: -34000 }, text: 'סגור.' }] },
@@ -226,7 +227,7 @@ const CORE = [
     w: S => (S.job ? { start: 3, corp: 1.4, small: 1.2, abroad: 1.2, npo: 1 }[S.job.sector] || 0 : 0),
     if: { employed: true, sector: ['start', 'corp', 'small', 'abroad', 'npo'], role: ['pro', 'mgr'] },
     who: 'coworker',
-    text: S => who(S, 'coworker') ? '@coworker [coworker:פוטר|פוטרה] הבוקר. @boss לא [boss:מסתכל|מסתכלת] לך בעיניים.' : `${S.job.company} מקצצת 20%.`,
+    text: S => who(S, 'coworker') && who(S, 'boss') ? '@coworker [coworker:פוטר|פוטרה] הבוקר. @boss לא [boss:מסתכל|מסתכלת] לך בעיניים.' : who(S, 'coworker') ? '@coworker [coworker:פוטר|פוטרה] הבוקר. כולם מסתכלים על כולם.' : `${S.job.company} מקצצת 20%.`,
     choices: [
       { e: '💪', t: 'להוכיח את עצמי', chance: S => clamp(0.45 + skill(S, S.job.d) / 200 + S.reputation / 300, 0, 0.92),
         win: { text: '{שרדת|שרדת}.', eff: { stress: 10, reputation: 3 } },
@@ -439,7 +440,7 @@ const CORE = [
     ] },
   { id: 'recession', e: '📉', tone: 'crisis', title: 'מיתון', w: 0.7, cool: 12, if: { age: [23, 66] }, text: 'הבורסה צונחת.',
     choices: [
-      { e: '🧊', t: 'להחזיק', do: S => { if (S.money > 0) S.money *= 0.88; S.queue.push('recovery'); return '-12%. מחכים.'; } },
+      { e: '🧊', t: 'להחזיק', do: S => { if (S.money > 0) S.money *= 0.88; (S.later ||= []).push('recovery'); return '-12%. מחכים.'; } },
       { e: '🏃', t: 'למכור הכול', do: S => { if (S.money > 0) S.money *= 0.93; return '-7%. בטוח.'; } },
     ] },
   { id: 'recovery', forced: true, e: '📈', tone: 'life', title: 'השוק חזר', text: 'שיא חדש.',
@@ -473,7 +474,7 @@ const CORE = [
     ] },
 ];
 
-export const STORY = [...CORE, ...LIFE, ...MOMENTS];
+export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA];
 
 // תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
 const IMG = {

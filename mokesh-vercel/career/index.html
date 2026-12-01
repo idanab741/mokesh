@@ -404,6 +404,104 @@ img { display: block; max-width: 100%; }
 .warnline { color: var(--bad); font-weight: 700; text-align: center; }
 .tipline { color: var(--muted); }
 
+/* ===== מערכת הטלפון ===== */
+.homescroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 10px; }
+.home .clock { padding-top: 6px; }
+.home .clock b { font-size: 4rem; }
+.meters2 { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin: 0 14px; background: rgba(255,250,243,.16); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.25); border-radius: 22px; padding: 12px; }
+.satw { width: 82px; height: 82px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(closest-side, rgba(31,42,68,.85) 76%, transparent 78% 100%), conic-gradient(var(--mustard) calc(var(--v) * 1%), rgba(255,255,255,.2) 0); }
+.satw b { font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1; }
+.satw small { font-size: .58rem; font-weight: 700; text-align: center; line-height: 1.1; }
+.aspw { display: flex; flex-direction: column; gap: 5px; justify-content: center; min-width: 0; font-weight: 800; font-size: .9rem; }
+.aspw i { height: 7px; background: rgba(255,255,255,.25); border-radius: 4px; overflow: hidden; display: block; } .aspw u { display: block; height: 100%; background: var(--mustard); text-decoration: none; }
+.aspw small { font-size: .72rem; opacity: .85; font-weight: 700; }
+.mini { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: .78rem; font-weight: 700; }
+.mini .num { direction: ltr; unicode-bidi: isolate; }
+.pushes { display: flex; flex-direction: column; gap: 8px; }
+.pushes .banner { margin: 0 14px; }
+.banner.calln { background: rgba(225,248,234,.95); }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 6px; margin: 4px 14px 0; background: rgba(255,250,243,.14); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 26px; padding: 14px 6px; }
+.grid4 .ic { width: 54px; height: 54px; font-size: 1.55rem; border-radius: 15px; }
+.grid4 .appicon small { font-size: .7rem; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.ic-whatsapp { background: #25a366; } .ic-phone { background: #34c759; } .ic-insta { background: linear-gradient(45deg, #f9a03f, #e2557a 55%, #8a4fb0); } .ic-gps { background: #2f8f9d; }
+.ic-contacts { background: #8a96a8; } .ic-gallery { background: linear-gradient(135deg, #f4c9a5, #e2557a); } .ic-bank { background: #1f2a44; } .ic-work { background: #2b5ea7; }
+.ic-flights { background: #4aa3df; } .ic-calendar { background: #fff; color: var(--bad); } .ic-prefs { background: #6b7280; } .ic-trophies { background: linear-gradient(135deg, #e9b13c, #c97b1a); }
+.home .endyear { margin: 0 14px 14px; flex: none; }
+
+/* שיחות טלפון */
+.incoming, .oncall { background: linear-gradient(180deg, #1f2a44, #0e1424); color: #fff; }
+.callwho { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 60px; text-align: center; }
+.callwho b { font-size: 1.8rem; font-family: var(--display); font-weight: 400; }
+.callwho small { opacity: .8; }
+.callwho.small { margin-top: 24px; } .callwho.small b { font-size: 1.3rem; }
+.av.huge { width: 120px; height: 120px; font-size: 3rem; animation: ring 1.4s infinite; }
+@keyframes ring { 0%, 100% { box-shadow: 0 0 0 0 rgba(52,199,89,.5); } 50% { box-shadow: 0 0 0 18px rgba(52,199,89,0); } }
+.callbtns { margin-top: auto; margin-bottom: 70px; display: flex; justify-content: space-around; }
+.callbtns button { width: 76px; height: 76px; border-radius: 50%; font-size: 1.8rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.callbtns small { position: absolute; margin-top: 110px; font-size: .8rem; }
+.decline { background: #e5383b; } .accept { background: #34c759; animation: pulse 1.2s infinite; }
+.said { margin: 22px 20px 10px; background: rgba(255,255,255,.1); border-radius: 18px; padding: 14px; font-size: 1.05rem; line-height: 1.45; }
+.callopts { display: flex; flex-direction: column; gap: 8px; margin: 0 16px; }
+.copt { background: rgba(255,255,255,.14); color: #fff; border-radius: 16px; padding: 12px 14px; font-weight: 700; text-align: right; }
+.copt:disabled { opacity: .4; }
+.oncall .dls { margin: 0 16px; } .oncall .toast, .oncall .ach { margin: 6px auto; }
+.hang { margin: auto auto 40px; background: #e5383b; color: #fff; font-weight: 800; padding: 14px 30px; border-radius: 999px; }
+
+/* אינסטגרם */
+.bar.ig { background: #fff; } .insta .status { background: #fff; }
+.igprof { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 10px; align-items: center; text-align: center; }
+.igprof b { display: block; font-size: 1.15rem; } .igprof small { color: var(--muted); font-size: .78rem; }
+.av.big { width: 72px; height: 72px; }
+.compose { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.compose > small { color: var(--muted); }
+.picks { display: flex; gap: 6px; overflow-x: auto; }
+.pk { flex: none; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; border: 3px solid transparent; padding: 0; }
+.pk img { width: 100%; height: 100%; object-fit: cover; } .pk.on { border-color: #e2557a; }
+.ptypes { display: flex; flex-wrap: wrap; gap: 6px; }
+.ptypes button { background: var(--soft); border-radius: 999px; padding: 7px 12px; font-weight: 700; font-size: .85rem; border: 2px solid transparent; }
+.ptypes button.on { background: #fff; border-color: var(--navy); }
+.iggrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.igp { position: relative; aspect-ratio: auto; height: 110px; overflow: hidden; }
+.igp img { width: 100%; height: 100%; object-fit: cover; }
+.igp span { position: absolute; bottom: 4px; right: 6px; color: #fff; font-size: .72rem; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.igtag { align-self: center; font-weight: 800; background: linear-gradient(45deg, #f9a03f, #e2557a 55%, #8a4fb0); color: #fff; border-radius: 999px; padding: 3px 12px; font-size: .8rem; }
+.toastline { background: #e8f6ec; color: var(--good); border-radius: 14px; padding: 10px 12px; font-weight: 700; font-size: .9rem; animation: pop .3s; }
+
+/* GPS */
+.map { position: relative; border-radius: 20px; overflow: hidden; background: #a9cfe3; }
+.map img { width: 100%; display: block; }
+.pin { position: absolute; transform: translate(50%, -50%); max-width: 46%; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pstack { display: flex; flex-wrap: nowrap; }
+.pmore { width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: #fff; font-size: .7rem; font-weight: 800; display: grid; place-items: center; margin-right: -8px; border: 2px solid #fff; }
+.pinav { flex: none; width: 30px; height: 30px; border: 2.5px solid #fff; margin-right: -9px; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.pinav.me { border-color: var(--mustard); width: 38px; height: 38px; z-index: 2; }
+.pin small { background: rgba(255,255,255,.92); border-radius: 8px; padding: 1px 6px; font-size: .66rem; font-weight: 800; white-space: nowrap; }
+
+/* אנשי קשר */
+.mecard { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 12px; }
+.mecard b { display: block; font-size: 1.05rem; } .mecard small { display: block; color: var(--muted); font-size: .82rem; line-height: 1.35; }
+.contact { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+.contact .ci { flex: 1; min-width: 0; } .contact .ci b { display: block; } .contact .ci small { display: block; color: var(--muted); font-size: .8rem; }
+.contact .heart { width: 100%; max-width: 160px; margin-top: 4px; }
+.callbtn { width: 42px; height: 42px; border-radius: 50%; background: #34c759; color: #fff; font-size: 1.1rem; flex: none; }
+.callbtn:disabled { background: var(--line); color: var(--muted); }
+
+/* טיסות */
+.dests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dest { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.dest span { font-size: 1.6rem; } .dest small { color: var(--muted); font-size: .75rem; direction: ltr; } .dest.on { border-color: #4aa3df; background: #eef7fd; }
+
+/* העדפות */
+.hours { display: flex; align-items: baseline; justify-content: space-between; background: var(--navy); color: #fff; border-radius: 16px; padding: 10px 14px; }
+.hours b { font-family: var(--display); font-weight: 400; font-size: 1.6rem; direction: ltr; } .hours.over { background: var(--bad); }
+.stepper { display: grid; grid-template-columns: 1fr 40px 48px 40px; gap: 6px; align-items: center; }
+.stepper .sl b { display: block; } .stepper .sl small { display: block; color: var(--muted); font-size: .78rem; line-height: 1.25; }
+.stepper button { width: 40px; height: 40px; border-radius: 12px; background: var(--soft); font-size: 1.3rem; font-weight: 800; }
+.stepper button:disabled { opacity: .35; }
+.stepper .sv { text-align: center; font-size: 1.15rem; }
+.sbar { height: 5px; background: var(--soft); border-radius: 3px; overflow: hidden; margin-top: -2px; } .sbar u { display: block; height: 100%; background: var(--navy); text-decoration: none; }
+.nego .stepper { grid-template-columns: 1fr 40px 60px 40px; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
