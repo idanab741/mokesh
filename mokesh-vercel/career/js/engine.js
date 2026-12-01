@@ -479,6 +479,15 @@ export function upcoming(S) {
       if (t && !/@|\[/.test(t)) out.push({ e: e.e, t, th: e.thread, img: typeof e.img === 'string' ? e.img : null });
     }
   } finally { S.age -= 1; }
+  // רמזים מהחיים עצמם: הצעד הבא בזוגיות, בעבודה, בבית ובמשפחה
+  const P = S.people.partner, f = S.gender === 'f';
+  if (P && !S.married) out.push({ e: '💍', t: P.livesWith ? `הצעד הבא עם ${P.name}` : `לעבור לגור עם ${P.name}?`, th: 'love', img: 'm_wedding' });
+  else if (!P && S.age < 45) out.push({ e: '💘', t: 'אולי מישהו חדש', th: 'love', img: 'm_date' });
+  if (S.married && !S.kids && S.age < 42) out.push({ e: '👶', t: 'השיחה על ילדים', th: 'love', img: 'm_baby' });
+  if (S.job) out.push({ e: '💼', t: S.job.years >= 2 ? `קידום ב${S.job.company}?` : `שנה ${S.job.years + 2} ב${S.job.company}`, th: 'career', img: null });
+  else if (S.study) out.push({ e: '🎓', t: S.study.left <= 1 ? 'שנת הסיום של התואר' : 'עוד שנה של לימודים', th: 'career', img: 'm_grad' });
+  else out.push({ e: '🔎', t: f ? 'למצוא את העבודה הבאה שלך' : 'למצוא את העבודה הבאה שלך', th: 'career', img: null });
+  if (S.home === 'parents' && S.age >= 22) out.push({ e: '🔑', t: 'לצאת מהבית של ההורים?', th: 'home', img: 'm_apartment' });
   return out.slice(0, 3);
 }
 export const threadCands = (S, t) => pool(S, e => threadOf(e.id) === t && !(e.m && !e.fork && !e.msg) && !e.via).map(e => e.id);

@@ -502,22 +502,30 @@ function recapView() {
     // עמוד 2: "בפרק הבא" — טריילר של השנה הבאה, סצנות (מטרות), מיקסר של השבוע ורמת חיים
     if (!draft) { draft = { ...S.plan, goals: [...(S.goals || [])].filter(id => { const Gl = E.GOALS.find(x => x.id === id); return Gl && (!Gl.if || Gl.if(S)); }), hobby: S.hobby }; Object.assign(draft, WEEKS.find(w => w.id === recWeek(draft.goals)).p); }
     const avail = E.GOALS.filter(Gl => !Gl.if || Gl.if(S)), rec = recWeek(draft.goals);
+    // מטרות מומלצות לפי מה שקורה בחיים עכשיו
+    const score = id => ({ love: !S.partner ? 9 : 0, promo: S.job ? 6 : 0, save: S.money < 60000 ? 7 : 3, fit: S.health < 75 ? 8 : 2, calm: S.stress > 55 ? 9 : 1, family: (S.kids || S.age > 35) ? 7 : 3, friends: 3, study: !S.job && !S.study ? 8 : 1, travel: 2, insta: 1 }[id] || 0);
+    const ranked = [...avail].sort((a, b) => (draft.goals.includes(b.id) - draft.goals.includes(a.id)) || score(b.id) - score(a.id));
+    const shown = V.allGoals ? ranked : ranked.slice(0, 4);
+    const GC = { promo: '#2b5ea7', save: '#2f8a5b', family: '#c77d2e', friends: '#8a4fb0', fit: '#1f9d8a', love: '#e2557a', travel: '#8a4fb0', insta: '#dd2a7b', study: '#b08a2e', calm: '#1f9d8a' };
     const up = E.upcoming(S), upImg = (up.find(u => u.img) || {}).img || REGIONS[S.region].img;
-    const head = up.length ? up.slice(0, 2).map(u => u.t).join(', ') : 'פרק חדש מתחיל';
+    const head = up.length ? up[0].t : 'פרק חדש מתחיל';
     const used = PREF_UI.reduce((a, [kk]) => a + draft[kk], 0);
     const MIX_C = { work: '#6f9ae0', love: '#f19ab3', friends: '#f2c46a', health: '#7fcfa3', me: '#c3a3e6' };
     const preset = WEEKS.find(w => PREF_UI.every(([kk]) => w.p[kk] === draft[kk]));
+    const LIFE_X = ['‎−20% הוצאות', 'כמו היום', '‎+30% הוצאות', '‎+70% הוצאות'], LIFE_I = ['🪙', '🛒', '🍽️', '💎'];
     body = `<div class="nx">
-      <div class="nxtr" style="--bg:url('${IMG(upImg)}')"><div><small class="mvpre">בפרק הבא · גיל ${age + 1}</small><h1>${esc(head)}</h1></div></div>
-      ${up.length ? `<div class="nxteas">${up.map(u => `<div>${u.e} <i>${esc(u.t)}</i></div>`).join('')}</div>` : ''}
-      <h3 class="nxh">מה הסצנות החשובות לך? <small>עד שתיים</small></h3>
-      <div class="nxsc">${avail.map(Gl => `<button class="${draft.goals.includes(Gl.id) ? 'on' : ''}" data-goal="${Gl.id}"><b>${Gl.e} ${esc(Gl.t)}</b></button>`).join('')}</div>
-      <h3 class="nxh">לערבב את השבוע <small class="${used === 100 ? 'ok' : ''}">${Math.round(used * 0.7)}/70 שעות</small></h3>
-      <div class="nxpre">${WEEKS.map(w => `<button class="${preset && preset.id === w.id ? 'on' : ''}" data-week="${w.id}">${w.n}${w.id === rec ? ' ★' : ''}</button>`).join('')}</div>
-      <div class="nxmix">${PREF_UI.map(([kk, e, n]) => `<div class="nxch"><b class="num">${Math.round(draft[kk] * 0.7)}</b><div class="nxtrk" data-mix="${kk}"><i style="height:${draft[kk] / 0.6}%;background:${MIX_C[kk]}"></i><u style="bottom:${draft[kk] / 0.6}%"></u></div><small>${e}<br>${n.split(' ')[0]}</small></div>`).join('')}</div>
-      <h3 class="nxh">רמת חיים</h3>
-      <div class="nxlife">${E.LIFESTYLE.map((L, q) => `<button class="${draft.life === q ? 'on' : ''}" data-life="${q}">${L.n}</button>`).join('')}</div>
-      <p class="nxlt">${esc(LIFE_D[draft.life] || '')}</p></div>`;
+      <div class="nxtr" style="--bg:url('${IMG(upImg)}')"><div><small class="mvpre">בפרק הבא · גיל ${age + 1}</small><h1>${esc(head)}</h1>${up.length > 1 ? `<p>וגם: ${esc(up.slice(1).map(u => u.t).join(' · '))}</p>` : '<p>השנה שלך מתחילה כאן. מה חשוב לך בה?</p>'}</div></div>
+      <div class="nxbody">
+        <section class="nxcard"><h3>🎯 על מה לשים את הלב <small>עד שתיים</small></h3>
+          <div class="nxgoals">${shown.map(Gl => { const on = draft.goals.includes(Gl.id); return `<button class="${on ? 'on' : ''}" data-goal="${Gl.id}" style="--gc:${GC[Gl.id] || '#e9b13c'}"><span class="gi">${Gl.e}</span><b>${esc(Gl.t)}</b><i>${on ? '✓' : ''}</i></button>`; }).join('')}</div>
+          ${ranked.length > 4 ? `<button class="nxmore" data-allgoals="1">${V.allGoals ? 'פחות' : `עוד ${ranked.length - 4} מטרות`}</button>` : ''}</section>
+        <section class="nxcard"><h3>⏱️ השבוע שלך <small class="${used === 100 ? 'ok' : ''}">${Math.round(used * 0.7)}/70 שעות</small></h3>
+          <div class="nxpre">${WEEKS.map(w => `<button class="${preset && preset.id === w.id ? 'on' : ''}" data-week="${w.id}">${w.e} ${w.n}${w.id === rec ? ' ★' : ''}</button>`).join('')}</div>
+          <div class="nxmix">${PREF_UI.map(([kk, e, n]) => `<div class="nxch"><b class="num">${Math.round(draft[kk] * 0.7)}<small>ש׳</small></b><div class="nxtrk" data-mix="${kk}"><i style="height:${draft[kk] / 0.6}%;background:${MIX_C[kk]}"></i><u style="bottom:${draft[kk] / 0.6}%"></u></div><span class="nxci" style="background:${MIX_C[kk]}">${e}</span><small>${n.split(' ')[0]}</small></div>`).join('')}</div>
+          <p class="nxtip">נגיעה בערוץ קובעת את הגובה. השאר מתאזן לבד.</p></section>
+        <section class="nxcard"><h3>💳 איך חיים השנה</h3>
+          <div class="nxlife">${E.LIFESTYLE.map((L, q) => `<button class="${draft.life === q ? 'on' : ''}" data-life="${q}"><span>${LIFE_I[q]}</span><b>${L.n}</b><small>${LIFE_X[q]}</small></button>`).join('')}</div></section>
+      </div></div>`;
   }
   const nav = `<div class="rnav"><button class="rb" data-rs="0" ${k ? '' : 'disabled'} aria-label="הקודם">→</button>${k ? `<button class="rn gold" id="startyear">▶ להתחיל את גיל ${age + 1}</button>` : `<button class="rn gold" data-rs="1">להמשך הסרט · גיל ${age + 1} ←</button>`}</div>`;
   return `<div class="screen recap yr2 ${k ? 'p2' : ''}">${statusbar(true)}<div class="slide">${body}</div>${nav}</div>`;
@@ -852,6 +860,7 @@ function bind() {
   // העדפות
   on('[data-step]', b => { const k = b.dataset.step, d = +b.dataset.d; draft[k] = Math.max(0, Math.min(100, draft[k] + d)); render(); });
   on('[data-life]', b => { draft.life = +b.dataset.life; render(); });
+  on('[data-allgoals]', () => { V.allGoals = !V.allGoals; render(); });
   on('[data-week]', b => { const w = WEEKS.find(x => x.id === b.dataset.week); if (w) Object.assign(draft, w.p); render(); });
   app.querySelectorAll('[data-mix]').forEach(tr => tr.onpointerdown = ev => {
     const r = tr.getBoundingClientRect(), key = tr.dataset.mix;
