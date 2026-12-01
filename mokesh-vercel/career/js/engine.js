@@ -1,6 +1,7 @@
 // מנוע המשחק — בלי DOM, כדי שאפשר יהיה להריץ אותו גם בבדיקות ובאפליקציה בעתיד.
-import { DOMAINS, ROLES, SECTORS, ARMY_RANKS, QUALS, ANY_DEGREE, specName, specReq } from './careers.js';
-import { STORY, ARMY_TRACKS, REGIONS, FAMILIES, BAGRUT, CITIES } from './events.js';
+import { DOMAINS, ROLES, SECTORS, ARMY_RANKS, QUALS, ANY_DEGREE, specName, specReq, clusterOf, clusterImg } from './careers.js';
+import { checkAch } from './goals.js';
+import { STORY, ARMY_TRACKS, REGIONS, FAMILIES, BAGRUT } from './events.js';
 
 export const END_AGE = 67;
 
@@ -69,6 +70,8 @@ function fill(S, k) {
     case 'study': return S.study ? QUALS[S.study.q].n : '';
     case 'region': return REGIONS[S.region].n;
     case 'city': return S.city;
+    case 'one': return { m: 'מישהו', f: 'מישהי', b: 'מישהו או מישהי' }[S.attract] || 'מישהו';
+    case 'spouse': return { m: 'בן זוג', f: 'בת זוג', b: 'בן או בת זוג' }[S.attract] || 'בן זוג';
     case 'salary': return j ? shekel(j.salary) : '';
     default: return '';
   }
@@ -84,14 +87,15 @@ export function jobTitle(S, j) { return `${j.spec} · ${levelTitle(S, j)}`; }
 // ---------- דמות ----------
 // רק שם, מגדר ועיר. הבגרות והרקע המשפחתי נקבעים באקראי, והשירות הצבאי הוא הכרטיס הראשון במשחק.
 export function createCharacter(o) {
-  const city = CITIES[o.city] ? o.city : 'תל אביב';
+  const region = REGIONS[o.region] ? o.region : 'center';
   const family = wpick(['rich', 'mid', 'poor'], k => ({ rich: 1, mid: 3, poor: 1.4 }[k]));
   const bagrut = wpick([0, 1, 2], k => [1.2, 3, 1.3][k]);
   const full = (o.name || '').trim();
   const S = {
     v: 2, fullName: full || (o.gender === 'f' ? 'נועה כהן' : 'איתי לוי'),
     name: (full.split(/\s+/)[0]) || (o.gender === 'f' ? 'נועה' : 'איתי'), gender: o.gender,
-    city, region: CITIES[city], family, bagrut, track: null,
+    city: REGIONS[region].n, region, family, bagrut, track: null, attract: o.attract || (o.gender === 'f' ? 'm' : 'f'),
+    charm: ri(40, 72), dream: null, ach: [], fails: [],
     age: o.gender === 'f' ? 20 : 21, year: 2026,
     money: FAMILIES[family].money, apt: BAGRUT[bagrut].apt + ri(-8, 8),
     health: 82, happiness: 62, network: 15, reputation: 8, stress: 22,
@@ -199,6 +203,7 @@ export function makeOffer(S, o = {}) {
     let w = 0.6 + skill(S, d) / 6;
     if (D.req && D.req.some(r => hasReq(S, r))) w += 5;
     if (['hitech_dev', 'cyber', 'data', 'product'].includes(d)) w *= region.tech;
+    w *= (region.dom && region.dom[d]) || 1;
     if (o.prefer && o.prefer.includes(d)) w *= 4;
     return w;
   });
@@ -229,7 +234,7 @@ export function makeOffer(S, o = {}) {
   if (o.minLvl != null) lvl = Math.max(lvl, o.minLvl);
   if (o.maxLvl != null) lvl = Math.min(lvl, o.maxLvl);
   lvl = clamp(lvl, 0, 5);
-  const j = { d, spec, role, lvl, sector, bonus: 0.92 + rnd() * 0.2, years: 0, like: ri(-8, 14) };
+  const j = { d, spec, role, lvl, sector, bonus: (0.92 + rnd() * 0.2) * (sector === 'abroad' ? 1 : region.sal), years: 0, like: ri(-8, 14) };
   if (sk >= 40) j.like += 4;
   j.company = companyName(S, d, role, sector);
   j.salary = salaryOf(j);
@@ -275,6 +280,7 @@ export function promote(S, n = 1) {
 }
 export function trackPeak(S) {
   const j = S.job; if (!j) return;
+  if (j.company !== 'חברת אבטחה') S.maxLvl = Math.max(S.maxLvl || 0, j.lvl);
   const score = j.salary;
   if (!S.peak || score > S.peak.salary) S.peak = { title: jobTitle(S, j), company: j.company, salary: j.salary, age: S.age, d: j.d };
 }
@@ -329,6 +335,9 @@ function condOk(S, c) {
   if (c.closeAbove && Object.entries(c.closeAbove).some(([r, v]) => !who(S, r) || who(S, r).close <= v)) return false;
   if (c.kidAge && !(S.children || []).some(k => kidAge(S, k) >= c.kidAge[0] && kidAge(S, k) <= c.kidAge[1])) return false;
   if (c.region && !c.region.includes(S.region)) return false;
+  if (c.cluster && (!j || !c.cluster.includes(clusterOf(j)))) return false;
+  if (c.rep && S.reputation < c.rep) return false;
+  if (c.netMin && netWorth(S) < c.netMin) return false;
   if (c.test && !c.test(S)) return false;
   return true;
 }
@@ -385,7 +394,9 @@ export function storyView(S) {
   const wr = e.who ? val(e.who, data) : null;
   const w = wr ? who(S, wr) : null;
   const key = !w ? null : wr === 'kid' ? 'kid' + (data.kid ?? S.children.length - 1) : wr;
-  const img = val(e.img, data) || null;
+  let img = val(e.img, data) || null;
+  if (!img && (e.tone === 'career' || e.tone === 'crisis') && S.job) img = clusterImg(S.job);
+  if (!img && e.tone === 'life' && !e.m) img = REGIONS[S.region].img;
   return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, key } : null, moment: !!e.m,
            id: e.id, img, msg: e.msg ? g(S, val(e.msg, data)) : '', data,
            title: g(S, val(e.title, data)), text: g(S, val(e.text, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
@@ -419,6 +430,7 @@ export function choose(S, idx) {
     } else {
       text = runBranch(S, c, sc.data);
     }
+    checkAch(S);
     if (S.ended) { S.screen = { kind: 'end' }; return; }
     if (!text && c.stay && !S._next) { nextScreen(S); return; }
     if (S._next) { S.screen = { ...S._next, prevText: g(S, text) }; S._next = null; return; }
@@ -560,7 +572,7 @@ export function endYear(S) {
     addSkill(S, j.d, gain);
     if (j.role === 'mgr' || j.role === 'own') addSkill(S, 'business', 2);
     S.network = clamp(S.network + 1.5 + j.lvl * 0.5);
-    S.reputation = clamp(S.reputation + 0.8 + j.lvl * 0.6);
+    S.reputation = clamp(S.reputation + 0.3 + j.lvl * 0.35 - (S.reputation > 60 ? 0.6 : 0));
     j.years++;
     if (j.paused) j.paused = false;
   } else if (!S.study) {
@@ -585,7 +597,8 @@ export function endYear(S) {
   }
 
   // לחץ, בריאות ואושר
-  let st = 15 + S.kids * 3 + (S.money < 0 ? 12 : 0) + (S.study ? (S.study.evening ? 14 : 8) : 0);
+  const RG = REGIONS[S.region];
+  let st = 15 + S.kids * 3 + (S.money < 0 ? 12 : 0) + (S.study ? (S.study.evening ? 14 : 8) : 0) + (j && j.sector !== 'abroad' ? RG.commute : 0);
   if (j) st += DOMAINS[j.d].stress + ROLES[j.role].stress + SECTORS[j.sector].stress + j.lvl * 2;
   if (!j && !S.study && S.age > 23) st += 10;
   S.stress = clamp(S.stress + (st - S.stress) * 0.45);
@@ -597,7 +610,7 @@ export function endYear(S) {
   S.children.forEach(k => { const a = kidAge(S, k); k.close = clamp(k.close - (a >= 13 && a <= 19 ? 3 : 1)); });
   const near = [...Object.entries(S.people).filter(([r, p]) => p && p.alive !== false && ['mom', 'dad', 'sib', 'friend', 'partner'].includes(r)).map(([, p]) => p.close), ...S.children.map(k => k.close)];
   const bond = near.length ? near.reduce((a, b) => a + b, 0) / near.length : 40;
-  let ht = 46 + (bond - 50) * 0.3 + (S.partner ? 6 : 0) + Math.min(S.kids, 3) * 2 - (S.stress - 40) * 0.35 + (S.money < 0 ? -10 : 0) + (S.health < 50 ? -10 : 0);
+  let ht = 46 + RG.nature * 0.8 + (bond - 50) * 0.3 + (S.partner ? 6 : 0) + Math.min(S.kids, 3) * 2 - (S.stress - 40) * 0.35 + (S.money < 0 ? -10 : 0) + (S.health < 50 ? -10 : 0);
   if (j) ht += j.like * 0.8 + (j.years > 6 && j.lvl < 2 ? -6 : 0);
   else if (!S.study && S.age > 23) ht -= 12;
   S.happiness = clamp(S.happiness + (ht - S.happiness) * 0.35);
@@ -609,6 +622,10 @@ export function endYear(S) {
   if (P.friend && P.friend.close < 22 && S.seen.friend_drift == null) S.queue.push('friend_drift');
   if (S.money < -100000 && (S.seen.debt == null || S.age - S.seen.debt >= 4) && !S.queue.includes('debt')) S.queue.unshift('debt');
   if (S.health < 25) S.queue.unshift('health_crisis');
+  if (S.money < -250000 && !S.queue.includes('bankruptcy') && (S.seen.bankruptcy == null || S.age - S.seen.bankruptcy >= 6)) S.queue.unshift('bankruptcy');
+  if (S.stress >= 86 && S.job && !S.queue.includes('collapse') && (S.seen.collapse == null || S.age - S.seen.collapse >= 4)) S.queue.unshift('collapse');
+  checkAch(S);
+  if (S.health <= 3) { S.health = 0; return endGame(S, 'health_end'); }
   if (S.age >= END_AGE) endGame(S, 'retire');
 }
 

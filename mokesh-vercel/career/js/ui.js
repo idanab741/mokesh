@@ -1,12 +1,13 @@
 // מסלול — החיים בתוך הטלפון.
 // כל אירוע מגיע כהתראה. אנשים כותבים בוואטסאפ, עבודות מגיעות ב"דרושים", לימודים בפורטל, כסף בבנק, זיכרונות בגלריה.
 import * as E from './engine.js';
-import { countCareers, DOMAINS, QUALS, SECTORS } from './careers.js';
-import { CITIES } from './events.js';
+import { countCareers, DOMAINS, QUALS, SECTORS, ROLES, ARMY_RANKS, CLUSTERS, clusterOf } from './careers.js';
+import { REGIONS } from './events.js';
+import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
-const SAVE = 'maslul-save-v4';
+const SAVE = 'maslul-save-v5';
 let S = null;
 let V = { app: 'home' };            // מה פתוח בטלפון
 let typing = false;                 // "מקליד/ה..." לפני הודעה חדשה
@@ -59,28 +60,41 @@ function pending() {
 // ---------- מסך פתיחה: "הגדרת טלפון חדש" ----------
 function renderStart() {
   const saved = load();
-  const cities = Object.keys(CITIES).sort((a, b) => a.localeCompare(b, 'he'));
   app.innerHTML = `<div class="phone"><div class="screen setup">
     <div class="setup-hero"><img src="${IMG('m_release')}" alt=""><div class="shade"></div>
       <div class="hello"><span class="tiny">שלום 👋</span><h1>מסלול</h1><p><b class="num">${countCareers().toLocaleString('he-IL')}</b> קריירות. חיים אחד. הכול קורה בטלפון.</p></div></div>
     <form id="create" autocomplete="off">
-      <label class="lbl" for="name">הגדרת הטלפון החדש</label>
-      <input id="name" maxlength="30" placeholder="שם מלא">
+      <input id="name" maxlength="30" placeholder="שם מלא" aria-label="שם מלא">
       <div class="seg" role="radiogroup" aria-label="מגדר">
         <label><input type="radio" name="gender" value="m" checked><span>זכר</span></label>
         <label><input type="radio" name="gender" value="f"><span>נקבה</span></label>
       </div>
-      <select id="city" aria-label="מקום מגורים"><option value="" disabled selected>מקום מגורים</option>${cities.map(c => `<option>${c}</option>`).join('')}</select>
+      <span class="lbl">מי מושך אותך?</span>
+      <div class="seg three" role="radiogroup" aria-label="משיכה">
+        <label><input type="radio" name="attract" value="f"><span>נשים</span></label>
+        <label><input type="radio" name="attract" value="m"><span>גברים</span></label>
+        <label><input type="radio" name="attract" value="b"><span>שניהם</span></label>
+      </div>
+      <span class="lbl">איפה גדלת?</span>
+      <div class="regions">${Object.entries(REGIONS).map(([k, R], i) => `<label class="reg"><input type="radio" name="region" value="${k}" ${i === 0 ? 'checked' : ''}><span style="--bg:url('${IMG(R.img)}')"><b>${R.e} ${esc(R.n)}</b><small>${esc(R.desc)}</small></span></label>`).join('')}</div>
       <button class="cta" type="submit">להדליק את הטלפון</button>
       ${saved && saved.S && !saved.S.ended ? `<button type="button" class="ghost" id="resume">להמשיך עם ${esc(saved.S.name)} · גיל ${saved.S.age}</button>` : ''}
     </form>
   </div></div>`;
+  // ברירת מחדל למשיכה לפי המגדר (אפשר לשנות)
+  const syncAttract = () => {
+    if (app.querySelector('input[name=attract]:checked')?.dataset.user) return;
+    const gsel = app.querySelector('input[name=gender]:checked').value;
+    app.querySelector(`input[name=attract][value=${gsel === 'f' ? 'm' : 'f'}]`).checked = true;
+  };
+  app.querySelectorAll('input[name=gender]').forEach(r => r.addEventListener('change', syncAttract));
+  app.querySelectorAll('input[name=attract]').forEach(r => r.addEventListener('change', () => { r.dataset.user = '1'; }));
+  syncAttract();
   const r = $('#resume'); if (r) r.onclick = () => { S = saved.S; V = saved.V || { app: 'home' }; render(); };
   $('#create').onsubmit = ev => {
     ev.preventDefault();
-    const city = $('#city').value;
-    if (!city) { $('#city').classList.add('shake'); setTimeout(() => $('#city').classList.remove('shake'), 400); return; }
-    S = E.createCharacter({ name: $('#name').value, gender: app.querySelector('input[name=gender]:checked').value, city });
+    const val = n => app.querySelector(`input[name=${n}]:checked`).value;
+    S = E.createCharacter({ name: $('#name').value, gender: val('gender'), region: val('region'), attract: val('attract') });
     V = { app: 'home' };
     save(); render();
   };
@@ -99,24 +113,38 @@ function statusbar(dark) {
 }
 
 // ---------- מסך הבית ----------
+function warnings() {
+  const w = [];
+  if (S.money < -60000) w.push(['💸', S.money < -200000 ? 'סכנת פשיטת רגל' : 'חובות']);
+  if (S.stress > 75) w.push(['🔥', 'סכנת קריסה']);
+  if (S.health < 35) w.push(['❤️', 'הבריאות בסכנה']);
+  if (S.people.partner && S.people.partner.close < 35) w.push(['💔', 'הזוגיות בסכנה']);
+  if (S.job && S.job.like < -10) w.push(['😶', 'שונא/ת את העבודה'.replace('שונא/ת', G('שונא', 'שונאת'))]);
+  return w;
+}
 function home() {
   const p = pending();
-  const wall = (S.memories.filter(m => m.img).slice(-1)[0] || {}).img || 'm_release';
+  const R = REGIONS[S.region];
   const ring = (v, n, c, inv) => `<div class="ring ${inv ? (v > 65 ? 'bad' : '') : v < 35 ? 'bad' : ''}" style="--v:${Math.round(v)};--c:${c}"><span>${n}</span></div>`;
   const j = S.job;
   const now = j ? `${DOMAINS[j.d].e} ${esc(j.spec)} · ${esc(E.levelTitle(S, j))}` : S.study ? `${QUALS[S.study.q].e} ${esc(QUALS[S.study.q].s)}` : !S.track ? '🪖 בשירות' : G('🔎 מחפש עבודה', '🔎 מחפשת עבודה');
+  const D = S.dream && DREAMS[S.dream];
+  const dp = D ? Math.max(0, Math.min(1, D.p(S))) : 0;
+  const warn = warnings();
   const unread = p && p.app === 'chat' ? 1 : 0;
   const apps = [
-    ['chats', '💬', 'וואטסאפ', unread], ['gallery', '🖼️', 'גלריה', 0], ['bank', '🏦', 'בנק', S.money < 0 ? '!' : 0],
-    ['work', '💼', 'עבודה', p && p.app === 'jobs' ? 1 : 0],
+    ['chats', '💬', 'וואטסאפ', unread], ['work', '💼', 'קריירה', p && p.app === 'jobs' ? 1 : 0], ['bank', '🏦', 'בנק', S.money < 0 ? '!' : 0],
+    ['gallery', '🖼️', 'גלריה', 0], ['trophies', '🏅', 'הישגים', (S.newAch || []).length || 0],
   ];
-  return `<div class="screen home" style="--wall:url('${IMG(wall)}')">
+  return `<div class="screen home" style="--wall:url('${IMG(R.img)}')">
     ${statusbar(true)}
-    <div class="clock"><b class="num">${S.age}</b><span>${esc(S.city)} · ${S.year}</span></div>
+    <div class="clock"><b class="num">${S.age}</b><span>${R.e} ${esc(R.n)} · ${S.year}</span></div>
+    ${warn.length ? `<div class="warns">${warn.map(([i, t]) => `<span>${i} ${esc(t)}</span>`).join('')}</div>` : ''}
     ${p ? `<button class="banner" id="open">
       ${p.who ? av(p.who) : `<span class="bi">${p.icon}</span>`}
       <span class="bt"><b>${esc(p.from || '')}</b><small>${esc(p.text)}</small></span><em>עכשיו</em></button>` : ''}
     <div class="widget">
+      ${D ? `<div class="dream"><span>${D.e} ${esc(dreamTitle(S, S.dream))}</span><i><u style="width:${Math.round(dp * 100)}%"></u></i><b class="num">${Math.round(dp * 100)}%</b></div>` : ''}
       <div class="rings">${ring(S.health, '❤️', '#e2557a')}${ring(S.happiness, '😊', '#e9b13c')}${ring(S.stress, '🔥', '#e2703a', true)}${ring(S.network, '🤝', '#5c8f6e')}</div>
       <div class="now">${now}</div>
       ${circle().length ? `<div class="faces">${circle().map(x => `<span title="${esc(x.name)}">${av(x, 'sm ' + (x.close >= 65 ? 'warm' : x.close < 35 ? 'cold' : ''))}</span>`).join('')}</div>` : ''}
@@ -168,22 +196,67 @@ function chatsList() {
 
 // ---------- סצנה (רגע בלי הודעה) ----------
 function choicesHtml(choices) {
-  return choices.map((c, i) => `<button class="choice" data-i="${i}" ${c.off ? 'disabled' : ''}><span class="ce">${c.e || '•'}</span><span class="ct">${esc(c.t)}</span>${
+  return choices.map((c, i) => `<button class="choice" data-i="${i}" ${c.off ? 'disabled' : ''}><span class="ce">${c.e || '•'}</span><span class="ct">${esc(c.t)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</span>${
     c.off ? `<em class="pill">${esc(c.need)}</em>` : c.p != null ? `<em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? `<em class="pill">${K(c.cost)}</em>` : ''}</button>`).join('');
 }
+function candHtml(v) {
+  const c = v.data && v.data.c;
+  if (!c || !c.length || v.id === 'dating') return '';
+  return `<div class="cands">${c.map(p => `<div class="cand"><img src="${IMG(p.img)}" alt=""><b>${esc(p.name)}</b></div>`).join('')}</div>`;
+}
+const FAIL = ['bankruptcy', 'collapse', 'health_crisis', 'couple_crisis', 'debt'];
+function achToast() {
+  const n = S.newAch || [];
+  if (!n.length) return '';
+  const html = n.map(id => { const a = ACH.find(x => x.id === id); return `<div class="ach ${a.bad ? 'bad' : ''}">${a.e} ${a.bad ? 'צלקת' : 'הישג חדש'}: <b>${esc(achTitle(S, a))}</b></div>`; }).join('');
+  S.newAch = [];
+  return html;
+}
+
 function sceneView() {
   const sc = S.screen;
   let v = V.lastView;
-  if (sc.kind === 'story') { v = E.storyView(S); V.lastView = { e: v.e, img: v.img, title: v.title, text: v.text, tone: v.tone }; }
+  if (sc.kind === 'story') { v = E.storyView(S); V.lastView = { e: v.e, img: v.img, title: v.title, text: v.text, tone: v.tone, fail: FAIL.includes(v.id) }; }
   const top = v && v.img ? `<div class="hero"><img src="${IMG(v.img)}" alt=""></div>` : `<div class="hero emo"><span>${v ? v.e : '✨'}</span></div>`;
   let body;
   if (sc.kind === 'story') {
-    body = `<h2>${esc(v.title)}</h2>${v.text ? `<p>${esc(v.text)}</p>` : ''}<div class="choices ${v.grid ? 'grid' : ''}">${choicesHtml(v.choices)}</div>`;
+    body = `<h2>${esc(v.title)}</h2>${v.text ? `<p>${esc(v.text)}</p>` : ''}${candHtml(v)}<div class="choices ${v.grid ? 'grid' : ''}">${choicesHtml(v.choices)}</div>`;
   } else {
-    body = `<h2 class="muted">${esc(v ? v.title : '')}</h2><div class="result"><span class="re">${sc.e || '✨'}</span><p>${esc(sc.text)}</p></div><div class="dls">${deltas(sc.before)}</div>${memToast()}
+    body = `<h2 class="muted">${esc(v ? v.title : '')}</h2><div class="result"><span class="re">${sc.e || '✨'}</span><p>${esc(sc.text)}</p></div><div class="dls">${deltas(sc.before)}</div>${memToast()}${achToast()}
       <button class="cta" data-next="1">${sc.year ? `גיל ${S.age + 1} ←` : 'המשך ←'}</button>`;
   }
-  return `<div class="screen scene t-${v ? v.tone : ''}">${statusbar(true)}${top}<div class="sheet"><button class="back light" data-go="home">→</button>${body}</div></div>`;
+  return `<div class="screen scene t-${v ? v.tone : ''} ${v && v.fail ? 'fail' : ''}">${statusbar(true)}${top}<div class="sheet"><button class="back light" data-go="home">→</button>${body}</div></div>`;
+}
+
+// ---------- סולם הקריירה ----------
+function ladder() {
+  const j = S.job;
+  if (!j) return `<div class="ladder empty"><b>🪜 עוד אין סולם</b><small>כשתתחיל לעבוד, כאן יופיע המסלול לפסגה.</small></div>`.replace('תתחיל', G('תתחיל', 'תתחילי'));
+  const cl = CLUSTERS[clusterOf(j)];
+  const steps = j.sector === 'army' ? ARMY_RANKS[j.ladder || 'nco'] : ROLES[j.role].lv;
+  const gl = t => t.split('|')[S.gender === 'f' ? 1 : 0];
+  const needSkill = Math.min(100, 20 + (j.lvl + 1) * 15);
+  const sk = Math.round(E.skill(S, j.d));
+  return `<div class="ladder"><div class="lh"><b>🪜 הסולם שלך</b><small>${esc(cl.n)} · הפסגה: ${esc(cl.top)}</small></div>
+    <ol>${steps.map((t, i) => `<li class="${i < j.lvl ? 'done' : i === j.lvl ? 'here' : ''}">${i === steps.length - 1 ? '🏆 ' : ''}${esc(gl(t))}${i === j.lvl ? ' <em>את/ה כאן</em>'.replace('את/ה', G('אתה', 'את')) : ''}</li>`).reverse().join('')}</ol>
+    ${j.lvl < 5 ? `<div class="need"><span>מה צריך לשלב הבא</span>
+      <div class="nb"><small>מיומנות</small><i><u style="width:${Math.min(100, sk / needSkill * 100)}%"></u></i><b class="num">${sk}/${needSkill}</b></div>
+      <div class="nb"><small>מוניטין</small><i><u style="width:${Math.min(100, S.reputation)}%"></u></i><b class="num">${Math.round(S.reputation)}</b></div>
+      <div class="nb"><small>ותק</small><i><u style="width:${Math.min(100, j.years / 2 * 100)}%"></u></i><b class="num">${j.years} שנ׳</b></div></div>` : '<div class="need top">🏆 הגעת לפסגה</div>'}
+  </div>`;
+}
+function trophiesView() {
+  const L = lifeScore(S);
+  const D = S.dream && DREAMS[S.dream];
+  const got = id => (S.ach || []).includes(id);
+  const good = ACH.filter(a => !a.bad), bad = ACH.filter(a => a.bad && got(a.id));
+  return `<div class="screen trophies">${statusbar()}<div class="bar"><button class="back" data-go="home">→</button><b class="ttl">הישגים</b></div><div class="scroll">
+    <div class="score"><b class="num">${L.score}</b><span>ציון החיים עד עכשיו<small>${esc(L.grade)}</small></span></div>
+    ${D ? `<div class="dreamcard"><span>${D.e}</span><div><b>${esc(dreamTitle(S, S.dream))}</b><small>${esc(D.goal)}</small><i><u style="width:${Math.round(Math.min(1, Math.max(0, D.p(S))) * 100)}%"></u></i></div></div>` : ''}
+    <h3>הישגים · ${good.filter(a => got(a.id)).length}/${good.length}</h3>
+    <div class="trs">${good.map(a => `<div class="tr ${got(a.id) ? 'on' : ''}"><span>${got(a.id) ? a.e : '🔒'}</span><small>${esc(achTitle(S, a))}</small></div>`).join('')}</div>
+    ${bad.length ? `<h3>צלקות</h3><div class="trs">${bad.map(a => `<div class="tr scar"><span>${a.e}</span><small>${esc(achTitle(S, a))}</small></div>`).join('')}</div>` : ''}
+  </div></div>`;
 }
 
 // ---------- דרושים ----------
@@ -199,10 +272,10 @@ function jobsView() {
       <button class="ghost" data-i="${sc.offers.length}">לא מעוניין/ת כרגע</button>`.replace('מעוניין/ת', G('מעוניין', 'מעוניינת'));
   } else if (sc.kind === 'outcome' && V.app === 'jobs') {
     const j = S.job;
-    body = `<div class="hired">${j && sc.job ? `${logo(j.company)}<h2>${esc(sc.text)}</h2><p><b>${esc(j.spec)}</b><br>${esc(j.company)} · <span class="num">${K(j.salary)}</span> לחודש</p>` : `<h2>${esc(sc.text)}</h2>`}</div><div class="dls">${deltas(sc.before)}</div>${memToast()}<button class="cta" data-next="1">גיל ${S.age + 1} ←</button>`;
+    body = `<div class="hired">${j && sc.job ? `${logo(j.company)}<h2>${esc(sc.text)}</h2><p><b>${esc(j.spec)}</b><br>${esc(j.company)} · <span class="num">${K(j.salary)}</span> לחודש</p>` : `<h2>${esc(sc.text)}</h2>`}</div><div class="dls">${deltas(sc.before)}</div>${memToast()}${achToast()}<button class="cta" data-next="1">גיל ${S.age + 1} ←</button>`;
   } else {
     const cv = [...S.jobsHeld].reverse();
-    body = `<h3>ניסיון</h3>${S.job ? `<div class="job">${logo(S.job.company)}<span class="jt"><b>${esc(S.job.spec)}</b><small>${esc(S.job.company)} · מגיל ${S.job.startAge}</small></span><span class="jr"><b class="num">${K(S.job.salary)}</b></span></div>` : ''}
+    body = ladder() + `<h3>ניסיון</h3>${S.job ? `<div class="job">${logo(S.job.company)}<span class="jt"><b>${esc(S.job.spec)}</b><small>${esc(S.job.company)} · מגיל ${S.job.startAge}</small></span><span class="jr"><b class="num">${K(S.job.salary)}</b></span></div>` : ''}
       ${cv.map(j => `<div class="job past">${logo(j.company)}<span class="jt"><b>${esc(j.title.split(' · ')[0])}</b><small>${esc(j.company)} · ${j.from}–${j.to}</small></span></div>`).join('') || (S.job ? '' : '<p class="empty">עוד אין ניסיון.</p>')}
       ${S.quals.length ? `<h3>השכלה</h3>${S.quals.map(q => `<div class="job past"><span class="logo edu">${QUALS[q].e}</span><span class="jt"><b>${esc(QUALS[q].s)}</b></span></div>`).join('')}` : ''}`;
   }
@@ -283,15 +356,23 @@ const deltaText = b => deltas(b);
 
 function renderEnd() {
   const L = E.lifeSummary(S);
+  const SC = lifeScore(S);
+  const D = S.dream && DREAMS[S.dream];
   const ppl = L.people.map(p => {
     const real = circle().find(x => x.name === p.name);
     return `<div class="pp">${av(real || p)}<b>${esc(p.name)}</b><small>${esc(p.note)}</small><i class="heart"><u style="width:${Math.round(p.close)}%"></u></i></div>`;
   }).join('');
   const photos = L.memories.map(m => `<div class="ph">${m.img ? `<img src="${IMG(m.img)}" alt="">` : `<span class="pe">${m.e}</span>`}<small>${esc(m.text)}</small><em class="num">${m.age}</em></div>`).join('');
   const cv = L.jobs.filter(j => j.company !== 'חברת אבטחה').map(j => esc(j.title.split(' · ')[0])).join(' ← ');
+  const got = ACH.filter(a => (S.ach || []).includes(a.id));
+  const why = { early: 'פרישה מוקדמת', health: 'פרישה מסיבות בריאות', health_end: 'הגוף אמר די', retire: 'פנסיה' }[S.endWhy] || '';
+  const heroImg = S.endWhy === 'health_end' ? 'f_burnout' : SC.score >= 70 ? 's_top' : 'm_retire';
   app.innerHTML = `<div class="phone"><div class="screen album">
-    <div class="hero"><img src="${IMG('m_retire')}" alt=""><div class="shade"></div><div class="hello"><span class="tiny">${esc(S.fullName)} · ${esc(S.city)} · גיל ${S.age}</span><h1>${esc(L.headline)}</h1></div></div>
+    <div class="hero"><img src="${IMG(heroImg)}" alt=""><div class="shade"></div><div class="hello"><span class="tiny">${esc(S.fullName)} · ${esc(S.city)} · ${why} בגיל ${S.age}</span><h1>${esc(L.headline)}</h1></div></div>
     <div class="scroll">
+      <div class="score big"><b class="num">${SC.score}</b><span>ציון החיים<small>${esc(SC.grade)}</small></span></div>
+      ${D ? `<div class="dreamcard ${SC.dreamDone ? 'won' : 'lost'}"><span>${D.e}</span><div><b>${SC.dreamDone ? 'החלום הוגשם' : 'החלום לא הוגשם'}</b><small>${esc(dreamTitle(S, S.dream))} · ${esc(D.goal)}</small></div><em>${SC.dreamDone ? '✓' : '✗'}</em></div>` : ''}
+      ${got.length ? `<div class="trs">${got.map(a => `<div class="tr on ${a.bad ? 'scar' : ''}"><span>${a.e}</span><small>${esc(achTitle(S, a))}</small></div>`).join('')}</div>` : ''}
       ${ppl ? `<h3>מי לידך</h3><div class="ppl">${ppl}</div>` : '<p class="empty">אף אחד לא נשאר קרוב.</p>'}
       ${photos ? `<h3>האלבום</h3><div class="grid">${photos}</div>` : ''}
       <div class="tiles"><div><span>💰</span><b class="num">${K(L.nw)}</b><small>שווי נקי</small></div><div><span>😊</span><b class="num">${Math.round(S.happiness)}</b><small>אושר</small></div><div><span>❤️</span><b class="num">${Math.round(S.health)}</b><small>בריאות</small></div></div>
@@ -336,7 +417,7 @@ function act(i) {
       setTimeout(() => {
         typing = false;
         const o = S.screen;
-        pushMsg(V.key, 'n', o.text || '👍', { d: deltaText(o.before) });
+        pushMsg(V.key, 'n', o.text || '👍', { d: deltaText(o.before) + achToast() });
         save(); render();
       }, 650);
       return;
@@ -370,6 +451,7 @@ function render() {
     case 'dating': html = datingView(); break;
     case 'bank': html = bankView(); break;
     case 'gallery': html = galleryView(); break;
+    case 'trophies': html = trophiesView(); break;
     default: html = home();
   }
   app.innerHTML = `<div class="phone">${html}${lightbox != null ? lightboxHtml() : ''}</div>`;

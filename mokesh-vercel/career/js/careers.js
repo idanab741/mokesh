@@ -218,3 +218,23 @@ export function specReq(d, s) {
   if (Array.isArray(s)) return s[1] === 'open' ? null : s[1];
   return d.req;
 }
+
+// ---------- משפחות מקצוע: פסגה, תמונה, אווירה ----------
+export const CLUSTERS = {
+  tech:   { n: 'הייטק', img: 'w_tech', top: 'CTO או מייסד/ת יוניקורן', domains: ['hitech_dev', 'cyber', 'data', 'product'] },
+  med:    { n: 'רפואה וטיפול', img: 'w_med', top: 'מנהל/ת מחלקה, מנכ"ל/ית בית חולים', domains: ['medicine', 'health', 'psych_social'] },
+  law:    { n: 'משפט וכספים', img: 'w_law', top: 'שופט/ת עליון או שותף/ה מנהל/ת', domains: ['law', 'accounting'] },
+  army:   { n: 'צבא קבע', img: 'w_army', top: 'אלוף/ה במטכ"ל', domains: [] },
+  biz:    { n: 'עסקים', img: 'w_biz', top: 'מנכ"ל/ית של חברה ציבורית', domains: ['business', 'finance', 'marketing', 'sales', 'retail', 'construction'] },
+  edu:    { n: 'חינוך ומחקר', img: 'w_edu', top: 'פרופסור/ית או מנהל/ת בית ספר מוביל', domains: ['education', 'academia', 'languages', 'religion'] },
+  arts:   { n: 'יצירה ובמה', img: 'w_arts', top: 'כוכב/ת, פרס ישראל', domains: ['arts', 'media', 'design', 'architecture'] },
+  public: { n: 'ציבור ופוליטיקה', img: 'w_public', top: 'שר/ה בממשלה', domains: ['government', 'politics', 'nonprofit', 'security'] },
+  craft:  { n: 'מקצוע ועסק עצמאי', img: 'w_craft', top: 'בעלים של רשת', domains: ['trades', 'hospitality', 'beauty', 'sport', 'transport', 'agriculture', 'engineering', 'science_industry'] },
+};
+export function clusterOf(j) {
+  if (!j) return null;
+  if (j.sector === 'army') return 'army';
+  for (const [k, c] of Object.entries(CLUSTERS)) if (c.domains.includes(j.d)) return k;
+  return 'biz';
+}
+export const clusterImg = j => (j && j.d === 'hospitality' ? 'w_kitchen' : CLUSTERS[clusterOf(j)]?.img);

@@ -1,9 +1,10 @@
 // תוכן המשחק. כל אירוע = כרטיס: אייקון, כותרת קצרה, שורה אחת, 2-4 כפתורים קצרים.
-// טקסט: {זכר|נקבה} לפי הדמות, %title% %company% %spec% %city%.
+// טקסט: {זכר|נקבה} לפי הדמות, %title% %company% %spec% %city% (שם האזור), %one% (מישהו/מישהי), %spouse%.
 // בחירה: { e, t, eff | do | chance+win/lose, cost (מוצג כתג), off+need (כפתור נעול) }
 import { DOMAINS, QUALS } from './careers.js';
 import { has, skill, hasQual, hasDegree, clamp, ri, pick, kshekel, netWorth, applyTrack, newPerson, who } from './engine.js';
 import { LIFE } from './life.js';
+import { MOMENTS } from './moments.js';
 
 export const ARMY_TRACKS = {
   combat:  { e: '🪖', t: 'קרבי', n: 'שירות קרבי', skills: { security: 22 }, health: 8, network: 10, deposit: 20000, tags: ['army_combat'], keva: 'חי"ר' },
@@ -18,23 +19,27 @@ export const ARMY_TRACKS = {
   national:{ e: '🤲', t: 'שירות לאומי', n: 'שירות לאומי', skills: { education: 10, health: 6, nonprofit: 12 }, network: 4, deposit: 6000, tags: ['sherut_leumi'], noKeva: true },
 };
 
+// אזורי מגורים. dom = כמה משרות יש בכל תחום, sal = רמת שכר, nature = אושר מהסביבה, commute = לחץ מהדרך לעבודה,
+// alarm = אזעקות, dating = כמה אנשים יש להכיר.
 export const REGIONS = {
-  center: { n: 'המרכז', cost: 1.25, tech: 1.5, pub: 0.9, price: 2600000 },
-  jlm:    { n: 'ירושלים', cost: 1.05, tech: 1.0, pub: 1.4, price: 2300000 },
-  north:  { n: 'הצפון', cost: 0.85, tech: 0.6, pub: 1.3, price: 1300000 },
-  south:  { n: 'הדרום', cost: 0.85, tech: 0.6, pub: 1.3, price: 1200000 },
-};
-
-// עיר → אזור
-export const CITIES = {
-  'תל אביב': 'center', 'רמת גן': 'center', 'גבעתיים': 'center', 'חולון': 'center', 'בת ים': 'center', 'ראשון לציון': 'center',
-  'פתח תקווה': 'center', 'בני ברק': 'center', 'הרצליה': 'center', 'רעננה': 'center', 'כפר סבא': 'center', 'הוד השרון': 'center',
-  'נתניה': 'center', 'רחובות': 'center', 'נס ציונה': 'center', 'מודיעין': 'center', 'לוד': 'center', 'רמלה': 'center', 'ראש העין': 'center', 'יבנה': 'center',
-  'ירושלים': 'jlm', 'בית שמש': 'jlm', 'מעלה אדומים': 'jlm', 'מבשרת ציון': 'jlm',
-  'חיפה': 'north', 'קריית אתא': 'north', 'קריית ביאליק': 'north', 'עכו': 'north', 'נהריה': 'north', 'כרמיאל': 'north', 'טבריה': 'north',
-  'עפולה': 'north', 'נצרת': 'north', 'צפת': 'north', 'קריית שמונה': 'north', 'חדרה': 'north', 'זכרון יעקב': 'north', 'יוקנעם': 'north',
-  'באר שבע': 'south', 'אשדוד': 'south', 'אשקלון': 'south', 'קריית גת': 'south', 'שדרות': 'south', 'נתיבות': 'south', 'אופקים': 'south',
-  'דימונה': 'south', 'ערד': 'south', 'אילת': 'south', 'מצפה רמון': 'south',
+  center: { n: 'גוש דן', e: '🏙️', img: 'r_center', desc: 'הכי הרבה עבודות והכי יקר',
+    cost: 1.3, price: 2800000, sal: 1.1, tech: 1.6, pub: 0.9, nature: -2, commute: 7, alarm: 0.7, dating: 1.5,
+    dom: { hitech_dev: 1.7, cyber: 1.4, data: 1.6, product: 1.7, finance: 1.6, marketing: 1.5, media: 1.6, arts: 1.5, law: 1.3, design: 1.4, agriculture: 0.2 } },
+  sharon: { n: 'השרון', e: '🌳', img: 'r_sharon', desc: 'שקט ומשפחתי, קרוב לעבודות',
+    cost: 1.2, price: 2400000, sal: 1.05, tech: 1.3, pub: 0.9, nature: 2, commute: 5, alarm: 0.5, dating: 1.0,
+    dom: { hitech_dev: 1.3, education: 1.2, health: 1.1, agriculture: 0.6 } },
+  jlm: { n: 'ירושלים', e: '🏛️', img: 'r_jlm', desc: 'ממשלה, אקדמיה והיסטוריה',
+    cost: 1.05, price: 2300000, sal: 0.95, tech: 0.9, pub: 1.7, nature: 1, commute: 3, alarm: 0.5, dating: 0.9,
+    dom: { government: 2.4, academia: 1.7, religion: 2.2, politics: 2.2, nonprofit: 1.5, hospitality: 1.3, law: 1.2, agriculture: 0.3 } },
+  haifa: { n: 'חיפה והקריות', e: '⚓', img: 'r_haifa', desc: 'טכניון, נמל ותעשייה, נוף לים',
+    cost: 0.95, price: 1600000, sal: 1.0, tech: 1.1, pub: 1.1, nature: 2, commute: 2, alarm: 0.9, dating: 0.9,
+    dom: { engineering: 2.2, science_industry: 1.9, transport: 1.6, academia: 1.4, trades: 1.3, health: 1.2 } },
+  north: { n: 'הגליל והגולן', e: '⛰️', img: 'r_north', desc: 'טבע ושקט, פחות עבודות',
+    cost: 0.8, price: 1100000, sal: 0.85, tech: 0.5, pub: 1.2, nature: 5, commute: 0, alarm: 1.3, dating: 0.6,
+    dom: { agriculture: 3.2, hospitality: 2, sport: 1.3, education: 1.3, health: 1.2, trades: 1.2, finance: 0.4 } },
+  south: { n: 'הנגב והדרום', e: '🏜️', img: 'r_south', desc: 'זול, מרחבים וקהילה. אזעקות',
+    cost: 0.8, price: 1000000, sal: 0.88, tech: 0.7, pub: 1.2, nature: 3, commute: 0, alarm: 1.6, dating: 0.7,
+    dom: { agriculture: 2.4, cyber: 1.4, security: 1.6, engineering: 1.1, nonprofit: 1.4, education: 1.2, finance: 0.5 } },
 };
 
 export const FAMILIES = {
@@ -90,7 +95,7 @@ function crossroads(S, release) {
 // ---------- האירועים ----------
 const CORE = [
   { id: 'service', forced: true, e: '🪖', tone: 'life', title: 'איפה {שירתת|שירתת}?', text: '', grid: true,
-    choices: Object.entries(ARMY_TRACKS).map(([k, t]) => ({ e: t.e, t: t.t, stay: true, do: S => { applyTrack(S, k); S.queue.unshift('release'); return ''; } })) },
+    choices: Object.entries(ARMY_TRACKS).map(([k, t]) => ({ e: t.e, t: t.t, stay: true, do: S => { applyTrack(S, k); S.queue.unshift('dream', 'release'); return ''; } })) },
   { id: 'release', forced: true, e: '📄', tone: 'life', title: 'יום השחרור', text: 'מה עכשיו?', choices: S => crossroads(S, true) },
   { id: 'crossroads', forced: true, e: '🧭', tone: 'life', title: '{חזרת|חזרת}', text: 'מה הלאה?', choices: S => crossroads(S, false) },
   { id: 'end_temp', forced: true, e: '💰', tone: 'life', title: 'יש חסכונות', if: { employed: true }, text: 'מה עכשיו?',
@@ -225,7 +230,7 @@ const CORE = [
     choices: [
       { e: '💪', t: 'להוכיח את עצמי', chance: S => clamp(0.45 + skill(S, S.job.d) / 200 + S.reputation / 300, 0, 0.92),
         win: { text: '{שרדת|שרדת}.', eff: { stress: 10, reputation: 3 } },
-        lose: { text: '{פוטרת|פוטרת}.', do: (S, api) => { S.money += S.job.salary * 2; api.leaveJob(S, 'פיטורים'); S.happiness = clamp(S.happiness - 10); } } },
+        lose: { text: '{פוטרת|פוטרת}.', do: (S, api) => { S.tags.push('fired'); S.money += S.job.salary * 2; api.leaveJob(S, 'פיטורים'); S.happiness = clamp(S.happiness - 10); } } },
       { e: '🕵️', t: 'לחפש בשקט', do: (S, api) => api.offers(S, 2, { prefer: [S.job.d] }, { declineText: 'הגל עבר.' }) },
       { e: '🎁', t: 'לעזוב עם פיצויים', do: (S, api) => { S.money += S.job.salary * 4; api.leaveJob(S, 'עזיבה עם פיצויים'); return '4 משכורות פיצויים.'; } },
     ] },
@@ -282,12 +287,12 @@ const CORE = [
   { id: 'acquisition', e: '🏦', tone: 'career', title: 'הצעת רכישה', w: 2.5, once: true, if: { role: ['own'], lvl: [3, 5] },
     text: S => `רוצים לקנות את ${S.job.company}.`,
     choices: [
-      { e: '💰', t: 'למכור', mem: 'מכרת את החברה', me: '💰', do: (S, api) => { const v = Math.round(S.job.salary * 12 * (2 + S.job.lvl * 2) * (has(S, 'vc_backed') ? 0.75 : 1)); S.money += v; api.leaveJob(S, `מכירת החברה · ${kshekel(v)}`); S.happiness = clamp(S.happiness + 12); return `+${kshekel(v)}`; } },
+      { e: '💰', t: 'למכור', mem: 'מכרת את החברה', me: '💰', img: 's_exit', do: (S, api) => { S.tags.push('exit'); const v = Math.round(S.job.salary * 12 * (2 + S.job.lvl * 2) * (has(S, 'vc_backed') ? 0.75 : 1)); S.money += v; api.leaveJob(S, `מכירת החברה · ${kshekel(v)}`); S.happiness = clamp(S.happiness + 12); return `+${kshekel(v)}`; } },
       { e: '🏗️', t: 'להמשיך לבנות', eff: { reputation: 5 }, text: 'לא למכירה.' },
     ] },
   { id: 'startup_exit', e: '🎉', tone: 'career', title: 'אקזיט!', w: 0.5, once: true, if: { sector: ['start'], role: ['pro', 'mgr'], jobYears: 2 },
     text: S => `${S.job.company} נמכרה.`,
-    choices: [{ e: '💸', t: 'לממש אופציות', mem: 'האקזיט של %company%', me: '🎉', do: S => { const v = Math.round(S.job.salary * (6 + S.job.years * 4 + S.job.lvl * 6) * (S.job.role === 'mgr' ? 1.6 : 1)); S.money += v; S.happiness = clamp(S.happiness + 10); return `+${kshekel(v)}`; } }] },
+    choices: [{ e: '💸', t: 'לממש אופציות', mem: 'האקזיט של %company%', me: '🎉', img: 's_exit', do: S => { S.tags.push('exit'); const v = Math.round(S.job.salary * (6 + S.job.years * 4 + S.job.lvl * 6) * (S.job.role === 'mgr' ? 1.6 : 1)); S.money += v; S.happiness = clamp(S.happiness + 10); return `+${kshekel(v)}`; } }] },
   { id: 'ai_shift', e: '🤖', tone: 'career', title: 'AI במקצוע', w: S => (S.job ? DOMAINS[S.job.d].ai : 0), once: true,
     if: { employed: true, test: S => DOMAINS[S.job.d].ai >= 2 }, text: 'הכלים עושים חצי מהעבודה.',
     choices: [
@@ -409,7 +414,7 @@ const CORE = [
   // ===== חיים =====
   { id: 'buy_home', e: '🏡', tone: 'life', title: 'לקנות דירה?', w: 3, cool: 4,
     if: { home: ['rent', 'shared', 'parents'], age: [25, 60], test: S => S.money >= REGIONS[S.region].price * 0.25 * (S.family === 'rich' ? 0.6 : 1) },
-    text: S => `דירה ב${S.city}: ${kshekel(REGIONS[S.region].price)}`,
+    text: S => `דירה ב${REGIONS[S.region].n}: ${kshekel(REGIONS[S.region].price)}`,
     choices: S => {
       const price = REGIONS[S.region].price, help = S.family === 'rich' ? price * 0.1 : 0, down = price * 0.25 - help;
       const pay = Math.round(price * 0.75 * 0.0052);
@@ -420,21 +425,16 @@ const CORE = [
         { e: '📄', t: 'להמשיך לשכור', text: 'עוד לא.' },
       ];
     } },
-  { id: 'move_region', e: '🚚', tone: 'life', title: 'לעבור עיר?', w: 0.8, cool: 10, if: { age: [24, 60], home: ['rent', 'shared', 'parents'] },
-    text: S => S.region === 'center' ? 'המרכז יקר מדי.' : 'העבודות הטובות רחוקות.',
-    choices: S => [['center', 'תל אביב'], ['jlm', 'ירושלים'], ['north', 'חיפה'], ['south', 'באר שבע']].filter(([k]) => k !== S.region).map(([k, c]) => ({
-      e: '📍', t: c, do: S2 => { S2.region = k; S2.city = c; S2.network = clamp(S2.network - 4); return `שלום ${c}!`; } }))
-      .concat([{ e: '🏠', t: 'להישאר', text: 'נשארים.' }]) },
   { id: 'health_crisis', forced: true, e: '🚑', tone: 'crisis', title: 'אשפוז', text: 'ככה אי אפשר להמשיך.',
     choices: [
-      { e: '🐢', t: 'להאט', do: S => { S.health = 55; S.stress = 20; if (S.job && S.job.lvl > 0) { S.job.lvl--; S.job.salary = Math.round(S.job.salary * 0.8); } return 'בריאות קודם.'; } },
-      { e: '🌅', t: 'לפרוש', if: S => S.age >= 50, do: (S, api) => { S.health = 60; api.leaveJob(S, 'פרישה (בריאות)'); S.ended = true; S.endWhy = 'health'; return ''; } },
+      { e: '🐢', t: 'להאט', do: S => { S.tags.push('health_hit'); S.health = 55; S.stress = 20; if (S.job && S.job.lvl > 0) { S.job.lvl--; S.job.salary = Math.round(S.job.salary * 0.8); } return 'בריאות קודם.'; } },
+      { e: '🌅', t: 'לפרוש', if: S => S.age >= 50, do: (S, api) => { S.tags.push('health_hit'); S.health = 60; api.leaveJob(S, 'פרישה (בריאות)'); S.ended = true; S.endWhy = 'health'; return ''; } },
     ] },
   { id: 'debt', forced: true, e: '🏦', tone: 'crisis', title: 'מינוס', text: S => `בחשבון: ${kshekel(S.money)}`,
     choices: [
       { e: '✂️', t: 'תוכנית חיסכון', eff: { stress: 10, happiness: -6 }, do: S => { S.money = Math.round(S.money * 0.85); return 'שלוש שנים קשוחות.'; } },
       { e: '🏠', t: 'לחזור להורים', if: S => S.home !== 'own', eff: { home: 'parents', happiness: -8 }, text: 'צעד אחורה.' },
-      { e: '⚖️', t: 'הסדר חובות', if: S => S.money < -250000, do: S => { S.money = -60000; S.reputation = clamp(S.reputation - 12); S.happiness = clamp(S.happiness - 12); return 'מתחילים מחדש.'; } },
+      { e: '⚖️', t: 'הסדר חובות', if: S => S.money < -250000, do: S => { S.tags.push('bankrupt'); S.money = -60000; S.reputation = clamp(S.reputation - 12); S.happiness = clamp(S.happiness - 12); return 'מתחילים מחדש.'; } },
       { e: '🏷️', t: 'למכור את הדירה', if: S => S.home === 'own', do: S => { S.money += S.property - S.mortgage; S.property = 0; S.mortgage = 0; S.mortgagePay = 0; S.home = 'rent'; return 'החובות נסגרו.'; } },
     ] },
   { id: 'recession', e: '📉', tone: 'crisis', title: 'מיתון', w: 0.7, cool: 12, if: { age: [23, 66] }, text: 'הבורסה צונחת.',
@@ -450,17 +450,17 @@ const CORE = [
       { e: '🎯', t: 'להעמיק', if: S => !!S.job, eff: { skillJob: 6, reputation: 4 }, text: 'המומחיות שלך.' },
       { e: '👨‍👩‍👧', t: 'משפחה קודם', eff: { stress: -12, happiness: 6, like: -2 }, text: 'יותר ארוחות ערב.' },
     ] },
-  { id: 'early_retire', e: '🌅', tone: 'life', title: 'לפרוש?', w: 3, cool: 3, if: { age: [55, 66], test: S => netWorth(S) > 3500000 },
+  { id: 'early_retire', e: '🌅', tone: 'life', title: 'לפרוש?', w: 3, cool: 3, if: { age: [44, 66], test: S => netWorth(S) > (S.age < 55 ? 4000000 : 3500000) },
     text: S => `שווי נקי: ${kshekel(netWorth(S))}`,
     choices: [
       { e: '🏖️', t: 'לפרוש', do: (S, api) => { api.leaveJob(S, 'פרישה מוקדמת'); S.ended = true; S.endWhy = 'early'; return ''; } },
       { e: '💼', t: 'עוד לא', text: '{עדיין נהנה|עדיין נהנית}.' },
     ] },
   { id: 'local_politics', e: '🗳️', tone: 'career', title: 'רשימה מקומית', w: 0.8, once: true, if: { age: [32, 62], test: S => S.reputation >= 55 },
-    text: S => `מקום ריאלי במועצת ${S.city}.`,
+    text: S => `מקום ריאלי ברשימה המקומית ב${S.city}.`,
     choices: [
       { e: '📢', t: 'להתמודד', chance: S => clamp(S.network / 120, 0.15, 0.7),
-        win: { text: '{נבחרת|נבחרת}!', mem: 'נבחרת למועצת %city%', me: '🗳️', eff: { reputation: 8, stress: 8, network: 10 }, do: S => { S.sideIncome += 3000; } },
+        win: { text: '{נבחרת|נבחרת}!', mem: 'נבחרת לרשות המקומית', me: '🗳️', eff: { reputation: 8, stress: 8, network: 10 }, do: S => { S.sideIncome += 3000; } },
         lose: { text: 'לא עברנו.', eff: { happiness: -4, network: 4 } } },
       { e: '🙅', t: 'לא בשבילי', text: 'בלי פוליטיקה.' },
     ] },
@@ -473,7 +473,7 @@ const CORE = [
     ] },
 ];
 
-export const STORY = [...CORE, ...LIFE];
+export const STORY = [...CORE, ...LIFE, ...MOMENTS];
 
 // תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
 const IMG = {
@@ -483,7 +483,8 @@ const IMG = {
   alarm: 'm_mamad', coworker_startup: 'm_startup', grandkid: 'm_grandkid', miluim: 'm_miluim', partner_abroad: 'm_berlin',
   dog: 'm_dog', bday30: 'm_bday', bday40: 'm_bday', bar_mitzvah: 'm_barmitzvah', friend_trip: 'm_north', relocation: 'm_berlin',
   sib_wedding: 'm_wedding', friend_wedding: 'm_wedding', kid_wedding: 'm_wedding', unemployed: null, parent_loss: 'm_hospital',
-  investor: 'm_startup', go_independent: 'm_startup', anniversary: 'm_shabbat', mom_alone: 'm_shabbat', reunion: 'm_bday',
+  investor: 'm_startup', go_independent: 'm_startup', debt: 'f_bankrupt', burnout: 'f_burnout', health_crisis: 'm_hospital', layoffs: 'f_burnout',
+  promotion: 's_top', startup_exit: 's_exit', acquisition: 's_exit', big_project: null, anniversary: 'm_shabbat', mom_alone: 'm_shabbat', reunion: 'm_bday',
 };
 // הודעות וואטסאפ בקול של האדם ששולח
 const MSG = {
@@ -500,7 +501,7 @@ const MSG = {
   friend_crypto: '{תקשיב|תקשיבי}. המטבע הזה הולך פי 10 🚀 {שים|שימי} 10K, {תודה|תודי} לי אחר כך',
   friend_wedding: '[friend:אני מתחתן|אני מתחתנת]!!! 🥂 ו{אתה השושבין|את השושבינה} שלי',
   friend_down: '[friend:פוטרתי|פוטרתי] היום. לא בא לי לדבר עם אף אחד.',
-  blind_date: 'יש לי מישהו בשבילך. אל {תגיד|תגידי} לא 😏',
+  blind_date: 'יש לי %one% בשבילך. אל {תגיד|תגידי} לא 😏',
   first_fight: 'שוב הכלים בכיור?! 🙄',
   meet_parents: 'אמא שלי מזמינה אותנו לשישי 😬 {תביא|תביאי} משהו?',
   move_in: 'אולי... נעבור לגור ביחד? 🏠',

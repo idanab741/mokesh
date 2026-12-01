@@ -5,9 +5,9 @@
 // close: { friend: +10 } משנה קרבה. mem: 'טקסט' נשמר כזיכרון לסוף המשחק.
 import { has, clamp, ri, pick, kshekel, newPerson, kidAge, NAMES, who } from './engine.js';
 
-function makePartner(S, p) {
+export function makePartner(S, p) {
   S.partner = true;
-  S.people.partner = { role: 'partner', g: p.g, name: p.name, close: 72, alive: true, img: p.img };
+  S.people.partner = { role: 'partner', g: p.g, name: p.name, close: 72, alive: true, img: p.img || PIMG[p.g][0] };
   S.partnerIncome = ri(7000, 14000);
 }
 function breakUp(S) {
@@ -16,7 +16,7 @@ function breakUp(S) {
   S.people.ex = { ...p, role: 'ex', close: 20, alive: true };
   S.people.partner = null;
   S.partner = false;
-  if (S.married) { S.married = false; S.money -= 40000; if (S.property) { S.money += (S.property - S.mortgage) / 2 - (S.property - S.mortgage); } }
+  if (S.married) { S.tags.push('divorced'); S.married = false; S.money -= 40000; if (S.property) { S.money += (S.property - S.mortgage) / 2 - (S.property - S.mortgage); } }
   S.happiness = clamp(S.happiness - 15);
 }
 function addChild(S, gg, name) {
@@ -24,11 +24,22 @@ function addChild(S, gg, name) {
   S.kids = S.children.length;
   S._kid = S.children.length - 1;
 }
-const twoNames = S => {
+const PIMG = { m: ['p_m1', 'p_m2', 'p_m3', 'p_m4'], f: ['p_f1', 'p_f2', 'p_f3', 'p_f4'] };
+// מועמדים להיכרות לפי מי שמושך את הדמות (גברים / נשים / שניהם)
+export function candidates(S, n = 2) {
   const used = new Set([S.name, ...Object.values(S.people).filter(Boolean).map(p => p.name), ...S.children.map(k => k.name)]);
-  const m = pick(NAMES.m.filter(n => !used.has(n))), f = pick(NAMES.f.filter(n => !used.has(n)));
-  return [{ g: 'm', name: m, img: pick(['p_m1', 'p_m2']) }, { g: 'f', name: f, img: pick(['p_f1', 'p_f2']) }];
-};
+  const gs = S.attract === 'm' ? ['m', 'm'] : S.attract === 'f' ? ['f', 'f'] : (Math.random() < 0.5 ? ['m', 'f'] : ['f', 'm']);
+  const out = [], imgs = new Set();
+  for (let i = 0; i < n; i++) {
+    const gg = gs[i % 2];
+    const name = pick(NAMES[gg].filter(x => !used.has(x)));
+    used.add(name);
+    let img = pick(PIMG[gg].filter(x => !imgs.has(x))); imgs.add(img);
+    out.push({ g: gg, name, img });
+  }
+  return out;
+}
+const twoNames = S => candidates(S, 2);
 const PETS = ['לוקה', 'צ\'ופר', 'שוקו', 'בונו', 'לולה', 'קפה', 'פיתה', 'במבה'];
 const P = (S, r) => who(S, r);
 
@@ -204,7 +215,7 @@ export const LIFE = [
       { e: '🎯', t: 'לא עכשיו', text: 'מחקת את האפליקציה. שוב.' },
     ] },
   { id: 'blind_date', m: true, e: '☕', tone: 'life', who: 'friend', w: 1.5, cool: 4, if: { no: ['partner'], who: ['friend'], age: [23, 50] },
-    title: '"יש לי מישהו בשבילך"',
+    title: '"יש לי %one% בשבילך"',
     init: S => ({ c: twoNames(S) }),
     text: '@friend [friend:מתעקש|מתעקשת] להכיר לך. בחר[friend:|ה] שתי אפשרויות.',
     choices: (S, d) => [
@@ -297,7 +308,7 @@ export const LIFE = [
     ] },
   { id: 'solo_parent', once: true, e: '🍼', tone: 'life', w: 2, if: { no: ['partner'], age: [34, 44], kids: [0, 0] },
     title: 'הורות {יחידנית|יחידנית}?',
-    text: 'אין בן או בת זוג. הרצון לילד לא מחכה.',
+    text: 'אין %spouse%. הרצון לילד לא מחכה.',
     choices: [
       { e: '🍼', t: 'ללכת על זה', cost: 60000, off: S => S.money < 60000, need: 'צריך ₪60K', eff: { money: -60000, queue: 'baby_born' }, text: 'אחרי שנה של בדיקות וטפסים, הנה זה.' },
       { e: '⏳', t: 'לחכות', text: 'עוד שנה.' },
@@ -387,8 +398,8 @@ export const LIFE = [
     title: '{סבא|סבתא}!',
     text: '@kid שולח[kid:|ת] תמונה: תינוק אדום ומקומט.',
     choices: [
-      { e: '🧸', t: 'לנסוע מיד', eff: { close: { kid: 10 }, happiness: 12 }, text: 'החזקת. הוא נרדם. בכית.', mem: 'הנכד הראשון', me: '👶' },
-      { e: '🍼', t: 'יום סבא-סבתא קבוע', eff: { close: { kid: 14 }, happiness: 10, stress: 3 }, text: 'כל יום רביעי. קודש.', mem: 'ימי רביעי עם הנכד', me: '👶' },
+      { e: '🧸', t: 'לנסוע מיד', eff: { close: { kid: 10 }, happiness: 12, tag: 'grandkid' }, text: 'החזקת. הוא נרדם. בכית.', mem: 'הנכד הראשון', me: '👶' },
+      { e: '🍼', t: 'יום סבא-סבתא קבוע', eff: { close: { kid: 14 }, happiness: 10, stress: 3, tag: 'grandkid' }, text: 'כל יום רביעי. קודש.', mem: 'ימי רביעי עם הנכד', me: '👶' },
     ] },
 
   // ================= יום-יום =================
