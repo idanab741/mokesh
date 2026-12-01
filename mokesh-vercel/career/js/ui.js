@@ -7,7 +7,7 @@ import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
-const SAVE = 'maslul-save-v8';
+const SAVE = 'maslul-save-v9';
 let S = null;
 let V = { app: 'home' };
 let typing = false, lightbox = null, sel = null, draft = null, toast = '';
@@ -281,7 +281,8 @@ function prefsView() {
       <h3>🎯 המטרות לשנה הזו</h3>${goals.length ? goals.map(Gl => `<div class="brow"><span>${Gl.e} ${esc(Gl.t)}</span></div>`).join('') : '<p class="empty">עוד לא הצבת מטרות.</p>'}
       <h3>⏱️ השבוע שלי</h3>${PREF_UI.map(([k, e, n]) => `<div class="brow"><span>${e} ${n}</span><b class="num">${Math.round(S.plan[k] * 0.7)} ש׳</b></div>`).join('')}
       <div class="brow"><span>💳 רמת חיים</span><b>${E.LIFESTYLE[S.plan.life].n}</b></div>
-      ${S.hobby ? `<div class="brow"><span>${HOBBIES[S.hobby].e} תחביב</span><b>${HOBBIES[S.hobby].n}</b></div>` : ''}</div></div>`;
+      ${S.hobby ? `<div class="brow"><span>${HOBBIES[S.hobby].e} תחביב</span><b>${HOBBIES[S.hobby].n}</b></div>` : ''}
+      <button class="ghost" id="restart" style="margin-top:18px">🔄 להתחיל חיים חדשים</button></div></div>`;
 }
 
 // ---------- גיליון החלטה ----------
@@ -596,6 +597,7 @@ function bind() {
   on('[data-sel]', b => { const i = +b.dataset.sel; if (E.storyView(S).grid) return act(i); sel = sel === i ? null : i; render(); });
   const dec = $('#decide'); if (dec) dec.onclick = () => { if (sel != null) act(sel); };
   on('[data-goal]', b => { const id = b.dataset.goal; draft.goals = draft.goals.includes(id) ? draft.goals.filter(x => x !== id) : [...draft.goals, id].slice(-2); render(); });
+  const rs = $('#restart'); if (rs) rs.onclick = () => { if (confirm('למחוק את המשחק הנוכחי ולהתחיל מההתחלה?')) { clearSave(); S = null; V = { app: 'home' }; renderStart(); } };
   const sy = $('#startyear'); if (sy) sy.onclick = () => {
     const plan = { ...draft };
     for (const id of draft.goals) { const Gl = E.GOALS.find(x => x.id === id); if (Gl && Gl.life != null) plan.life = Gl.life; }
