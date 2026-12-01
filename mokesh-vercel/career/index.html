@@ -780,10 +780,12 @@ img { display: block; max-width: 100%; }
 .win { margin: 6px 22px 0; flex: none; font: inherit; font-family: var(--display); font-size: 1.5rem; text-align: center; padding: 8px 4px 10px; border: 0; border-bottom: 3px solid rgba(255,255,255,.25); background: transparent; color: #fff; border-radius: 0; }
 .win:focus { outline: none; border-bottom-color: var(--mustard); }
 .win::placeholder { color: rgba(255,255,255,.35); font-size: 1.1rem; }
-.wcar { flex: 1; min-height: 0; display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 16%; align-items: center; }
+.wcar { flex: 1; min-height: 0; display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0; align-items: center; }
+.wcar::before, .wcar::after { content: ''; flex: 0 0 16%; }
 .wcar::-webkit-scrollbar { display: none; }
 .wisl { flex: 0 0 68%; height: 100%; scroll-snap-align: center; display: grid; place-items: center; transition: transform .35s ease, opacity .35s; opacity: .45; transform: scale(.78); }
-.wisl img { width: 122%; max-width: none; max-height: 100%; object-fit: contain; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
+.wisl { min-height: 0; overflow: visible; }
+.wisl img { height: 100%; width: auto; max-width: 125%; max-height: 100%; object-fit: contain; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
 .wisl.old img { width: 78%; max-height: 82%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; -webkit-mask-image: none; mask-image: none; box-shadow: 0 0 0 3px rgba(233,177,60,.5), 0 18px 40px -16px #000; }
 .wisl.on { opacity: 1; transform: scale(1); }
 .wisl.on img { animation: hfloat 4s ease-in-out infinite alternate; }

@@ -138,7 +138,7 @@ function renderStart() {
   };
 }
 // איורי האיים לכל אזור (מה שעוד לא הגיע מוצג בינתיים באיור הישן)
-const ISL = { center: 'isl_center', sharon: 'isl_sharon', jlm: 'isl_jlm', haifa: 'isl_haifa', north: 'isl_north' };
+const ISL = { center: 'isl_center', sharon: 'isl_sharon', jlm: 'isl_jlm', haifa: 'isl_haifa', north: 'isl_north', south: 'isl_south' };
 function regionChips(R) {
   const c = [];
   c.push(R.sal >= 1.05 ? '💼 הרבה עבודה' : R.sal <= 0.88 ? '💼 פחות עבודה' : '💼 עבודה סבירה');
