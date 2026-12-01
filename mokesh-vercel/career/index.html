@@ -707,7 +707,13 @@ img { display: block; max-width: 100%; }
 
 
 /* ===== פתיחה: פוסטר ===== */
-.splash { background: #0d1846; color: #fff; justify-content: flex-end; }
+.splash { background: #0d1846 url('img/intro_end.webp') center / cover; color: #fff; justify-content: flex-end; }
+.spvid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0b1020; }
+.splash .spshade { display: block; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(8,12,30,.35) 0%, rgba(8,12,30,0) 18%, rgba(8,12,30,0) 46%, rgba(8,12,30,.7) 66%, rgba(8,12,30,.94) 84%); }
+.splash .spbody { animation: rise .7s .4s ease-out both; }
+.splash.done .spgo { animation: glowp 2.4s ease-in-out infinite; }
+@keyframes glowp { 50% { box-shadow: 0 0 0 6px rgba(233,177,60,.25), 0 12px 30px -12px rgba(233,177,60,.8); } }
+@media (prefers-reduced-motion: reduce) { .spvid { display: none; } }
 /* התמונה נמדדת כך שהתוכן שלה (72% העליונים) נגמר מעל הטקסט, והשוליים הכחולים שלה נבלעים ברקע */
 .spimg { position: absolute; top: 0; left: 50%; height: min(calc((100% - 236px) / .74), 178vw); width: auto; max-width: none; transform: translateX(-50%); animation: spfloat 7s ease-in-out infinite alternate;  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 96%), linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, #000 74%, transparent 96%), linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%); mask-composite: intersect; }
 @keyframes spfloat { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-6px); } }

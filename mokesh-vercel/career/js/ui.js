@@ -68,7 +68,7 @@ function renderStart() {
   const go = st => { onb.step = st; renderStart(); };
   if (onb.step < 0) {
     app.innerHTML = `<div class="phone"><div class="screen splash">
-      <img class="spimg" src="${IMG('splash')}" alt="">
+      <video class="spvid" src="img/intro.mp4" poster="${IMG('intro_first')}" autoplay muted playsinline preload="auto" aria-hidden="true"></video>
       <div class="spshade"></div>
       <div class="spbody">
         <small class="spk">החיים שלך. החלטה אחת בכל פעם.</small>
@@ -77,6 +77,9 @@ function renderStart() {
         <button class="spgo" id="spgo">להתחיל חיים חדשים</button>
         ${canResume ? `<button class="spres" id="resume">להמשיך עם ${esc(saved.S.name)} · גיל ${saved.S.age}</button>` : ''}
       </div></div></div>`;
+    // הסרטון מתנגן פעם אחת ונעצר על השקיעה; הטקסט עולה לקראת הסוף
+    const vid = app.querySelector('.spvid');
+    if (vid) { vid.play && vid.play().catch(() => {}); vid.addEventListener('ended', () => app.querySelector('.splash')?.classList.add('done')); setTimeout(() => app.querySelector('.splash')?.classList.add('done'), 10500); }
     $('#spgo').onclick = () => go(0);
     const r = $('#resume'); if (r) r.onclick = () => { S = saved.S; V = saved.V || { app: 'home' }; render(); };
     return;
