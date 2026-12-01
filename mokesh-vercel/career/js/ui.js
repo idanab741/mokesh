@@ -1,6 +1,7 @@
 // מסלול — החיים בתוך הטלפון.
 // אפליקציות: וואטסאפ, טלפון, אינסטגרם, GPS, אנשי קשר, גלריה, בנק, קריירה, טיסות, יומן, העדפות, הישגים.
 import * as E from './engine.js';
+import { SVG, EMO } from './icons.js';
 import { countCareers, DOMAINS, QUALS, SECTORS, ROLES, ARMY_RANKS, CLUSTERS, clusterOf, HOBBIES } from './careers.js';
 import { REGIONS } from './events.js';
 import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
@@ -14,6 +15,16 @@ let S = null;
 let V = { app: 'home' };
 let typing = false, lightbox = null, sel = null, draft = null, toast = '';
 
+// ---------- אייקונים: מחליפים אימוג'ים בגרפיקה של המשחק ----------
+const EMO_N = {}; for (const [k, v] of Object.entries(EMO)) EMO_N[k.replace(/\uFE0F/g, '')] = v;
+const reEsc = c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const EMO_RE = new RegExp('(' + Object.keys(EMO_N).sort((a, b) => b.length - a.length).map(k => [...k].map(ch => reEsc(ch) + '\uFE0F?').join('')).join('|') + ')', 'gu');
+const icon = e => { const v = EMO_N[e.replace(/\uFE0F/g, '')]; return v ? `<i class="ix ix-${v[1]}" aria-hidden="true"><svg viewBox="0 0 24 24">${SVG[v[0]]}</svg></i>` : e; };
+// רק בטקסט, לא בתוך תגיות, ולא בתוך הודעות של אנשים (מסומנות raw)
+function iconize(html) {
+  return html.split(/(<!--raw-->[\s\S]*?<!--\/raw-->)/).map(part => part.startsWith('<!--raw-->') ? part : part.split(/(<[^>]*>)/).map(t => (t.startsWith('<') ? t : t.replace(EMO_RE, icon))).join('')).join('');
+}
+const raw = t => `<!--raw-->${t}<!--/raw-->`;
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const K = n => E.kshekel(n);
 const G = (a, b) => (S && S.gender === 'f' ? b : a);
@@ -101,11 +112,11 @@ function renderStart() {
         <div class="wdots">${keys.map(k => `<i class="${onb.region === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
     foot = `<button class="wgo" id="qgo">להתחיל את החיים</button>`;
   }
-  app.innerHTML = `<div class="phone"><div class="screen wz">
+  app.innerHTML = iconize(`<div class="phone"><div class="screen wz">
     <div class="wtop"><button class="wback" id="qback" aria-label="חזרה">→</button><div class="wbar"><i style="width:${(onb.step + 1) * 50}%"></i></div></div>
     <div class="wbody">${body}</div>
     ${foot ? `<div class="wfoot">${foot}</div>` : ''}
-  </div></div>`;
+  </div></div>`);
   $('#qback').onclick = () => go(onb.step - 1);
   if (onb.step > 1) onb.step = 1;
   const nm = $('#name');
@@ -187,8 +198,8 @@ function home() {
       </div>
       ${warn.length ? `<div class="warns">${warn.map(([i, t]) => `<span>${i} ${esc(t)}</span>`).join('')}</div>` : ''}
       ${nextCard()}
-      ${items.length || pings.length ? `<div class="pushes">${pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return `<button class="banner" data-ping="${i}">${who.group ? `<span class="bi">👥</span>` : av(who)}<span class="bt"><b>${esc(who.name)}</b><small>${esc(p.x)}</small></span><em>עכשיו</em></button>`; }).join('')}${items.map(({ i, info }) => `<button class="banner ${info.crisis ? 'crisis' : ''} ${info.call ? 'calln' : ''}" data-open="${i}">
-        ${info.who ? av(info.who) : `<span class="bi">${info.icon}</span>`}<span class="bt"><b>${esc(info.from || '')}</b><small>${esc(info.text)}</small></span><em>עכשיו</em></button>`).join('')}</div>` : ''}
+      ${items.length || pings.length ? `<div class="pushes">${pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return `<button class="banner" data-ping="${i}">${who.group ? `<span class="bi">👥</span>` : av(who)}<span class="bt"><b>${esc(who.name)}</b><small>${raw(esc(p.x))}</small></span><em>עכשיו</em></button>`; }).join('')}${items.map(({ i, info }) => `<button class="banner ${info.crisis ? 'crisis' : ''} ${info.call ? 'calln' : ''}" data-open="${i}">
+        ${info.who ? av(info.who) : `<span class="bi">${info.icon}</span>`}<span class="bt"><b>${esc(info.from || '')}</b><small>${info.chat ? raw(esc(info.text)) : esc(info.text)}</small></span><em>עכשיו</em></button>`).join('')}</div>` : ''}
       <div class="grid4">${APPS.map(([k, i, n]) => { const b = badge(k); return `<button class="appicon" data-app="${k}"><span class="ic ic-${k}">${i}${b ? `<em>${b}</em>` : ''}</span><small>${n}</small></button>`; }).join('')}</div>
     </div>
   </div>`;
@@ -211,12 +222,12 @@ function bubbles(key) {
     const div = m.a !== last ? `<div class="day">גיל ${m.a}</div>` : '';
     last = m.a;
     if (m.f === 'n') return div + `<div class="note">${esc(m.x)}${m.d ? `<div class="dl">${m.d}</div>` : ''}</div>`;
-    if (m.f === 'p') return div + `<div class="msg them photo"><img src="${IMG(m.img)}" alt=""><span>${esc(m.x)}</span></div>`;
-    return div + `<div class="msg ${m.f === 'm' ? 'me' : 'them'}">${esc(m.x)}</div>`;
+    if (m.f === 'p') return div + `<div class="msg them photo"><img src="${IMG(m.img)}" alt=""><span>${raw(esc(m.x))}</span></div>`;
+    return div + `<div class="msg ${m.f === 'm' ? 'me' : 'them'}">${raw(esc(m.x))}</div>`;
   }).join('');
 }
 function choiceBtns(cls) {
-  return E.storyView(S).choices.map((c, i) => `<button class="${cls}" data-i="${i}" ${c.off ? 'disabled' : ''}>${c.e || ''} ${esc(cls === 'reply' && c.say ? c.say : c.t)}${c.off ? ` <em class="pill">${esc(c.need)}</em>` : c.p != null ? ` <em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? ` <em class="pill">${K(c.cost)}</em>` : ''}</button>`).join('');
+  return E.storyView(S).choices.map((c, i) => `<button class="${cls}" data-i="${i}" ${c.off ? 'disabled' : ''}>${c.e || ''} ${cls === 'reply' && c.say ? raw(esc(c.say)) : esc(c.t)}${c.off ? ` <em class="pill">${esc(c.need)}</em>` : c.p != null ? ` <em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? ` <em class="pill">${K(c.cost)}</em>` : ''}</button>`).join('');
 }
 function chatView() {
   const key = V.key, p = personByKey(key) || S.people.ex || S.people.oldfriend || { name: '?' };
@@ -225,7 +236,7 @@ function chatView() {
   if (live && sc.kind === 'story' && !typing) foot = `<div class="replies">${choiceBtns('reply')}</div>`;
   else if (live && sc.kind === 'outcome' && !typing) foot = `<div class="replies"><button class="cta" data-next="1">סגור ←</button></div>`;
   const pi = (S.pings || []).findIndex(x => x.key === key);
-  if (!foot && pi >= 0) foot = `<div class="replies quick">${S.pings[pi].r.map((r, k) => `<button class="reply" data-pr="${pi}:${k}">${esc(r)}</button>`).join('')}</div>`;
+  if (!foot && pi >= 0) foot = `<div class="replies quick">${S.pings[pi].r.map((r, k) => `<button class="reply" data-pr="${pi}:${k}">${raw(esc(r))}</button>`).join('')}</div>`;
   const members = p.group ? E.GROUPS[key.slice(4)].members.map(r => S.people[r]).filter(Boolean).map(x => x.name).join(', ') : '';
   return `<div class="screen chat">${statusbar()}<div class="bar wa"><button class="back" data-go="${V.readonly ? 'whatsapp' : 'home'}">→</button>${av(p)}
     <span class="who"><b>${esc(p.name)}</b><small>${typing ? 'מקליד/ה...'.replace('/ה', p.g === 'f' ? 'ה' : '') : p.group ? esc(members) : (p.g === 'f' ? 'מחוברת' : 'מחובר')}</small></span></div>
@@ -235,8 +246,8 @@ function whatsappList() {
   const waiting = (S.inbox || []).map((it, i) => ({ it, i })).filter(x => x.it.kind === 'chat');
   const rows = Object.entries(S.chats).filter(([, m]) => m.length).map(([k, m]) => ({ k, p: personByKey(k) || S.people.oldfriend || S.people.ex || { name: '?' }, last: m[m.length - 1] })).sort((a, b) => b.last.a - a.last.a);
   return `<div class="screen list">${statusbar()}${bar('וואטסאפ', 'wa')}
-    <div class="rows">${(S.pings || []).map((p, i) => { const w = personByKey(p.key) || { name: '?' }; return `<button class="row unread" data-ping="${i}">${w.group ? '<span class="av">👥</span>' : av(w)}<span><b>${esc(w.name)}</b><small>${esc(p.x)}</small></span><em class="dot">1</em></button>`; }).join('')}${waiting.map(({ it, i }) => { const inf = itemInfo(it); return `<button class="row unread" data-open="${i}">${av(inf.who)}<span><b>${esc(inf.from)}</b><small>${esc(inf.text)}</small></span><em class="dot">1</em></button>`; }).join('')}
-    ${rows.map(r => `<button class="row" data-chat="${r.k}">${av(r.p)}<span><b>${esc(r.p.name)}</b><small>${esc(r.last.x)}</small></span><em class="num">${r.last.a}</em></button>`).join('')}
+    <div class="rows">${(S.pings || []).map((p, i) => { const w = personByKey(p.key) || { name: '?' }; return `<button class="row unread" data-ping="${i}">${w.group ? '<span class="av">👥</span>' : av(w)}<span><b>${esc(w.name)}</b><small>${raw(esc(p.x))}</small></span><em class="dot">1</em></button>`; }).join('')}${waiting.map(({ it, i }) => { const inf = itemInfo(it); return `<button class="row unread" data-open="${i}">${av(inf.who)}<span><b>${esc(inf.from)}</b><small>${inf.chat ? raw(esc(inf.text)) : esc(inf.text)}</small></span><em class="dot">1</em></button>`; }).join('')}
+    ${rows.map(r => `<button class="row" data-chat="${r.k}">${av(r.p)}<span><b>${esc(r.p.name)}</b><small>${raw(esc(r.last.x))}</small></span><em class="num">${r.last.a}</em></button>`).join('')}
     ${!rows.length && !waiting.length && !(S.pings || []).length ? '<p class="empty">עוד אין שיחות.</p>' : ''}</div></div>`;
 }
 
@@ -257,7 +268,7 @@ function callView() {
 function phoneApp() {
   const missed = (S.inbox || []).map((it, i) => ({ it, i })).filter(x => x.it.kind === 'call');
   return `<div class="screen list">${statusbar()}${bar('טלפון', 'ph')}
-    <div class="rows">${missed.map(({ it, i }) => { const inf = itemInfo(it); return `<button class="row unread" data-open="${i}">${av(inf.who)}<span><b>${esc(inf.from)}</b><small>${esc(inf.text)}</small></span><em>📞</em></button>`; }).join('')}
+    <div class="rows">${missed.map(({ it, i }) => { const inf = itemInfo(it); return `<button class="row unread" data-open="${i}">${av(inf.who)}<span><b>${esc(inf.from)}</b><small>${inf.chat ? raw(esc(inf.text)) : esc(inf.text)}</small></span><em>📞</em></button>`; }).join('')}
     ${(S.callLog || []).slice(0, 30).map(l => `<div class="row">${av(l)}<span><b>${l.out ? '↗️' : '↙️'} ${esc(l.name)}</b><small>${esc(l.line || '')}</small></span><em class="num">${l.age}</em></div>`).join('')}
     ${!missed.length && !(S.callLog || []).length ? '<p class="empty">עוד לא היו שיחות. אפשר להתקשר למישהו מאנשי הקשר.</p>' : ''}</div></div>`;
 }
@@ -342,7 +353,7 @@ function calendarView() {
   const kidsB = S.children.filter(k => [5, 12, 17, 20].includes(E.kidAge(S, k))).map(k => `🎂 ${k.name} ${k.g === 'f' ? 'חוגגת' : 'חוגג'} ${E.kidAge(S, k) + 1}`);
   return `<div class="screen calendar">${statusbar()}${bar(`🗓️ ${S.year}`, 'cal')}
     <div class="scroll">
-      <h3>על הפרק השנה</h3>${items.length ? items.map(({ i, info }) => `<button class="row" data-open="${i}"><span class="bi">${info.icon || (info.call ? '📞' : '💬')}</span><span><b>${esc(info.from)}</b><small>${esc(info.text)}</small></span></button>`).join('') : '<p class="empty">השנה פנויה.</p>'}
+      <h3>על הפרק השנה</h3>${items.length ? items.map(({ i, info }) => `<button class="row" data-open="${i}"><span class="bi">${info.icon || (info.call ? '📞' : '💬')}</span><span><b>${esc(info.from)}</b><small>${info.chat ? raw(esc(info.text)) : esc(info.text)}</small></span></button>`).join('') : '<p class="empty">השנה פנויה.</p>'}
       ${[...bdays, ...kidsB].length ? `<h3>ימי הולדת עגולים</h3>${[...bdays, ...kidsB].map(b => `<div class="row"><span><b>${esc(b)}</b></span></div>`).join('')}` : ''}
       <h3>השבוע שלי</h3>${PREF_UI.map(([k, e, n]) => `<div class="brow"><span>${e} ${n}</span><b class="num">${Math.round(S.plan[k] * 0.7)} ש׳</b></div>`).join('')}
       ${S.acts.trip ? `<div class="row"><span><b>✈️ טיול השנה: ${esc(E.TRIPS.find(t => t.id === S.acts.trip).n)}</b></span></div>` : '<button class="ghost" data-app="flights">✈️ עוד לא תכננת טיול השנה</button>'}
@@ -669,13 +680,13 @@ function renderEnd() {
   const got = ACH.filter(a => (S.ach || []).includes(a.id));
   const why = { early: 'פרישה מוקדמת', health: 'פרישה מסיבות בריאות', health_end: 'הגוף אמר די', retire: 'פנסיה' }[S.endWhy] || '';
   const heroImg = S.endWhy === 'health_end' ? 'f_burnout' : SC.score >= 70 ? 's_top' : 'm_retire';
-  app.innerHTML = `<div class="phone"><div class="screen album"><div class="hero"><img src="${IMG(heroImg)}" alt=""><div class="shade"></div><div class="hello"><span class="tiny">${esc(S.fullName)} · ${esc(S.city)} · ${why} בגיל ${S.age}</span><h1>${esc(L.headline)}</h1></div></div>
+  app.innerHTML = iconize(`<div class="phone"><div class="screen album"><div class="hero"><img src="${IMG(heroImg)}" alt=""><div class="shade"></div><div class="hello"><span class="tiny">${esc(S.fullName)} · ${esc(S.city)} · ${why} בגיל ${S.age}</span><h1>${esc(L.headline)}</h1></div></div>
     <div class="scroll"><div class="score big"><b class="num">${SC.score}</b><span>ציון החיים<small>${esc(SC.grade)} · סיפוק ${E.satisfaction(S)}</small></span></div>
       ${D ? `<div class="dreamcard ${SC.dreamDone ? 'won' : 'lost'}"><span>${D.e}</span><div><b>${SC.dreamDone ? 'החלום הוגשם' : 'החלום לא הוגשם'}</b><small>${esc(dreamTitle(S, S.dream))} · ${esc(D.goal)}</small></div><em>${SC.dreamDone ? '✓' : '✗'}</em></div>` : ''}
       ${got.length ? `<div class="trs">${got.map(a => `<div class="tr on ${a.bad ? 'scar' : ''}"><span>${a.e}</span><small>${esc(achTitle(S, a))}</small></div>`).join('')}</div>` : ''}
       ${ppl ? `<h3>מי לידך</h3><div class="ppl">${ppl}</div>` : '<p class="empty">אף אחד לא נשאר קרוב.</p>'}${photos ? `<h3>האלבום</h3><div class="grid">${photos}</div>` : ''}
       <div class="tiles"><div><span>💰</span><b class="num">${K(L.nw)}</b><small>שווי נקי</small></div><div><span>📸</span><b class="num">${S.followers.toLocaleString('he-IL')}</b><small>עוקבים</small></div><div><span>❤️</span><b class="num">${Math.round(S.health)}</b><small>בריאות</small></div></div>
-      ${cv ? `<p class="cvline">💼 ${cv}</p>` : ''}<button class="cta" id="again">לחיות חיים אחרים</button></div></div></div>`;
+      ${cv ? `<p class="cvline">💼 ${cv}</p>` : ''}<button class="cta" id="again">לחיות חיים אחרים</button></div></div></div>`);
   $('#again').onclick = () => { clearSave(); S = null; V = { app: 'home' }; renderStart(); };
 }
 
@@ -766,7 +777,7 @@ function render() {
   const sig = (V.app || '') + '|' + (sc ? sc.kind + (sc.id || '') : '');
   const scEl = app.querySelector('.scroll, .homescroll');
   const keep = scEl && render._sig === sig ? scEl.scrollTop : 0;
-  app.innerHTML = `<div class="phone">${html}${lightbox != null ? lightboxHtml() : ''}</div>`;
+  app.innerHTML = iconize(`<div class="phone">${html}${lightbox != null ? lightboxHtml() : ''}</div>`);
   render._sig = sig;
   const scEl2 = app.querySelector('.scroll, .homescroll'); if (scEl2 && keep) scEl2.scrollTop = keep;
   bind();

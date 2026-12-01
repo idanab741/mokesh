@@ -810,6 +810,22 @@ img { display: block; max-width: 100%; }
 .wfoot { position: relative; z-index: 2; flex: none; padding: 8px 18px calc(16px + env(safe-area-inset-bottom, 0px)); }
 .wgo { width: 100%; height: 54px; border-radius: 18px; background: var(--mustard); color: #1a1405; font-weight: 800; font-size: 1.08rem; box-shadow: 0 12px 30px -12px rgba(233,177,60,.7); }
 .wgo[disabled] { opacity: .3; box-shadow: none; }
+
+/* ===== אייקונים של המשחק (במקום אימוג'ים) ===== */
+.ix { display: inline-flex; width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; color: var(--ixc, currentColor); }
+.ix svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ix-love { --ixc: #e2557a; } .ix-money { --ixc: #2f8a5b; } .ix-work { --ixc: #2b5ea7; } .ix-home { --ixc: #c77d2e; }
+.ix-health { --ixc: #1f9d8a; } .ix-alert { --ixc: #d04a33; } .ix-fun { --ixc: #8a4fb0; } .ix-study { --ixc: #b08a2e; }
+.ix-nature { --ixc: #5c8f6e; } .ix-ink { --ixc: currentColor; }
+/* על רקע כהה: גוונים בהירים */
+.yr:not(.pp):not(.cert) .ix, .home .ix, .wz .ix, .splash .ix, .scene .hero .ix { filter: brightness(1.45) saturate(.9); }
+/* אייקון בתוך כפתור בחירה: בעיגול רך */
+.ce .ix, .gcards span .ix, .weeks .we .ix, .mr .me .ix, .tl .tle .ix, .jdot .ix, .nce .ix, .bi .ix { width: 1em; height: 1em; }
+.ce { display: inline-grid; place-items: center; }
+.opt .ce { width: 38px; height: 38px; border-radius: 12px; background: var(--soft); font-size: 1.25rem; }
+.result .re .ix { width: 1em; height: 1em; }
+.jdot { color: var(--navy); } .jdot .ix { filter: none !important; }
+.yr .tl .tle, .tl .tle { color: #fff; }
 </style>
 </head>
 <body>
