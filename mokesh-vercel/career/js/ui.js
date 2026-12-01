@@ -124,11 +124,12 @@ function renderStart() {
     const cur = car.querySelector('.wisl.on'); if (cur) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
     let tmr;
     car.onscroll = () => { clearTimeout(tmr); tmr = setTimeout(() => {
+      if (!car.isConnected) return;
       const mid = car.getBoundingClientRect().left + car.clientWidth / 2; let best = null, d = 1e9;
       car.querySelectorAll('.wisl').forEach(b => { const r = b.getBoundingClientRect(), dd = Math.abs(r.left + r.width / 2 - mid); if (dd < d) { d = dd; best = b; } });
       if (best && best.dataset.reg !== onb.region) { onb.region = best.dataset.reg; renderStart(); }
     }, 120); };
-    car.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => { onb.region = b.dataset.reg; renderStart(); });
+    car.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => { clearTimeout(tmr); car.onscroll = null; onb.region = b.dataset.reg; renderStart(); });
   }
   const qg = $('#qgo'); if (qg) qg.onclick = () => {
     S = E.createCharacter({ name: onb.name.trim(), gender: onb.gender || 'm', region: onb.region });
@@ -137,7 +138,7 @@ function renderStart() {
   };
 }
 // איורי האיים לכל אזור (מה שעוד לא הגיע מוצג בינתיים באיור הישן)
-const ISL = { center: 'isl_center', sharon: 'isl_sharon' };
+const ISL = { center: 'isl_center', sharon: 'isl_sharon', jlm: 'isl_jlm', haifa: 'isl_haifa', north: 'isl_north' };
 function regionChips(R) {
   const c = [];
   c.push(R.sal >= 1.05 ? '💼 הרבה עבודה' : R.sal <= 0.88 ? '💼 פחות עבודה' : '💼 עבודה סבירה');
