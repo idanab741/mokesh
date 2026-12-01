@@ -75,7 +75,7 @@ function crossroads(S, release) {
     { e: '🎖️', t: 'לחתום קבע', if: () => release && !t.noKeva,
       do: (S, api) => { api.setJob(S, { d: 'security', spec: t.keva, role: 'pro', lvl: t.pilot ? 1 : 0, sector: 'army', ladder: has(S, 'officer') ? 'officer' : 'nco', bonus: 1, like: 6, company: 'צה"ל' }); return '{חתמת|חתמת} קבע.'; } },
     { e: '🎒', t: 'טיול גדול', off: S => S.money < 12000, need: 'צריך ₪12K',
-      do: S => { const c = Math.min(S.money - 2000, 28000); S.money -= c; S.happiness = clamp(S.happiness + 16); S.stress = clamp(S.stress - 18); S.tags.push('traveled'); S.queue.push('crossroads'); return 'חצי שנה בדרום אמריקה.'; } },
+      do: S => { const c = Math.min(S.money - 2000, 28000); S.money -= c; S.happiness = clamp(S.happiness + 16); S.stress = clamp(S.stress - 18); S.tags.push('traveled'); S.queue.push('crossroads'); return 'חצי שנה בדרום אמריקה.'; }, mem: 'הטיול הגדול', me: '🎒', img: 'm_trip' },
     { e: '💰', t: 'עבודה וחיסכון', if: () => release,
       do: (S, api) => { api.setJob(S, { d: 'security', spec: 'הגנת מתקנים', role: 'pro', lvl: 0, sector: 'small', bonus: 0.85, like: -6, company: 'חברת אבטחה' }); S.money += 11000; S.queue.push('end_temp'); return 'שנה של משמרות + מענק.'; } },
     { e: '📝', t: 'פסיכומטרי',
@@ -199,7 +199,7 @@ const CORE = [
         lose: { text: 'הלך למישהו אחר.', eff: { happiness: -6, like: -3, skillJob: 2 } } },
       { e: '😌', t: 'לא עכשיו', eff: { stress: -3 }, text: 'טוב לי כאן.' },
     ] },
-  { id: 'manage_offer', e: '👥', tone: 'career', title: 'לנהל צוות?', w: 3, once: true,
+  { id: 'manage_offer', e: '👥', tone: 'career', who: S => (who(S, 'boss') ? 'boss' : null), title: 'לנהל צוות?', w: 3, once: true,
     if: { role: ['pro'], notSector: ['army'], lvl: [2, 5], test: S => DOMAINS[S.job.d].roles.includes('mgr') },
     text: 'יותר כסף, פחות עבודה מקצועית.',
     choices: [
@@ -474,3 +474,58 @@ const CORE = [
 ];
 
 export const STORY = [...CORE, ...LIFE];
+
+// תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
+const IMG = {
+  release: 'm_release', crossroads: 'm_trip', graduated: 'm_grad', dating: 'm_date', blind_date: 'm_date', wedding: 'm_wedding',
+  leave_home: 'm_apartment', move_in: 'm_apartment', baby_born: 'm_baby', first_day: 'm_firstday', kid_army: 'm_bakum',
+  memorial: 'm_memorial', parent_ill: 'm_hospital', vacation: 'm_greece', shabbat: 'm_shabbat', seder: 'm_shabbat',
+  alarm: 'm_mamad', coworker_startup: 'm_startup', grandkid: 'm_grandkid', miluim: 'm_miluim', partner_abroad: 'm_berlin',
+  dog: 'm_dog', bday30: 'm_bday', bday40: 'm_bday', bar_mitzvah: 'm_barmitzvah', friend_trip: 'm_north', relocation: 'm_berlin',
+  sib_wedding: 'm_wedding', friend_wedding: 'm_wedding', kid_wedding: 'm_wedding', unemployed: null, parent_loss: 'm_hospital',
+  investor: 'm_startup', go_independent: 'm_startup', anniversary: 'm_shabbat', mom_alone: 'm_shabbat', reunion: 'm_bday',
+};
+// הודעות וואטסאפ בקול של האדם ששולח
+const MSG = {
+  shabbat: 'שישי אצלנו? הכנתי שניצלים 🍗 אבא שואל מה עם התוכניות שלך',
+  mom_calls: 'מה נשמע? למה {אתה לא עונה|את לא עונה}? 🙈',
+  seder: 'ליל הסדר אצלנו, 26 איש 😅 דוד שמעון כבר אישר הגעה',
+  sib_loan: '{אחי|אחותי}, [sib:אני צריך|אני צריכה] טובה גדולה 🙏 15 אלף. [sib:מחזיר|מחזירה] עד הקיץ, [sib:נשבע|נשבעת]',
+  sib_wedding: 'אנחנו מתחתנים!!! 💍 ו{אתה נואם|את נואמת}. אין ויכוח',
+  sib_baby: '{תכיר|תכירי} את התינוק החדש שלנו 🍼😭',
+  mom_alone: 'הבית שקט מדי בלי אבא.',
+  parents_help: 'הכול בסדר אצלנו, אל {תדאג|תדאגי} 🙂',
+  friend_trip: 'סופ"ש בצפון עם כל החבר\'ה מהצוות 🔥 בקתה, מנגל, בלי טלפונים. {אתה בא|את באה}?',
+  friend_night: '{ער|ערה}? אפשר לבוא {אליך|אלייך}? 😔',
+  friend_crypto: '{תקשיב|תקשיבי}. המטבע הזה הולך פי 10 🚀 {שים|שימי} 10K, {תודה|תודי} לי אחר כך',
+  friend_wedding: '[friend:אני מתחתן|אני מתחתנת]!!! 🥂 ו{אתה השושבין|את השושבינה} שלי',
+  friend_down: '[friend:פוטרתי|פוטרתי] היום. לא בא לי לדבר עם אף אחד.',
+  blind_date: 'יש לי מישהו בשבילך. אל {תגיד|תגידי} לא 😏',
+  first_fight: 'שוב הכלים בכיור?! 🙄',
+  meet_parents: 'אמא שלי מזמינה אותנו לשישי 😬 {תביא|תביאי} משהו?',
+  move_in: 'אולי... נעבור לגור ביחד? 🏠',
+  money_fight: 'קניתי ספה 🛋️ לפני {שאתה מתעצבן|שאת מתעצבנת}...',
+  partner_care: 'הכנתי לך תה ☕ עכשיו {תגיד|תגידי} לי מה באמת קורה',
+  partner_abroad: 'קיבלתי את המשרה!!! 😱 רק... היא בברלין',
+  couple_crisis: 'צריך לדבר. אנחנו כמו שותפים לדירה.',
+  baby_talk: S => (S.kids ? 'עוד אחד? 🥹' : 'אולי הגיע הזמן? 👶'),
+  teen: '{אתה לא מבין|את לא מבינה} כלום!!! 😡',
+  kid_trip: 'נחתתי בלימה! 🎒 אל תדאגו',
+  kid_home: 'מצאתי דירה!!! 🏠 רק חסר לי קצת להון העצמי...',
+  coworker_beer: 'בירה אחרי העבודה? 🍺',
+  coworker_startup: 'יש לי רעיון. {בוא|בואי} נקים חברה 🚀',
+  boss_praise: 'מה שעשית אתמול? מעולה 👏',
+  promotion: '{קפוץ|קפצי} אליי לחדר. נפתח תפקיד בכיר',
+  bad_boss: '[boss:אני צריך|אני צריכה] את זה עד מחר בבוקר. בלי תירוצים.',
+  layoffs: '[coworker:פוטרתי|פוטרתי] 😶 {תיזהר|תיזהרי}, יש עוד רשימה',
+  poach: 'אצלנו מגייסים. כבר סיפרתי {עליך|עלייך} 😉',
+  unemployed: 'יהיה בסדר. {תאכל|תאכלי} משהו ❤️',
+  miluim: 'קיבלת צו? נפגשים בבסיס. {תביא|תביאי} קפה ☕',
+  traffic: 'איפה {אתה|את}? הישיבה התחילה',
+  manage_offer: 'רוצה לנהל את הצוות? תחשוב על זה'.replace('תחשוב', '{תחשוב|תחשבי}'),
+};
+for (const e of STORY) {
+  if (IMG[e.id] !== undefined && !e.img) e.img = IMG[e.id];
+  if (MSG[e.id] && !e.msg) e.msg = MSG[e.id];
+}
+

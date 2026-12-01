@@ -35,8 +35,11 @@ export const NAMES = {
   m: ['עומר', 'איתי', 'יונתן', 'דניאל', 'נועם', 'אורי', 'עידו', 'רועי', 'אלון', 'תומר', 'יואב', 'אביב', 'אמיר', 'מתן', 'גיא', 'אסף', 'שחר', 'ניר', 'עמית', 'אלמוג', 'יאיר', 'בן', 'אדם', 'אריאל', 'אליה', 'נדב', 'רז', 'אופיר'],
   f: ['נועה', 'מאיה', 'שירה', 'תמר', 'יעל', 'רוני', 'מיכל', 'הדר', 'אור', 'עדי', 'שני', 'גל', 'דנה', 'אביגיל', 'טל', 'ענבל', 'קרן', 'שקד', 'אגם', 'ליה', 'הילה', 'רותם', 'אלה', 'נגה', 'שחר', 'עלמה', 'אורין'],
 };
+const AV = { sib: ['sib_m', 'sib_f'], friend: ['friend_m', 'friend_f'], boss: ['boss_m', 'boss_f'], coworker: ['co_m', 'co_f'], rm: ['co_m', 'co_f'], oldfriend: ['friend_m', 'friend_f'] };
+export const avatarFor = (role, gg) => (AV[role] ? AV[role][gg === 'f' ? 1 : 0] : null);
 export function newPerson(S, role, gender, extra = {}) {
   const gg = gender || pick(['m', 'f']);
+  extra = { img: avatarFor(role, gg), ...extra };
   const used = new Set([S.name, ...Object.values(S.people || {}).filter(Boolean).map(p => p.name), ...(S.children || []).map(k => k.name)]);
   const pool = NAMES[gg].filter(n => !used.has(n));
   return { role, g: gg, name: pick(pool.length ? pool : NAMES[gg]), close: 60, alive: true, ...extra };
@@ -52,7 +55,7 @@ export function closeAdd(S, key, n) {
   if (key === 'kids') { (S.children || []).forEach(k => { k.close = clamp(k.close + n); }); return; }
   for (const r of list) { const p = who(S, r); if (p) p.close = clamp(p.close + n); }
 }
-export function remember(S, e, text) { (S.memories ||= []).push({ age: S.age, e, text: g(S, text) }); }
+export function remember(S, e, text, img) { (S.memories ||= []).push({ age: S.age, e, text: g(S, text), img: img || null }); }
 function fill(S, k) {
   const j = S.job;
   switch (k) {
@@ -98,8 +101,10 @@ export function createCharacter(o) {
     jobsHeld: [], log: [], seen: {}, queue: ['service'], screen: null, ended: false, peak: null,
     people: {}, children: [], memories: [], momentDone: false,
   };
-  S.people.mom = { role: 'mom', g: 'f', name: 'אמא', close: 72, alive: true };
-  S.people.dad = { role: 'dad', g: 'm', name: 'אבא', close: 64, alive: true };
+  S.people.mom = { role: 'mom', g: 'f', name: 'אמא', close: 72, alive: true, img: 'mom' };
+  S.people.dad = { role: 'dad', g: 'm', name: 'אבא', close: 64, alive: true, img: 'dad' };
+  S.img = o.gender === 'f' ? 'me_f' : 'me_m';
+  S.chats = {};
   S.people.sib = newPerson(S, 'sib', null, { close: 58, older: rnd() < 0.5 });
   nextScreen(S);
   return S;
@@ -252,7 +257,7 @@ export function setJob(S, j) {
   if (j.d === 'law' && !has(S, 'bar')) tag(S, 'bar_pending');
   if (j.d === 'accounting' && hasQual(S, 'deg:acc') && !has(S, 'cpa')) tag(S, 'cpa_pending');
   addLog(S, `${S.job.spec} · ${S.job.company}`);
-  if (!S.jobsHeld.some(x => x.sector !== 'army' && x.company !== 'חברת אבטחה') && j.company !== 'חברת אבטחה') remember(S, '💼', `העבודה הראשונה: ${S.job.spec}, ${S.job.company}`);
+  if (!S.jobsHeld.some(x => x.sector !== 'army' && x.company !== 'חברת אבטחה') && j.company !== 'חברת אבטחה') remember(S, '💼', `העבודה הראשונה: ${S.job.spec}, ${S.job.company}`, 'm_firstjob');
   trackPeak(S);
 }
 export function leaveJob(S, why) {
@@ -379,7 +384,10 @@ export function storyView(S) {
     });
   const wr = e.who ? val(e.who, data) : null;
   const w = wr ? who(S, wr) : null;
-  return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close } : null, moment: !!e.m,
+  const key = !w ? null : wr === 'kid' ? 'kid' + (data.kid ?? S.children.length - 1) : wr;
+  const img = val(e.img, data) || null;
+  return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, key } : null, moment: !!e.m,
+           id: e.id, img, msg: e.msg ? g(S, val(e.msg, data)) : '', data,
            title: g(S, val(e.title, data)), text: g(S, val(e.text, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
 }
 
@@ -398,6 +406,7 @@ export function choose(S, idx) {
     const c = view.choices[idx];
     if (!c || c.off) return;
     S._kid = sc.data.kid;
+    S._evImg = view.img;
     const before = snapshot(S);
     let text = '';
     S._next = null;
@@ -462,7 +471,7 @@ function runBranch(S, b, data) {
   if (b.eff) applyEff(S, typeof b.eff === 'function' ? b.eff(S, data) : b.eff);
   if (b.do) { const r = b.do(S, API, data); if (typeof r === 'string') text = text ? text + ' ' + r : r; }
   if (b.log) addLog(S, g(S, b.log));
-  if (b.mem) remember(S, b.me || b.e || '✨', typeof b.mem === 'function' ? b.mem(S, data) : b.mem);
+  if (b.mem) remember(S, b.me || b.e || '✨', typeof b.mem === 'function' ? b.mem(S, data) : b.mem, b.img || S._evImg);
   return text;
 }
 
@@ -568,7 +577,7 @@ export function endYear(S) {
       for (const [d, v] of Object.entries(Q.grants)) addSkill(S, d, v * 0.5);
       if (S.study.q === 'adv:mba') S.network = clamp(S.network + 10);
       addLog(S, `🎓 ${Q.s || Q.n}`);
-      remember(S, '🎓', `{סיימת|סיימת} ${Q.s || Q.n}`);
+      remember(S, '🎓', `{סיימת|סיימת} ${Q.s || Q.n}`, 'm_grad');
       S.study = null;
       if (S.studentJob !== 'keep') S.queue.unshift('graduated');
       S.studentJob = null;

@@ -7,27 +7,27 @@ import { has, clamp, ri, pick, kshekel, newPerson, kidAge, NAMES, who } from './
 
 function makePartner(S, p) {
   S.partner = true;
-  S.people.partner = { role: 'partner', g: p.g, name: p.name, close: 72, alive: true };
+  S.people.partner = { role: 'partner', g: p.g, name: p.name, close: 72, alive: true, img: p.img };
   S.partnerIncome = ri(7000, 14000);
 }
 function breakUp(S) {
   const p = S.people.partner;
   if (!p) return;
-  S.people.ex = { ...p, role: 'ex', close: 20 };
+  S.people.ex = { ...p, role: 'ex', close: 20, alive: true };
   S.people.partner = null;
   S.partner = false;
   if (S.married) { S.married = false; S.money -= 40000; if (S.property) { S.money += (S.property - S.mortgage) / 2 - (S.property - S.mortgage); } }
   S.happiness = clamp(S.happiness - 15);
 }
 function addChild(S, gg, name) {
-  S.children.push({ name, g: gg, born: S.age, close: 85 });
+  S.children.push({ name, g: gg, born: S.age, close: 85, img: gg === 'f' ? 'kid_f' : 'kid_m' });
   S.kids = S.children.length;
   S._kid = S.children.length - 1;
 }
 const twoNames = S => {
   const used = new Set([S.name, ...Object.values(S.people).filter(Boolean).map(p => p.name), ...S.children.map(k => k.name)]);
   const m = pick(NAMES.m.filter(n => !used.has(n))), f = pick(NAMES.f.filter(n => !used.has(n)));
-  return [{ g: 'm', name: m }, { g: 'f', name: f }];
+  return [{ g: 'm', name: m, img: pick(['p_m1', 'p_m2']) }, { g: 'f', name: f, img: pick(['p_f1', 'p_f2']) }];
 };
 const PETS = ['לוקה', 'צ\'ופר', 'שוקו', 'בונו', 'לולה', 'קפה', 'פיתה', 'במבה'];
 const P = (S, r) => who(S, r);
@@ -431,7 +431,7 @@ export const LIFE = [
     title: 'בכלבייה',
     text: (S, d) => `כלבה חומה בשם ${d.n} מסתכלת עליך מבעד לסורגים.`,
     choices: (S, d) => [
-      { e: '🐶', t: `לאמץ את ${d.n}`, do: S2 => { S2.people.pet = { role: 'pet', g: 'f', name: d.n, close: 90, alive: true }; }, eff: { money: -3000, happiness: 8, stress: -4 }, text: `${d.n} ישנה על הכרית שלך מהלילה הראשון.`, mem: `${d.n} הגיעה הביתה`, me: '🐶' },
+      { e: '🐶', t: `לאמץ את ${d.n}`, do: S2 => { S2.people.pet = { role: 'pet', g: 'f', name: d.n, close: 90, alive: true, img: 'dog' }; }, eff: { money: -3000, happiness: 8, stress: -4 }, text: `${d.n} ישנה על הכרית שלך מהלילה הראשון.`, mem: `${d.n} הגיעה הביתה`, me: '🐶' },
       { e: '🚶', t: 'לא עכשיו', text: 'חשבת עליה כל הדרך הביתה.' },
     ] },
   { id: 'neighbor', m: true, e: '🔨', tone: 'life', w: 1, cool: 6, if: { home: ['rent', 'own', 'shared'] },
