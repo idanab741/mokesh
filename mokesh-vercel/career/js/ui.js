@@ -60,45 +60,60 @@ function itemInfo(it) {
 }
 
 // ---------- פתיחה ----------
-// ---------- פתיחה: שלוש שאלות, אחת בכל פעם ----------
-let onb = { step: 0, name: '', gender: '', region: 'center' };
+// ---------- פתיחה: מסך פוסטר, ואז שלוש שאלות נקיות ----------
+let onb = { step: -1, name: '', gender: '', region: 'center' };
 function renderStart() {
   const saved = load();
-  const R = REGIONS[onb.region], first = (onb.name.trim().split(/\s+/)[0] || '');
-  const bg = onb.step === 2 ? R.img : 'm_release';
-  const dots = [0, 1, 2].map(k => `<i class="${k < onb.step ? 'done' : k === onb.step ? 'cur' : ''}"></i>`).join('');
-  let body = '';
-  if (onb.step === 0) body = `<h2>איך קוראים לך?</h2><p class="osub">שם פרטי ושם משפחה. ככה יפנו אליך כל החיים.</p>
-    <input id="name" maxlength="30" placeholder="למשל: נועה כהן" aria-label="שם מלא" value="${esc(onb.name)}" autocomplete="off" enterkeyhint="next">
-    <button class="cta" id="onext" ${onb.name.trim().length >= 2 ? '' : 'disabled'}>המשך ←</button>
-    ${saved && saved.S && !saved.S.ended ? `<button type="button" class="ghost" id="resume">להמשיך עם ${esc(saved.S.name)} · גיל ${saved.S.age}</button>` : ''}`;
-  else if (onb.step === 1) body = `<h2>${esc(first)}, נעים מאוד 👋</h2><p class="osub">זכר או נקבה? ככה כולם ידברו אליך.</p>
-    <div class="ogen">${[['m', 'זכר', 'me_m'], ['f', 'נקבה', 'me_f']].map(([k, n, im]) => `<button class="${onb.gender === k ? 'on' : ''}" data-gen="${k}"><img src="${IMG(im)}" alt=""><b>${n}</b></button>`).join('')}</div>`;
-  else body = `<h2>איפה גדלת?</h2><p class="osub">${R.e} <b>${esc(R.n)}</b>: ${esc(R.desc)}.</p>
-    <div class="oreg">${Object.entries(REGIONS).map(([k, X]) => `<button class="${onb.region === k ? 'on' : ''}" data-reg="${k}" style="--bg:url('${IMG(X.img)}')"><span>${X.e}</span><b>${esc(X.n)}</b></button>`).join('')}</div>
-    <button class="cta" id="ogo">להתחיל את החיים ←</button>`;
-  const wide = onb.step < 2;
-  app.innerHTML = `<div class="phone"><div class="screen onb ${wide ? 'wide' : ''}">
-    <div class="obg ${wide ? 'wide' : ''}" style="--bg:url('${IMG(bg)}')">${wide ? `<img src="${IMG(bg)}" alt="">` : ''}</div>
-    <div class="otop">${onb.step ? '<button class="oback" id="oback" aria-label="חזרה">→</button>' : '<span></span>'}<div class="obrand"><b>מסלול</b><small><span class="num">${countCareers().toLocaleString('he-IL')}</span> קריירות · חיים אחד</small></div></div>
-    ${wide ? '<div class="otease"><span>🪖 מהשחרור</span><span>🎓 לימודים</span><span>💼 קריירה</span><span>❤️ אהבה</span><span>👶 משפחה</span><span>🌅 ועד הפנסיה</span></div>' : ''}
-    <div class="ocard"><div class="odots">${dots}</div>${body}</div>
-  </div></div>`;
+  const canResume = saved && saved.S && !saved.S.ended;
   const go = st => { onb.step = st; renderStart(); };
+  if (onb.step < 0) {
+    app.innerHTML = `<div class="phone"><div class="screen splash">
+      <img class="spimg" src="${IMG('m_release')}" alt="">
+      <div class="spshade"></div>
+      <div class="spbody">
+        <small class="spk">החיים שלך. בטלפון.</small>
+        <h1>מסלול</h1>
+        <p>מהשחרור ועד הפנסיה. <b class="num">${countCareers().toLocaleString('he-IL')}</b> קריירות, ואינסוף דרכים להגיע לשם.</p>
+        <button class="spgo" id="spgo">להתחיל חיים חדשים</button>
+        ${canResume ? `<button class="spres" id="resume">להמשיך עם ${esc(saved.S.name)} · גיל ${saved.S.age}</button>` : ''}
+      </div></div></div>`;
+    $('#spgo').onclick = () => go(0);
+    const r = $('#resume'); if (r) r.onclick = () => { S = saved.S; V = saved.V || { app: 'home' }; render(); };
+    return;
+  }
+  const first = onb.name.trim().split(/\s+/)[0] || '';
+  const R = REGIONS[onb.region];
+  let body = '', foot = '';
+  if (onb.step === 0) {
+    body = `<h2>איך קוראים לך?</h2><p class="qsub">שם פרטי ושם משפחה.</p>
+      <input id="name" class="qin" maxlength="30" placeholder="נועה כהן" aria-label="שם מלא" value="${esc(onb.name)}" autocomplete="off" enterkeyhint="next">`;
+    foot = `<button class="cta" id="qnext" ${onb.name.trim().length >= 2 ? '' : 'disabled'}>המשך</button>`;
+  } else if (onb.step === 1) {
+    body = `<h2>נעים מאוד, ${esc(first)}.</h2><p class="qsub">זכר או נקבה? ככה כולם ידברו אליך.</p>
+      <div class="qgen">${[['m', 'זכר', 'me_m'], ['f', 'נקבה', 'me_f']].map(([k, n, im]) => `<button class="${onb.gender === k ? 'on' : ''}" data-gen="${k}"><img src="${IMG(im)}" alt=""><b>${n}</b></button>`).join('')}</div>`;
+  } else {
+    body = `<h2>איפה גדלת?</h2><p class="qsub"><b>${R.e} ${esc(R.n)}</b> · ${esc(R.desc)}</p>
+      <div class="qreg">${Object.entries(REGIONS).map(([k, X]) => `<button class="${onb.region === k ? 'on' : ''}" data-reg="${k}" style="--bg:url('${IMG(X.img)}')"><b>${esc(X.n)}</b></button>`).join('')}</div>`;
+    foot = `<button class="cta" id="qgo">להתחיל את החיים</button>`;
+  }
+  app.innerHTML = `<div class="phone"><div class="screen qs">
+    <div class="qtop"><button class="qback" id="qback" aria-label="חזרה">→</button><div class="qbar"><i style="width:${(onb.step + 1) * 33.34}%"></i></div><span class="qn num">${onb.step + 1}/3</span></div>
+    <div class="qbody">${body}</div>
+    ${foot ? `<div class="qfoot">${foot}</div>` : ''}
+  </div></div>`;
+  $('#qback').onclick = () => go(onb.step - 1);
   const nm = $('#name');
   if (nm) {
-    nm.oninput = () => { onb.name = nm.value; $('#onext').disabled = onb.name.trim().length < 2; };
+    nm.oninput = () => { onb.name = nm.value; $('#qnext').disabled = onb.name.trim().length < 2; };
     nm.onkeydown = ev => { if (ev.key === 'Enter' && onb.name.trim().length >= 2) go(1); };
-    if (!saved || !matchMedia('(pointer:coarse)').matches) nm.focus();
+    nm.focus();
   }
-  const nx = $('#onext'); if (nx) nx.onclick = () => go(1);
-  const bk = $('#oback'); if (bk) bk.onclick = () => go(onb.step - 1);
+  const nx = $('#qnext'); if (nx) nx.onclick = () => go(1);
   app.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { onb.gender = b.dataset.gen; go(2); });
   app.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => { onb.region = b.dataset.reg; renderStart(); });
-  const r = $('#resume'); if (r) r.onclick = () => { S = saved.S; V = saved.V || { app: 'home' }; render(); };
-  const og = $('#ogo'); if (og) og.onclick = () => {
+  const qg = $('#qgo'); if (qg) qg.onclick = () => {
     S = E.createCharacter({ name: onb.name.trim(), gender: onb.gender || 'm', region: onb.region });
-    onb = { step: 0, name: '', gender: '', region: 'center' };
+    onb = { step: -1, name: '', gender: '', region: 'center' };
     V = { app: 'home' }; save(); render();
   };
 }
