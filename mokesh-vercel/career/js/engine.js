@@ -318,9 +318,22 @@ export function startStudy(S, q, evening = false) {
   addLog(S, `לימודים: ${Q.s || Q.n}${evening ? ' (ערב)' : ''}`);
 }
 
+// ---------- זיכרון: כל החלטה נשמרת, ואירועים מאוחרים יכולים לחזור אליה ----------
+export function setFact(S, id, c, i, won) {
+  const F = (S.facts ||= {}), was = F[id];
+  F[id] = { c: c.t, e: c.e || '', i, won: won ?? null, age: S.age, n: (was ? was.n : 0) + 1 };
+}
+export const fact = (S, id) => (S.facts || {})[id] || null;
+// chose(S, 'sib_loan', /לתת/) → האם בחרת באפשרות שמתאימה
+export const chose = (S, id, re) => { const f = fact(S, id); return !!f && (!re || re.test(f.c)); };
+export const yearsAgo = (S, id) => { const f = fact(S, id); return f ? S.age - f.age : null; };
+export const agoText = n => (n == null ? '' : n <= 0 ? 'השנה' : n === 1 ? 'לפני שנה' : n === 2 ? 'לפני שנתיים' : `לפני ${n} שנים`);
+
 // ---------- אירועים ----------
 function condOk(S, c) {
   if (!c) return true;
+  if (c.fact && !c.fact.every(f => (Array.isArray(f) ? chose(S, f[0], f[1]) : chose(S, f)))) return false;
+  if (c.noFact && c.noFact.some(id => fact(S, id))) return false;
   const j = S.job;
   if (c.age && (S.age < c.age[0] || S.age > c.age[1])) return false;
   if (c.employed != null && !!j !== c.employed) return false;
@@ -607,7 +620,7 @@ export function viewOf(S, e, data) {
   const caller = e.via === 'call' ? (w ? { name: w.name, img: w.img } : { name: g(S, V_(S, e.caller, data) || ''), icon: e.e }) : null;
   return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, g: w.g, key } : (key ? { name: GROUPS[V_(S, e.group, data)]?.n || '', key, group: true } : null), moment: !!e.m, caller, group: e.group ? V_(S, e.group, data) : null,
            id: e.id, img, msg: e.msg ? g(S, V_(S, e.msg, data)) : '', data,
-           title: g(S, V_(S, e.title, data)), text: g(S, V_(S, e.text, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
+           title: g(S, V_(S, e.title, data)), text: g(S, V_(S, e.text, data) || ''), recall: g(S, V_(S, e.recall, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
 }
 export function storyView(S) { return viewOf(S, storyById(S.screen.id), S.screen.data); }
 
@@ -682,8 +695,10 @@ function autoResolve(S, e, data) {
   S._kid = data.kid; S._evImg = view.img;
   const before = snapshot(S);
   let text;
-  if (c.chance != null) { const win = rnd() < c.p; text = runBranch(S, win ? c.win : c.lose, data); }
+  let win = null;
+  if (c.chance != null) { win = rnd() < c.p; text = runBranch(S, win ? c.win : c.lose, data); }
   else text = runBranch(S, c, data);
+  setFact(S, e.id, c, opts[0].i, win);
   const d = diffOf(before, snapshot(S));
   feed(S, view.e, `${view.title}`, `${c.e || ''} ${c.t}${text ? ' · ' + g(S, text) : ''}`.trim(), d, view.img);
 }
@@ -707,6 +722,7 @@ export function choose(S, idx, value) {
     let won = null;
     if (c.chance != null) { won = rnd() < c.p; text = runBranch(S, won ? c.win : c.lose, sc.data); }
     else text = runBranch(S, c, sc.data);
+    setFact(S, sc.id, c, idx, won);
     checkAch(S);
     if (S.ended) { S.screen = { kind: 'end' }; return; }
     if (S._next) { S.screen = { ...S._next, item: sc.item, prevText: g(S, text) }; S._next = null; return; }

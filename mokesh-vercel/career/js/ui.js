@@ -343,7 +343,7 @@ function sheetView() {
     if (BANK_IDS.includes(v.id) || v.choices.some(c => c.cost)) ctx.push(S.track ? `מסגרת אשראי ${K(E.creditLimit(S))}` : `💳 ${K(S.money)} · מסגרת ${K(E.creditLimit(S))}`);
     const lb = S.track && V.chapter ? S.lastBeat : null;
     const prev = lb && lb.id !== v.id ? `<div class="prev"><span>${lb.age < S.age ? 'בשנה שעברה' : 'קודם'}</span><b>${esc(lb.e)} ${esc(lb.title)}</b><small>${esc(short(lb.text || lb.chose, 70))}</small></div>` : '';
-    body = `${prev}<h2>${esc(v.title)}</h2>${S.track ? statusLine() : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
+    body = `${prev}<h2>${esc(v.title)}</h2>${S.track ? statusLine() : ''}${v.recall ? `<div class="recall">💭 ${esc(v.recall)}</div>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
       <div class="opts ${v.grid ? 'grid' : ''}">${v.choices.map((c, i) => `<button class="opt ${sel === i ? 'sel' : ''}" data-sel="${i}" ${c.off ? 'disabled' : ''}>
         <span class="oh"><span class="ce">${c.e || '•'}</span><span class="ct">${esc(c.t)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</span>${c.off ? `<em class="pill">${esc(c.need)}</em>` : c.p != null ? `<em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? `<em class="pill">${K(c.cost)}</em>` : ''}</span>
         ${sel === i && !v.grid ? forecast(c, v.data) : ''}</button>`).join('')}</div>
@@ -553,6 +553,7 @@ function openItem(i, chapter) {
     V = { app: 'chat', key: v.who.key };
     if (it.logged) { save(); return render(); }
     it.logged = true;
+    if (v.recall) pushMsg(V.key, 'n', '💭 ' + v.recall);
     if (v.img) pushMsg(V.key, 'p', v.msg, { img: v.img }); else pushMsg(V.key, 't', v.msg);
     typing = true; render();
     setTimeout(() => { typing = false; save(); render(); }, 700);
