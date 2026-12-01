@@ -1,6 +1,6 @@
 // מנוע המשחק — בלי DOM, כדי שאפשר יהיה להריץ אותו גם בבדיקות ובאפליקציה בעתיד.
 import { DOMAINS, ROLES, SECTORS, ARMY_RANKS, QUALS, ANY_DEGREE, specName, specReq } from './careers.js';
-import { STORY, ARMY_TRACKS, REGIONS, FAMILIES, BAGRUT } from './events.js';
+import { STORY, ARMY_TRACKS, REGIONS, FAMILIES, BAGRUT, CITIES } from './events.js';
 
 export const END_AGE = 67;
 
@@ -16,6 +16,7 @@ export function wpick(items, w) {
   for (let i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0) return items[i]; }
   return items[items.length - 1];
 }
+export const kshekel = n => { const a = Math.abs(n), sg = n < 0 ? '-' : ''; return a >= 1e6 ? `${sg}₪${(a / 1e6).toFixed(a >= 1e7 ? 0 : 1)}M` : a >= 1000 ? `${sg}₪${(a / 1e3).toFixed(a >= 1e4 ? 0 : 1).replace(/\.0$/, '')}K` : sg + '₪' + Math.round(a); };
 export const shekel = n => (n < 0 ? '-' : '') + '₪' + Math.round(Math.abs(n)).toLocaleString('he-IL');
 
 // מגדר: "{אתה|את}" → לפי הדמות. גם "חזק|חזקה" בכותרות דרגה.
@@ -38,6 +39,7 @@ function fill(S, k) {
     case 'qual': return S.lastQual ? QUALS[S.lastQual].n : '';
     case 'study': return S.study ? QUALS[S.study.q].n : '';
     case 'region': return REGIONS[S.region].n;
+    case 'city': return S.city;
     case 'salary': return j ? shekel(j.salary) : '';
     default: return '';
   }
@@ -51,28 +53,39 @@ export function levelTitle(S, j) {
 export function jobTitle(S, j) { return `${j.spec} · ${levelTitle(S, j)}`; }
 
 // ---------- דמות ----------
+// רק שם, מגדר ועיר. הבגרות והרקע המשפחתי נקבעים באקראי, והשירות הצבאי הוא הכרטיס הראשון במשחק.
 export function createCharacter(o) {
-  const t = ARMY_TRACKS[o.army];
-  const fam = FAMILIES[o.family];
+  const city = CITIES[o.city] ? o.city : 'תל אביב';
+  const family = wpick(['rich', 'mid', 'poor'], k => ({ rich: 1, mid: 3, poor: 1.4 }[k]));
+  const bagrut = wpick([0, 1, 2], k => [1.2, 3, 1.3][k]);
+  const full = (o.name || '').trim();
   const S = {
-    v: 1, name: o.name || (o.gender === 'f' ? 'נועה' : 'איתי'), gender: o.gender,
-    region: o.region, family: o.family, bagrut: o.bagrut, track: o.army,
-    age: (o.gender === 'f' ? 20 : 21) + (o.officer ? 1 : 0) + (t.extraYears || 0),
-    year: 2026,
-    money: fam.money + (t.deposit || 12000),
-    apt: BAGRUT[o.bagrut].apt + ri(-8, 8),
-    health: 82 + (t.health || 0), happiness: 62, network: 15 + (t.network || 0) + (o.officer ? 8 : 0),
-    reputation: 8 + (o.officer ? 5 : 0), stress: 22,
-    skills: {}, quals: [], tags: ['army:' + o.army, ...(t.tags || [])],
+    v: 2, fullName: full || (o.gender === 'f' ? 'נועה כהן' : 'איתי לוי'),
+    name: (full.split(/\s+/)[0]) || (o.gender === 'f' ? 'נועה' : 'איתי'), gender: o.gender,
+    city, region: CITIES[city], family, bagrut, track: null,
+    age: o.gender === 'f' ? 20 : 21, year: 2026,
+    money: FAMILIES[family].money, apt: BAGRUT[bagrut].apt + ri(-8, 8),
+    health: 82, happiness: 62, network: 15, reputation: 8, stress: 22,
+    skills: {}, quals: [], tags: [],
     job: null, study: null, studentJob: null, home: 'parents', partner: false, married: false, kids: 0,
     property: 0, mortgage: 0, mortgagePay: 0, pension: 0, sideIncome: 0,
-    jobsHeld: [], log: [], seen: {}, queue: ['release'], screen: null, ended: false, peak: null,
+    jobsHeld: [], log: [], seen: {}, queue: ['service'], screen: null, ended: false, peak: null,
   };
-  if (o.officer || t.officer) S.tags.push('officer');
-  for (const [d, v] of Object.entries(t.skills || {})) S.skills[d] = v;
-  addLog(S, g(S, `{השתחררת|השתחררת} מ${t.n}. ` + REGIONS[S.region].n + ', ' + fam.n + '.'));
   nextScreen(S);
   return S;
+}
+
+export function applyTrack(S, key) {
+  const t = ARMY_TRACKS[key];
+  S.track = key;
+  S.age += t.extraYears || 0;
+  S.money += t.deposit || 12000;
+  S.health = clamp(S.health + (t.health || 0));
+  S.network = clamp(S.network + (t.network || 0));
+  S.tags.push('army:' + key, ...(t.tags || []));
+  if (t.officer || (key !== 'national' && rnd() < 0.2)) { S.tags.push('officer'); S.age += t.officer ? 0 : 1; S.network = clamp(S.network + 8); S.reputation += 5; }
+  for (const [d, v] of Object.entries(t.skills || {})) S.skills[d] = v;
+  addLog(S, g(S, `שירות: ${t.n}${has(S, 'officer') && !t.officer ? ' · {קצין|קצינה}' : ''}`));
 }
 
 export const has = (S, tag) => S.tags.includes(tag);
@@ -117,7 +130,7 @@ const PUB = {
   security: ['משטרת ישראל', 'שירות בתי הסוהר', 'כבאות והצלה', 'משרד הביטחון'],
   academia: ['האוניברסיטה העברית', 'אוניברסיטת תל אביב', 'הטכניון', 'אוניברסיטת בן-גוריון', 'אוניברסיטת חיפה', 'מכון ויצמן', 'אוניברסיטת בר-אילן'],
 };
-const CITIES = ['תל אביב', 'ירושלים', 'חיפה', 'באר שבע', 'ראשון לציון', 'נתניה', 'אשדוד', 'פתח תקווה', 'כרמיאל', 'אילת'];
+const CO_CITIES = ['תל אביב', 'ירושלים', 'חיפה', 'באר שבע', 'ראשון לציון', 'נתניה', 'אשדוד', 'פתח תקווה', 'כרמיאל', 'אילת'];
 
 function companyName(S, d, role, sector) {
   if (sector === 'army') return 'צה"ל';
@@ -130,7 +143,7 @@ function companyName(S, d, role, sector) {
     case 'small': return pick(SMALL);
     case 'npo': return pick(NPO);
     case 'abroad': return pick([...CORP, ...START_A.map(a => a + ' ' + pick(START_B))]) + ' · ' + pick(CITIES_ABROAD);
-    case 'pub': return pick(PUB[d] || ['עיריית ' + pick(CITIES), 'רשות מקומית', 'חברה ממשלתית']);
+    case 'pub': return pick(PUB[d] || ['עיריית ' + pick(CO_CITIES), 'רשות מקומית', 'חברה ממשלתית']);
   }
   return pick(CORP);
 }
@@ -204,7 +217,7 @@ export function setJob(S, j) {
   S.job.salary = salaryOf(S.job);
   if (j.d === 'law' && !has(S, 'bar')) tag(S, 'bar_pending');
   if (j.d === 'accounting' && hasQual(S, 'deg:acc') && !has(S, 'cpa')) tag(S, 'cpa_pending');
-  addLog(S, g(S, `{התחלת|התחלת} לעבוד: ${jobTitle(S, S.job)} — ${S.job.company}`));
+  addLog(S, `${S.job.spec} · ${S.job.company}`);
   trackPeak(S);
 }
 export function leaveJob(S, why) {
@@ -243,7 +256,7 @@ export function startStudy(S, q, evening = false) {
   const Q = QUALS[q];
   S.study = { q, left: Q.years + (evening && Q.years > 1 ? 1 : 0), evening };
   S.studentJob = null;
-  addLog(S, g(S, `{התחלת|התחלת} ללמוד: ${Q.n}${evening ? ' (בערבים)' : ''}`));
+  addLog(S, `לימודים: ${Q.s || Q.n}${evening ? ' (ערב)' : ''}`);
 }
 
 // ---------- אירועים ----------
@@ -301,15 +314,15 @@ export function nextScreen(S) {
 export function storyView(S) {
   const e = storyById(S.screen.id);
   const data = S.screen.data;
-  const choices = (typeof e.choices === 'function' ? e.choices(S, data) : e.choices)
+  const val = (v, ...a) => (typeof v === 'function' ? v(S, ...a) : v);
+  const choices = val(e.choices, data)
     .filter(c => !c.if || c.if(S, data))
-    .map(c => ({ ...c, t: g(S, c.t), hint: c.hint ? g(S, typeof c.hint === 'function' ? c.hint(S, data) : c.hint) : '',
-                 off: c.off ? c.off(S, data) : false }));
-  return {
-    title: g(S, typeof e.title === 'function' ? e.title(S, data) : e.title),
-    text: g(S, typeof e.text === 'function' ? e.text(S, data) : e.text),
-    tone: e.tone || 'career', choices,
-  };
+    .map(c => {
+      const off = c.off ? c.off(S, data) : false;
+      return { ...c, t: g(S, c.t), off, need: off && c.need ? c.need : '',
+               p: c.chance != null ? val(c.chance, data) : null, cost: c.cost || 0 };
+    });
+  return { e: e.e || '✨', title: g(S, val(e.title, data)), text: g(S, val(e.text, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
 }
 
 function snapshot(S) {
@@ -328,14 +341,16 @@ export function choose(S, idx) {
     if (c.chance != null) {
       const p = typeof c.chance === 'function' ? c.chance(S, sc.data) : c.chance;
       const win = rnd() < p;
+      S._won = win;
       const branch = win ? c.win : c.lose;
       text = runBranch(S, branch, sc.data);
     } else {
       text = runBranch(S, c, sc.data);
     }
     if (S.ended) { S.screen = { kind: 'end' }; return; }
+    if (!text && c.stay && !S._next) { nextScreen(S); return; }
     if (S._next) { S.screen = { ...S._next, prevText: g(S, text) }; S._next = null; return; }
-    S.screen = { kind: 'outcome', text: g(S, text), before, year: !c.stay };
+    S.screen = { kind: 'outcome', e: (c.chance != null ? (S._won ? '✅' : '❌') : c.e) || '✨', text: g(S, text), before, year: !c.stay };
     return;
   }
   if (sc.kind === 'offers') {
@@ -344,9 +359,9 @@ export function choose(S, idx) {
       const j = sc.offers[idx];
       setJob(S, j);
       if (sc.onTake === 'abroad') { tag(S, 'abroad'); S.happiness -= 4; }
-      S.screen = { kind: 'outcome', text: g(S, `{קיבלת|קיבלת} את התפקיד: ${jobTitle(S, S.job)} ב${S.job.company}. שכר התחלתי ${shekel(S.job.salary)} ברוטו בחודש.`), before, year: true };
+      S.screen = { kind: 'outcome', e: '🎉', text: g(S, '{התקבלת|התקבלת}!'), job: true, before, year: true };
     } else {
-      const t = sc.declineText || '{החלטת|החלטת} לא לקבל אף אחת מההצעות כרגע.';
+      const t = sc.declineText || 'אולי בפעם הבאה.';
       if (sc.declineEff) applyEff(S, sc.declineEff);
       S.screen = { kind: 'outcome', text: g(S, t), before, year: true };
     }
@@ -360,14 +375,14 @@ export function choose(S, idx) {
       if (rnd() < p) {
         if (S.job && !sc.evening) leaveJob(S, '{עזבת|עזבת} את העבודה כדי ללמוד.');
         startStudy(S, q, sc.evening);
-        S.screen = { kind: 'outcome', text: g(S, `{התקבלת|התקבלת}! ${QUALS[q].n} — ${S.study.left} שנים, שכר לימוד ${shekel(QUALS[q].cost)} לשנה.`), before, year: true };
+        S.screen = { kind: 'outcome', e: '🎓', text: g(S, `{התקבלת|התקבלת} ל${QUALS[q].s || QUALS[q].n}!`), before, year: true };
       } else {
         S.apt += 3;
         S.happiness -= 6;
-        S.screen = { kind: 'outcome', text: g(S, `לא {התקבלת|התקבלת} ל${QUALS[q].n}. הציון לא הספיק. אפשר לנסות שוב בשנה הבאה או לבחור מסלול אחר.`), before, year: true };
+        S.screen = { kind: 'outcome', e: '📭', text: g(S, 'לא {התקבלת|התקבלת} הפעם.'), before, year: true };
       }
     } else {
-      S.screen = { kind: 'outcome', text: g(S, '{החלטת|החלטת} לא להירשם ללימודים כרגע.'), before, year: true };
+      S.screen = { kind: 'outcome', e: '👌', text: 'בפעם אחרת.', before, year: true };
     }
     return;
   }
@@ -487,7 +502,7 @@ export function endYear(S) {
       S.lastQual = S.study.q;
       for (const [d, v] of Object.entries(Q.grants)) addSkill(S, d, v * 0.5);
       if (S.study.q === 'adv:mba') S.network = clamp(S.network + 10);
-      addLog(S, g(S, `{סיימת|סיימת} ${Q.n}.`));
+      addLog(S, `🎓 ${Q.s || Q.n}`);
       S.study = null;
       if (S.studentJob !== 'keep') S.queue.unshift('graduated');
       S.studentJob = null;
