@@ -429,6 +429,7 @@ function pushItem(S, e) {
   const data = initData(S, e);
   const kind = kindOf(S, e, data);
   S.seen[e.id] = S.age;
+  (S.seenN ||= {})[e.id] = (S.seenN[e.id] || 0) + 1;
   if (kind === 'auto') { autoResolve(S, e, data); return; }
   S.inbox.push({ id: e.id, data, kind });
 }
@@ -440,7 +441,40 @@ function drainQueue(S) {
     else if (e && e.forced && (S.retry ||= {})[id] !== S.age && ((S.retry[id + '_n'] = (S.retry[id + '_n'] || 0) + 1) <= 6)) { S.retry[id] = S.age; (S.later ||= []).push(id); }
   }
 }
-const pool = (S, f) => STORY.filter(e => !e.forced && condOk(S, e.if) && fresh(S, e) && f(e));
+const pool = (S, f) => STORY.filter(e => !e.forced && condOk(S, e.if) && fresh(S, e) && underCap(S, e) && f(e));
+
+// ---------- חוטי עלילה: החיים הם כמה סיפורים שמתקדמים במקביל ----------
+const TH_IDS = {
+  love: 'dating blind_date meet_work meet_uni meet_wedding meet_dog meet_trip meet_run meet_singles meet_ex first_fight meet_parents move_in proposal wedding money_fight partner_care partner_abroad baby_talk solo_parent baby_born couple_crisis couples couples_split fight_work fight_inlaws office_flirt affair_caught partner_suspicion partner_cheated divorce_kids realization coming_out mom_accepts',
+  home: 'leave_home roommate buy_home rent_hike move_region2 kibbutz neighbor return_home debt bankruptcy flip zimmer recession recovery friend_startup angel_result investor',
+  family: 'parent_ill parent_loss mom_alone inheritance inherit_fight mom_loss sib_loan sib_wedding sib_baby anniversary parents_help fight_dad sleepless kid_sick first_day teacher teen bar_mitzvah kid_army kid_trip kid_home kid_wedding grandkid kid_dropout shabbat seder family_group mom_calls',
+  self: 'quiet_year start_hobby hobby_peak health_check health_crisis depression depression_check friend_trip friend_night friend_crypto friend_wedding friend_down friend_drift fight_friend new_friend reunion memorial unit_trip unit_reunion vacation nature lottery burglary cancer cancer_result heart insta_10k insta_100k insta_1m bday30 bday40 bday60 dog car alarm tlv_night',
+};
+export const THREADS = {
+  career: { e: '💼', n: 'קריירה' }, love: { e: '❤️', n: 'אהבה' }, home: { e: '🏠', n: 'בית וכסף' }, family: { e: '👨‍👩‍👧', n: 'משפחה' }, self: { e: '🌱', n: 'אני' },
+};
+const TH_OF = {};
+for (const [t, ids] of Object.entries(TH_IDS)) for (const id of ids.split(' ')) TH_OF[id] = t;
+export const threadOf = id => TH_OF[id] || 'career';
+// כמה פעמים אירוע יכול לקרות בחיים אחד
+const maxTimes = e => e.max ?? (e.forced ? 99 : e.once ? 1 : e.m && !e.fork ? 3 : 2);
+const underCap = (S, e) => ((S.seenN || {})[e.id] || 0) < maxTimes(e);
+// מה הסיפור "מחכה" לו השנה: החוט שהכי מזמן לא התקדם, עם עדיפות למה שבוער
+function threadOrder(S) {
+  const T = S.threads || {}, last = t => (T[t] ? T[t].age : -99);
+  const urgent = t => (t === 'career' && !S.job && !S.study ? 30 : 0) + (t === 'love' && !S.partner && S.age >= 23 && S.age <= 40 ? 6 : 0) + (t === 'love' && S.partner && !S.married ? 4 : 0) + (t === 'home' && S.home === 'parents' && S.age >= 22 ? 5 : 0) + (t === 'family' && S.kids ? 3 : 0);
+  return Object.keys(THREADS).sort((a, b) => (S.age - last(b) + urgent(b) + rnd()) - (S.age - last(a) + urgent(a) + rnd()));
+}
+export const threadCands = (S, t) => pool(S, e => threadOf(e.id) === t && !(e.m && !e.fork && !e.msg) && !e.via).map(e => e.id);
+function threadPick(S, skip) {
+  for (const t of threadOrder(S)) {
+    if (skip && skip.has(t)) continue;
+    const c = pool(S, e => threadOf(e.id) === t && !(e.m && !e.fork && !e.msg) && !e.via && !S.inbox.some(i => i.id === e.id) && kindOf(S, e, initData(S, e)) !== 'chat');
+    const e = wpick(c, e => W_(S, e));
+    if (e) return { e, t };
+  }
+  return null;
+}
 
 // תחילת שנה: מה יחכה בטלפון
 export function startYear(S) {
@@ -455,12 +489,12 @@ export function startYear(S) {
   if (!S.track) return;
   const hasFork = S.inbox.some(i => i.kind === 'fork');
   if (!S.job && !S.study && !S.inbox.some(i => ['unemployed', 'crossroads', 'choose_study', 'graduated', 'end_temp'].includes(i.id))) pushItem(S, storyById('unemployed'));
-  else if (!hasFork && rnd() < 0.8) {
-    const e = wpick(pool(S, e => !e.m || e.fork), e => W_(S, e));
-    if (e) pushItem(S, e);
+  else if (!hasFork) {
+    const r = threadPick(S);
+    if (r) pushItem(S, r.e);
   }
   // שיחות עם אנשים
-  for (const p of [0.9, 0.5]) {
+  for (const p of [0.75, 0.25]) {
     if (rnd() > p) continue;
     const e = wpick(pool(S, e => e.m && e.msg && !S.inbox.some(i => i.id === e.id) && kindOf(S, e, initData(S, e)) === 'chat'), e => W_(S, e));
     if (e) pushItem(S, e);
@@ -474,12 +508,12 @@ export function startYear(S) {
   // מטרה: למצוא זוגיות
   if ((S.goals || []).includes('love') && !S.partner && rnd() < 0.8) { const e = wpick(pool(S, e => /^meet_|^dating$|^blind_date$/.test(e.id)), e => W_(S, e)); if (e) pushItem(S, e); }
   // לפעמים שנה עמוסה: פרק שני בקו הראשי
-  if (S.inbox.filter(isMain).length === 1 && rnd() < 0.45) { const e = wpick(pool(S, e => (!e.m || e.fork) && !e.msg && !e.via && !e.group && !S.inbox.some(i => i.id === e.id)), e => W_(S, e)); if (e) pushItem(S, e); }
+  if (S.inbox.filter(isMain).length === 1 && rnd() < 0.45) { const used = new Set(S.inbox.map(i => threadOf(i.id))); const r = threadPick(S, used); if (r) pushItem(S, r.e); }
   // לכל שנה יש לפחות פרק אחד בקו הראשי
-  if (!S.inbox.some(isMain)) { const e = wpick(pool(S, e => (!e.m || e.fork) && !e.msg && !e.via && !e.group), e => W_(S, e)); if (e) pushItem(S, e); }
+  if (!S.inbox.some(isMain)) { const r = threadPick(S); if (r) pushItem(S, r.e); }
   if (!S.inbox.some(isMain)) pushItem(S, storyById('quiet_year'));
   S.yearTotal = S.inbox.filter(isMain).length;
-  S.pingQ = makePings(S, 2 + Math.floor(rnd() * 3));
+  S.pingQ = makePings(S, 1 + Math.floor(rnd() * 2));
   releasePing(S);
   if (S.age >= END_AGE) endGame(S, 'retire');
 }
@@ -499,7 +533,7 @@ export const isMain = it => {
 function closeItem(S) {
   const idx = S.screen && S.screen.item;
   const it = idx != null ? S.inbox[idx] : null;
-  if (it && S.screen && S.screen.kind === 'outcome') addBeat(S, it, S.screen);
+  if (it && S.screen && ['outcome', 'story'].includes(S.screen.kind)) addBeat(S, it, S.screen);
   if (idx != null) S.inbox.splice(idx, 1);
   S.screen = null;
   drainQueue(S);
@@ -519,6 +553,12 @@ function addBeat(S, it, sc) {
   const b = { id: it.id, kind: it.kind, e: e.e || '✨', res: sc.e || '', title: g(S, V_(S, e.title, it.data) || ''), chose: S._chose || '', text, main: isMain(it), age: S.age, img, d: sc.before ? diffOf(sc.before, snapshot(S)) : null };
   (S.beats ||= []).push(b);
   if (b.main) S.lastBeat = b;
+  const t = threadOf(it.id);
+  if (!e.m || e.fork) {
+    const T = ((S.threads ||= {})[t] ||= { n: 0 });
+    b.thread = t; b.tn = T.n + 1; b.prevInThread = T.last || null;
+    T.n += 1; T.age = S.age; T.last = { title: b.title, text: b.text, chose: b.chose, age: S.age, e: b.e };
+  }
   S._chose = '';
 }
 export const yearProgress = S => {

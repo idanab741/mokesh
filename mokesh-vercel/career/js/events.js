@@ -196,6 +196,7 @@ const CORE = [
         { e: '🎓', t: 'ללכת ללמוד', do: (S, api) => api.study(S, null) },
         { e: '🧾', t: 'לפתוח עוסק ולעבוד כעצמאי', if: () => ind && skill(S, ind) >= 30, do: (S, api) => { api.setJob(S, ownJob(S, ind, 'ind', skill(S, ind) >= 55 ? 1 : 0)); return 'פתחת עוסק.'; } },
         { e: '🏪', t: 'להקים עסק', cost: 35000, if: () => own && S.money >= 40000, do: (S, api) => { S.money -= 35000; api.setJob(S, ownJob(S, own, 'own', 1)); return 'העסק שלך.'; } },
+        { e: '🌅', t: 'לפרוש', if: () => S.age >= 60, hint: 'לסגור את פרק העבודה ולחיות מהחסכונות ומהפנסיה.', do: S2 => { S2.ended = true; S2.endWhy = 'early'; return ''; } },
         { e: '🏖️', t: 'לקחת שנה הפסקה', eff: { happiness: 4, stress: -10, network: -3 }, text: 'שנה לנשום.' },
       ];
     } },
@@ -502,7 +503,7 @@ const CORE = [
         lose: { text: 'לא עברנו.', eff: { happiness: -4, network: 4 } } },
       { e: '🙅', t: 'לא בשבילי', text: 'בלי פוליטיקה.' },
     ] },
-  { id: 'quiet_year', e: '☀️', tone: 'life', title: 'שנה שקטה', text: 'במה להשקיע?',
+  { id: 'quiet_year', max: 0, e: '☀️', tone: 'life', title: 'שנה שקטה', text: 'במה להשקיע?',
     choices: [
       { e: '💼', t: 'עבודה', if: S => !!S.job, eff: { skillJob: 4, reputation: 2, stress: 3 }, text: 'התקדמות שקטה.' },
       { e: '🏃', t: 'בריאות', eff: { health: 6, stress: -5 }, text: 'כושר ושינה.' },

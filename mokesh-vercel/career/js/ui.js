@@ -8,7 +8,7 @@ import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
-const SAVE = 'maslul-save-v10';
+const SAVE = 'maslul-save-v11';
 // העמוד מתפרסם גם בלי תגית html שלנו, אז מוודאים כיוון מימין לשמאל
 document.documentElement.dir = 'rtl'; document.documentElement.lang = 'he';
 let S = null;
@@ -198,6 +198,7 @@ function home() {
       </div>
       ${warn.length ? `<div class="warns">${warn.map(([i, t]) => `<span>${i} ${esc(t)}</span>`).join('')}</div>` : ''}
       ${nextCard()}
+      ${storyCard()}
       ${items.length || pings.length ? `<div class="pushes">${pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return `<button class="banner" data-ping="${i}">${who.group ? `<span class="bi">👥</span>` : av(who)}<span class="bt"><b>${esc(who.name)}</b><small>${raw(esc(p.x))}</small></span><em>עכשיו</em></button>`; }).join('')}${items.map(({ i, info }) => `<button class="banner ${info.crisis ? 'crisis' : ''} ${info.call ? 'calln' : ''}" data-open="${i}">
         ${info.who ? av(info.who) : `<span class="bi">${info.icon}</span>`}<span class="bt"><b>${esc(info.from || '')}</b><small>${info.chat ? raw(esc(info.text)) : esc(info.text)}</small></span><em>עכשיו</em></button>`).join('')}</div>` : ''}
       <div class="grid4">${APPS.map(([k, i, n]) => { const b = badge(k); return `<button class="appicon" data-app="${k}"><span class="ic ic-${k}">${i}${b ? `<em>${b}</em>` : ''}</span><small>${n}</small></button>`; }).join('')}</div>
@@ -211,8 +212,22 @@ function nextCard() {
   if (i < 0) return '';
   const it = S.inbox[i], e = E.storyById(it.id);
   const v = it.kind === 'plan' ? { e: '⚙️', title: 'לחלק את השבוע' } : E.viewOf(S, e, it.data);
-  const pr = E.yearProgress(S);
-  return `<button class="nextch" data-chapter="${i}"><span class="nce">${v.e || '📖'}</span><span class="nct"><small>פרק ${pr.done + 1} מתוך ${pr.total} · גיל ${S.age}</small><b>${esc(v.title)}</b></span><em>←</em></button>`;
+  const t = E.threadOf(it.id), tn = ((S.threads || {})[t] || { n: 0 }).n + 1;
+  return `<button class="nextch" data-chapter="${i}"><span class="nce">${v.e || '📖'}</span><span class="nct"><small>${E.THREADS[t].e} ${E.THREADS[t].n} · פרק ${tn}</small><b>${esc(v.title)}</b></span><em>←</em></button>`;
+}
+
+// הסיפור שלך עד עכשיו: איפה כל חוט עומד
+function storyCard() {
+  if (!S.track) return '';
+  const P = S.people, p = P.partner, yrs = n => (n <= 0 ? 'מהשנה' : n === 1 ? 'שנה' : n === 2 ? 'שנתיים' : n + ' שנים');
+  const love = p ? `${p.name} · ${yrs(S.age - (p.since ?? S.age))}${S.married ? ' · נשואים' : p.livesWith ? ' · גרים יחד' : ''}` : P.ex ? `לבד, אחרי ${P.ex.name}` : 'לבד';
+  const j = S.job;
+  const work = j ? `${j.spec} · ${j.company} · שנה ${j.years + 1}` : S.study ? `סטודנט${S.gender === 'f' ? 'ית' : ''} · ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : 'מחפש' + (S.gender === 'f' ? 'ת' : '') + ' עבודה';
+  const home = `${{ parents: 'אצל ההורים', shared: 'דירת שותפים', rent: 'דירה שכורה', own: 'דירה משלך' }[S.home] || ''} · ${REGIONS[S.region].n}`;
+  const par = [P.mom, P.dad].filter(Boolean), alive = par.filter(x => x.alive !== false).length;
+  const fam = (S.kids ? `${S.kids === 1 ? 'ילד אחד' : S.kids + ' ילדים'}${S.children.length ? ' (' + S.children.map(k => k.name).join(', ') + ')' : ''} · ` : '') + (alive === 2 ? 'ההורים בסדר' : alive === 1 ? `רק ${P.mom && P.mom.alive !== false ? 'אמא' : 'אבא'} איתך` : 'ההורים כבר לא');
+  const rows = [['love', love], ['career', work], ['home', home], ['family', fam]];
+  return `<div class="story"><b>הסיפור שלך</b>${rows.map(([t, x]) => `<div class="srow"><span>${E.THREADS[t].e}</span><small>${E.THREADS[t].n}</small><i>${esc(x)}</i></div>`).join('')}</div>`;
 }
 
 // ---------- וואטסאפ ----------
@@ -413,8 +428,8 @@ function sheetView() {
     const ctx = [];
     if (v.who && !v.who.group) ctx.push(`${av(v.who, 'xs')} ${esc(v.who.name)}`);
     if (BANK_IDS.includes(v.id) || v.choices.some(c => c.cost)) ctx.push(S.track ? `מסגרת אשראי ${K(E.creditLimit(S))}` : `💳 ${K(S.money)} · מסגרת ${K(E.creditLimit(S))}`);
-    const lb = S.track && V.chapter ? S.lastBeat : null;
-    const prev = lb && lb.id !== v.id ? `<div class="prev"><span>${lb.age < S.age ? 'בשנה שעברה' : 'קודם'}</span><b>${esc(lb.e)} ${esc(lb.title)}</b><small>${esc(short(lb.text || lb.chose, 70))}</small></div>` : '';
+    const th = E.threadOf(v.id), TL = S.track && (S.threads || {})[th] && S.threads[th].last;
+    const prev = TL && !['service', 'dream', 'release'].includes(v.id) ? `<div class="prev"><span>${E.THREADS[th].e} בפרק הקודם ב${E.THREADS[th].n} · ${TL.age < S.age ? E.agoText(S.age - TL.age) : 'השנה'}</span><b>${esc(TL.e)} ${esc(TL.title)}</b><small>${esc(short((TL.chose ? G('בחרת', 'בחרת') + ': ' + TL.chose + '. ' : '') + (TL.text || ''), 90))}</small></div>` : '';
     body = `${prev}<h2>${esc(v.title)}</h2>${S.track && !['service', 'dream', 'release'].includes(v.id) ? statusLine() : ''}${v.recall ? `<div class="recall">💭 ${esc(v.recall)}</div>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
       <div class="opts ${v.grid ? 'grid' : ''}">${v.choices.map((c, i) => `<button class="opt ${sel === i ? 'sel' : ''}" data-sel="${i}" ${c.off ? 'disabled' : ''}>
         <span class="oh"><span class="ce">${c.e || '•'}</span><span class="ct">${esc(c.t)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</span>${c.off ? `<em class="pill">${esc(c.need)}</em>` : c.p != null ? `<em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? `<em class="pill">${K(c.cost)}</em>` : ''}</span>
@@ -424,7 +439,8 @@ function sheetView() {
   const head = V.app === 'insta' ? `<div class="igtag">📸 Instagram</div>` : '';
   const pr = E.yearProgress(S);
   const pre = v && ['service', 'dream', 'release'].includes(v.id);
-  const chap = V.chapter && sc.kind === 'story' ? `<div class="chapter">${pre ? `ההתחלה · גיל ${S.age}` : `פרק ${Math.min(pr.done + 1, pr.total)} מתוך ${pr.total} · גיל ${S.age}`}</div>` : '';
+  const thc = v ? E.threadOf(v.id) : 'career', thn = ((S.threads || {})[thc] || { n: 0 }).n + 1;
+  const chap = V.chapter && sc.kind === 'story' ? `<div class="chapter">${pre ? `ההתחלה · גיל ${S.age}` : `${E.THREADS[thc].e} ${E.THREADS[thc].n} · פרק ${thn} · גיל ${S.age}`}</div>` : '';
   return `<div class="screen scene t-${v ? v.tone : ''} ${fail ? 'fail' : ''}">${statusbar(true)}${top}<div class="sheet">${V.chapter ? '' : '<button class="back light" data-go="home">→</button>'}${chap}${head}${body}</div></div>`;
 }
 function datingView() {
