@@ -109,7 +109,8 @@ function home() {
   const R = REGIONS[S.region];
   const SOCIAL = ['chat', 'call', 'insta'];
   const items = (S.inbox || []).map((it, i) => ({ it, i, info: itemInfo(it) })).filter(x => SOCIAL.includes(x.it.kind));
-  const badge = k => items.filter(x => (x.info.app || 'life') === k).length + (k === 'trophies' ? (S.newAch || []).length : 0);
+  const pings = S.pings || [];
+  const badge = k => items.filter(x => (x.info.app || 'life') === k).length + (k === 'trophies' ? (S.newAch || []).length : 0) + (k === 'whatsapp' ? pings.length : 0);
   const sat = E.satisfaction(S);
   const D = S.dream && DREAMS[S.dream], dp = D ? Math.max(0, Math.min(1, D.p(S))) : 0;
   const left = E.forksLeft(S), chats = items.filter(x => x.it.kind === 'chat').length;
@@ -124,11 +125,22 @@ function home() {
           <div class="mini"><span>❤️ ${Math.round(S.health)}</span><span>😊 ${Math.round(S.happiness)}</span><span>🔥 ${Math.round(S.stress)}</span><span class="num">💳 ${K(S.money)}</span></div></div>
       </div>
       ${warn.length ? `<div class="warns">${warn.map(([i, t]) => `<span>${i} ${esc(t)}</span>`).join('')}</div>` : ''}
-      ${items.length ? `<div class="pushes">${items.map(({ i, info }) => `<button class="banner ${info.crisis ? 'crisis' : ''} ${info.call ? 'calln' : ''}" data-open="${i}">
+      ${nextCard()}
+      ${items.length || pings.length ? `<div class="pushes">${pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return `<button class="banner" data-ping="${i}">${who.group ? `<span class="bi">👥</span>` : av(who)}<span class="bt"><b>${esc(who.name)}</b><small>${esc(p.x)}</small></span><em>עכשיו</em></button>`; }).join('')}${items.map(({ i, info }) => `<button class="banner ${info.crisis ? 'crisis' : ''} ${info.call ? 'calln' : ''}" data-open="${i}">
         ${info.who ? av(info.who) : `<span class="bi">${info.icon}</span>`}<span class="bt"><b>${esc(info.from || '')}</b><small>${esc(info.text)}</small></span><em>עכשיו</em></button>`).join('')}</div>` : ''}
       <div class="grid4">${APPS.map(([k, i, n]) => { const b = badge(k); return `<button class="appicon" data-app="${k}"><span class="ic ic-${k}">${i}${b ? `<em>${b}</em>` : ''}</span><small>${n}</small></button>`; }).join('')}</div>
     </div>
   </div>`;
+}
+
+// הפרק הבא בקו הראשי של החיים: כרטיס בולט, לא התראה
+function nextCard() {
+  const i = (S.inbox || []).findIndex(it => !['chat', 'call', 'insta'].includes(it.kind));
+  if (i < 0) return '';
+  const it = S.inbox[i], e = E.storyById(it.id);
+  const v = it.kind === 'plan' ? { e: '⚙️', title: 'לחלק את השבוע' } : E.viewOf(S, e, it.data);
+  const pr = E.yearProgress(S);
+  return `<button class="nextch" data-chapter="${i}"><span class="nce">${v.e || '📖'}</span><span class="nct"><small>פרק ${pr.done + 1} מתוך ${pr.total} · גיל ${S.age}</small><b>${esc(v.title)}</b></span><em>←</em></button>`;
 }
 
 // ---------- וואטסאפ ----------
@@ -151,6 +163,8 @@ function chatView() {
   let foot = '';
   if (live && sc.kind === 'story' && !typing) foot = `<div class="replies">${choiceBtns('reply')}</div>`;
   else if (live && sc.kind === 'outcome' && !typing) foot = `<div class="replies"><button class="cta" data-next="1">סגור ←</button></div>`;
+  const pi = (S.pings || []).findIndex(x => x.key === key);
+  if (!foot && pi >= 0) foot = `<div class="replies quick">${S.pings[pi].r.map((r, k) => `<button class="reply" data-pr="${pi}:${k}">${esc(r)}</button>`).join('')}</div>`;
   const members = p.group ? E.GROUPS[key.slice(4)].members.map(r => S.people[r]).filter(Boolean).map(x => x.name).join(', ') : '';
   return `<div class="screen chat">${statusbar()}<div class="bar wa"><button class="back" data-go="${V.readonly ? 'whatsapp' : 'home'}">→</button>${av(p)}
     <span class="who"><b>${esc(p.name)}</b><small>${typing ? 'מקליד/ה...'.replace('/ה', p.g === 'f' ? 'ה' : '') : p.group ? esc(members) : (p.g === 'f' ? 'מחוברת' : 'מחובר')}</small></span></div>
@@ -160,9 +174,9 @@ function whatsappList() {
   const waiting = (S.inbox || []).map((it, i) => ({ it, i })).filter(x => x.it.kind === 'chat');
   const rows = Object.entries(S.chats).filter(([, m]) => m.length).map(([k, m]) => ({ k, p: personByKey(k) || S.people.oldfriend || S.people.ex || { name: '?' }, last: m[m.length - 1] })).sort((a, b) => b.last.a - a.last.a);
   return `<div class="screen list">${statusbar()}${bar('וואטסאפ', 'wa')}
-    <div class="rows">${waiting.map(({ it, i }) => { const inf = itemInfo(it); return `<button class="row unread" data-open="${i}">${av(inf.who)}<span><b>${esc(inf.from)}</b><small>${esc(inf.text)}</small></span><em class="dot">1</em></button>`; }).join('')}
+    <div class="rows">${(S.pings || []).map((p, i) => { const w = personByKey(p.key) || { name: '?' }; return `<button class="row unread" data-ping="${i}">${w.group ? '<span class="av">👥</span>' : av(w)}<span><b>${esc(w.name)}</b><small>${esc(p.x)}</small></span><em class="dot">1</em></button>`; }).join('')}${waiting.map(({ it, i }) => { const inf = itemInfo(it); return `<button class="row unread" data-open="${i}">${av(inf.who)}<span><b>${esc(inf.from)}</b><small>${esc(inf.text)}</small></span><em class="dot">1</em></button>`; }).join('')}
     ${rows.map(r => `<button class="row" data-chat="${r.k}">${av(r.p)}<span><b>${esc(r.p.name)}</b><small>${esc(r.last.x)}</small></span><em class="num">${r.last.a}</em></button>`).join('')}
-    ${!rows.length && !waiting.length ? '<p class="empty">עוד אין שיחות.</p>' : ''}</div></div>`;
+    ${!rows.length && !waiting.length && !(S.pings || []).length ? '<p class="empty">עוד אין שיחות.</p>' : ''}</div></div>`;
 }
 
 // ---------- טלפון ----------
@@ -309,6 +323,12 @@ function forecast(c, data) {
   if (pv.res) return `<div class="fc">${pv.res.opens ? `<span class="d new">${OPENS[pv.res.opens]}</span>` : ''}${chips(pv.res.d) || '<span class="d">בלי שינוי משמעותי</span>'}</div>`;
   return `<div class="fc two"><div><b>אם יצליח · ${Math.round(c.p * 100)}%</b>${pv.win.opens ? `<span class="d new">${OPENS[pv.win.opens]}</span>` : ''}${chips(pv.win.d) || '<span class="d">—</span>'}</div><div><b>אם לא · ${100 - Math.round(c.p * 100)}%</b>${chips(pv.lose.d) || '<span class="d">—</span>'}</div></div>`;
 }
+const short = (t, n) => (t || '').length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : (t || '');
+function statusLine() {
+  const w = S.job ? `💼 ${S.job.spec} · ${S.job.company}` : S.study ? `${QUALS[S.study.q].e} ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : '🔎 בלי עבודה';
+  const p = S.people.partner ? `❤️ ${S.people.partner.name}` : '';
+  return `<div class="nowline"><span>${esc(w)}</span>${p ? `<span>${esc(p)}</span>` : ''}<span class="num ${S.money < 0 ? 'neg' : ''}">💳 ${K(S.money)}</span></div>`;
+}
 function sheetView() {
   const sc = S.screen;
   let v = V.last;
@@ -320,16 +340,18 @@ function sheetView() {
     const cands = v.data && v.data.c && v.id !== 'dating' ? `<div class="cands">${v.data.c.map(p => `<div class="cand"><img src="${IMG(p.img)}" alt=""><b>${esc(p.name)}</b></div>`).join('')}</div>` : '';
     const ctx = [];
     if (v.who && !v.who.group) ctx.push(`${av(v.who, 'xs')} ${esc(v.who.name)}`);
-    if (S.job && v.tone === 'career') ctx.push(`💼 ${esc(S.job.company)}`);
-    if (BANK_IDS.includes(v.id) || v.choices.some(c => c.cost)) ctx.push(`💳 ${K(S.money)} · מסגרת ${K(E.creditLimit(S))}`);
-    body = `<h2>${esc(v.title)}</h2>${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
+    if (BANK_IDS.includes(v.id) || v.choices.some(c => c.cost)) ctx.push(S.track ? `מסגרת אשראי ${K(E.creditLimit(S))}` : `💳 ${K(S.money)} · מסגרת ${K(E.creditLimit(S))}`);
+    const lb = S.track && V.chapter ? S.lastBeat : null;
+    const prev = lb && lb.id !== v.id ? `<div class="prev"><span>${lb.age < S.age ? 'בשנה שעברה' : 'קודם'}</span><b>${esc(lb.e)} ${esc(lb.title)}</b><small>${esc(short(lb.text || lb.chose, 70))}</small></div>` : '';
+    body = `${prev}<h2>${esc(v.title)}</h2>${S.track ? statusLine() : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
       <div class="opts ${v.grid ? 'grid' : ''}">${v.choices.map((c, i) => `<button class="opt ${sel === i ? 'sel' : ''}" data-sel="${i}" ${c.off ? 'disabled' : ''}>
         <span class="oh"><span class="ce">${c.e || '•'}</span><span class="ct">${esc(c.t)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</span>${c.off ? `<em class="pill">${esc(c.need)}</em>` : c.p != null ? `<em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? `<em class="pill">${K(c.cost)}</em>` : ''}</span>
         ${sel === i && !v.grid ? forecast(c, v.data) : ''}</button>`).join('')}</div>
       ${v.grid ? '' : `<button class="cta" id="decide" ${sel == null ? 'disabled' : ''}>${sel == null ? G('בחר', 'בחרי') + ' אפשרות כדי לראות מה צפוי' : 'להחליט ←'}</button>`}`;
   } else body = `<h2 class="muted">${esc(v ? v.title : '')}</h2><div class="result"><span class="re">${sc.e || '✨'}</span><p>${esc(sc.text)}</p></div><div class="dls">${deltas(sc.before)}</div>${memToast()}${achToast()}<button class="cta" data-next="1">המשך ←</button>`;
   const head = V.app === 'insta' ? `<div class="igtag">📸 Instagram</div>` : '';
-  const chap = V.chapter && sc.kind === 'story' ? `<div class="chapter">פרק חדש · גיל ${S.age}</div>` : '';
+  const pr = E.yearProgress(S);
+  const chap = V.chapter && sc.kind === 'story' ? `<div class="chapter">פרק ${Math.min(pr.done + 1, pr.total)} מתוך ${pr.total} · גיל ${S.age}</div>` : '';
   return `<div class="screen scene t-${v ? v.tone : ''} ${fail ? 'fail' : ''}">${statusbar(true)}${top}<div class="sheet">${V.chapter ? '' : '<button class="back light" data-go="home">→</button>'}${chap}${head}${body}</div></div>`;
 }
 function datingView() {
@@ -345,10 +367,29 @@ function datingView() {
 
 // ---------- סיכום שנה ----------
 function recapView() {
-  const sc = S.screen;
+  const sc = S.screen, ys = S.yearStart || {}, feedL = sc.feed || [];
+  const by = k => feedL.filter(f => f.k === k);
+  const beats = S.beats || [], main = beats.filter(b => b.main), talks = beats.filter(b => !b.main);
+  const mem = (S.memories || []).filter(m => m.age === sc.age && m.img).pop();
+  const heroImg = mem ? mem.img : REGIONS[S.region].img;
+  const headline = main.length ? main.map(b => b.title).slice(0, 3).join(' · ') : 'שנה שקטה';
+  // מה השתנה
+  const tile = (e, n, now, was, money, inv) => { const d = Math.round(now - (was ?? now)); const good = inv ? d < 0 : d > 0; return `<div class="tile"><small>${e} ${n}</small><b class="num">${money ? K(now) : Math.round(now)}</b><em class="${d === 0 ? '' : good ? 'up' : 'down'}">${d === 0 ? '—' : (d > 0 ? '▲ ' : '▼ ') + (money ? K(Math.abs(d)) : Math.abs(d))}</em></div>`; };
+  const tiles = `<div class="tiles">${tile('💰', 'שווי נקי', E.netWorth(S), ys.money, true)}${tile('😊', 'אושר', S.happiness, ys.happiness)}${tile('❤️', 'בריאות', S.health, ys.health)}${tile('🔥', 'לחץ', S.stress, ys.stress, false, true)}</div>`;
+  const goals = by('goals')[0];
+  const goalsBox = goals ? `<div class="rsec"><h3>🎯 המטרות ${G('שהצבת', 'שהצבת')}</h3><div class="goalres">${goals.x.split('\n').map(l => `<span class="${l.startsWith('✅') ? 'ok' : 'no'}">${esc(l)}</span>`).join('')}</div></div>` : '';
+  const story = main.length ? `<div class="rsec"><h3>📖 הפרקים של השנה</h3><ol class="tl">${main.map(b => `<li><span class="tle">${esc(b.e)}</span><div><b>${esc(b.title)}</b>${b.chose ? `<small class="ch">${G('בחרת', 'בחרת')}: ${esc(short(b.chose, 60))}</small>` : ''}${b.text ? `<p>${b.res === '✅' || b.res === '❌' ? b.res + ' ' : ''}${esc(b.text)}</p>` : ''}</div></li>`).join('')}</ol></div>` : '';
+  const card = f => `<div class="fi">${f.img ? `<img src="${IMG(f.img)}" alt="">` : ''}<div class="fb"><b>${f.e} ${esc(f.t)}</b><p>${esc(f.x).replace(/\n/g, '<br>')}</p>${f.d ? `<div class="dl">${chips(f.d)}</div>` : ''}</div></div>`;
+  const lifeBox = [...by('work'), ...by('money')];
+  const people = by('people')[0];
+  const peopleBox = people || talks.length ? `<div class="rsec"><h3>👥 האנשים שלך</h3>${people ? `<div class="plist">${people.x.split('\n').map(l => `<span>${esc(l)}</span>`).join('')}</div>` : ''}${talks.length ? `<p class="talks">💬 ${talks.length} ${talks.length === 1 ? 'שיחה חשובה' : 'שיחות חשובות'} בוואטסאפ: ${esc(talks.map(b => b.title).join(', '))}</p>` : ''}</div>` : '';
+  const rest = feedL.filter(f => !['goals', 'work', 'money', 'people'].includes(f.k));
   return `<div class="screen recap">${statusbar(true)}
-    <div class="rhead" style="--bg:url('${IMG(REGIONS[S.region].img)}')"><span>השנה שלך</span><b class="num">גיל ${sc.age}</b><small>${S.year - 1} · ${esc(REGIONS[S.region].n)} · סיפוק מהחיים ${E.satisfaction(S)}</small></div>
-    <div class="scroll">${sc.feed.map(f => `<div class="fi">${f.img ? `<img src="${IMG(f.img)}" alt="">` : ''}<div class="fb"><b>${f.e} ${esc(f.t)}</b><p>${esc(f.x).replace(/\n/g, '<br>')}</p>${f.d ? `<div class="dl">${chips(f.d)}</div>` : ''}</div></div>`).join('')}
+    <div class="rhead big" style="--bg:url('${IMG(heroImg)}')"><span>השנה שלך · ${S.year - 1}</span><b class="num">גיל ${sc.age}</b><small>${esc(headline)}</small><i class="satchip">סיפוק מהחיים <b class="num">${E.satisfaction(S)}</b></i></div>
+    <div class="scroll">${tiles}${goalsBox}${story}
+      ${lifeBox.length ? `<div class="rsec"><h3>💼 עבודה וכסף</h3>${lifeBox.map(card).join('')}</div>` : ''}
+      ${peopleBox}
+      ${rest.length ? `<div class="rsec"><h3>✨ עוד מהשנה</h3>${rest.map(card).join('')}</div>` : ''}
       ${achToast()}${goalsPicker()}</div></div>`;
 }
 
@@ -556,6 +597,7 @@ function next() { E.choose(S, 0); V = { app: 'home' }; sel = null; draft = null;
 // החלטות חיים לא מגיעות כהתראה: הן נפתחות כפרק במסך מלא כשחוזרים למסך הבית
 function nextChapter() {
   if (S.screen || V.app !== 'home') return false;
+  if ((S.pings || []).length || (S.inbox || []).some(it => ['chat', 'call', 'insta'].includes(it.kind))) return false;
   const i = (S.inbox || []).findIndex(it => !['chat', 'call', 'insta'].includes(it.kind));
   if (i < 0) return false;
   openItem(i, true);
@@ -594,6 +636,9 @@ function lightboxHtml() { const m = S.memories[lightbox]; return `<div class="lb
 function bind() {
   const on = (sel_, fn) => app.querySelectorAll(sel_).forEach(b => b.onclick = () => fn(b));
   on('[data-open]', b => openItem(+b.dataset.open));
+  on('[data-chapter]', b => openItem(+b.dataset.chapter, true));
+  on('[data-ping]', b => { const p = (S.pings || [])[+b.dataset.ping]; if (!p) return; V = { app: 'chat', key: p.key }; save(); render(); });
+  on('[data-pr]', b => { const [i, k] = b.dataset.pr.split(':').map(Number); const key = V.key; E.answerPing(S, i, k); save(); render(); setTimeout(() => { if (V.app === 'chat' && V.key === key && !S.screen) { V = { app: 'home' }; render(); } }, 900); });
   on('[data-i]', b => act(+b.dataset.i));
   on('[data-next]', next);
   on('[data-sel]', b => { const i = +b.dataset.sel; if (E.storyView(S).grid) return act(i); sel = sel === i ? null : i; render(); });

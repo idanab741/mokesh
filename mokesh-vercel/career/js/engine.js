@@ -2,6 +2,7 @@
 import { DOMAINS, ROLES, SECTORS, ARMY_RANKS, QUALS, ANY_DEGREE, specName, specReq, clusterOf, clusterImg, HOBBIES } from './careers.js';
 export { HOBBIES };
 import { checkAch, DREAMS } from './goals.js';
+import { PINGS } from './pings.js';
 import { STORY, ARMY_TRACKS, REGIONS, FAMILIES, BAGRUT } from './events.js';
 
 export const END_AGE = 67;
@@ -425,6 +426,8 @@ const pool = (S, f) => STORY.filter(e => !e.forced && condOk(S, e.if) && fresh(S
 export function startYear(S) {
   S.inbox = [];
   S.feed = [];
+  S.beats = [];
+  S.pings = [];
   S.yearStart = yearSnap(S);
   S.screen = null;
   if (S.later && S.later.length) { S.queue.push(...S.later); S.later = []; }
@@ -450,8 +453,14 @@ export function startYear(S) {
   }
   // מטרה: למצוא זוגיות
   if ((S.goals || []).includes('love') && !S.partner && rnd() < 0.8) { const e = wpick(pool(S, e => /^meet_|^dating$|^blind_date$/.test(e.id)), e => W_(S, e)); if (e) pushItem(S, e); }
-  if (!S.inbox.length) pushItem(S, storyById('quiet_year'));
-  S.yearTotal = S.inbox.length;
+  // לפעמים שנה עמוסה: פרק שני בקו הראשי
+  if (S.inbox.filter(isMain).length === 1 && rnd() < 0.45) { const e = wpick(pool(S, e => (!e.m || e.fork) && !e.msg && !e.via && !e.group && !S.inbox.some(i => i.id === e.id)), e => W_(S, e)); if (e) pushItem(S, e); }
+  // לכל שנה יש לפחות פרק אחד בקו הראשי
+  if (!S.inbox.some(isMain)) { const e = wpick(pool(S, e => (!e.m || e.fork) && !e.msg && !e.via && !e.group), e => W_(S, e)); if (e) pushItem(S, e); }
+  if (!S.inbox.some(isMain)) pushItem(S, storyById('quiet_year'));
+  S.yearTotal = S.inbox.filter(isMain).length;
+  S.pingQ = makePings(S, 2 + Math.floor(rnd() * 3));
+  releasePing(S);
   if (S.age >= END_AGE) endGame(S, 'retire');
 }
 
@@ -461,16 +470,76 @@ export function openItem(S, idx) {
   if (it.kind === 'plan') { S.screen = { kind: 'plan', item: idx }; return; }
   S.screen = { kind: 'story', id: it.id, data: it.data, item: idx };
 }
+// הקו הראשי של השנה: החלטות ושיחות טלפון. וואטסאפ ואינסטגרם הם הפוגות.
+export const isMain = it => it.kind !== 'chat' && it.kind !== 'insta';
 function closeItem(S) {
   const idx = S.screen && S.screen.item;
+  const it = idx != null ? S.inbox[idx] : null;
+  if (it && S.screen && S.screen.kind === 'outcome') addBeat(S, it, S.screen);
   if (idx != null) S.inbox.splice(idx, 1);
   S.screen = null;
   drainQueue(S);
   pruneInbox(S);
-  // השנה נגמרת כשהאירועים שלה נגמרים
-  if (S.track && !S.inbox.length && !S.ended) endTurn(S);
+  if (it && isMain(it)) releasePing(S);
+  // השנה נגמרת כשפרקי הקו הראשי שלה נגמרים
+  if (S.track && !S.inbox.some(isMain) && !S.ended) endTurn(S);
 }
-export const yearProgress = S => ({ done: Math.max(0, (S.yearTotal || 0) - (S.inbox || []).length), total: Math.max(S.yearTotal || 0, (S.inbox || []).length) });
+// יומן הפרקים של השנה: מה קרה, מה בחרת, מה יצא
+function addBeat(S, it, sc) {
+  const e = storyById(it.id);
+  if (!e) return;
+  S._kid = it.data.kid;
+  let text = sc.text || '';
+  if (sc.job && S.job) text = g(S, `{התחלת|התחלת} לעבוד: ${jobTitle(S, S.job)} ב${S.job.company}.`);
+  const b = { id: it.id, kind: it.kind, e: e.e || '✨', res: sc.e || '', title: g(S, V_(S, e.title, it.data) || ''), chose: S._chose || '', text, main: isMain(it), age: S.age };
+  (S.beats ||= []).push(b);
+  if (b.main) S.lastBeat = b;
+  S._chose = '';
+}
+export const yearProgress = S => {
+  const left = (S.inbox || []).filter(isMain).length, done = (S.beats || []).filter(b => b.main).length;
+  return { done, total: Math.max(S.yearTotal || 0, done + left) };
+};
+
+// ---------- הודעות קטנות בין הפרקים ----------
+function pingKey(S, p) {
+  if (p.who === 'grp_unit') return ['buddy2', 'buddy3', 'friend'].some(r => S.people[r] && S.people[r].alive !== false) ? 'grp_unit' : null;
+  if (p.who === 'grp_family') return S.people.mom && S.people.mom.alive !== false ? 'grp_family' : null;
+  if (p.who === 'kid') {
+    const ok = (S.children || []).map((k, i) => [k, i]).filter(([k]) => kidAge(S, k) >= p.kidAge[0] && kidAge(S, k) <= p.kidAge[1]);
+    return ok.length ? 'kid' + pick(ok)[1] : null;
+  }
+  const w = S.people[p.who];
+  return w && w.alive !== false ? p.who : null;
+}
+function makePings(S, n) {
+  const seen = S.pingSeen ||= {};
+  const cands = PINGS.filter(p => (seen[p.id] == null || S.age - seen[p.id] >= 6) && (!p.if || p.if(S))).map(p => ({ p, key: pingKey(S, p) })).filter(x => x.key);
+  const out = [], used = new Set();
+  while (out.length < n && cands.length) {
+    const i = Math.floor(rnd() * cands.length), { p, key } = cands.splice(i, 1)[0];
+    if (used.has(key)) continue;
+    used.add(key); seen[p.id] = S.age;
+    out.push({ id: p.id, key, t: p.t, r: p.r });
+  }
+  return out;
+}
+function releasePing(S) {
+  const p = (S.pingQ || []).shift();
+  if (!p) return;
+  if (p.key.startsWith('kid')) S._kid = +p.key.slice(3);
+  const x = g(S, p.t), r = p.r.map(t => g(S, t));
+  (S.chats[p.key] ||= []).push({ f: 't', x, a: S.age });
+  (S.pings ||= []).push({ key: p.key, x, r, kid: S._kid });
+}
+export function answerPing(S, i, ri) {
+  const p = (S.pings || [])[i];
+  if (!p) return;
+  (S.chats[p.key] ||= []).push({ f: 'm', x: p.r[ri] || '❤️', a: S.age });
+  const person = p.key.startsWith('kid') ? S.children[+p.key.slice(3)] : S.people[p.key];
+  if (person && person.close != null) person.close = clamp(person.close + 2);
+  S.pings.splice(i, 1);
+}
 
 // ---------- מטרות לשנה הבאה ----------
 export const GOALS = [
@@ -497,21 +566,20 @@ export function pruneInbox(S) {
     if (it.kind === 'plan') return true;
     const e = storyById(it.id);
     if (!e) return false;
+    if (e.stale && e.stale(S, it.data)) return false;
     if (e.who) { S._kid = it.data.kid; const wr = V_(S, e.who, it.data); if (wr && !who(S, wr)) return false; }
-    return e.forced || condOk(S, e.if);
+    if (condOk(S, e.if)) return true;
+    // אירוע חובה שכבר לא מתאים למצב: נדחה לשנה הבאה במקום להופיע בלי הקשר
+    if (e.forced) (S.later ||= []).push(it.id);
+    return false;
   });
 }
 export const forksLeft = S => (S.inbox || []).filter(i => i.kind !== 'chat').length;
 
 // סוף השנה בלחיצה של השחקן
 export function endTurn(S) {
-  for (const it of S.inbox) {
-    if (it.kind !== 'chat') continue;
-    const e = storyById(it.id); S._kid = it.data.kid;
-    const wr = V_(S, e.who, it.data); const p = wr ? who(S, wr) : null;
-    if (p) { p.close = clamp(p.close - 5); feed(S, '👀', `${p.name} {נשאר|נשארה} על "נקרא"`.replace('{נשאר|נשארה}', p.g === 'f' ? 'נשארה' : 'נשאר'), 'לא ענית. זה נרשם.'); }
-  }
   S.inbox = [];
+  S.pings = [];
   endYear(S);
   if (S.ended) return;
   S.screen = { kind: 'recap', age: S.age - 1, feed: S.feed };
@@ -632,6 +700,7 @@ export function choose(S, idx, value) {
     if (!c || c.off) return;
     S._kid = sc.data.kid;
     S._evImg = view.img;
+    S._chose = c.say || c.t;
     const before = snapshot(S);
     let text = '';
     S._next = null;
@@ -1002,9 +1071,10 @@ export function endYear(S) {
 // סיכום השנה: למה קרה מה שקרה
 function writeRecap(S, ys, b, net, P) {
   const now = snapshot(S), j = S.job;
+  const F = (k, ...a) => { feed(S, ...a); S.feed[S.feed.length - 1].k = k; };
   if ((S.goals || []).length) {
     const res = S.goals.map(id => { const G = GOALS.find(x => x.id === id); const ok = G && G.ok(S, ys); S.happiness = clamp(S.happiness + (ok ? 3 : -2)); return `${ok ? '✅' : '❌'} ${G ? G.t : ''}`; });
-    (S.feed ||= []).unshift({ e: '🎯', t: g(S, 'המטרות {שהצבת|שהצבת}'), x: res.join('\n'), d: null, img: null });
+    (S.feed ||= []).unshift({ e: '🎯', t: g(S, 'המטרות {שהצבת|שהצבת}'), x: res.join('\n'), d: null, img: null, k: 'goals', res });
     S.goalHist = (S.goalHist || 0) + res.filter(r => r.startsWith('✅')).length;
   }
   if (j) {
@@ -1012,12 +1082,12 @@ function writeRecap(S, ys, b, net, P) {
     if (ys.job && ys.job !== now.job && ys.job.split(' · ').pop() === j.company) { x = `📈 {עלית|עלית} דרגה: ${levelTitle(S, j)}${S._quietPromo ? ` (אחרי ${S._quietPromo} שנים של עבודה טובה)` : ''}. ` + x; S._quietPromo = 0; }
     else if (ys.job !== now.job) x = `{התחלת|התחלת} עבודה חדשה. ` + x;
     else if (j.salary > ys.salary * 1.02) x += ` העלאה של ${Math.round((j.salary / ys.salary - 1) * 100)}%.`;
-    feed(S, DOMAINS[j.d].e, `${j.spec} · ${j.company}`, x + (P.work >= 55 ? ' {עבדת|עבדת} הרבה, וזה ניכר.' : P.work <= 25 ? ' השקעת מעט בעבודה השנה.' : ''));
-  } else if (S.study) feed(S, QUALS[S.study.q].e, QUALS[S.study.q].s, `עוד ${S.study.left} ${S.study.left === 1 ? 'שנה' : 'שנים'} לתואר.`);
-  else if (S.track) feed(S, '🔎', 'בלי עבודה קבועה', 'עבודות מזדמנות: בערך ₪2,600 בחודש.');
+    F('work', DOMAINS[j.d].e, `${j.spec} · ${j.company}`, x + (P.work >= 55 ? ' {עבדת|עבדת} הרבה, וזה ניכר.' : P.work <= 25 ? ' השקעת מעט בעבודה השנה.' : ''));
+  } else if (S.study) F('work', QUALS[S.study.q].e, QUALS[S.study.q].s, `עוד ${S.study.left} ${S.study.left === 1 ? 'שנה' : 'שנים'} לתואר.`);
+  else if (S.track) F('work', '🔎', 'בלי עבודה קבועה', 'עבודות מזדמנות: בערך ₪2,600 בחודש.');
   const out = b.housing + b.living + b.tuition;
   const parts = [`דיור ${kshekel(b.housing)}`, `מחיה ${kshekel(b.living)}`].concat(b.tuition ? [`לימודים ${kshekel(b.tuition)}`] : []);
-  feed(S, net >= 0 ? '💰' : '💸', net >= 0 ? `{חסכת|חסכת} ${kshekel(net)}` : `{הפסדת|הפסדת} ${kshekel(-net)}`,
+  F('money', net >= 0 ? '💰' : '💸', net >= 0 ? `{חסכת|חסכת} ${kshekel(net)}` : `{הפסדת|הפסדת} ${kshekel(-net)}`,
     `נכנסו ${kshekel(b.income)}, יצאו ${kshekel(out)} (${parts.join(', ')}). רמת חיים: ${LIFESTYLE[P.life].n}.` + (S.money < 0 ? ` מינוס של ${kshekel(-S.money)} מתוך מסגרת של ${kshekel(creditLimit(S))}.` : ''));
   const lines = [];
   for (const [r, p] of Object.entries(now.ppl)) {
@@ -1030,10 +1100,12 @@ function writeRecap(S, ys, b, net, P) {
                       : (famRole ? 'הזמן שהקדשת עשה את שלו' : 'נפגשתם, דיברתם, הייתם שם');
     lines.push(`${p.name} ${d > 0 ? '❤️+' + d : '💔' + d} · ${why}`);
   }
-  if (lines.length) feed(S, '👥', 'האנשים שלך', lines.join('\n'));
-  if (S.stress > 65) feed(S, '🔥', `לחץ ${Math.round(S.stress)}`, P.work >= 50 ? 'יותר מחצי מהזמן הלך לעבודה.' : S.kids ? 'ילדים, עבודה, ובלי רגע לנשום.' : S.money < 0 ? 'המינוס לא נותן לישון.' : 'השנה הייתה עמוסה.');
-  if (Math.abs(S.health - ys.health) >= 4) feed(S, S.health > ys.health ? '💪' : '🩺', `בריאות ${Math.round(S.health)}`, S.health > ys.health ? (P.health >= 15 ? 'ספורט קבוע עושה את שלו.' : 'שנה טובה לגוף.') : (P.health < 8 ? 'כמעט לא היה זמן לגוף.' : 'הגוף מרגיש את הלחץ.'));
+  if (lines.length) F('people', '👥', 'האנשים שלך', lines.join('\n'));
+  if (S.stress > 65) F('body', '🔥', `לחץ ${Math.round(S.stress)}`, P.work >= 50 ? 'יותר מחצי מהזמן הלך לעבודה.' : S.kids ? 'ילדים, עבודה, ובלי רגע לנשום.' : S.money < 0 ? 'המינוס לא נותן לישון.' : 'השנה הייתה עמוסה.');
+  if (Math.abs(S.health - ys.health) >= 4) F('body', S.health > ys.health ? '💪' : '🩺', `בריאות ${Math.round(S.health)}`, S.health > ys.health ? (P.health >= 15 ? 'ספורט קבוע עושה את שלו.' : 'שנה טובה לגוף.') : (P.health < 8 ? 'כמעט לא היה זמן לגוף.' : 'הגוף מרגיש את הלחץ.'));
+  const n0 = S.feed.length;
   news(S);
+  for (let q = n0; q < S.feed.length; q++) S.feed[q].k = 'news';
 }
 
 // חדשות מהחיים של האנשים שלך

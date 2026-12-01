@@ -156,7 +156,7 @@ const CORE = [
     ] },
 
   // ===== חיפוש עבודה =====
-  { id: 'unemployed', forced: true, e: '🔎', tone: 'career', title: 'אין עבודה כרגע', fork: true,
+  { id: 'unemployed', forced: true, e: '🔎', tone: 'career', title: 'אין עבודה כרגע', fork: true, stale: S => !!S.job || !!S.study,
     text: S => `{אתה|את} בלי עבודה. בחשבון ${kshekel(S.money)}. איך {מתקדם|מתקדמת} מכאן?`,
     choices: S => {
       const own = bestDomain(S, 'own'), ind = bestDomain(S, 'ind');
