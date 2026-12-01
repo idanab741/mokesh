@@ -2,7 +2,7 @@
 // אפליקציות: וואטסאפ, טלפון, אינסטגרם, GPS, אנשי קשר, גלריה, בנק, קריירה, טיסות, יומן, העדפות, הישגים.
 import * as E from './engine.js';
 import { SVG, EMO } from './icons.js';
-import { countCareers, DOMAINS, QUALS, SECTORS, ROLES, ARMY_RANKS, CLUSTERS, clusterOf, HOBBIES } from './careers.js';
+import { countCareers, DOMAINS, QUALS, SECTORS, ROLES, ARMY_RANKS, CLUSTERS, clusterOf, clusterImg, HOBBIES } from './careers.js';
 import { REGIONS } from './events.js';
 import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
 
@@ -499,36 +499,84 @@ function recapView() {
       const b = x.b; return `<div class="mo"><small>${n}</small><div class="mev ${x.cls}">${b.img ? `<img src="${IMG(b.img)}" alt="">` : ''}<span>${esc(b.title)}<small>${esc(short(b.text || b.chose, 60))}</small></span></div></div>`; }).join('');
     body = `${poster}<div class="y1in"><h3>איך הלך השנה</h3>${rings}<h3>חודש אחרי חודש</h3><div class="mos">${months}</div>${achToast()}</div>`;
   } else {
-    // עמוד 2: "בפרק הבא" — טריילר של השנה הבאה, סצנות (מטרות), מיקסר של השבוע ורמת חיים
-    if (!draft) { draft = { ...S.plan, goals: [...(S.goals || [])].filter(id => { const Gl = E.GOALS.find(x => x.id === id); return Gl && (!Gl.if || Gl.if(S)); }), hobby: S.hobby }; Object.assign(draft, WEEKS.find(w => w.id === recWeek(draft.goals)).p); }
-    const avail = E.GOALS.filter(Gl => !Gl.if || Gl.if(S)), rec = recWeek(draft.goals);
-    // מטרות מומלצות לפי מה שקורה בחיים עכשיו
-    const score = id => ({ love: !S.partner ? 9 : 0, promo: S.job ? 6 : 0, save: S.money < 60000 ? 7 : 3, fit: S.health < 75 ? 8 : 2, calm: S.stress > 55 ? 9 : 1, family: (S.kids || S.age > 35) ? 7 : 3, friends: 3, study: !S.job && !S.study ? 8 : 1, travel: 2, insta: 1 }[id] || 0);
-    const ranked = [...avail].sort((a, b) => (draft.goals.includes(b.id) - draft.goals.includes(a.id)) || score(b.id) - score(a.id));
-    const shown = V.allGoals ? ranked : ranked.slice(0, 4);
-    const GC = { promo: '#2b5ea7', save: '#2f8a5b', family: '#c77d2e', friends: '#8a4fb0', fit: '#1f9d8a', love: '#e2557a', travel: '#8a4fb0', insta: '#dd2a7b', study: '#b08a2e', calm: '#1f9d8a' };
-    const up = E.upcoming(S), upImg = (up.find(u => u.img) || {}).img || REGIONS[S.region].img;
-    const head = up.length ? up[0].t : 'פרק חדש מתחיל';
-    const used = PREF_UI.reduce((a, [kk]) => a + draft[kk], 0);
-    const MIX_C = { work: '#6f9ae0', love: '#f19ab3', friends: '#f2c46a', health: '#7fcfa3', me: '#c3a3e6' };
-    const preset = WEEKS.find(w => PREF_UI.every(([kk]) => w.p[kk] === draft[kk]));
-    const LIFE_X = ['‎−20% הוצאות', 'כמו היום', '‎+30% הוצאות', '‎+70% הוצאות'], LIFE_I = ['🪙', '🛒', '🍽️', '💎'];
-    body = `<div class="nx">
-      <div class="nxtr" style="--bg:url('${IMG(upImg)}')"><div><small class="mvpre">בפרק הבא · גיל ${age + 1}</small><h1>${esc(head)}</h1>${up.length > 1 ? `<p>וגם: ${esc(up.slice(1).map(u => u.t).join(' · '))}</p>` : '<p>השנה שלך מתחילה כאן. מה חשוב לך בה?</p>'}</div></div>
-      <div class="nxbody">
-        <section class="nxcard"><h3>🎯 על מה לשים את הלב <small>עד שתיים</small></h3>
-          <div class="nxgoals">${shown.map(Gl => { const on = draft.goals.includes(Gl.id); return `<button class="${on ? 'on' : ''}" data-goal="${Gl.id}" style="--gc:${GC[Gl.id] || '#e9b13c'}"><span class="gi">${Gl.e}</span><b>${esc(Gl.t)}</b><i>${on ? '✓' : ''}</i></button>`; }).join('')}</div>
-          ${ranked.length > 4 ? `<button class="nxmore" data-allgoals="1">${V.allGoals ? 'פחות' : `עוד ${ranked.length - 4} מטרות`}</button>` : ''}</section>
-        <section class="nxcard"><h3>⏱️ השבוע שלך <small class="${used === 100 ? 'ok' : ''}">${Math.round(used * 0.7)}/70 שעות</small></h3>
-          <div class="nxpre">${WEEKS.map(w => `<button class="${preset && preset.id === w.id ? 'on' : ''}" data-week="${w.id}">${w.e} ${w.n}${w.id === rec ? ' ★' : ''}</button>`).join('')}</div>
-          <div class="nxmix">${PREF_UI.map(([kk, e, n]) => `<div class="nxch"><b class="num">${Math.round(draft[kk] * 0.7)}<small>ש׳</small></b><div class="nxtrk" data-mix="${kk}"><i style="height:${draft[kk] / 0.6}%;background:${MIX_C[kk]}"></i><u style="bottom:${draft[kk] / 0.6}%"></u></div><span class="nxci" style="background:${MIX_C[kk]}">${e}</span><small>${n.split(' ')[0]}</small></div>`).join('')}</div>
-          <p class="nxtip">נגיעה בערוץ קובעת את הגובה. השאר מתאזן לבד.</p></section>
-        <section class="nxcard"><h3>💳 איך חיים השנה</h3>
-          <div class="nxlife">${E.LIFESTYLE.map((L, q) => `<button class="${draft.life === q ? 'on' : ''}" data-life="${q}"><span>${LIFE_I[q]}</span><b>${L.n}</b><small>${LIFE_X[q]}</small></button>`).join('')}</div></section>
-      </div></div>`;
+    body = nextView(age);
   }
-  const nav = `<div class="rnav"><button class="rb" data-rs="0" ${k ? '' : 'disabled'} aria-label="הקודם">→</button>${k ? `<button class="rn gold" id="startyear">▶ להתחיל את גיל ${age + 1}</button>` : `<button class="rn gold" data-rs="1">להמשך הסרט · גיל ${age + 1} ←</button>`}</div>`;
-  return `<div class="screen recap yr2 ${k ? 'p2' : ''}">${statusbar(true)}<div class="slide">${body}</div>${nav}</div>`;
+  const st = V.nx || 0, f = S.gender === 'f';
+  const nav = !k ? `<div class="rnav"><button class="rb" disabled aria-label="הקודם">→</button><button class="rn gold" data-rs="1">להמשך · מה בגיל ${age + 1}? ←</button></div>`
+    : `<div class="rnav"><button class="rb" ${st ? `data-nx="${st - 1}"` : 'data-rs="0"'} aria-label="הקודם">→</button>${st < 2 ? `<button class="rn gold" data-nx="${st + 1}">${st ? 'לראות את הדרך ←' : 'הבא ←'}</button>` : `<button class="rn gold" id="startyear">${f ? 'חותמת ויוצאת לדרך' : 'חותם ויוצא לדרך'} ←</button>`}</div>`;
+  return `<div class="screen recap yr2 ${k ? `p2 nxs${st}` : ''}">${statusbar(true)}<div class="slide">${body}</div>${nav}</div>`;
+}
+// ---------- עמוד ההחלטות: שלוש דלתות → איך ייראה השבוע → המסלול והיומן ----------
+function doorsFor(S) {
+  const P = S.people.partner, f = S.gender === 'f', D = [];
+  const ok = id => E.GOALS.some(G => G.id === id && (!G.if || G.if(S)));
+  const add = (sc, d) => { if (ok(d.goal) && !D.some(x => x.goal === d.goal)) D.push({ sc, ...d }); };
+  const pn = P ? P.name : '';
+  if (!P) add(S.age < 45 ? 9 : 3, { goal: 'love', t: 'לפתוח את הלב', p: 'דייטים, היכרויות. אולי מישהו מיוחד.', img: 'm_date', plus: 'זוגיות', minus: 'ערבים', week: 'social' });
+  else if (!S.married && !P.livesWith) add(9, { goal: 'family', t: `שנה של ${pn}`, p: 'לבנות משהו ביחד. אולי לעבור לגור יחד.', img: 'm_apartment', plus: 'זוגיות', minus: 'כסף', week: 'family' });
+  else if (!S.married) add(9, { goal: 'family', t: `שנה של ${pn}`, p: 'אולי הגיע הזמן לשאלה הגדולה.', img: 'm_wedding', plus: 'זוגיות', minus: 'כסף', week: 'family' });
+  else if (!S.kids && S.age < 42) add(8, { goal: 'family', t: 'לבנות משפחה', p: `השיחה על ילדים עם ${pn}.`, img: 'm_baby', plus: 'משפחה', minus: 'שינה', week: 'family' });
+  else add(6, { goal: 'family', t: S.kids ? 'להיות עם הילדים' : `זמן עם ${pn}`, p: S.kids ? 'הם גדלים מהר. ארוחות ערב, טיולים, נוכחות.' : 'ערבים בבית, חופשה ביחד.', img: S.kids ? 'm_shabbat' : 'm_trip', plus: 'משפחה', minus: 'קריירה', week: 'family' });
+  if (S.job) add(5 + (S.job.years >= 2 ? 3 : 0), { goal: 'promo', t: `לטפס ב${S.job.company}`, p: S.job.years >= 2 ? 'יש סיכוי לקידום. זה יעלה בשעות.' : 'להוכיח את עצמך בתפקיד.', img: clusterImg(S.job) || 's_top', plus: 'קריירה', minus: 'זמן', week: 'career' });
+  else if (!S.study) add(8, { goal: 'study', t: 'לחזור ללמוד', p: 'תואר או קורס שיפתח דלתות.', img: 'm_grad', plus: 'עתיד', minus: 'כסף', week: 'career' });
+  const par = S.people.dad && S.people.dad.alive !== false ? S.people.dad : S.people.mom && S.people.mom.alive !== false ? S.people.mom : null;
+  if (par) add(3 + (S.age > 40 ? 4 : 0), { goal: 'family', t: 'להיות שם בשביל ההורים', p: `ימי שישי בבית, שיחות עם ${par.name}.`, img: par.img || 'mom', plus: 'משפחה', minus: 'קריירה', week: 'family' });
+  add(S.stress > 55 ? 9 : 1, { goal: 'calm', t: 'לנשום קצת', p: 'פחות לחץ, יותר שינה ושקט.', img: 'm_kinneret', plus: 'נפש', minus: 'קריירה', week: 'body' });
+  add(S.money < 60000 ? 7 : 3, { goal: 'save', t: S.home === 'parents' || S.home === 'rent' ? 'לחסוך לדירה' : 'לבנות כרית ביטחון', p: 'כל שקל נספר השנה.', img: 'm_apartment', plus: 'כסף', minus: 'פינוקים', week: 'balance', life: 0 });
+  add(S.health < 75 ? 8 : 2, { goal: 'fit', t: 'לחזור לכושר', p: 'ריצה, אימונים, לישון כמו בן אדם.', img: 'm_north', plus: 'בריאות', minus: 'ערבים', week: 'body' });
+  const fr = S.people.friend;
+  add(4, { goal: 'friends', t: 'לחזור לחבר׳ה', p: fr ? `${fr.name} והחבר׳ה מחכים לך.` : 'ערבים, צחוקים, אנשים.', img: fr && fr.img ? fr.img : 'm_bday', plus: 'חברים', minus: 'זמן', week: 'social' });
+  add(2 + (S.age % 3 === 0 ? 2 : 0), { goal: 'travel', t: 'לראות עולם', p: 'טיסה אחת לפחות. מגיע לך.', img: 'm_greece', plus: 'חוויות', minus: 'כסף', week: 'balance' });
+  return D.sort((a, b) => b.sc - a.sc).slice(0, 3);
+}
+const WSHORT = { career: 'הרבה עבודה, פחות ערבים פנויים', balance: 'קצת מהכול', family: 'הבית במרכז', social: 'יוצאים, נפגשים, צוחקים', body: 'ספורט, שינה, שקט' };
+function nextView(age) {
+  const DR = doorsFor(S), f = S.gender === 'f', st = V.nx || 0, up = E.upcoming(S);
+  if (!draft) {
+    const prev = DR.findIndex(d => (S.goals || []).includes(d.goal));
+    const door = Math.max(0, prev);
+    draft = { ...S.plan, hobby: S.hobby, door, goals: [DR[door].goal] };
+    Object.assign(draft, WEEKS.find(w => w.id === DR[door].week).p); if (DR[door].life != null) draft.life = DR[door].life;
+  }
+  const D0 = DR[draft.door] || DR[0];
+  const wk = (WEEKS.find(w => PREF_UI.every(([kk]) => w.p[kk] === draft[kk])) || {}).id;
+  const chrome = `<div class="nxbars">${[0, 1, 2].map(q => `<i class="${q <= st ? 'f' : ''}"></i>`).join('')}</div>
+    <div class="nxwho"><img src="${IMG(S.img)}" alt=""><span>${esc(S.name.split(' ')[0])} <small>· ${f ? 'מתכננת' : 'מתכנן'} את גיל ${age + 1}</small></span></div>`;
+  if (st === 0) {
+    return `<div class="nxst">${chrome}
+      <div class="nxhd"><small>${up.length ? `בפרק הבא: ${esc(up[0].t)}` : `גיל ${age + 1} · ${f ? 'בחרי' : 'בחר'} כיוון`}</small><h1>על מה השנה הזאת?</h1></div>
+      <div class="nxdoors">${DR.map((d, q) => `<button class="nxdr ${q === draft.door ? 'on' : ''}" data-door="${q}" style="--bg:url('${IMG(d.img)}')"><span class="ck">${q === draft.door ? '✓' : ''}</span>
+        <span class="tx"><b>${esc(d.t)}</b><small>${esc(d.p)}</small><span class="tg"><em class="p">+ ${d.plus}</em><em class="m">− ${d.minus}</em></span></span></button>`).join('')}</div></div>`;
+  }
+  if (st === 1) {
+    const order = [D0.week, ...['balance', 'career', 'family', 'social', 'body'].filter(x => x !== D0.week)].slice(0, 3);
+    const LX = ['‎−20%', 'כמו היום', '‎+30%', '‎+70%'];
+    return `<div class="nxst nxstory" style="--bg:url('${IMG(D0.img)}')">${chrome}
+      <div class="nxq"><small>${esc(D0.t)}</small><h1>איך ייראה השבוע?</h1></div>
+      <div class="nxans">${order.map(id => { const w = WEEKS.find(x => x.id === id); return `<button class="${wk === id ? 'on' : ''}" data-week="${id}"><span class="wi">${w.e}</span><span><b>${w.n}${id === D0.week ? ' <em>מומלץ</em>' : ''}</b><small>${WSHORT[id]}</small></span></button>`; }).join('')}</div>
+      <div class="nxlh">ואיך חיים?</div>
+      <div class="nxlv">${E.LIFESTYLE.map((L, q) => `<button class="${draft.life === q ? 'on' : ''}" data-life="${q}"><b>${L.n}</b><small>${LX[q]}</small></button>`).join('')}</div></div>`;
+  }
+  // המסלול: זיכרונות מהעבר → את/ה עכשיו → שלושה כיוונים, והיומן עם ההחלטות
+  const past = (S.memories || []).filter(m => m.img).slice(-2);
+  const xs = [18, 50, 82];
+  const w = WEEKS.find(x => x.id === wk);
+  const lines = [D0.t, w ? `שבוע: ${w.n}` : 'שבוע בהתאמה אישית', `חיים: ${E.LIFESTYLE[draft.life].n}`];
+  return `<div class="nxst nxroad">${chrome}
+    <div class="nxhd"><small>המסלול של ${esc(S.name.split(' ')[0])}</small><h1>לאן ממשיכים מכאן?</h1></div>
+    <div class="nxmap">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M50 100 C 50 88, 76 86, 76 76 S 50 66, 50 58" class="rd"/>
+        ${xs.map((x, q) => `<path d="M50 58 C 50 46, ${x} 44, ${x} 30" class="${q === draft.door ? 'go' : 'no'}"/>`).join('')}
+      </svg>
+      ${past.map((m, q) => `<div class="nxn past" style="${q ? 'left:76%;top:64%' : 'left:50%;top:86%'}"><img src="${IMG(m.img)}" alt=""><small>גיל ${m.age}</small></div>`).join('')}
+      <div class="nxn me" style="left:50%;top:52%"><img src="${IMG(S.img)}" alt=""><b>גיל ${age}</b></div>
+      ${DR.map((d, q) => `<div class="nxn nxo ${q === draft.door ? 'on' : ''}" data-door="${q}" style="left:${xs[q]}%;top:2%"><img src="${IMG(d.img)}" alt=""><b>${esc(d.t)}</b></div>`).join('')}
+      <span class="nxyr" style="left:50%;top:45%">גיל ${age + 1}</span>
+    </div>
+    <div class="nxjr"><small>${f ? 'היומן שלי' : 'היומן שלי'}</small><h2>החלטות לגיל ${age + 1}</h2>
+      ${lines.map(t => `<div class="ln on"><i></i>${esc(t)}</div>`).join('')}
+      ${up.filter(u => u.th !== ({ love: 'love', family: 'love', promo: 'career', study: 'career' }[D0.goal] || '-')).slice(0, 2).map(u => `<div class="ln"><i></i>${esc(u.t)}</div>`).join('')}</div></div>`;
 }
 // מילה אחת שמתארת את השנה
 function yearWord(R) {
@@ -861,6 +909,8 @@ function bind() {
   on('[data-step]', b => { const k = b.dataset.step, d = +b.dataset.d; draft[k] = Math.max(0, Math.min(100, draft[k] + d)); render(); });
   on('[data-life]', b => { draft.life = +b.dataset.life; render(); });
   on('[data-allgoals]', () => { V.allGoals = !V.allGoals; render(); });
+  on('[data-nx]', b => { V.nx = +b.dataset.nx; render(); const sl = $('.slide'); if (sl) sl.scrollTop = 0; });
+  on('[data-door]', b => { const DR = doorsFor(S), q = +b.dataset.door, d = DR[q]; if (!d || !draft) return; draft.door = q; draft.goals = [d.goal]; Object.assign(draft, WEEKS.find(w => w.id === d.week).p); if (d.life != null) draft.life = d.life; render(); });
   on('[data-week]', b => { const w = WEEKS.find(x => x.id === b.dataset.week); if (w) Object.assign(draft, w.p); render(); });
   app.querySelectorAll('[data-mix]').forEach(tr => tr.onpointerdown = ev => {
     const r = tr.getBoundingClientRect(), key = tr.dataset.mix;

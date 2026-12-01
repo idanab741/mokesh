@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&family=Frank+Ruhl+Libre:wght@500;900&family=Karantina:wght@700&family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root { --gold:#e9b13c; --ink:#1f2a44; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9cfc2; font-family: 'Assistant', sans-serif; color: var(--ink); display: flex; gap: 30px; padding: 30px; }
+.ph { width: 390px; height: 844px; overflow: hidden; position: relative; flex: none; display: flex; flex-direction: column; border-radius: 0; }
+img { display: block; }
+.sb { height: 34px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font-weight: 800; font-size: 13px; flex: none; position: relative; z-index: 3; }
+.ic { display: inline-flex; width: 18px; height: 18px; flex: none; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cta { margin: auto 16px 18px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; flex: none; position: relative; z-index: 3; }
+.D { font-family: 'Secular One', sans-serif; font-weight: 400; }
+
+/* 1. שלוש דלתות */
+#a { background: #0d1020; color: #fff; }
+#a .hd { padding: 6px 20px 12px; } #a .hd small { color: var(--gold); font-weight: 800; letter-spacing: .2em; font-size: 11px; }
+#a .hd h1 { font-family: 'Frank Ruhl Libre'; font-weight: 900; font-size: 30px; line-height: 1.1; margin-top: 2px; }
+#a .doors { display: flex; flex-direction: column; gap: 10px; padding: 0 16px; }
+#a .dr { position: relative; height: 158px; border-radius: 20px; overflow: hidden; border: 2px solid transparent; }
+#a .dr img { width: 100%; height: 100%; object-fit: cover; }
+#a .dr .sh { position: absolute; inset: 0; background: linear-gradient(270deg, rgba(8,10,22,.92) 10%, rgba(8,10,22,.2) 75%); }
+#a .dr .tx { position: absolute; inset: 0; padding: 14px 16px; display: flex; flex-direction: column; justify-content: flex-end; max-width: 68%; }
+#a .dr b { font-family: 'Secular One'; font-weight: 400; font-size: 22px; line-height: 1.1; }
+#a .dr p { font-size: 12.5px; opacity: .85; margin-top: 3px; line-height: 1.3; }
+#a .dr .tg { display: flex; gap: 5px; margin-top: 7px; } #a .dr .tg span { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.14); }
+#a .dr .tg .p { background: rgba(47,170,100,.3); color: #9ef0c0; } #a .dr .tg .m { background: rgba(226,85,122,.28); color: #ffb3c6; }
+#a .dr.on { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(233,177,60,.18), 0 12px 30px rgba(0,0,0,.5); }
+#a .dr .ck { position: absolute; top: 12px; left: 12px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); display: grid; place-items: center; }
+#a .dr.on .ck { background: var(--gold); border-color: var(--gold); color: #1a1405; }
+#a .tune { margin: 12px 16px 0; display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.06); }
+#a .tune span { opacity: .75; } #a .tune b { color: var(--gold); }
+#a .cta { background: var(--gold); color: #1a1405; }
+
+/* 2. סטורי */
+#b { color: #fff; background: #000; }
+#b .bg { position: absolute; inset: 0; } #b .bg img { width: 100%; height: 100%; object-fit: cover; }
+#b .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.35) 50%, rgba(0,0,0,.92) 78%); }
+#b .bars { position: relative; z-index: 2; display: flex; gap: 4px; padding: 4px 14px 0; } #b .bars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.35); } #b .bars i.f { background: #fff; }
+#b .who { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-weight: 800; font-size: 14px; }
+#b .who img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; } #b .who small { opacity: .7; font-weight: 600; }
+#b .q { position: relative; z-index: 2; margin-top: auto; padding: 0 22px; }
+#b .q small { font-weight: 800; letter-spacing: .2em; font-size: 11px; color: var(--gold); }
+#b .q h1 { font-family: 'Frank Ruhl Libre'; font-weight: 900; font-size: 36px; line-height: 1.05; margin: 4px 0 6px; }
+#b .q p { font-size: 14px; opacity: .85; }
+#b .ans { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 9px; padding: 16px 16px 26px; }
+#b .ans div { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 18px; background: rgba(255,255,255,.12); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.22); font-weight: 800; font-size: 16px; }
+#b .ans div small { display: block; font-weight: 600; font-size: 12px; opacity: .75; }
+#b .ans div .ic { width: 22px; height: 22px; }
+#b .ans div.on { background: #fff; color: #111; }
+#b .ans div em { margin-right: auto; font-style: normal; font-size: 12px; font-weight: 800; opacity: .6; }
+
+/* 3. לוח חזון */
+#c { background: #2b2118; background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px), radial-gradient(rgba(0,0,0,.25) 1px, transparent 1px); background-size: 7px 7px, 11px 11px; color: #fff8ea; }
+#c .hd { padding: 6px 22px 0; text-align: center; }
+#c .hd h1 { font-family: 'Amatic SC', 'Karantina'; font-size: 44px; line-height: 1; color: #fff3d6; }
+#c .hd p { font-size: 13px; opacity: .75; margin-top: 2px; }
+#c .board { position: relative; height: 560px; margin-top: 6px; }
+#c .pol { position: absolute; width: 150px; background: #fbf7ef; padding: 8px 8px 0; box-shadow: 0 8px 18px rgba(0,0,0,.45); color: #2b2118; }
+#c .pol img { width: 100%; height: 118px; object-fit: cover; filter: saturate(.85); }
+#c .pol b { display: block; font-family: 'Amatic SC', 'Karantina'; font-size: 24px; text-align: center; padding: 3px 0 6px; line-height: 1; }
+#c .pol.dim { opacity: .55; filter: grayscale(.5); }
+#c .pol .pin { position: absolute; top: -9px; left: 50%; margin-left: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8a8a, #c2203a); box-shadow: 0 3px 4px rgba(0,0,0,.5); }
+#c .pol .tape { position: absolute; top: -10px; left: 30%; width: 64px; height: 20px; background: rgba(240,220,160,.75); transform: rotate(-6deg); }
+#c .cnt { text-align: center; font-family: 'Amatic SC'; font-size: 26px; color: var(--gold); }
+#c .cta { background: #fff3d6; color: #2b2118; margin-top: 4px; }
+
+/* 4. מפת המסלול */
+#d { background: linear-gradient(180deg, #eaf3ff, #fdf6ea); }
+#d .hd { padding: 4px 20px 0; } #d .hd small { color: #2b5ea7; font-weight: 800; letter-spacing: .15em; font-size: 11px; }
+#d .hd h1 { font-family: 'Secular One'; font-weight: 400; font-size: 27px; }
+#d .map { position: relative; flex: 1; }
+#d svg.road { position: absolute; inset: 0; width: 100%; height: 100%; }
+#d .nd { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 104px; text-align: center; }
+#d .nd .im { width: 66px; height: 66px; border-radius: 50%; overflow: hidden; border: 4px solid #fff; box-shadow: 0 6px 14px rgba(31,42,68,.25); }
+#d .nd .im img { width: 100%; height: 100%; object-fit: cover; }
+#d .nd b { font-size: 12.5px; font-weight: 800; line-height: 1.15; } #d .nd small { font-size: 11px; color: #6b7280; }
+#d .nd.past { opacity: .55; } #d .nd.past .im { width: 48px; height: 48px; border-width: 3px; }
+#d .nd.me .im { width: 82px; height: 82px; border-color: var(--gold); }
+#d .nd.opt .im { width: 92px; height: 92px; border-radius: 24px; }
+#d .nd.opt.on .im { border-color: #2b5ea7; box-shadow: 0 0 0 5px rgba(43,94,167,.2), 0 8px 18px rgba(31,42,68,.3); }
+#d .nd.opt.on b { color: #2b5ea7; }
+#d .yr { position: absolute; font-weight: 800; font-size: 11px; color: #2b5ea7; background: #fff; padding: 2px 8px; border-radius: 99px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+#d .cta { background: #2b5ea7; color: #fff; margin-top: 0; }
+
+/* 5. יומן החלטות */
+#e { background: #f3ece0; }
+#e .pg { position: relative; margin: 6px 14px 0; flex: 1; background: #fffdf7; border-radius: 6px 18px 18px 6px; box-shadow: 0 10px 30px rgba(60,40,10,.15); background-image: repeating-linear-gradient(180deg, transparent 0 37px, #dfe7f3 37px 38px); background-position: 0 92px; overflow: hidden; }
+#e .pg::before { content: ''; position: absolute; top: 0; bottom: 0; right: 44px; width: 2px; background: #f2b8b8; }
+#e .pg .rings { position: absolute; right: -6px; top: 30px; bottom: 30px; width: 14px; background: repeating-linear-gradient(180deg, transparent 0 24px, #b9b0a2 24px 34px); border-radius: 8px; }
+#e .pg .in { position: relative; padding: 22px 58px 0 18px; }
+#e .pg small { font-weight: 800; color: #c2203a; letter-spacing: .15em; font-size: 11px; }
+#e .pg h1 { font-family: 'Frank Ruhl Libre'; font-weight: 900; font-size: 30px; line-height: 1.1; }
+#e .ln { height: 38px; display: flex; align-items: center; gap: 10px; font-family: 'Amatic SC', 'Karantina'; font-size: 27px; color: #23408e; white-space: nowrap; }
+#e .ln .bx { width: 22px; height: 22px; border: 2px solid #23408e; border-radius: 5px; display: grid; place-items: center; flex: none; }
+#e .ln.on .bx::after { content: '✓'; font-family: 'Assistant'; font-weight: 800; color: #c2203a; font-size: 22px; margin-top: -8px; }
+#e .ln.x { color: #9aa3b5; text-decoration: line-through; } #e .ln.x .bx { border-color: #9aa3b5; }
+#e .ln.add { color: #9aa3b5; font-size: 24px; }
+#e .lbl { margin-top: 16px; font-weight: 800; font-size: 12px; color: #c2203a; letter-spacing: .12em; height: 22px; }
+#e .wk { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+#e .wk span { font-family: 'Amatic SC'; font-size: 24px; padding: 0 10px; border: 2px solid #23408e; color: #23408e; border-radius: 40% 55% 45% 60%; line-height: 1.25; }
+#e .wk span.on { background: #23408e; color: #fffdf7; }
+#e .st { position: absolute; width: 92px; height: 92px; border-radius: 12px; overflow: hidden; border: 4px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,.2); }
+#e .st img { width: 100%; height: 100%; object-fit: cover; }
+#e .cta { background: #c2203a; color: #fff; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<!-- 1. שלוש דלתות -->
+<div class="ph" id="a">
+  <div class="sb"><span>9:41</span><span>2035</span></div>
+  <div class="hd"><small>גיל 30 · בחר כיוון</small><h1>על מה השנה הזאת?</h1></div>
+  <div class="doors">
+    <div class="dr on"><img src="img/m_wedding.webp"><div class="sh"></div><span class="ck"><i class="ic" data-i="check"></i></span>
+      <div class="tx"><b>שנה של עומר</b><p>לבנות בית ביחד. אולי גם השאלה הגדולה.</p><div class="tg"><span class="p">♥ זוגיות</span><span class="m">− כסף</span></div></div></div>
+    <div class="dr"><img src="img/s_top.webp"><div class="sh"></div><span class="ck"></span>
+      <div class="tx"><b>לטפס בנובה</b><p>יש סיכוי לקידום. זה יעלה שעות.</p><div class="tg"><span class="p">+ קריירה</span><span class="m">− זמן</span></div></div></div>
+    <div class="dr"><img src="img/dad.webp"><div class="sh"></div><span class="ck"></span>
+      <div class="tx"><b>להיות שם בשביל אבא</b><p>הבדיקות שלו בקרוב. ימי שישי בבית.</p><div class="tg"><span class="p">+ משפחה</span><span class="m">− קריירה</span></div></div></div>
+  </div>
+  <div class="tune"><span>שבוע מאוזן · רמת חיים רגילה</span><b>לשנות ✎</b></div>
+  <div class="cta">להתחיל את גיל 30 ←</div>
+</div>
+
+<!-- 2. סטורי -->
+<div class="ph" id="b">
+  <div class="bg"><img src="img/m_date.webp"></div>
+  <div class="sb" style="color:#fff"><span>9:41</span><span>2035</span></div>
+  <div class="bars"><i class="f"></i><i></i><i></i></div>
+  <div class="who"><img src="img/me_f.webp"><span>נועה <small>· מתכננת את גיל 30</small></span></div>
+  <div class="q"><small>שאלה 1 מתוך 3</small><h1>מה הכי חשוב לך השנה?</h1><p>עומר מחכה לתשובה על הדירה.</p></div>
+  <div class="ans">
+    <div class="on"><i class="ic" data-i="heart"></i><span>לעבור לגור עם עומר<small>זוגיות · יעלה בשכר דירה</small></span><em>✓</em></div>
+    <div><i class="ic" data-i="trending-up"></i><span>ללכת על הקידום<small>קריירה · פחות ערבים פנויים</small></span></div>
+    <div><i class="ic" data-i="piggy-bank"></i><span>לחסוך לדירה<small>כסף · שנה שקטה</small></span></div>
+  </div>
+</div>
+
+<!-- 3. לוח חזון -->
+<div class="ph" id="c">
+  <div class="sb"><span>9:41</span><span>2035</span></div>
+  <div class="hd"><h1>מה תולים על הקיר השנה?</h1><p>בחרי 2 תמונות. הן יקבעו את גיל 30.</p></div>
+  <div class="board">
+    <div class="pol" style="top:16px;right:22px;transform:rotate(-5deg)"><span class="pin"></span><img src="img/m_apartment.webp"><b>דירה עם עומר</b></div>
+    <div class="pol dim" style="top:36px;left:24px;transform:rotate(4deg)"><img src="img/s_top.webp"><b>קידום</b></div>
+    <div class="pol dim" style="top:204px;right:34px;transform:rotate(3deg)"><img src="img/m_greece.webp"><b>טיול ליוון</b></div>
+    <div class="pol" style="top:218px;left:30px;transform:rotate(-3deg)"><span class="tape"></span><img src="img/dad.webp"><b>זמן עם אבא</b></div>
+    <div class="pol dim" style="top:384px;right:16px;transform:rotate(-4deg)"><img src="img/m_kinneret.webp"><b>לנשום</b></div>
+    <div class="pol dim" style="top:396px;left:40px;transform:rotate(5deg)"><img src="img/m_grad.webp"><b>תואר שני</b></div>
+  </div>
+  <div class="cnt">2 מתוך 2 על הקיר ✓</div>
+  <div class="cta">לתלות ולהתחיל ←</div>
+</div>
+
+<!-- 4. מפת המסלול -->
+<div class="ph" id="d">
+  <div class="sb"><span>9:41</span><span>2035</span></div>
+  <div class="hd"><small>המסלול של נועה</small><h1>לאן ממשיכים מכאן?</h1></div>
+  <div class="map">
+    <svg class="road" viewBox="0 0 390 610" preserveAspectRatio="none">
+      <path d="M195 600 C 195 540, 300 520, 300 470 S 195 400, 195 350" stroke="#c9d4e6" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <path d="M195 600 C 195 540, 300 520, 300 470 S 195 400, 195 350" stroke="#fff" stroke-width="3" stroke-dasharray="8 9" fill="none"/>
+      <path d="M195 350 C 195 260, 70 290, 70 205" stroke="#2b5ea7" stroke-width="14" fill="none" stroke-linecap="round" opacity=".9"/>
+      <path d="M195 350 L 195 205" stroke="#d7deea" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="2 16"/>
+      <path d="M195 350 C 195 260, 320 290, 320 205" stroke="#d7deea" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="2 16"/>
+    </svg>
+    <div class="nd past" style="bottom:2px;left:143px"><div class="im"><img src="img/m_release.webp"></div><small>שחרור · 21</small></div>
+    <div class="nd past" style="top:420px;left:252px"><div class="im"><img src="img/m_firstjob.webp"></div><small>נובה · 26</small></div>
+    <div class="nd me" style="top:300px;left:143px"><div class="im"><img src="img/me_f.webp"></div><b>את, גיל 30</b></div>
+    <span class="yr" style="top:205px;left:170px">גיל 31</span>
+    <div class="nd opt on" style="top:60px;left:18px"><div class="im"><img src="img/m_apartment.webp"></div><b>דירה עם עומר</b><small>זוגיות</small></div>
+    <div class="nd opt" style="top:60px;left:143px"><div class="im"><img src="img/s_top.webp"></div><b>הקידום</b><small>קריירה</small></div>
+    <div class="nd opt" style="top:60px;left:268px"><div class="im"><img src="img/dad.webp"></div><b>ליד אבא</b><small>משפחה</small></div>
+  </div>
+  <div class="cta">לצאת לדרך ←</div>
+</div>
+
+<!-- 5. יומן החלטות -->
+<div class="ph" id="e">
+  <div class="sb"><span>9:41</span><span>2035</span></div>
+  <div class="pg"><span class="rings"></span>
+    <div class="in">
+      <small>היומן של נועה</small>
+      <h1>החלטות לגיל 30</h1>
+      <div style="height:22px"></div>
+      <div class="ln on"><span class="bx"></span>לעבור לגור עם עומר</div>
+      <div class="ln on"><span class="bx"></span>שישי אצל אבא, כל שבוע</div>
+      <div class="ln"><span class="bx"></span>לבקש את הקידום</div>
+      <div class="ln x"><span class="bx"></span>לחזור לחדר כושר</div>
+      <div class="ln add">+ עוד החלטה...</div>
+      <div class="lbl">השבוע שלי</div>
+      <div class="wk"><span>עבודה רגילה</span><span class="on">יותר בית</span><span>הכל לקריירה</span></div>
+      <div class="lbl">איך חיים</div>
+      <div class="wk"><span class="on">חוסכים</span><span>רגיל</span><span>מפנקים</span></div>
+    </div>
+    <div class="st" style="left:16px;top:120px;transform:rotate(8deg)"><img src="img/m_apartment.webp"></div>
+    <div class="st" style="left:30px;top:236px;transform:rotate(-6deg)"><img src="img/dad.webp"></div>
+  </div>
+  <div class="cta">חותמת ומתחילה ←</div>
+</div>
+
+<script type="module">
+import { SVG } from './js/icons.js';
+document.querySelectorAll('[data-i]').forEach(el => { const s = SVG[el.dataset.i]; if (s) el.innerHTML = `<svg viewBox="0 0 24 24">${s}</svg>`; });
+await document.fonts.ready;
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
