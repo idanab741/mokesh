@@ -72,7 +72,7 @@ const together = S => !!(S.people.partner && (S.people.partner.livesWith || S.ma
 
 export const LIFE = [
   // ================= משפחה =================
-  { id: 'shabbat', m: true, e: '🍗', tone: 'life', who: 'mom', w: 3, cool: 2, if: { who: ['mom'], age: [21, 60] },
+  { id: 'shabbat', m: true, max: 3, e: '🍗', tone: 'life', who: 'mom', w: 2, cool: 5, if: { who: ['mom'], age: [21, 60] },
     title: 'ארוחת שישי',
     text: S => (who(S, 'dad') ? 'אבא שואל, שוב, מה התוכניות. אמא מעמיסה לך עוד שניצל.' : 'אמא מעמיסה לך עוד שניצל. הכיסא של אבא ריק.'),
     recall: S => (chose(S, 'shabbat', /פוליטיקה/) && yearsAgo(S, 'shabbat') <= 3 ? 'בפעם הקודמת זה נגמר בריב על פוליטיקה.' : ''),
@@ -81,14 +81,14 @@ export const LIFE = [
       { e: '🏃', t: 'לברוח לחברים', eff: { close: { parents: -3, friend: 4 } }, text: '"שוב רק לשעה?" אמא נעלבה קצת.' },
       { e: '🗣️', t: 'לריב על פוליטיקה', if: S => !!who(S, 'dad'), eff: { close: { dad: -5 }, happiness: -2 }, text: 'אבא קם מהשולחן. בשבוע הבא ידברו כאילו כלום.' },
     ] },
-  { id: 'mom_calls', m: true, e: '📞', tone: 'life', who: 'mom', w: 2, cool: 3, if: { who: ['mom'] },
+  { id: 'mom_calls', m: true, max: 3, e: '📞', tone: 'life', who: 'mom', w: 1.5, cool: 5, if: { who: ['mom'] },
     title: 'אמא על הקו',
     text: 'בפעם השלישית היום. "רק לשמוע את הקול שלך."',
     choices: [
       { e: '☕', t: 'לדבר חצי שעה', eff: { close: { mom: 7 }, stress: -2 }, text: 'היא סיפרה על השכנה. היה נעים, באמת.' },
       { e: '❤️', t: 'לשלוח לב', eff: { close: { mom: -2 } }, text: '"נו, תתקשר כשיש לך זמן."'.replace('תתקשר', '{תתקשר|תתקשרי}') },
     ] },
-  { id: 'seder', m: true, e: '🍷', tone: 'life', who: 'mom', group: 'family', w: 1.5, cool: 4, if: { who: ['mom'] },
+  { id: 'seder', m: true, max: 2, e: '🍷', tone: 'life', who: 'mom', group: 'family', w: 1.2, cool: 8, if: { who: ['mom'] },
     title: 'ליל הסדר',
     text: '26 איש בסלון של ההורים. דוד שמעון כבר מתווכח עם כולם.',
     choices: [
@@ -289,7 +289,7 @@ export const LIFE = [
         lose: { eff: { close: { partner: -2 }, pset: { metParents: true } }, text: 'הם טבעונים. העוגה עם חמאה. אופס.' } },
       { e: '🗳️', t: 'לדבר על פוליטיקה', eff: { close: { partner: -6 }, pset: { metParents: true } }, text: 'אבא של @partner עדיין לא סלח.' },
     ] },
-  { id: 'move_in', e: '📦', tone: 'life', who: 'partner', w: 4, cool: 2, if: { who: ['partner'], married: false, home: ['parents', 'shared', 'rent'], test: S => !PT(S).livesWith && S.age - (PT(S).since ?? S.age) >= 1 },
+  { id: 'move_in', fork: true, max: 6, e: '📦', tone: 'life', who: 'partner', w: 14, cool: 2, if: { who: ['partner'], married: false, home: ['parents', 'shared', 'rent'], test: S => !PT(S).livesWith && S.age - (PT(S).since ?? S.age) >= 1 },
     title: '"נעבור לגור ביחד?"',
     text: '@partner כבר מחזיק[partner:|ה] מברשת שיניים אצלך.',
     recall: S => (PT(S).saidEarly ? 'בפעם הקודמת אמרת "עוד מוקדם". @partner לא [partner:שכח|שכחה].' : ''),
@@ -297,7 +297,7 @@ export const LIFE = [
       { e: '🏠', t: 'כן!', eff: { home: 'rent', close: { partner: 12 }, happiness: 6, pset: { livesWith: true } }, text: 'שלושה חדרים, שני ארגזים של ספרים, ויכוח אחד על הספה.', mem: 'עברתם לגור יחד', me: '📦' },
       { e: '⏳', t: 'עוד מוקדם', eff: { close: { partner: -8 }, pset: { saidEarly: true } }, text: '"אוקיי." זה לא היה אוקיי.' },
     ] },
-  { id: 'proposal', e: '💍', tone: 'life', who: 'partner', w: 3, cool: 2, if: { who: ['partner'], married: false, age: [23, 55], closeAbove: { partner: 50 }, test: S => !PT(S).engaged && PT(S).livesWith && S.age - (PT(S).since ?? S.age) >= 2 },
+  { id: 'proposal', fork: true, max: 6, e: '💍', tone: 'life', who: 'partner', w: 14, cool: 2, if: { who: ['partner'], married: false, age: [23, 55], closeAbove: { partner: 50 }, test: S => !PT(S).engaged && PT(S).livesWith && S.age - (PT(S).since ?? S.age) >= 2 },
     title: 'זה הזמן?',
     text: 'טבעת בכיס. שקיעה בחוף. הידיים רועדות.',
     choices: [
@@ -348,7 +348,7 @@ export const LIFE = [
     ] },
 
   // ================= ילדים =================
-  { id: 'baby_talk', e: '👶', tone: 'life', who: 'partner', w: S => (S.kids === 0 ? 4 : 2), cool: 2, if: { who: ['partner'], age: [24, 45], kids: [0, 4], notTags: ['done_kids'], test: S => together(S) && (S.gender === 'f' ? S.age <= 44 : PT(S).g !== 'f' || (PT(S).age ?? S.age) <= 44) },
+  { id: 'baby_talk', fork: true, max: 8, e: '👶', tone: 'life', who: 'partner', w: S => (S.kids === 0 ? 12 : 4), cool: 2, if: { who: ['partner'], age: [24, 45], kids: [0, 4], notTags: ['done_kids'], test: S => together(S) && (S.gender === 'f' ? S.age <= 44 : PT(S).g !== 'f' || (PT(S).age ?? S.age) <= 44) },
     title: S => (S.kids ? 'עוד אחד?' : '"אולי הגיע הזמן?"'),
     text: S => (S.kids ? `@partner [partner:מסתכל|מסתכלת] על ${S.children.map(k => k.name).join(' ו')} שישנים.` : '@partner [partner:מניח|מניחה] יד על היד שלך.'),
     choices: [
