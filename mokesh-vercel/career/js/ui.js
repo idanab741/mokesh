@@ -60,28 +60,43 @@ function itemInfo(it) {
 }
 
 // ---------- פתיחה ----------
+// ---------- פתיחה: שלוש שאלות, אחת בכל פעם ----------
+let onb = { step: 0, name: '', gender: '', region: 'center' };
 function renderStart() {
   const saved = load();
-  app.innerHTML = `<div class="phone"><div class="screen setup">
-    <div class="setup-hero"><img src="${IMG('m_release')}" alt=""><div class="shade"></div>
-      <div class="hello"><span class="tiny">שלום 👋</span><h1>מסלול</h1><p><b class="num">${countCareers().toLocaleString('he-IL')}</b> קריירות. חיים אחד. הכול קורה בטלפון.</p></div></div>
-    <form id="create" autocomplete="off">
-      <input id="name" maxlength="30" placeholder="שם מלא" aria-label="שם מלא">
-      <div class="seg" role="radiogroup" aria-label="מגדר">
-        <label><input type="radio" name="gender" value="m" checked><span>זכר</span></label>
-        <label><input type="radio" name="gender" value="f"><span>נקבה</span></label>
-      </div>
-      <span class="lbl">איפה גדלת?</span>
-      <div class="regions">${Object.entries(REGIONS).map(([k, R], i) => `<label class="reg"><input type="radio" name="region" value="${k}" ${i === 0 ? 'checked' : ''}><span style="--bg:url('${IMG(R.img)}')"><b>${R.e} ${esc(R.n)}</b><small>${esc(R.desc)}</small></span></label>`).join('')}</div>
-      <button class="cta" type="submit">להדליק את הטלפון</button>
-      ${saved && saved.S && !saved.S.ended ? `<button type="button" class="ghost" id="resume">להמשיך עם ${esc(saved.S.name)} · גיל ${saved.S.age}</button>` : ''}
-    </form>
+  const R = REGIONS[onb.region], first = (onb.name.trim().split(/\s+/)[0] || '');
+  const bg = onb.step === 2 ? R.img : 'm_release';
+  const dots = [0, 1, 2].map(k => `<i class="${k < onb.step ? 'done' : k === onb.step ? 'cur' : ''}"></i>`).join('');
+  let body = '';
+  if (onb.step === 0) body = `<h2>איך קוראים לך?</h2><p class="osub">שם פרטי ושם משפחה. ככה יפנו אליך כל החיים.</p>
+    <input id="name" maxlength="30" placeholder="למשל: נועה כהן" aria-label="שם מלא" value="${esc(onb.name)}" autocomplete="off" enterkeyhint="next">
+    <button class="cta" id="onext" ${onb.name.trim().length >= 2 ? '' : 'disabled'}>המשך ←</button>
+    ${saved && saved.S && !saved.S.ended ? `<button type="button" class="ghost" id="resume">להמשיך עם ${esc(saved.S.name)} · גיל ${saved.S.age}</button>` : ''}`;
+  else if (onb.step === 1) body = `<h2>${esc(first)}, נעים מאוד 👋</h2><p class="osub">זכר או נקבה? ככה כולם ידברו אליך.</p>
+    <div class="ogen">${[['m', 'זכר', 'me_m'], ['f', 'נקבה', 'me_f']].map(([k, n, im]) => `<button class="${onb.gender === k ? 'on' : ''}" data-gen="${k}"><img src="${IMG(im)}" alt=""><b>${n}</b></button>`).join('')}</div>`;
+  else body = `<h2>איפה גדלת?</h2><p class="osub">${R.e} <b>${esc(R.n)}</b>: ${esc(R.desc)}.</p>
+    <div class="oreg">${Object.entries(REGIONS).map(([k, X]) => `<button class="${onb.region === k ? 'on' : ''}" data-reg="${k}" style="--bg:url('${IMG(X.img)}')"><span>${X.e}</span><b>${esc(X.n)}</b></button>`).join('')}</div>
+    <button class="cta" id="ogo">להתחיל את החיים ←</button>`;
+  app.innerHTML = `<div class="phone"><div class="screen onb">
+    <div class="obg" style="--bg:url('${IMG(bg)}')"></div>
+    <div class="otop">${onb.step ? '<button class="oback" id="oback" aria-label="חזרה">→</button>' : '<span></span>'}<div class="obrand"><b>מסלול</b><small><span class="num">${countCareers().toLocaleString('he-IL')}</span> קריירות · חיים אחד</small></div></div>
+    <div class="ocard"><div class="odots">${dots}</div>${body}</div>
   </div></div>`;
+  const go = st => { onb.step = st; renderStart(); };
+  const nm = $('#name');
+  if (nm) {
+    nm.oninput = () => { onb.name = nm.value; $('#onext').disabled = onb.name.trim().length < 2; };
+    nm.onkeydown = ev => { if (ev.key === 'Enter' && onb.name.trim().length >= 2) go(1); };
+    if (!saved || !matchMedia('(pointer:coarse)').matches) nm.focus();
+  }
+  const nx = $('#onext'); if (nx) nx.onclick = () => go(1);
+  const bk = $('#oback'); if (bk) bk.onclick = () => go(onb.step - 1);
+  app.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { onb.gender = b.dataset.gen; go(2); });
+  app.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => { onb.region = b.dataset.reg; renderStart(); });
   const r = $('#resume'); if (r) r.onclick = () => { S = saved.S; V = saved.V || { app: 'home' }; render(); };
-  $('#create').onsubmit = ev => {
-    ev.preventDefault();
-    const val = n => app.querySelector(`input[name=${n}]:checked`).value;
-    S = E.createCharacter({ name: $('#name').value, gender: val('gender'), region: val('region') });
+  const og = $('#ogo'); if (og) og.onclick = () => {
+    S = E.createCharacter({ name: onb.name.trim(), gender: onb.gender || 'm', region: onb.region });
+    onb = { step: 0, name: '', gender: '', region: 'center' };
     V = { app: 'home' }; save(); render();
   };
 }

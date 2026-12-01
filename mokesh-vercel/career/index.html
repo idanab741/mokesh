@@ -663,6 +663,38 @@ img { display: block; max-width: 100%; }
 .yr.next .sbars i { background: rgba(31,42,68,.2); } .yr.next .sbars i.on, .yr.next .sbars i.cur { background: var(--navy); }
 .yr.next .slide { cursor: default; padding-top: 12px; }
 .yr.next .slide > .scroll { padding-top: 4px; }
+
+/* ===== פתיחה ===== */
+.onb { background: #0f1424; color: #fff; justify-content: space-between; }
+.obg { position: absolute; inset: 0; background: var(--bg) center 30% / cover; animation: obgin .6s ease both; }
+.obg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,14,30,.55) 0%, rgba(10,14,30,.05) 28%, rgba(10,14,30,.25) 48%, rgba(10,14,30,.92) 70%); }
+@keyframes obgin { from { opacity: .4; transform: scale(1.04); } }
+.otop { position: relative; z-index: 2; display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; padding: calc(18px + env(safe-area-inset-top, 0px)) 18px 0; }
+.obrand { text-align: center; grid-column: 2; }
+.obrand b { display: block; font-family: var(--display); font-weight: 400; font-size: 2.2rem; line-height: 1; text-shadow: 0 2px 14px rgba(0,0,0,.35); }
+.obrand small { font-weight: 700; font-size: .8rem; opacity: .9; }
+.obrand .num { color: var(--mustard); }
+.oback { grid-column: 1; grid-row: 1; width: 42px; height: 42px; border-radius: 14px; background: rgba(255,255,255,.16); color: #fff; font-size: 1.2rem; backdrop-filter: blur(8px); }
+.ocard { position: relative; z-index: 2; margin: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(255,250,243,.97); color: var(--ink); border-radius: 28px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.6); animation: rise .35s ease-out; }
+.odots { display: flex; gap: 5px; justify-content: center; }
+.odots i { width: 22px; height: 5px; border-radius: 3px; background: var(--line); }
+.odots i.done { background: var(--mustard); } .odots i.cur { background: var(--navy); width: 34px; }
+.ocard h2 { font-size: 1.7rem; text-align: center; }
+.osub { text-align: center; color: var(--muted); font-size: .95rem; margin-top: -6px; }
+.osub b { color: var(--ink); }
+.ocard input { font: inherit; font-size: 1.2rem; font-weight: 700; padding: 15px 16px; border: 2px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); width: 100%; text-align: center; }
+.ocard input:focus { border-color: var(--navy); outline: none; }
+.ocard .cta[disabled] { opacity: .45; }
+.ogen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ogen button { background: #fff; border: 3px solid var(--line); border-radius: 20px; padding: 12px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .12s, border-color .15s; }
+.ogen img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; background: var(--peach); }
+.ogen b { font-size: 1.1rem; }
+.ogen button.on, .ogen button:active { border-color: var(--navy); transform: scale(1.02); }
+.oreg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.oreg button { height: 78px; border-radius: 16px; color: #fff; background: linear-gradient(180deg, rgba(31,42,68,.1), rgba(31,42,68,.85)), var(--bg) center / cover; border: 3px solid transparent; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 6px 4px; gap: 1px; transition: transform .12s, border-color .15s; }
+.oreg button span { font-size: 1.1rem; line-height: 1; }
+.oreg button b { font-size: .8rem; line-height: 1.15; text-align: center; }
+.oreg button.on { border-color: var(--mustard); transform: scale(1.04); }
 </style>
 </head>
 <body>
