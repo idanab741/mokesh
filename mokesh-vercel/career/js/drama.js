@@ -140,13 +140,13 @@ export const DRAMA = [
       { e: '🕊️', t: '"זו אמא. תתעלם/י"'.replace('תתעלם/י', '[partner:תתעלם|תתעלמי]'), eff: { close: { partner: -8, mom: 3 } }, text: '"תמיד אמא שלך קודם."' },
     ] },
   { id: 'fight_friend', e: '😠', who: 'friend', tone: 'life', w: 1.2, cool: 8, if: { who: ['friend'], age: [22, 60] },
-    msg: 'שמעתי מה אמרת עליי בחתונה של אסף. לא ציפיתי ממך.',
+    msg: 'סיפרו לי מה אמרת עליי מאחורי הגב. לא ציפיתי ממך.',
     title: '@friend', text: '',
     choices: [
       { e: '🙏', t: 'להתנצל, גם אם לא אמרתי', eff: { close: { friend: 6 } }, text: '"טוב. בירה ביום חמישי, ואתה משלם."'.replace('אתה', '{אתה|את}') },
       { e: '😤', t: '"מי סיפר לך את השטויות האלה?"', chance: 0.5, win: { eff: { close: { friend: 4 } }, text: 'התברר שזה היה בכלל מישהו אחר. צחקתם.' }, lose: { eff: { close: { friend: -18 } }, text: 'שבועות של שתיקה בקבוצה.' } },
     ] },
-  { id: 'fight_dad', e: '😤', who: 'dad', tone: 'life', w: S => (!S.job || S.job.lvl < 1 ? 2 : 0.4), cool: 6, if: { who: ['dad'], age: [22, 40] },
+  { id: 'fight_dad', e: '😤', who: 'dad', tone: 'life', w: S => (!S.job ? 2 : 0.4), cool: 6, if: { who: ['dad'], age: [22, 40], test: S => !S.job || (S.job.lvl < 1 && S.job.sector !== 'army' && !S.study) },
     msg: 'מתי {תתחיל|תתחילי} לעבוד במשהו רציני? בגילך כבר הייתה לי משפחה.',
     title: 'אבא', text: '',
     choices: [

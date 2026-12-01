@@ -44,8 +44,8 @@ function meet(id, o) {
 
 export const MOMENTS = [
   // ===== החלום =====
-  { id: 'dream', forced: true, e: '✨', tone: 'life', title: 'מה החלום שלך?', text: 'זה מה שיקבע אם הצלחת, בסוף הדרך.', grid: true,
-    choices: Object.entries(DREAMS).map(([k, D]) => ({ e: D.e, t: D.t, stay: true, do: S => { S.dream = k; return ''; } })) },
+  { id: 'dream', forced: true, e: '✨', tone: 'life', title: 'מה החלום שלך?', text: 'בסוף החיים נבדוק אם הגעת לזה. אפשר להגיע ליעד בכמה דרכים.',
+    choices: Object.entries(DREAMS).map(([k, D]) => ({ e: D.e, t: D.t, hint: `היעד: ${D.goal}.`, stay: true, do: S => { S.dream = k; return ''; } })) },
 
   // ===== נפילות =====
   { id: 'bankruptcy', forced: true, e: '💸', tone: 'crisis', img: 'f_bankrupt', title: 'פשיטת רגל', stale: S => S.money > -creditLimit(S),

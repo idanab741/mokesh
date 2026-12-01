@@ -2,11 +2,24 @@
 // טקסט: {זכר|נקבה} לפי הדמות, %title% %company% %spec% %city% (שם האזור), %one% (מישהו/מישהי), %spouse%.
 // בחירה: { e, t, eff | do | chance+win/lose, cost (מוצג כתג), off+need (כפתור נעול) }
 import { DOMAINS, QUALS } from './careers.js';
-import { has, skill, hasQual, hasDegree, clamp, ri, pick, kshekel, netWorth, applyTrack, newPerson, who, fact, chose, agoText, yearsAgo, canAfford } from './engine.js';
+import { has, skill, hasQual, hasDegree, clamp, ri, pick, kshekel, netWorth, applyTrack, newPerson, who, fact, chose, agoText, yearsAgo, canAfford, netOf, salaryOf, shekel } from './engine.js';
 import { LIFE } from './life.js';
 import { MOMENTS } from './moments.js';
 import { DRAMA } from './drama.js';
 
+// מה כל מסלול שירות נותן אחרי הצבא (מוצג מתחת לבחירה)
+export const TRACK_HINT = {
+  combat: 'כושר, חברים לחיים ומענק שחרור גבוה. דלת לקבע, לאבטחה ולמילואים.',
+  intel: 'ניתוח מידע תחת לחץ. דלת להייטק, לדאטה ולסייבר.',
+  tech: 'שנה נוספת בשירות. הכי קרוב להייטק ביום שאחרי.',
+  medic: 'רפואה בשטח. יתרון לסיעוד, לפרמדיק ולרפואה.',
+  maint: 'מכונאות וחשמל. מקצוע ביד מהיום הראשון.',
+  admin: 'ניהול ותפעול. יתרון בעסקים ובניהול.',
+  edu: 'הדרכה וחינוך. יתרון בהוראה ובעבודה סוציאלית.',
+  media: 'רדיו ודוברות. קשרים בתקשורת ובשיווק.',
+  pilot: 'קורס טיס ו-6 שנות קבע. מוניטין גבוה, ואחר כך תעופה אזרחית.',
+  national: 'שנה-שנתיים בקהילה. יתרון בחינוך, ברווחה ובעמותות.',
+};
 export const ARMY_TRACKS = {
   combat:  { e: '🪖', t: 'קרבי', n: 'שירות קרבי', skills: { security: 22 }, health: 8, network: 10, deposit: 20000, tags: ['army_combat'], keva: 'חי"ר' },
   intel:   { e: '🛰️', t: 'מודיעין', n: 'מודיעין', skills: { data: 14, security: 14 }, network: 8, tags: ['army_intel'], keva: 'מודיעין' },
@@ -86,28 +99,31 @@ function coworkerGone(S) {
 }
 function crossroads(S, release) {
   const t = ARMY_TRACKS[S.track] || {};
+  const kevaJob = { d: 'security', spec: t.keva, role: 'pro', lvl: t.pilot ? 1 : 0, sector: 'army', ladder: has(S, 'officer') ? 'officer' : 'nco', bonus: 1, like: 6, company: 'צה"ל' };
+  const kevaNet = netOf(salaryOf(kevaJob));
+  const trip = Math.min(Math.max(S.money - 2000, 0), 28000);
   return [
-    { e: '🎖️', t: 'לחתום קבע', if: () => release && !t.noKeva,
-      do: (S, api) => { api.setJob(S, { d: 'security', spec: t.keva, role: 'pro', lvl: t.pilot ? 1 : 0, sector: 'army', ladder: has(S, 'officer') ? 'officer' : 'nco', bonus: 1, like: 6, company: 'צה"ל' }); return '{חתמת|חתמת} קבע.'; } },
-    { e: '🎒', t: 'טיול גדול', off: S => S.money < 12000, need: 'צריך ₪12K',
-      do: S => { const c = Math.min(S.money - 2000, 28000); S.money -= c; S.happiness = clamp(S.happiness + 16); S.stress = clamp(S.stress - 18); S.tags.push('traveled'); (S.later ||= []).push('crossroads'); return 'חצי שנה בדרום אמריקה.'; }, mem: 'הטיול הגדול', me: '🎒', img: 'm_trip' },
-    { e: '💰', t: 'עבודה וחיסכון', if: () => release,
-      do: (S, api) => { api.setJob(S, { d: 'security', spec: 'הגנת מתקנים', role: 'pro', lvl: 0, sector: 'small', bonus: 0.85, like: -6, company: 'חברת אבטחה' }); S.money += 11000; (S.later ||= []).push('end_temp'); return 'שנה של משמרות + מענק.'; } },
-    { e: '📝', t: 'פסיכומטרי',
-      do: S => { S.money -= 9000; S.apt += has(S, 'prepped') ? 4 : 13; S.tags.push('prepped'); (S.later ||= []).push('choose_study'); return 'שנה של סימולציות.'; } },
-    { e: '🎓', t: 'ללמוד', do: (S, api) => api.study(S, null) },
-    { e: '🚀', t: 'הייטק דרך חבר מהיחידה', if: S => has(S, 'army_tech') || has(S, 'army_intel'),
+    { e: '🎖️', t: 'לחתום קבע', if: () => release && !t.noKeva, hint: `${t.keva}. בערך ${shekel(kevaNet)} נטו בחודש מהיום, ביטחון תעסוקתי, ופנסיה כבר בגיל 45.`,
+      do: (S, api) => { api.setJob(S, kevaJob); return `{חתמת|חתמת} קבע ב${t.keva}. משכורת ראשונה: ${shekel(netOf(S.job.salary))} נטו. חוזה ראשון לשלוש שנים, ואחריו מחליטים אם ממשיכים.`; } },
+    { e: '🎒', t: 'טיול גדול', off: S => S.money < 12000, need: 'צריך ₪12K', hint: `חצי שנה בדרום אמריקה. עולה בערך ${kshekel(trip)}. הרבה אושר, אפס לחץ, ואחר כך שוב ההחלטה הזו.`,
+      do: S => { const c = Math.min(S.money - 2000, 28000); S.money -= c; S.happiness = clamp(S.happiness + 16); S.stress = clamp(S.stress - 18); S.tags.push('traveled'); (S.later ||= []).push('crossroads'); return `חצי שנה בדרום אמריקה. הוצאת ${kshekel(c)}. {חזרת|חזרת} {שזוף|שזופה}, {רגוע|רגועה}, ועם סיפורים לכל החיים.`; }, mem: 'הטיול הגדול', me: '🎒', img: 'm_trip' },
+    { e: '💰', t: 'עבודה וחיסכון', if: () => release, hint: 'שנה כ{מאבטח|מאבטחת} עם מענק עבודה מועדפת. בערך ₪7K נטו בחודש, ואחר כך מחליטים עם כסף ביד.',
+      do: (S, api) => { api.setJob(S, { d: 'security', spec: 'הגנת מתקנים', role: 'pro', lvl: 0, sector: 'small', bonus: 0.85, like: -6, company: 'חברת אבטחה' }); S.money += 11000; (S.later ||= []).push('end_temp'); return `{התחלת|התחלת} לעבוד באבטחה: ${shekel(netOf(S.job.salary))} נטו בחודש, ועוד ₪11K מענק עבודה מועדפת. בעוד שנה מחליטים מה הלאה.`; } },
+    { e: '📝', t: 'פסיכומטרי', hint: 'שנה של קורס והכנה. עולה ₪9K. הציון עולה, ובסוף השנה בוחרים תואר.',
+      do: S => { S.money -= 9000; const before = S.apt; S.apt += has(S, 'prepped') ? 4 : 13; S.tags.push('prepped'); (S.later ||= []).push('choose_study'); return `שנה של סימולציות. הציון שלך עלה מ-${Math.round(before)} ל-${Math.round(S.apt)}. בשנה הבאה בוחרים לאן נרשמים.`; } },
+    { e: '🎓', t: 'ללמוד', hint: 'ישר לתואר או לקורס מקצועי, לפי הציונים שיש לך עכשיו.', do: (S, api) => api.study(S, null) },
+    { e: '🚀', t: 'הייטק דרך חבר מהיחידה', if: S => has(S, 'army_tech') || has(S, 'army_intel'), hint: 'החבר\'ה מהיחידה כבר בהייטק. 3 הצעות עבודה, בלי תואר.',
       do: (S, api) => api.offers(S, 3, { domains: ['hitech_dev', 'cyber', 'data', 'product'], maxLvl: 1 }) },
-    { e: '💼', t: 'לעבוד', do: (S, api) => api.offers(S, 3, { maxLvl: 1 }) },
+    { e: '💼', t: 'לעבוד', hint: 'שלוש הצעות עבודה ראשונות, לפי מה שלמדת בצבא.', do: (S, api) => api.offers(S, 3, { maxLvl: 1 }) },
   ];
 }
 
 // ---------- האירועים ----------
 const CORE = [
-  { id: 'service', forced: true, e: '🪖', tone: 'life', title: 'איפה {שירתת|שירתת}?', text: '', grid: true,
-    choices: Object.entries(ARMY_TRACKS).map(([k, t]) => ({ e: t.e, t: t.t, stay: true, do: S => { applyTrack(S, k); S.queue.unshift('dream', 'release'); return ''; } })) },
-  { id: 'release', forced: true, e: '📄', tone: 'life', title: 'יום השחרור', text: 'מה עכשיו?', choices: S => crossroads(S, true) },
-  { id: 'crossroads', forced: true, e: '🧭', tone: 'life', title: '{חזרת|חזרת}', text: 'מה הלאה?', choices: S => crossroads(S, false) },
+  { id: 'service', forced: true, e: '🪖', tone: 'life', title: 'איפה {שירתת|שירתת}?', text: 'המסלול בצבא קובע עם מה {יוצא|יוצאת} לחיים: מיומנויות, קשרים וכסף.',
+    choices: Object.entries(ARMY_TRACKS).map(([k, t]) => ({ e: t.e, t: t.t, hint: TRACK_HINT[k], stay: true, do: S => { applyTrack(S, k); S.queue.unshift('dream', 'release'); return ''; } })) },
+  { id: 'release', forced: true, e: '📄', tone: 'life', title: 'יום השחרור', text: S => `החזרת את הנשק והחוגר. בחשבון ${kshekel(S.money)}, כולל מענק השחרור. מה עכשיו?`, choices: S => crossroads(S, true) },
+  { id: 'crossroads', forced: true, e: '🧭', tone: 'life', title: '{חזרת|חזרת} מהטיול', text: S => `חצי שנה אחרי, שוב בבית. בחשבון ${kshekel(S.money)}. מה הלאה?`, choices: S => crossroads(S, false) },
   { id: 'end_temp', forced: true, e: '💰', tone: 'life', title: 'יש חסכונות', if: { employed: true }, text: 'מה עכשיו?',
     choices: S => [
       { e: '⏳', t: 'עוד שנה כאן', do: () => 'החיסכון גדל.' },
@@ -406,12 +422,12 @@ const CORE = [
       { e: '⚖️', t: 'גם וגם', do: S => { S.sideIncome += 5000; S.sideJob = (S.sideJob || 0) + 5000; S.stress = clamp(S.stress + 10); return 'שתי עבודות.'; } },
       { e: '💰', t: 'למכור', eff: { money: 120000 }, text: '+₪120K' },
     ] },
-  { id: 'networking', e: '🎤', tone: 'career', title: 'כנס מקצועי', w: 1.2, cool: 3, if: { employed: true }, text: 'כולם שם.',
+  { id: 'networking', e: '🎤', tone: 'career', title: 'כנס מקצועי', w: 1.2, cool: 3, if: { employed: true, notSector: ['army'] }, text: S => `הכנס השנתי של ${DOMAINS[S.job.d].n}. 800 אנשים מהתחום באולם אחד, כולל מי שמגייסים.`,
     choices: [
-      { e: '🤝', t: 'להכיר אנשים', eff: { network: 7, stress: 2 }, text: 'כרטיסי ביקור.' },
-      { e: '🎤', t: 'להרצות', chance: S => clamp(0.3 + skill(S, S.job.d) / 120, 0, 0.9),
-        win: { text: 'השם שלך מסתובב.', eff: { reputation: 8, network: 8 } }, lose: { text: 'קצת מביך.', eff: { reputation: -2 } } },
-      { e: '🏃', t: 'לדלג', text: 'יש עבודה.' },
+      { e: '🤝', t: 'להכיר אנשים', hint: 'יותר קשרים, יותר הצעות עבודה בהמשך.', eff: { network: 7, stress: 2 }, text: 'אספת שלושים כרטיסי ביקור. שניים מהם עוד יחזרו אליך.' },
+      { e: '🎤', t: 'להרצות', hint: 'הצלחה בונה שם בתחום. הסיכוי עולה עם המיומנות שלך.', chance: S => clamp(0.3 + skill(S, S.job.d) / 120, 0, 0.9),
+        win: { text: 'עשרים דקות על הבמה, ואחר כך תור של אנשים שרצו לדבר איתך. השם שלך מתחיל להסתובב.', eff: { reputation: 8, network: 8 } }, lose: { text: 'המצגת נתקעה בשקופית השלישית. יצא מביך, ולמדת מזה.', eff: { reputation: -2 } } },
+      { e: '🏃', t: 'לדלג', hint: 'יום עבודה רגיל במקום.', text: 'נשארת במשרד. אף אחד לא שם לב, וגם שום דבר לא זז.' },
     ] },
   { id: 'burnout', e: '🪫', tone: 'crisis', title: 'שחיקה', w: 6, cool: 4, if: { employed: true, stress: 72 }, text: 'הגוף מאותת.',
     choices: [
@@ -510,7 +526,7 @@ const IMG = {
 };
 // הודעות וואטסאפ בקול של האדם ששולח
 const MSG = {
-  shabbat: 'שישי אצלנו? הכנתי שניצלים 🍗 אבא שואל מה עם התוכניות שלך',
+  shabbat: S => `שישי אצלנו? הכנתי שניצלים 🍗 ${!who(S, 'dad') ? 'כולם יהיו' : S.job ? 'אבא רוצה לשמוע איך בעבודה' : S.study ? 'אבא רוצה לשמוע איך הלימודים' : 'אבא שואל מה עם התוכניות שלך'}`,
   mom_calls: 'מה נשמע? למה {אתה לא עונה|את לא עונה}? 🙈',
   seder: 'ליל הסדר אצלנו, 26 איש 😅 דוד שמעון כבר אישר הגעה',
   sib_loan: '{אחי|אחותי}, [sib:אני צריך|אני צריכה] טובה גדולה 🙏 15 אלף. [sib:מחזיר|מחזירה] עד הקיץ, [sib:נשבע|נשבעת]',

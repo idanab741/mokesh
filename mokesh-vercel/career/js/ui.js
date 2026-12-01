@@ -371,7 +371,7 @@ function chips(d) {
   if (d.happiness) out.push(`<span class="d ${d.happiness > 0 ? 'good' : 'bad'}">😊 ${d.happiness > 0 ? '+' : ''}${d.happiness}</span>`);
   if (d.stress) out.push(`<span class="d ${d.stress < 0 ? 'good' : 'bad'}">🔥 ${d.stress > 0 ? '+' : ''}${d.stress}</span>`);
   if (d.reputation) out.push(`<span class="d ${d.reputation > 0 ? 'good' : 'bad'}">⭐ ${d.reputation > 0 ? '+' : ''}${d.reputation}</span>`);
-  for (const p of d.ppl || []) out.push(p.d === 'new' ? `<span class="d new">✨ ${esc(p.name)}</span>` : `<span class="d ${p.d > 0 ? 'good' : 'bad'}">${esc(p.name)} ${p.d > 0 ? '❤️+' + p.d : '💔' + p.d}</span>`);
+  for (const p of d.ppl || []) out.push(p.d === 'new' ? `<span class="d new">✨ ${esc(p.name)} · ${esc(newRel(p.r || '', p))}</span>` : `<span class="d ${p.d > 0 ? 'good' : 'bad'}">${esc(p.name)} ${p.d > 0 ? '❤️+' + p.d : '💔' + p.d}</span>`);
   if (d.job) out.push(`<span class="d new">💼 ${esc(d.job.split(' · ')[0])}</span>`);
   if (d.breakup) out.push(`<span class="d bad">💔 פרידה מ${esc(d.breakup)}</span>`);
   if (d.region) out.push(`<span class="d new">📍 ${esc(d.region)}</span>`);
@@ -404,7 +404,7 @@ function sheetView() {
     if (BANK_IDS.includes(v.id) || v.choices.some(c => c.cost)) ctx.push(S.track ? `מסגרת אשראי ${K(E.creditLimit(S))}` : `💳 ${K(S.money)} · מסגרת ${K(E.creditLimit(S))}`);
     const lb = S.track && V.chapter ? S.lastBeat : null;
     const prev = lb && lb.id !== v.id ? `<div class="prev"><span>${lb.age < S.age ? 'בשנה שעברה' : 'קודם'}</span><b>${esc(lb.e)} ${esc(lb.title)}</b><small>${esc(short(lb.text || lb.chose, 70))}</small></div>` : '';
-    body = `${prev}<h2>${esc(v.title)}</h2>${S.track ? statusLine() : ''}${v.recall ? `<div class="recall">💭 ${esc(v.recall)}</div>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
+    body = `${prev}<h2>${esc(v.title)}</h2>${S.track && !['service', 'dream', 'release'].includes(v.id) ? statusLine() : ''}${v.recall ? `<div class="recall">💭 ${esc(v.recall)}</div>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
       <div class="opts ${v.grid ? 'grid' : ''}">${v.choices.map((c, i) => `<button class="opt ${sel === i ? 'sel' : ''}" data-sel="${i}" ${c.off ? 'disabled' : ''}>
         <span class="oh"><span class="ce">${c.e || '•'}</span><span class="ct">${esc(c.t)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</span>${c.off ? `<em class="pill">${esc(c.need)}</em>` : c.p != null ? `<em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? `<em class="pill">${K(c.cost)}</em>` : ''}</span>
         ${sel === i && !v.grid ? forecast(c, v.data) : ''}</button>`).join('')}</div>
@@ -412,7 +412,8 @@ function sheetView() {
   } else body = `<h2 class="muted">${esc(v ? v.title : '')}</h2><div class="result"><span class="re">${sc.e || '✨'}</span><p>${esc(sc.text)}</p></div><div class="dls">${deltas(sc.before)}</div>${memToast()}${achToast()}<button class="cta" data-next="1">המשך ←</button>`;
   const head = V.app === 'insta' ? `<div class="igtag">📸 Instagram</div>` : '';
   const pr = E.yearProgress(S);
-  const chap = V.chapter && sc.kind === 'story' ? `<div class="chapter">פרק ${Math.min(pr.done + 1, pr.total)} מתוך ${pr.total} · גיל ${S.age}</div>` : '';
+  const pre = v && ['service', 'dream', 'release'].includes(v.id);
+  const chap = V.chapter && sc.kind === 'story' ? `<div class="chapter">${pre ? `ההתחלה · גיל ${S.age}` : `פרק ${Math.min(pr.done + 1, pr.total)} מתוך ${pr.total} · גיל ${S.age}`}</div>` : '';
   return `<div class="screen scene t-${v ? v.tone : ''} ${fail ? 'fail' : ''}">${statusbar(true)}${top}<div class="sheet">${V.chapter ? '' : '<button class="back light" data-go="home">→</button>'}${chap}${head}${body}</div></div>`;
 }
 function datingView() {
@@ -451,7 +452,7 @@ function recapView() {
   const stops = R.beats.slice(0, 4);
   slides.push({ cls: 'jr', html: `<div class="jtop"><div class="ring" style="--v:${sat}"><div><b class="num">${sat}</b><small>סיפוק<br>מהחיים</small></div></div><div><h1>גיל ${age}</h1><p>${stops.length ? `${stops.length === 1 ? 'תחנה אחת' : stops.length + ' תחנות'} בדרך · ${year}` : `שנה שקטה · ${year}`}</p></div></div>
     <div class="jpath">${stops.length ? stops.map((b, k) => `${k ? `<i class="jcon ${k % 2 ? 'tl' : 'tr'}"></i>` : ''}<div class="jstop ${k % 2 ? 'l' : 'r'}"><span class="jdot">${esc(b.e)}</span><span class="jlb"><b>${esc(short(b.title, 30))}</b><small>${esc(short(b.chose ? G('בחרת', 'בחרת') + ': ' + b.chose : b.text, 44))}</small></span></div>`).join('') : '<div class="jstop r"><span class="jdot">☀️</span><span class="jlb"><b>שנה שקטה</b><small>בלי דרמות. גם זה משהו.</small></span></div>'}</div>
-    <div class="jcard"><h3>האנשים שלך השנה</h3><div class="ppl">${R.ppl.map(p => `<div>${av(p)}<b>${esc(p.name)}</b><small class="${p.d == null ? 'nw' : p.d > 0 ? 'up' : p.d < 0 ? 'dn' : ''}">${p.d == null ? 'חדש' : p.d > 0 ? '+' + p.d : p.d < 0 ? p.d : '='}</small></div>`).join('')}</div></div>` });
+    <div class="jcard"><h3>האנשים שלך השנה</h3><div class="ppl">${R.ppl.map(p => `<div>${av(p)}<b>${esc(p.name)}</b><small class="${p.d == null ? 'nw' : p.d > 0 ? 'up' : p.d < 0 ? 'dn' : ''}">${p.d == null ? esc(newRel(p.r, p.per || {})) : p.d > 0 ? '+' + p.d : p.d < 0 ? p.d : '='}</small></div>`).join('')}</div></div>` });
   // 5. תעודה
   const gc = v => (v >= 80 ? 'a' : v >= 60 ? 'b' : 'c');
   slides.push({ cls: 'cert', html: `<div class="certin"><div class="chd"><small>תעודת סוף שנה</small><b>${esc(S.fullName || S.name)}</b><span>גיל ${age} · ${year} · ${esc(REGIONS[S.region].n)}</span></div>
@@ -476,10 +477,10 @@ function yearWord(R) {
   const g = Object.fromEntries(R.grades.map(x => [x.k, x.g])), ids = R.beats.map(b => b.id);
   if (ids.includes('wedding')) return 'שנה של חתונה.';
   if (ids.includes('baby_born')) return 'שנה של תינוק.';
-  if ((g.love || 0) <= 30) return 'שנה של פרידה.';
+  if (g.love != null && g.love <= 30) return 'שנה של פרידה.';
   if ((g.career || 0) >= 85) return 'שנה של קפיצה.';
   if ((g.money || 0) >= 85) return 'שנה של חיסכון.';
-  if ((g.health || 100) < 45) return 'שנה שחיקה.';
+  if ((g.health || 100) < 45) return 'שנה של שחיקה.';
   if ((g.money || 100) < 40) return 'שנה יקרה.';
   if (!R.beats.length) return 'שנה שקטה.';
   return 'עוד שנה בדרך.';
@@ -626,6 +627,16 @@ function trophiesView() {
 }
 
 // ---------- שינויים, טוסטים, סוף ----------
+// איך לקרוא לאדם חדש שנכנס לחיים
+function newRel(r, p) {
+  const f = p.g === 'f';
+  if (r === 'partner') return f ? 'בת זוג' : 'בן זוג';
+  if (/^kid/.test(r)) return f ? 'בת' : 'בן';
+  if (r === 'pet') return 'כלב';
+  if (r === 'buddy2' || r === 'buddy3') return f ? 'חברה מהצוות' : 'חבר מהצוות';
+  if (r === 'friend') return p.fromArmy ? (f ? 'החברה הכי טובה מהצבא' : 'החבר הכי טוב מהצבא') : (f ? 'חברה חדשה' : 'חבר חדש');
+  return 'חדש';
+}
 function deltas(b) {
   if (!b) return '';
   const now = { money: E.netWorth(S), health: S.health, happiness: S.happiness, stress: S.stress }, icon = { money: '💰', health: '❤️', happiness: '😊', stress: '🔥' };
@@ -635,9 +646,9 @@ function deltas(b) {
   S.children.forEach((k, i) => { nowP['kid' + i] = k; });
   for (const [r, p] of Object.entries(nowP)) {
     const was = b.ppl && b.ppl[r];
-    if (!was) { if (/^kid|partner|pet|friend/.test(r)) out += `<span class="d new">${av(p, 'xs')} ${esc(p.name)} ✨</span>`; continue; }
+    if (!was) { if (/^kid|partner|pet|friend|buddy/.test(r)) out += `<span class="d new">${av(p, 'xs')} ${esc(p.name)} · ${esc(newRel(r, p))}</span>`; continue; }
     const d = Math.round(p.close - was.close);
-    if ((Math.abs(d) >= 2 && r !== 'boss' && r !== 'coworker') || Math.abs(d) >= 5) out += `<span class="d ${d > 0 ? 'good' : 'bad'}">${av(p, 'xs')} <b class="num">${d > 0 ? '❤️+' + d : '💔' + d}</b></span>`;
+    if ((Math.abs(d) >= 2 && r !== 'boss' && r !== 'coworker') || Math.abs(d) >= 5) out += `<span class="d ${d > 0 ? 'good' : 'bad'}">${av(p, 'xs')} ${esc(p.name)} <b class="num">${d > 0 ? '❤️+' + d : '💔' + d}</b></span>`;
   }
   return out;
 }

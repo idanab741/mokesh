@@ -539,7 +539,8 @@ function pingKey(S, p) {
 }
 function makePings(S, n) {
   const seen = S.pingSeen ||= {};
-  const cands = PINGS.filter(p => (seen[p.id] == null || S.age - seen[p.id] >= 6) && (!p.if || p.if(S))).map(p => ({ p, key: pingKey(S, p) })).filter(x => x.key);
+  const busy = new Set((S.inbox || []).filter(it => it.kind === 'chat').map(it => { const e = storyById(it.id); S._kid = it.data.kid; return e && e.group ? 'grp_' + e.group : e ? V_(S, e.who, it.data) : null; }));
+  const cands = PINGS.filter(p => (seen[p.id] == null || S.age - seen[p.id] >= 6) && (!p.if || p.if(S))).map(p => ({ p, key: pingKey(S, p) })).filter(x => x.key && !busy.has(x.key));
   const out = [], used = new Set();
   while (out.length < n && cands.length) {
     const i = Math.floor(rnd() * cands.length), { p, key } = cands.splice(i, 1)[0];
@@ -639,8 +640,8 @@ export function storyView(S) { return viewOf(S, storyById(S.screen.id), S.screen
 
 function snapshot(S) {
   const ppl = {};
-  for (const [r, p] of Object.entries(S.people || {})) if (p && p.alive !== false && r !== 'fallen') ppl[r] = { name: p.name, close: p.close };
-  (S.children || []).forEach((k, i) => { ppl['kid' + i] = { name: k.name, close: k.close }; });
+  for (const [r, p] of Object.entries(S.people || {})) if (p && p.alive !== false && r !== 'fallen') ppl[r] = { name: p.name, close: p.close, g: p.g, fromArmy: !!p.fromArmy };
+  (S.children || []).forEach((k, i) => { ppl['kid' + i] = { name: k.name, close: k.close, g: k.g }; });
   return { money: netWorth(S), cash: S.money, health: S.health, happiness: S.happiness, network: S.network, reputation: S.reputation, stress: S.stress, ppl,
            job: S.job ? jobTitle(S, S.job) + ' · ' + S.job.company : '', salary: S.job ? S.job.salary : 0, partner: S.people.partner ? S.people.partner.name : '', home: S.home, region: S.region, followers: S.followers || 0 };
 }
@@ -654,7 +655,7 @@ function diffOf(a, b) {
   for (const [r, p] of Object.entries(b.ppl)) {
     if (r === 'boss' || r === 'coworker' || r === 'rm') continue;
     const was = a.ppl[r];
-    if (!was) ppl.push({ name: p.name, d: 'new' });
+    if (!was) ppl.push({ name: p.name, d: 'new', r, g: p.g, fromArmy: p.fromArmy });
     else if (Math.abs(p.close - was.close) >= 2) ppl.push({ name: p.name, d: Math.round(p.close - was.close) });
   }
   if (ppl.length) d.ppl = ppl;
@@ -970,7 +971,12 @@ export function yearReport(S) {
     const sc = 60 + (moved ? 12 : 0) + Math.max(-18, Math.min(14, raise * 90)) + Math.max(-10, Math.min(10, (S.reputation - (ys.reputation ?? S.reputation)) * 0.6)) + (S.job.lvl >= 4 ? 6 : 0);
     grades.push({ k: 'career', e: '💼', n: 'קריירה', g: clampG(sc), note: !ys.job ? `התחלת: ${now.job.split(' · ')[0]}` : moved ? `תפקיד חדש: ${now.job.split(' · ')[0]}` : raise > 0.02 ? `העלאה של ${Math.round(raise * 100)}%` : 'שנה יציבה' });
   } else if (S.study) grades.push({ k: 'career', e: '🎓', n: 'לימודים', g: 74, note: `${QUALS[S.study.q].s || QUALS[S.study.q].n}, עוד ${S.study.left} ${S.study.left === 1 ? 'שנה' : 'שנים'}` });
-  else if (S.track) grades.push({ k: 'career', e: '💼', n: 'קריירה', g: 38, note: 'בלי עבודה קבועה' });
+  else if (S.track) {
+    const yr = S.age - 1, f = fact(S, 'crossroads') || fact(S, 'release');
+    if (f && f.age === yr && /פסיכומטרי/.test(f.c)) grades.push({ k: 'career', e: '📝', n: 'לימודים', g: 72, note: 'שנת הכנה לפסיכומטרי' });
+    else if (f && f.age === yr && /טיול/.test(f.c)) grades.push({ k: 'career', e: '🎒', n: 'קריירה', g: 60, note: 'שנה של טיול, בכוונה' });
+    else grades.push({ k: 'career', e: '💼', n: 'קריירה', g: 38, note: 'בלי עבודה קבועה' });
+  }
   // זוגיות
   const wed = beats.some(b => b.id === 'wedding');
   if (now.partner || ys.partner) {
@@ -998,7 +1004,7 @@ export function yearReport(S) {
   for (const [r, p] of Object.entries(now.ppl)) {
     if (['boss', 'coworker', 'rm', 'ex', 'oldfriend', 'oldboss', 'oldcoworker', 'pet'].includes(r)) continue;
     const per = r.startsWith('kid') ? S.children[+r.slice(3)] : S.people[r], was = ys.ppl[r];
-    ppl.push({ r, name: p.name, img: per && per.img, d: was ? Math.round(p.close - was.close) : null });
+    ppl.push({ r, name: p.name, img: per && per.img, g: per && per.g, fromArmy: per && per.fromArmy, per: per ? { g: per.g, fromArmy: per.fromArmy } : null, d: was ? Math.round(p.close - was.close) : null });
   }
   ppl.sort((a, b) => (b.d == null ? 99 : Math.abs(b.d)) - (a.d == null ? 99 : Math.abs(a.d)));
   // הרגע של השנה: הפרק שהזיז הכי הרבה

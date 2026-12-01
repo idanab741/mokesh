@@ -51,6 +51,7 @@ export function candidates(S, n = 2) {
 const twoNames = S => candidates(S, 2);
 const PETS = ['לוקה', 'צ\'ופר', 'שוקו', 'בונו', 'לולה', 'קפה', 'פיתה', 'במבה'];
 const P = (S, r) => who(S, r);
+const REGIONS_COST = S => ({ center: 1.3, sharon: 1.2, jlm: 1.05, haifa: 0.95, north: 0.8, south: 0.8 }[S.region] || 1);
 const PT = S => S.people.partner || {};
 function wed(S) {
   S.married = true;
@@ -467,9 +468,9 @@ export const LIFE = [
     title: 'החדר מהתיכון',
     text: 'עדיין פוסטרים על הקיר. אמא עדיין מעירה אותך בשבע.',
     choices: [
-      { e: '👯', t: 'דירת שותפים', eff: { home: 'shared', happiness: 6, close: { mom: -2 } }, text: 'ארבעה שותפים, מקרר אחד, ומדבקות עם שמות על הגבינות.', mem: 'הדירה הראשונה', me: '🔑' },
-      { e: '🔑', t: 'דירה לבד', off: S => S.money < 15000, need: 'צריך ₪15K', eff: { home: 'rent', money: -10000, happiness: 8 }, text: 'חדר וחצי. שלך.', mem: 'הדירה הראשונה', me: '🔑' },
-      { e: '🛋️', t: 'עוד שנה, חוסכים', eff: { close: { mom: 4 } }, text: 'אמא מרוצה. החשבון גם.' },
+      { e: '👯', t: 'דירת שותפים', hint: S => `בערך ${kshekel(2600 * REGIONS_COST(S))} בחודש לחדר. עצמאות, שותפים וחיי לילה.`, eff: { home: 'shared', happiness: 6, close: { mom: -2 } }, text: 'ארבעה שותפים, מקרר אחד, ומדבקות עם שמות על הגבינות.', mem: 'הדירה הראשונה', me: '🔑' },
+      { e: '🔑', t: 'דירה לבד', hint: S => `בערך ${kshekel(4400 * REGIONS_COST(S))} בחודש, ועוד ₪10K לריהוט ולפיקדון.`, off: S => S.money < 15000, need: 'צריך ₪15K', eff: { home: 'rent', money: -10000, happiness: 8 }, text: 'חדר וחצי. שלך.', mem: 'הדירה הראשונה', me: '🔑' },
+      { e: '🛋️', t: 'עוד שנה, חוסכים', hint: 'בלי שכר דירה. החיסכון גדל, הפרטיות פחות.', eff: { close: { mom: 4 } }, text: 'אמא מרוצה. החשבון גם.' },
     ] },
   { id: 'traffic', m: true, e: '🚗', tone: 'life', who: 'boss', w: 1.8, cool: 4, if: { region: ['center'], employed: true, who: ['boss'] },
     title: 'איילון',
