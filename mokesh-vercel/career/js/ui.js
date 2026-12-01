@@ -275,7 +275,21 @@ function newMsgView() {
     <div class="rows">${rows.map(({ k, p }) => { const d = SO.sentTo(S, k); return `<button class="row" data-chat="${k}">${av(p)}<span><b>${esc(p.name)}</b><small>${esc(relOf(p, k))}${d ? ' · ✓ כבר כתבת השנה' : ''}</small></span><em>✏️</em></button>`; }).join('')}</div></div>`;
 }
 function matchView() {
-  return `<div class="screen list">${statusbar()}${bar('Match 🔥', 'match')}<div class="scroll"><div class="matchempty"><span>💘</span><b>${S.people.partner ? `${G('אתה', 'את')} בזוגיות עם ${esc(S.people.partner.name)}` : 'אין התאמות חדשות כרגע'}</b><small>${S.people.partner ? 'האפליקציה מחכה בצד.' : 'התאמות חדשות מגיעות כל שנה. נסו שוב בגיל ' + (S.age + 1)}</small></div></div></div>`;
+  if (V.dres) { const r = V.dres; return `<div class="screen match">${statusbar()}${bar('Match 🔥', 'match')}<div class="mover ${r.ok ? '' : 'sad'}"><span class="mbig">${r.ok ? '💘' : '☕'}</span><h2>${r.ok ? 'זה עבד!' : 'לא הפעם'}</h2><img class="msolo" src="${IMG(r.m.img)}" alt=""><p>${esc(r.text)}</p><button class="mbtn" data-mclose="1">${r.ok ? 'יש! ←' : 'ממשיכים ←'}</button></div></div>`; }
+  if (S.people.partner || S.age < 18) return `<div class="screen list">${statusbar()}${bar('Match 🔥', 'match')}<div class="scroll"><div class="matchempty"><span>💘</span><b>${S.people.partner ? `${G('אתה', 'את')} בזוגיות עם ${esc(S.people.partner.name)}` : 'עוד מוקדם'}</b><small>${S.people.partner ? 'האפליקציה מחכה בצד.' : 'Match פתוחה מגיל 18'}</small></div></div></div>`;
+  const D = SO.matchDeck(S), p = D.list[D.i];
+  let over = '';
+  if (V.mres && V.mres.matched) { const m = V.mres.p, mi = D.matches.findIndex(x => x.name === m.name);
+    over = `<div class="mover"><h2>It's a Match!</h2><div class="mpair"><img src="${IMG(S.img)}" alt=""><img src="${IMG(m.img)}" alt=""></div><p>${G('אתה', 'את')} ו${esc(m.name)} אהבתם אחד את השני</p>
+      ${D.dated < 2 ? `<button class="mbtn" data-mdate="${mi}">💬 לכתוב ל${esc(m.name)} ולקבוע דייט</button>` : '<p class="mnote">כבר יצאת לשני דייטים השנה</p>'}<button class="mghost" data-mclose="1">להמשיך להחליק</button></div>`; }
+  if (V.dres) { const r = V.dres;
+    over = `<div class="mover ${r.ok ? '' : 'sad'}"><span class="mbig">${r.ok ? '💘' : '☕'}</span><h2>${r.ok ? 'זה עבד!' : 'לא הפעם'}</h2><img class="msolo" src="${IMG(r.m.img)}" alt=""><p>${esc(r.text)}</p><button class="mbtn" data-mclose="1">${r.ok ? 'יש! ←' : 'ממשיכים ←'}</button></div>`; }
+  const card = p ? `<div class="mdeck">${D.list[D.i + 1] ? `<div class="mcard back" style="--bg:url('${IMG(D.list[D.i + 1].img)}')"></div>` : ''}
+      <div class="mcard" id="mcard" style="--bg:url('${IMG(p.img)}')"><i class="stamp yes">LIKE</i><i class="stamp no">NOPE</i><div class="minfo"><b>${esc(p.name)}, ${p.age}</b><small>📍 ${p.km} ק״מ ממך</small><p>${esc(p.bio)}</p></div></div></div>
+      <div class="mbtns"><button class="mx" data-swipe="0" aria-label="לא">✕</button><button class="mh" data-swipe="1" aria-label="כן">${raw('♥')}</button></div>`
+    : `<div class="matchempty"><span>🌙</span><b>זהו להשנה</b><small>פרופילים חדשים יחכו לך בגיל ${S.age + 1}</small></div>`;
+  const ms = D.matches.length ? `<div class="mlist"><small>ההתאמות שלך · ${2 - D.dated > 0 ? `עוד ${2 - D.dated} דייטים השנה` : 'נגמרו הדייטים לשנה'}</small><div>${D.matches.map((m, i) => `<button ${m.done || D.dated >= 2 ? 'disabled' : ''} data-mdate="${i}"><img src="${IMG(m.img)}" alt=""><b>${esc(m.name)}</b><em>${m.done ? 'היה דייט' : 'לדייט'}</em></button>`).join('')}</div></div>` : '';
+  return `<div class="screen match">${statusbar()}${bar('Match 🔥', 'match')}<div class="mwrap">${card}${ms}</div>${over}</div>`;
 }
 function chatView() {
   const key = V.key, p = personByKey(key) || S.people.ex || S.people.oldfriend || { name: '?' };
@@ -901,6 +915,11 @@ function render() {
 }
 function lightboxHtml() { const m = S.memories[lightbox]; return `<div class="lb" id="lb">${m.img ? `<img src="${IMG(m.img)}" alt="">` : `<span class="pe">${m.e}</span>`}<p><b class="num">גיל ${m.age}</b> · ${esc(m.text)}</p></div>`; }
 
+function doSwipe(right) {
+  const mc = $('#mcard');
+  const go = () => { V.mres = SO.swipe(S, !!right); if (V.mres && !V.mres.matched) V.mres = null; save(); render(); };
+  if (mc) { mc.style.transition = 'transform .25s ease-in'; mc.style.transform = `translateX(${right ? 420 : -420}px) rotate(${right ? 24 : -24}deg)`; mc.classList.add(right ? 'yes' : 'no'); setTimeout(go, 220); } else go();
+}
 function bind() {
   const on = (sel_, fn) => app.querySelectorAll(sel_).forEach(b => b.onclick = () => fn(b));
   on('[data-open]', b => openItem(+b.dataset.open));
@@ -919,7 +938,7 @@ function bind() {
     E.setPlan(S, plan); E.setHobby(S, draft.hobby); E.setGoals(S, draft.goals); draft = null; next();
   };
   on('[data-go]', b => { if (S.screen && ['story', 'plan'].includes(S.screen.kind)) S.screen = null; sel = null; draft = null; toast = ''; V = { app: b.dataset.go }; save(); render(); });
-  on('[data-app]', b => { draft = null; toast = ''; if (b.dataset.app === 'match' && SO.matchOpen(S)) { const i = E.openDating(S); if (i >= 0) return openItem(i, false); } V = { app: b.dataset.app }; save(); render(); });
+  on('[data-app]', b => { draft = null; toast = ''; V = { app: b.dataset.app }; save(); render(); });
   on('[data-chat]', b => { V = { app: 'chat', key: b.dataset.chat, readonly: true }; render(); });
   on('[data-ph]', b => { lightbox = +b.dataset.ph; render(); });
   const lb = $('#lb'); if (lb) lb.onclick = () => { lightbox = null; render(); };
@@ -931,6 +950,15 @@ function bind() {
   on('[data-life]', b => { draft.life = +b.dataset.life; render(); });
   on('[data-allgoals]', () => { V.allGoals = !V.allGoals; render(); });
   on('[data-cm]', b => { const r = SO.sendMsg(S, V.key, +b.dataset.cm); if (!r) return; save(); typing = true; V.sent = null; render(); setTimeout(() => { typing = false; V.sent = r; save(); render(); }, 900); });
+  on('[data-swipe]', b => doSwipe(+b.dataset.swipe));
+  on('[data-mclose]', () => { V.mres = null; V.dres = null; save(); render(); });
+  on('[data-mdate]', b => { const r = SO.dateMatch(S, +b.dataset.mdate); if (!r) return; V.mres = null; V.dres = r; save(); render(); });
+  const mc = $('#mcard'); if (mc) {
+    let x0 = null, dx = 0;
+    mc.onpointerdown = ev => { x0 = ev.clientX; dx = 0; mc.setPointerCapture(ev.pointerId); mc.style.transition = 'none'; };
+    mc.onpointermove = ev => { if (x0 == null) return; dx = ev.clientX - x0; mc.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; mc.classList.toggle('yes', dx > 40); mc.classList.toggle('no', dx < -40); };
+    mc.onpointerup = () => { if (x0 == null) return; x0 = null; mc.style.transition = ''; if (Math.abs(dx) > 90) doSwipe(dx > 0 ? 1 : 0); else { mc.style.transform = ''; mc.classList.remove('yes', 'no'); } };
+  }
   on('[data-wipe]', b => { SO.wipeChat(S, b.dataset.wipe); save(); render(); });
   on('[data-door]', b => { const DR = doorsFor(S), q = +b.dataset.door, d = DR[q]; if (!d || !draft) return; draft.door = q; draft.goals = [d.goal]; Object.assign(draft, WEEKS.find(w => w.id === d.week).p); if (d.life != null) draft.life = d.life; render(); });
   on('[data-week]', b => { const w = WEEKS.find(x => x.id === b.dataset.week); if (w) Object.assign(draft, w.p); render(); });

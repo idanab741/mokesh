@@ -7,6 +7,8 @@ import { LIFE } from './life.js';
 import { MOMENTS } from './moments.js';
 import { DRAMA } from './drama.js';
 import { ARCS } from './arcs.js';
+import { STAGES } from './stages.js';
+import { REWRITES } from './rewrites.js';
 
 // מה כל מסלול שירות נותן אחרי הצבא (מוצג מתחת לבחירה)
 export const TRACK_HINT = {
@@ -515,7 +517,7 @@ const CORE = [
     ] },
 ];
 
-export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS];
+export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES].map(e => (REWRITES[e.id] ? { ...e, ...REWRITES[e.id] } : e));
 
 // תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
 const IMG = {

@@ -1,6 +1,6 @@
 // הודעות יזומות, רומן מהצד ואפליקציית ההיכרויות.
 // [p:זכר|נקבה] ו-@p מתייחסים לאדם שאיתו מדברים. {זכר|נקבה} = השחקן.
-import { g, clamp, rnd, pick, ri, feed, newPerson, kshekel, storyById, DEFAULT_PLAN, loveG } from './engine.js';
+import { g, clamp, rnd, pick, ri, feed, newPerson, kshekel, storyById, DEFAULT_PLAN, loveG, NAMES, remember } from './engine.js';
 import { breakUp, makePartner } from './life.js';
 
 const T = (S, p, s) => g(S, (s || '').replace(/\[p:([^|\]]*)\|([^\]]*)\]/g, (_, a, b) => (p && p.g === 'f' ? b : a)).replace(/@p\b/g, p ? p.name : ''));
@@ -142,5 +142,49 @@ export function flingAffair(S) {
   setAffair(S, 'fling');
 }
 
-// ---------- Match ----------
-export const matchOpen = S => !S.people.partner && S.age >= 18 && S.age <= 60 && !(S.acts && S.acts.match);
+// ---------- Match: חפיסת פרופילים לכל שנה, החלקה, התאמה ודייט ----------
+const BIOS = {
+  m: ['מהנדס ביום, מתופף בלילה 🥁', 'יש לי כלב בשם פלאפל. הוא בוחר את הדייטים', 'חובב שקשוקות ושקיעות בגורדון', 'רץ מרתונים. גם אחרי אוטובוסים', 'שף חובב. הלזניה שלי שוברת לבבות', 'מורה להיסטוריה. אספר לך הכול על 1948', 'גר עם 3 עציצים ומצליח לשמור על כולם 🌱', 'מחפש מישהי לטיול בצפון ולשיחות עד הבוקר'],
+  f: ['פסיכולוגית. כן, אני כבר יודעת מה את/ה חושב/ת 😉', 'יוגה בבוקר, בירה בערב 🍺', 'מעצבת. אל תשלח/י לי GIF עם Comic Sans', 'אחות בשניידר. הלב שלי במקום הנכון', 'גרה בפלורנטין עם חתולה בשם שקד 🐈', 'רוקדת סלסה כל רביעי. את/ה מצטרף/ת?', 'מחפשת שותף/ה לסופ"שים ולשקשוקה', 'עורכת דין ביום, קוראת ספרים בלילה 📚'],
+};
+const PICS = { m: ['p_m1', 'p_m2', 'p_m3', 'p_m4'], f: ['p_f1', 'p_f2', 'p_f3', 'p_f4'] };
+export function matchDeck(S) {
+  if (S.mdeck && S.mdeck.age === S.age) return S.mdeck;
+  const gg = loveG(S), used = new Set([S.name, ...Object.values(S.people).filter(Boolean).map(p => p.name)]);
+  const names = NAMES[gg].filter(n => !used.has(n)).sort(() => rnd() - 0.5);
+  const pics = [...PICS[gg]].sort(() => rnd() - 0.5), bios = [...BIOS[gg]].sort(() => rnd() - 0.5);
+  const fix = t => t.replace('את/ה', S.gender === 'f' ? 'את' : 'אתה').replace('חושב/ת', S.gender === 'f' ? 'חושבת' : 'חושב').replace('תשלח/י', S.gender === 'f' ? 'תשלחי' : 'תשלח').replace('מצטרף/ת', S.gender === 'f' ? 'מצטרפת' : 'מצטרף').replace('שותף/ה', S.gender === 'f' ? 'שותפה' : 'שותף');
+  const list = pics.map((img, i) => ({ g: gg, name: names[i], img, age: clamp(S.age + ri(-3, 4), 19, 70), bio: fix(bios[i]), km: ri(2, 24), like: clamp(0.35 + rnd() * 0.4, 0.2, 0.8) }));
+  S.mdeck = { age: S.age, list, i: 0, matches: [], dated: 0 };
+  return S.mdeck;
+}
+export const matchOpen = S => !S.people.partner && S.age >= 18 && S.age <= 62 && (!S.mdeck || S.mdeck.age !== S.age || S.mdeck.i < S.mdeck.list.length || S.mdeck.matches.some(m => !m.done));
+export function swipe(S, right) {
+  const D = matchDeck(S), p = D.list[D.i];
+  if (!p) return null;
+  D.i++;
+  if (!right) return { p, matched: false };
+  const matched = rnd() < p.like;
+  if (matched) D.matches.push({ ...p, done: false });
+  return { p, matched };
+}
+// דייט עם התאמה: עד שני דייטים בשנה
+export function dateMatch(S, idx) {
+  const D = matchDeck(S), m = D.matches[idx];
+  if (!m || m.done || D.dated >= 2 || S.people.partner) return null;
+  m.done = true; D.dated++;
+  const cost = 220; S.money -= cost;
+  const ok = rnd() < clamp(0.32 + (S.traits.social || 50) / 250 + S.happiness / 500, 0.3, 0.8);
+  const he = m.g === 'f';
+  if (ok) {
+    makePartner(S, { g: m.g, name: m.name, img: m.img, met: 'הדייט מ-Match' });
+    S.happiness = clamp(S.happiness + 8);
+    remember(S, '💘', `הדייט הראשון עם ${m.name}`, 'm_date');
+    (S.chats.partner ||= []).push({ f: 't', x: he ? 'הגעתי הביתה. עדיין מחייכת כמו מטומטמת 🙈' : 'הגעתי הביתה. עדיין מחייך כמו מטומטם 🙈', a: S.age });
+    feed(S, '💘', `דייט עם ${m.name}`, 'זה עבד. אתם ביחד.');
+    return { ok, m, cost, text: g(S, `בר קטן בלבונטין. ${m.name} ${he ? 'הזמינה' : 'הזמין'} עוד סיבוב, ואז עוד אחד. בשתיים בלילה עוד עמדתם ליד האוטו, ולא רציתם ללכת. עכשיו אתם ביחד.`) };
+  }
+  S.happiness = clamp(S.happiness - 2);
+  feed(S, '☕', `דייט עם ${m.name}`, 'לא היה ניצוץ.');
+  return { ok, m, cost, text: pick([`${m.name} ${he ? 'הייתה נחמדה' : 'היה נחמד'}. רק נחמד. שלחתם "היה כיף" ושניכם ידעתם.`, `${m.name} ${he ? 'דיברה' : 'דיבר'} שעה על האקס. ${he ? 'היא' : 'הוא'} עוד לא שם.`, `ארבעים דקות איחור, ואז "${he ? 'סליחה, הייתי' : 'סליחה, הייתי'} בטוח${he ? 'ה' : ''} שזה מחר". לא.`]) };
+}

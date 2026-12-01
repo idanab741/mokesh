@@ -1011,6 +1011,35 @@ img { display: block; max-width: 100%; }
 .todo button { background: rgba(255,255,255,.92); color: var(--ink); border-radius: 99px; padding: 7px 12px; font-size: .8rem; font-weight: 800; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
 .todo button.warn { background: #2a1830; color: #ffd7ec; }
 .matchempty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 60px 30px; } .matchempty span { font-size: 3rem; } .matchempty small { color: var(--muted); }
+
+/* Match */
+.screen.match { background: linear-gradient(180deg, #fff5f7, #fff); }
+.mwrap { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 8px 16px 14px; }
+.mdeck { position: relative; height: min(58vh, 470px); flex: none; }
+.mcard { position: absolute; inset: 0; border-radius: 24px; background: #ddd var(--bg) center 25% / cover; box-shadow: 0 12px 30px rgba(120,20,60,.18); overflow: hidden; touch-action: none; cursor: grab; transition: transform .2s; user-select: none; }
+.mcard.back { transform: scale(.94) translateY(14px); filter: brightness(.9); pointer-events: none; }
+.mcard::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,.78)); }
+.minfo { position: absolute; inset: auto 0 0 0; padding: 16px 18px; color: #fff; z-index: 2; }
+.minfo b { font-family: var(--display); font-weight: 400; font-size: 1.6rem; display: block; } .minfo small { opacity: .85; font-size: .8rem; } .minfo p { margin: 6px 0 0; font-size: .9rem; line-height: 1.35; }
+.stamp { position: absolute; top: 24px; z-index: 3; font-style: normal; font-weight: 900; font-size: 1.6rem; border: 4px solid; border-radius: 10px; padding: 2px 10px; opacity: 0; transition: opacity .15s; direction: ltr; }
+.stamp.yes { left: 20px; color: #2fd27a; transform: rotate(-14deg); } .stamp.no { right: 20px; color: #ff4d6d; transform: rotate(14deg); }
+.mcard.yes .stamp.yes, .mcard.no .stamp.no { opacity: 1; }
+.mbtns { display: flex; justify-content: center; gap: 28px; margin: 14px 0 4px; flex: none; }
+.mbtns button { width: 64px; height: 64px; border-radius: 50%; background: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.12); font-size: 1.6rem; font-weight: 900; }
+.mbtns .mx { color: #ff4d6d; } .mbtns .mh { color: #fff; background: linear-gradient(135deg, #ff5f8f, #ff2d55); }
+.mlist { margin-top: 10px; } .mlist > small { display: block; font-weight: 800; font-size: .76rem; color: #b0204a; margin-bottom: 6px; }
+.mlist > div { display: flex; gap: 10px; overflow-x: auto; }
+.mlist button { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; flex: none; width: 70px; }
+.mlist img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid #ff5f8f; } .mlist b { font-size: .78rem; } .mlist em { font-style: normal; font-size: .68rem; color: #b0204a; font-weight: 800; }
+.mlist button[disabled] { opacity: .5; } .mlist button[disabled] img { border-color: #ccc; }
+.mover { position: absolute; inset: 0; z-index: 20; background: linear-gradient(160deg, rgba(255,45,85,.96), rgba(160,20,90,.96)); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px; text-align: center; }
+.mover.sad { background: linear-gradient(160deg, rgba(40,44,60,.97), rgba(20,22,32,.97)); }
+.mover h2 { font-family: 'Frank Ruhl Libre', var(--display); font-weight: 900; font-size: 2.2rem; margin: 0; direction: ltr; }
+.mpair { display: flex; } .mpair img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 4px solid #fff; } .mpair img + img { margin-right: -18px; }
+.msolo { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 4px solid #fff; } .mbig { font-size: 3rem; }
+.mover p { margin: 0; font-size: .95rem; line-height: 1.45; max-width: 300px; }
+.mbtn { background: #fff; color: #c2185b; font-weight: 800; border-radius: 16px; padding: 14px 18px; width: 100%; max-width: 320px; font-size: 1rem; }
+.mghost { background: none; color: #fff; font-weight: 700; opacity: .85; } .mnote { opacity: .8; }
 </style>
 </head>
 <body>
