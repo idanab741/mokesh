@@ -8,7 +8,7 @@ import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
-const SAVE = 'maslul-save-v11';
+const SAVE = 'maslul-save-v12';
 // העמוד מתפרסם גם בלי תגית html שלנו, אז מוודאים כיוון מימין לשמאל
 document.documentElement.dir = 'rtl'; document.documentElement.lang = 'he';
 let S = null;
@@ -478,7 +478,9 @@ function recapView() {
     draft ||= { ...S.plan, goals: [...(S.goals || [])].filter(id => { const Gl = E.GOALS.find(x => x.id === id); return Gl && (!Gl.if || Gl.if(S)); }), hobby: S.hobby, week: null, manual: false };
     const avail = E.GOALS.filter(Gl => !Gl.if || Gl.if(S)), rec = recWeek(draft.goals), wk = draft.week || rec;
     Object.assign(draft, WEEKS.find(w => w.id === wk).p); draft.manual = false;
+    const up = E.upcoming(S);
     body = `<div class="y2"><small class="qk">השנה הבאה · גיל ${age + 1}</small>
+      ${up.length ? `<div class="yup"><b>בקרוב בחיים שלך</b>${up.map(u => `<span>${u.e} ${esc(u.t)}</span>`).join('')}</div>` : ''}
       <h3>🎯 מה חשוב לך? <small>עד שתיים</small></h3>
       <div class="ychips">${avail.map(Gl => `<button class="${draft.goals.includes(Gl.id) ? 'on' : ''}" data-goal="${Gl.id}">${Gl.e} ${esc(Gl.t)}</button>`).join('')}</div>
       <h3>⏱️ איך יתחלק השבוע?</h3>

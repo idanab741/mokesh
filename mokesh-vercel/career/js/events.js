@@ -6,6 +6,7 @@ import { has, skill, hasQual, hasDegree, clamp, ri, pick, kshekel, netWorth, app
 import { LIFE } from './life.js';
 import { MOMENTS } from './moments.js';
 import { DRAMA } from './drama.js';
+import { ARCS } from './arcs.js';
 
 // מה כל מסלול שירות נותן אחרי הצבא (מוצג מתחת לבחירה)
 export const TRACK_HINT = {
@@ -512,7 +513,7 @@ const CORE = [
     ] },
 ];
 
-export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA];
+export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS];
 
 // תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
 const IMG = {

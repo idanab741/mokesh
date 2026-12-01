@@ -455,6 +455,7 @@ export const THREADS = {
 };
 const TH_OF = {};
 for (const [t, ids] of Object.entries(TH_IDS)) for (const id of ids.split(' ')) TH_OF[id] = t;
+for (const e of STORY) if (e.thread) TH_OF[e.id] = e.thread;
 export const threadOf = id => TH_OF[id] || 'career';
 // כמה פעמים אירוע יכול לקרות בחיים אחד
 const maxTimes = e => e.max ?? (e.forced ? 99 : e.once ? 1 : e.m && !e.fork ? 3 : 2);
@@ -465,8 +466,26 @@ function threadOrder(S) {
   const urgent = t => (t === 'career' && !S.job && !S.study ? 30 : 0) + (t === 'love' && !S.partner && S.age >= 23 && S.age <= 40 ? 6 : 0) + (t === 'love' && S.partner && !S.married ? 4 : 0) + (t === 'home' && S.home === 'parents' && S.age >= 22 ? 5 : 0) + (t === 'family' && S.kids ? 3 : 0);
   return Object.keys(THREADS).sort((a, b) => (S.age - last(b) + urgent(b) + rnd()) - (S.age - last(a) + urgent(a) + rnd()));
 }
+// מה מחכה בשנה הבאה: השלבים הבאים בסיפורים שכבר התחילו
+export function upcoming(S) {
+  S.age += 1;
+  const out = [];
+  try {
+    for (const e of STORY) {
+      if (!e.thread || S.seen[e.id] != null || /_(hello|news|biz|retire)$/.test(e.id)) continue;
+      if (!condOk(S, e.if)) continue;
+      let t = '';
+      try { t = g(S, V_(S, e.title, {}) || ''); } catch (er) { t = ''; }
+      if (t && !/@|\[/.test(t)) out.push({ e: e.e, t, th: e.thread });
+    }
+  } finally { S.age -= 1; }
+  return out.slice(0, 3);
+}
 export const threadCands = (S, t) => pool(S, e => threadOf(e.id) === t && !(e.m && !e.fork && !e.msg) && !e.via).map(e => e.id);
 function threadPick(S, skip) {
+  // שלב הבא בסיפור אישי שהגיע זמנו: קודם לכל דבר
+  const arc = wpick(pool(S, e => e.thread && TH_OF[e.id] && (!skip || !skip.has(e.thread)) && !S.inbox.some(i => i.id === e.id) && kindOf(S, e, initData(S, e)) !== 'chat' && (S.seen[e.id] == null)), e => (e.id.match(/_(hello|news|biz|retire)$/) ? 1 : 4) * W_(S, e));
+  if (arc && (S.age - ((S.threads || {})[arc.thread] || { age: -99 }).age >= 1 || rnd() < 0.5)) return { e: arc, t: arc.thread };
   for (const t of threadOrder(S)) {
     if (skip && skip.has(t)) continue;
     const c = pool(S, e => threadOf(e.id) === t && !(e.m && !e.fork && !e.msg) && !e.via && !S.inbox.some(i => i.id === e.id) && kindOf(S, e, initData(S, e)) !== 'chat');
@@ -579,7 +598,7 @@ function pingKey(S, p) {
 }
 function makePings(S, n) {
   const seen = S.pingSeen ||= {};
-  const busy = new Set((S.inbox || []).filter(it => it.kind === 'chat').map(it => { const e = storyById(it.id); S._kid = it.data.kid; return e && e.group ? 'grp_' + e.group : e ? V_(S, e.who, it.data) : null; }));
+  const busy = new Set((S.inbox || []).map(it => { const e = storyById(it.id); S._kid = it.data.kid; return e && e.group ? 'grp_' + e.group : e ? V_(S, e.who, it.data) : null; }));
   const cands = PINGS.filter(p => (seen[p.id] == null || S.age - seen[p.id] >= 6) && (!p.if || p.if(S))).map(p => ({ p, key: pingKey(S, p) })).filter(x => x.key && !busy.has(x.key));
   const out = [], used = new Set();
   while (out.length < n && cands.length) {
