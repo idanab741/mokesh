@@ -68,10 +68,10 @@ function renderStart() {
   const go = st => { onb.step = st; renderStart(); };
   if (onb.step < 0) {
     app.innerHTML = `<div class="phone"><div class="screen splash">
-      <img class="spimg" src="${IMG('m_release')}" alt="">
+      <img class="spimg" src="${IMG('splash')}" alt="">
       <div class="spshade"></div>
       <div class="spbody">
-        <small class="spk">החיים שלך. בטלפון.</small>
+        <small class="spk">החיים שלך. החלטה אחת בכל פעם.</small>
         <h1>מסלול</h1>
         <p>מהשחרור ועד הפנסיה. <b class="num">${countCareers().toLocaleString('he-IL')}</b> קריירות, ואינסוף דרכים להגיע לשם.</p>
         <button class="spgo" id="spgo">להתחיל חיים חדשים</button>

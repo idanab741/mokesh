@@ -707,17 +707,17 @@ img { display: block; max-width: 100%; }
 
 
 /* ===== פתיחה: פוסטר ===== */
-.splash { background: radial-gradient(130% 80% at 50% 20%, #24305a 0%, #141b33 60%, #0d1226 100%); color: #fff; justify-content: space-between; }
-.spimg { position: relative; width: 100%; height: min(125vw, 62%); flex: none; object-fit: cover; object-position: 38% 75%; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); animation: spzoom 12s ease-out both; }
-@keyframes spzoom { from { transform: scale(1.06); } to { transform: scale(1); } }
-.spshade { display: none; }
-.spbody { position: relative; z-index: 2; margin-top: -8%; padding: 0 26px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; animation: rise .6s .15s ease-out both; }
-.spk { color: var(--mustard); font-weight: 800; letter-spacing: .08em; font-size: .85rem; }
-.splash h1 { font-family: var(--display); font-weight: 400; font-size: clamp(3.2rem, 17vw, 4.4rem); line-height: .95; margin: 4px 0 10px; }
-.splash p { font-size: 1.02rem; line-height: 1.45; opacity: .85; margin: 0 0 clamp(14px, 4vh, 30px); max-width: 30ch; }
+.splash { background: #0d1846; color: #fff; justify-content: flex-end; }
+/* התמונה נמדדת כך שהתוכן שלה (72% העליונים) נגמר מעל הטקסט, והשוליים הכחולים שלה נבלעים ברקע */
+.spimg { position: absolute; top: 0; left: 50%; height: min(calc((100% - 236px) / .74), 178vw); width: auto; max-width: none; transform: translateX(-50%); animation: spfloat 7s ease-in-out infinite alternate;  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 96%), linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, #000 74%, transparent 96%), linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%); mask-composite: intersect; }
+@keyframes spfloat { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-6px); } }
+.spbody { position: relative; z-index: 2; padding: 0 26px calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; animation: rise .6s .15s ease-out both; }
+.spk { color: var(--mustard); font-weight: 800; letter-spacing: .04em; font-size: .85rem; }
+.splash h1 { font-family: var(--display); font-weight: 400; font-size: clamp(3rem, 15vw, 4.2rem); line-height: .95; margin: 2px 0 8px; }
+.splash p { font-size: 1rem; line-height: 1.4; opacity: .85; margin: 0 0 16px; max-width: 32ch; }
 .splash p b { color: #fff; }
-.spgo { height: 56px; border-radius: 18px; background: var(--mustard); color: #1a1405; font-weight: 800; font-size: 1.1rem; box-shadow: 0 12px 30px -12px rgba(233,177,60,.7); }
-.spres { margin-top: 10px; height: 48px; border-radius: 16px; background: rgba(255,255,255,.1); color: #fff; font-weight: 700; font-size: .95rem; border: 1px solid rgba(255,255,255,.18); }
+.spgo { height: 54px; border-radius: 18px; background: var(--mustard); color: #1a1405; font-weight: 800; font-size: 1.1rem; box-shadow: 0 12px 30px -12px rgba(233,177,60,.7); }
+.spres { margin-top: 8px; height: 46px; border-radius: 16px; background: rgba(255,255,255,.1); color: #fff; font-weight: 700; font-size: .95rem; border: 1px solid rgba(255,255,255,.18); }
 /* ===== פתיחה: שאלות ===== */
 .qs { background: var(--paper); }
 .qtop { display: flex; align-items: center; gap: 12px; padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 0; flex: none; }
