@@ -9,6 +9,22 @@ import { DRAMA } from './drama.js';
 import { ARCS } from './arcs.js';
 import { STAGES } from './stages.js';
 import { REWRITES } from './rewrites.js';
+// מחליף טקסטים של אירוע קיים בלי לגעת באפקטים שלו
+function rewrite(e, r) {
+  const o = { ...e, ...r };
+  delete o.tx; delete o.add;
+  if ((r.tx || r.add) && Array.isArray(e.choices) && !r.choices) {
+    o.choices = [...e.choices.map((c, i) => {
+      const p = (r.tx || [])[i]; if (!p) return c;
+      const n = { ...c };
+      if (p.t) n.t = p.t; if (p.text) n.text = p.text; if (p.hint) n.hint = p.hint;
+      if (p.win && c.win) n.win = { ...c.win, text: p.win };
+      if (p.lose && c.lose) n.lose = { ...c.lose, text: p.lose };
+      return n;
+    }), ...(r.add || [])];
+  }
+  return o;
+}
 
 // מה כל מסלול שירות נותן אחרי הצבא (מוצג מתחת לבחירה)
 export const TRACK_HINT = {
@@ -517,7 +533,7 @@ const CORE = [
     ] },
 ];
 
-export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES].map(e => (REWRITES[e.id] ? { ...e, ...REWRITES[e.id] } : e));
+export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES].map(e => (REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
 
 // תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
 const IMG = {
