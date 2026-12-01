@@ -7,7 +7,7 @@ import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
-const SAVE = 'maslul-save-v7';
+const SAVE = 'maslul-save-v8';
 let S = null;
 let V = { app: 'home' };
 let typing = false, lightbox = null, sel = null, draft = null, toast = '';
@@ -561,6 +561,8 @@ function nextChapter() {
 function render() {
   if (!S) return renderStart();
   if (S.ended || (S.screen && S.screen.kind === 'end')) { save(); return renderEnd(); }
+  // רשת ביטחון: אם השנה נגמרה ואין יותר אירועים, לעבור לסיכום השנה
+  if (!S.screen && S.track && !(S.inbox || []).length) { E.endTurn(S); V = { app: 'home' }; save(); }
   if (nextChapter()) return;
   const sc = S.screen;
   let html;
