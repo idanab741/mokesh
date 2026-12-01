@@ -312,11 +312,11 @@ export const LIFE = [
     title: 'משהו נשבר',
     text: '@partner: "אנחנו כמו שותפים לדירה. ככה אני לא [partner:יכול|יכולה]."',
     choices: [
-      { e: '🛋️', t: 'טיפול זוגי', chance: 0.6, win: { eff: { money: -6000, close: { partner: 30 } }, text: 'בפגישה השמינית, צחקתם שוב.' },
+      { e: '🛋️', t: '"בוא נלך לטיפול זוגי"'.replace('בוא', '[partner:בוא|בואי]'), chance: 0.6, win: { eff: { money: -6000, close: { partner: 30 } }, text: 'בפגישה השמינית, צחקתם שוב.' },
         lose: { eff: { money: -6000 }, do: S => breakUp(S), text: 'ניסיתם באמת. זה נגמר.', mem: 'הפרידה מ@ex', me: '💔' } },
-      { e: '🌹', t: 'סופ"ש רק שנינו', chance: 0.4, win: { eff: { money: -3000, close: { partner: 22 } }, text: 'צימר, גשם, ושיחה שהייתה צריכה לקרות מזמן.' },
+      { e: '🌹', t: '"בוא ניסע לסופ״ש רק שנינו"'.replace('בוא', '[partner:בוא|בואי]'), chance: 0.4, win: { eff: { money: -3000, close: { partner: 22 } }, text: 'צימר, גשם, ושיחה שהייתה צריכה לקרות מזמן.' },
         lose: { do: S => breakUp(S), text: 'הסופ"ש רק הבהיר.', mem: 'הפרידה מ@ex', me: '💔' } },
-      { e: '🚪', t: 'להיפרד', do: S => breakUp(S), text: 'חלוקת ספרים. חלוקת חברים. חלוקת לב.', mem: 'הפרידה מ@ex', me: '💔' },
+      { e: '🚪', t: '"אולי באמת עדיף שניפרד"', do: S => breakUp(S), text: 'חלוקת ספרים. חלוקת חברים. חלוקת לב.', mem: 'הפרידה מ@ex', me: '💔' },
     ] },
 
   // ================= ילדים =================
@@ -522,21 +522,21 @@ export const LIFE = [
     title: 'בירה אחרי העבודה',
     text: '@coworker מהצוות [coworker:שואל|שואלת] אם {אתה בא|את באה}.',
     choices: [
-      { e: '🍺', t: 'כן', eff: { close: { coworker: 14 }, network: 3, happiness: 2 }, text: 'גיליתם שאתם שונאים את אותה מצגת.' },
-      { e: '🏃', t: 'הביתה', eff: { close: { coworker: -3 } }, text: 'אולי פעם הבאה.' },
+      { e: '🍺', t: '"ברור, אני בא!"'.replace('בא', '{בא|באה}'), eff: { close: { coworker: 14 }, network: 3, happiness: 2 }, text: 'גיליתם שאתם שונאים את אותה מצגת.' },
+      { e: '🏃', t: '"היום אני חייב הביתה"'.replace('חייב', '{חייב|חייבת}'), eff: { close: { coworker: -3 } }, text: 'אולי פעם הבאה.' },
     ] },
   { id: 'coworker_startup', once: true, e: '🚀', tone: 'career', who: 'coworker', w: 3, if: { who: ['coworker'], closeAbove: { coworker: 62 }, employed: true },
     title: '"בוא נקים משהו"'.replace('בוא', '{בוא|בואי}'),
     text: '@coworker [coworker:עוזב|עוזבת] להקים חברה. רוצה אותך {כשותף|כשותפה}.',
     choices: [
-      { e: '🚀', t: 'לקפוץ', do: (S, api) => { const d = S.job.d, name = S.people.coworker.name; api.leaveJob(S, null); api.setJob(S, { d, spec: S.job ? S.job.spec : 'מוצר', role: 'own', lvl: 1, sector: 'start', bonus: 1, like: 12, company: `${name} & ${S.name}` }); }, text: 'שני לפטופים בבית קפה. ככה זה מתחיל.', mem: 'הקמת חברה עם @coworker', me: '🚀' },
-      { e: '💼', t: 'להישאר', eff: { close: { coworker: -5 } }, text: '"אם תתחרט, הדלת פתוחה."'.replace('תתחרט', '{תתחרט|תתחרטי}') },
+      { e: '🚀', t: '"יאללה, אני בפנים 🚀"', do: (S, api) => { const d = S.job.d, name = S.people.coworker.name; api.leaveJob(S, null); api.setJob(S, { d, spec: S.job ? S.job.spec : 'מוצר', role: 'own', lvl: 1, sector: 'start', bonus: 1, like: 12, company: `${name} & ${S.name}` }); }, text: 'שני לפטופים בבית קפה. ככה זה מתחיל.', mem: 'הקמת חברה עם @coworker', me: '🚀' },
+      { e: '💼', t: '"מחזיק לך אצבעות, אבל אני נשאר"'.replace('מחזיק', '{מחזיק|מחזיקה}').replace('נשאר', '{נשאר|נשארת}'), eff: { close: { coworker: -5 } }, text: '"אם תתחרט, הדלת פתוחה."'.replace('תתחרט', '{תתחרט|תתחרטי}') },
     ] },
   { id: 'boss_praise', m: true, e: '👏', tone: 'career', who: 'boss', w: 1.5, cool: 3, if: { who: ['boss'] },
     title: 'במסדרון',
     text: '@boss [boss:עוצר|עוצרת] אותך: "מה שעשית אתמול? מעולה."',
     choices: [
       { e: '😊', t: '"תודה"', eff: { reputation: 3, like: 3, close: { boss: 6 } }, text: 'חייכת עד הצהריים.' },
-      { e: '💬', t: 'לנצל לבקשת העלאה', chance: 0.45, win: { eff: { salaryPct: 8, close: { boss: 2 } }, text: '"מגיע לך." +8%.' }, lose: { eff: { close: { boss: -6 } }, text: '"נדבר ברבעון הבא."' } },
+      { e: '💬', t: '"תודה! אפשר לדבר על העלאה?"', chance: 0.45, win: { eff: { salaryPct: 8, close: { boss: 2 } }, text: '"מגיע לך." +8%.' }, lose: { eff: { close: { boss: -6 } }, text: '"נדבר ברבעון הבא."' } },
     ] },
 ];

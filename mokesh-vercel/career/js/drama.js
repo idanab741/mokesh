@@ -198,8 +198,8 @@ export const DRAMA = [
     msg: 'מגייס סיד. רוצה להיות משקיע/ה ראשון/ה? ₪50K, אחוז אחד. מבטיח שזה יטוס 🚀'.replace('משקיע/ה ראשון/ה', '{משקיע ראשון|משקיעה ראשונה}'),
     title: '@friend', text: '',
     choices: [
-      { e: '💸', t: 'לשים ₪50K', cost: 50000, eff: { money: -50000, close: { friend: 10 } }, do: S => { S.angel = S.age; (S.later ||= []).push('angel_result'); }, text: 'חוזה של עמוד אחד ולחיצת יד.' },
-      { e: '🙅', t: 'כסף וחברות לא מתערבבים', eff: { close: { friend: -4 } }, text: '"מבין. לגמרי." (לא הבין.)' },
+      { e: '💸', t: '"אני בפנים, שם ₪50K"', cost: 50000, eff: { money: -50000, close: { friend: 10 } }, do: S => { S.angel = S.age; (S.later ||= []).push('angel_result'); }, text: 'חוזה של עמוד אחד ולחיצת יד.' },
+      { e: '🙅', t: '"אוהב אותך, אבל כסף וחברות לא מתערבבים"'.replace('אוהב', '{אוהב|אוהבת}'), eff: { close: { friend: -4 } }, text: '"מבין. לגמרי." (לא הבין.)' },
     ] },
   { id: 'angel_result', e: '🎲', tone: 'career', w: 8, once: true, if: { test: S => S.angel != null && S.age - S.angel >= 4 },
     title: 'החברה של @friend', text: 'ארבע שנים אחרי ההשקעה.',
@@ -237,7 +237,7 @@ export const DRAMA = [
   { id: 'depression_check', forced: true, e: '🤍', tone: 'life', who: S => (S.people.friend ? 'friend' : 'mom'), title: 'מישהו שם לב',
     msg: 'לא שמעתי ממך חודש. אני בדרך עם קפה, ולא מקבל/ת "לא".'.replace('מקבל/ת', '{מקבל|מקבלת}'), text: '',
     choices: [
-      { e: '🚪', t: 'לפתוח את הדלת', eff: { happiness: 12, stress: -8, close: { friend: 12, mom: 8 } }, text: 'דיברתם שלוש שעות. בסוף קבעתם תור לטיפול.', mem: 'היום שמישהו דפק בדלת', me: '🤍' },
+      { e: '🚪', t: '"טוב. הדלת פתוחה"', eff: { happiness: 12, stress: -8, close: { friend: 12, mom: 8 } }, text: 'דיברתם שלוש שעות. בסוף קבעתם תור לטיפול.', mem: 'היום שמישהו דפק בדלת', me: '🤍' },
     ] },
   { id: 'realization', e: '🌈', tone: 'life', w: 6, once: true, if: { age: [21, 26], test: S => S.orient !== 'straight' },
     title: 'משהו שלא סיפרת', text: S => (S.orient === 'gay' ? `כבר מהצבא {אתה יודע|את יודעת}: {אתה נמשך|את נמשכת} ל${S.gender === 'f' ? 'נשים' : 'גברים'}.` : '{אתה נמשך|את נמשכת} גם לגברים וגם לנשים. זה מבלבל, וזה בסדר.'),

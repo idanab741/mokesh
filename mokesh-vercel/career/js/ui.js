@@ -8,6 +8,8 @@ import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const SAVE = 'maslul-save-v9';
+// העמוד מתפרסם גם בלי תגית html שלנו, אז מוודאים כיוון מימין לשמאל
+document.documentElement.dir = 'rtl'; document.documentElement.lang = 'he';
 let S = null;
 let V = { app: 'home' };
 let typing = false, lightbox = null, sel = null, draft = null, toast = '';
@@ -141,7 +143,7 @@ function bubbles(key) {
   }).join('');
 }
 function choiceBtns(cls) {
-  return E.storyView(S).choices.map((c, i) => `<button class="${cls}" data-i="${i}" ${c.off ? 'disabled' : ''}>${c.e || ''} ${esc(c.t)}${c.off ? ` <em class="pill">${esc(c.need)}</em>` : c.p != null ? ` <em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? ` <em class="pill">${K(c.cost)}</em>` : ''}</button>`).join('');
+  return E.storyView(S).choices.map((c, i) => `<button class="${cls}" data-i="${i}" ${c.off ? 'disabled' : ''}>${c.e || ''} ${esc(cls === 'reply' && c.say ? c.say : c.t)}${c.off ? ` <em class="pill">${esc(c.need)}</em>` : c.p != null ? ` <em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? ` <em class="pill">${K(c.cost)}</em>` : ''}</button>`).join('');
 }
 function chatView() {
   const key = V.key, p = personByKey(key) || S.people.ex || S.people.oldfriend || { name: '?' };
@@ -532,7 +534,7 @@ function act(i) {
   if (V.app === 'chat' && sc.kind === 'story') {
     const c = E.storyView(S).choices[i];
     if (!c || c.off) return;
-    pushMsg(V.key, 'm', `${c.e || ''} ${c.t}`.trim());
+    pushMsg(V.key, 'm', c.say || `${c.e || ''} ${c.t}`.trim());
     E.choose(S, i);
     if (S.screen && S.screen.kind === 'outcome') { typing = true; render(); setTimeout(() => { typing = false; const o = S.screen; pushMsg(V.key, 'n', o.text || '👍', { d: deltas(o.before) + achToast() }); save(); render(); }, 650); return; }
     routeAfter(); save(); return render();

@@ -526,7 +526,7 @@ export function viewOf(S, e, data) {
       let off = c.off ? c.off(S, data) : false, need = off && c.need ? c.need : '';
       const cost = c.cost || (c.eff && typeof c.eff === 'object' && c.eff.money < 0 ? -c.eff.money : 0);
       if (!off && cost && !canAfford(S, cost)) { off = true; need = 'אין מסגרת'; }
-      return { ...c, t: g(S, c.t), hint: c.hint ? g(S, V_(S, c.hint, data)) : '', off, need, p: c.chance != null ? V_(S, c.chance, data) : null, cost };
+      return { ...c, t: g(S, c.t), say: e.say && e.say[c.t] ? g(S, e.say[c.t]) : '', hint: c.hint ? g(S, V_(S, c.hint, data)) : '', off, need, p: c.chance != null ? V_(S, c.chance, data) : null, cost };
     });
   // כשאין כסף לאף אפשרות: תמיד יש דרך לוותר
   if (choices.length && choices.every(c => c.off)) choices.push({ e: '🤷', t: 'אין כסף לזה כרגע', eff: { happiness: -3 }, text: 'לא הפעם. זה כאב.', off: false, need: '', p: null, cost: 0, hint: '' });
