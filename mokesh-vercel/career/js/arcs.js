@@ -2,6 +2,8 @@
 // כל שלב נפתח רק אחרי שהשלב הקודם קרה, ואחרי מספר שנים. thread = באיזה חוט של החיים הוא מופיע.
 import { who, clamp, pick, kshekel, newPerson, NAMES, chose, fact, ri, rnd } from './engine.js';
 import { makePartner, breakUp } from './life.js';
+import { setAffair } from './social.js';
+import { loveG } from './engine.js';
 import { REGIONS } from './events.js';
 
 const after = (S, id, a, b = 99) => S.seen[id] != null && S.age - S.seen[id] >= a && S.age - S.seen[id] <= b;
@@ -72,7 +74,7 @@ export const ARCS = [
   // ================= האהבה מהתיכון =================
   { id: 'fl_hello', thread: 'love', once: true, w: ARC_W * 0.6, e: '📸', tone: 'life', img: 'm_date',
     if: { age: [24, 34], test: S => rolled(S, 'fl', 0.6) },
-    init: S => { const gg = S.attract === 'b' ? pick(['m', 'f']) : (S.attract || (S.gender === 'm' ? 'f' : 'm')); return { p: newPerson(S, 'first', gg, { close: 40, age: S.age }) }; },
+    init: S => { const gg = loveG(S); return { p: newPerson(S, 'first', gg, { close: 40, age: S.age }) }; },
     title: 'בקשת חברות',
     text: (S, d) => `באינסטגרם: ${d.p.name}. האהבה הראשונה שלך, מכיתה י'. הנשיקה בטיול השנתי, והפרידה בטלפון בקיץ שלפני הצבא.`,
     choices: [
@@ -99,7 +101,7 @@ export const ARCS = [
     recall: 'הקפה שלא סיפרת עליו ל@partner.',
     choices: [
       { e: '🛑', t: '"אני בזוגיות. אנחנו צריכים להפסיק"', hint: 'לסגור את הדלת לפני שזה מתחיל.', eff: { stress: -3, close: { partner: 4, first: -20 } }, do: S => { S.people.first = null; }, text: 'שלחת, חסמת, ונשמת. @partner התהפך[partner:|ה] בשינה והחזיק[partner:|ה] לך את היד.' },
-      { e: '🔥', t: 'לקבוע פגישה', hint: 'מכאן אין דרך חזרה פשוטה.', eff: { stress: 10, happiness: 5, close: { partner: -10 } }, do: S => { S.affair = { name: S.people.first.name, age: S.age }; S.tags.push('affair'); }, text: 'פגישה אחת הפכה לשתיים. הטלפון כבר לא יוצא לך מהיד.' },
+      { e: '🔥', t: 'לקבוע פגישה', hint: 'מכאן אין דרך חזרה פשוטה.', eff: { stress: 10, happiness: 5, close: { partner: -10 } }, do: S => setAffair(S, 'first'), text: 'פגישה אחת הפכה לשתיים. הטלפון כבר לא יוצא לך מהיד, וההודעות מ@first נשארות בו.' },
       { e: '💬', t: 'להעיר את @partner ולספר הכול', chance: S => clamp((S.people.partner.close || 60) / 110, 0.3, 0.85), win: { eff: { close: { partner: 10 }, stress: 6 }, do: S => { S.people.first = null; }, text: 'לילה ארוך של דיבורים. בבוקר [partner:הוא|היא] הכין[partner:|ה] קפה לשניכם.' }, lose: { eff: { close: { partner: -20 }, stress: 12 }, do: S => { S.people.first = null; }, text: '"שלושה חודשים {שתקת|שתקת}?" [partner:הוא|היא] ישן[partner:|ה] בסלון שבוע.' } },
     ] },
 

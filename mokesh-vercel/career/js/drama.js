@@ -3,6 +3,8 @@
 import { who, clamp, pick, ri, kshekel, has, newPerson, kidAge, rnd } from './engine.js';
 import { HOBBIES } from './careers.js';
 import { breakUp } from './life.js';
+import { setAffair, flingAffair } from './social.js';
+import { loveG } from './engine.js';
 
 const gp = (p, a, b) => (p && p.g === 'f' ? b : a);
 const P = (S, r) => who(S, r);
@@ -62,20 +64,20 @@ export const DRAMA = [
       { e: '🎤', t: 'להציג על הבמה', chance: 0.55, win: { eff: { reputation: 10, skillJob: 4 }, text: 'אחרי ההרצאה עמד תור של אנשים לכרטיס ביקור.', mem: 'ההרצאה בניו יורק', me: '🗽', img: 's_top' }, lose: { eff: { reputation: -3 }, text: 'המקרן נתקע. הנאום לא.' } },
       { e: '🤝', t: 'פגישות וקשרים', eff: { network: 10, stress: 4 }, text: 'ארבעים כרטיסי ביקור ושלוש הצעות לשיחה.' },
       { e: '🍸', t: 'דרינק בבר של המלון', if: S2 => !!S2.people.partner && S2.traits.loyal < 62 && S2.people.partner.close < 70, chance: S2 => clamp((70 - S2.traits.loyal) / 80, 0.1, 0.7),
-        win: { do: S2 => { const p = newPerson(S2, 'fling', S2.attract === 'b' ? null : S2.attract); S2.affair = { name: p.name, age: S2.age }; S2.tags.push('affair'); }, eff: { stress: 8 }, text: 'לילה אחד. בבוקר שלחת ל@partner "מתגעגע/ת".'.replace('מתגעגע/ת', '{מתגעגע|מתגעגעת}') },
+        win: { do: S2 => flingAffair(S2), eff: { stress: 8 }, text: 'לילה אחד. בבוקר כבר חיכו לך בוואטסאפ הודעות מ@fling, ושלחת ל@partner "{מתגעגע|מתגעגעת}". כדאי למחוק את הצ׳אט לפני שחוזרים הביתה.' },
         lose: { eff: { close: { partner: 4 } }, text: 'שיחה טובה, ואז לחדר. לבד. התקשרת ל@partner.' } },
     ] },
   { id: 'office_flirt', e: '💬', tone: 'life', w: S => (100 - S.traits.loyal) / 30, once: true,
-    if: { who: ['partner', 'coworker'], test: S => S.people.partner.close < 72 && S.traits.loyal < 58 && !S.affair },
+    if: { who: ['partner', 'coworker'], test: S => S.people.partner.close < 72 && S.traits.loyal < 58 && !S.affair && S.people.coworker.g === loveG(S) },
     title: 'הודעות בלילה', text: '@coworker כותב/ת לך באחת עשרה בלילה. לא על עבודה.'.replace('כותב/ת', '[coworker:כותב|כותבת]'),
     choices: [
-      { e: '🔥', t: 'לחצות את הקו', eff: { stress: 10, happiness: 4, close: { partner: -10 } }, do: S => { S.affair = { name: S.people.coworker.name, age: S.age }; S.tags.push('affair'); }, text: 'זה התחיל בקפה. זה לא נגמר בקפה.' },
+      { e: '🔥', t: 'לחצות את הקו', eff: { stress: 10, happiness: 4, close: { partner: -10 } }, do: S => setAffair(S, 'coworker'), text: 'זה התחיל בקפה. זה לא נגמר בקפה. ההודעות מ@coworker נשארות בוואטסאפ שלך, ו@partner [partner:יודע|יודעת] את הקוד של הטלפון.' },
       { e: '🛑', t: 'לעצור עכשיו', eff: { close: { partner: 4, coworker: -12 } }, text: '"בוא/י נשמור על זה מקצועי."'.replace('בוא/י', '[coworker:בוא|בואי]') },
     ] },
-  { id: 'affair_caught', e: '📱', tone: 'crisis', who: 'partner', w: 4, cool: 2,
+  { id: 'affair_caught', e: '📱', tone: 'crisis', who: 'partner', w: 0.3, cool: 2,
     if: { who: ['partner'], tags: ['affair'] },
     recall: S => (S.affair ? `זה התחיל ${S.age - S.affair.age <= 0 ? 'השנה' : S.age - S.affair.age === 1 ? 'לפני שנה' : `לפני ${S.age - S.affair.age} שנים`}, עם ${S.affair.name}.` : ''),
-    msg: S => `מי זה ${S.affair ? S.affair.name : ''}? ולמה ${S.affair ? '' : ''}כותבים לך "מתגעגע/ת" באמצע הלילה?`.replace('מתגעגע/ת', '{מתגעגע|מתגעגעת}'),
+    msg: S => { const n = S.affair ? S.affair.name : ''; return S.affair && S.affair.how === 'msgs' ? `ראיתי את ההודעות מ${n}. את כולן. אל {תשקר|תשקרי} לי עכשיו.` : S.affair && S.affair.how === 'seen' ? `רונית מהבניין ראתה אותך עם ${n} בבית קפה. מי זה ${n}?` : `מי זה ${n}? ולמה כותבים לך "{מתגעגע|מתגעגעת}" באמצע הלילה?`; },
     title: '@partner', text: '',
     choices: [
       { e: '😔', t: 'להודות בהכול', chance: S => clamp(S.people.partner.close / 120, 0.15, 0.6), win: { do: S => { S.tags = S.tags.filter(t => t !== 'affair'); S.affair = null; S.people.partner.close = 25; S.tags.push('forgiven'); }, eff: { stress: 15, happiness: -10 }, text: 'שבוע של שקט. ואז: "אני רוצה לנסות. בטיפול זוגי."', mem: 'הלילה שהודית', me: '💔', img: 'm_fight' },

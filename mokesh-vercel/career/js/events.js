@@ -106,7 +106,7 @@ function crossroads(S, release) {
   return [
     { e: '🎖️', t: 'לחתום קבע', if: () => release && !t.noKeva, hint: `${t.keva}. בערך ${shekel(kevaNet)} נטו בחודש מהיום, ביטחון תעסוקתי, ופנסיה כבר בגיל 45.`,
       do: (S, api) => { api.setJob(S, kevaJob); return `{חתמת|חתמת} קבע ב${t.keva}. משכורת ראשונה: ${shekel(netOf(S.job.salary))} נטו. חוזה ראשון לשלוש שנים, ואחריו מחליטים אם ממשיכים.`; } },
-    { e: '🎒', t: 'טיול גדול', off: S => S.money < 12000, need: 'צריך ₪12K', hint: `חצי שנה בדרום אמריקה. עולה בערך ${kshekel(trip)}. הרבה אושר, אפס לחץ, ואחר כך שוב ההחלטה הזו.`,
+    { e: '🎒', t: 'טיול גדול', if: S => !S.tags.includes('traveled'), off: S => S.money < 12000, need: 'צריך ₪12K', hint: `חצי שנה בדרום אמריקה. עולה בערך ${kshekel(trip)}. חוזרים עם סיפורים לכל החיים, ואז מחליטים מה הלאה.`,
       do: S => { const c = Math.min(S.money - 2000, 28000); S.money -= c; S.happiness = clamp(S.happiness + 16); S.stress = clamp(S.stress - 18); S.tags.push('traveled'); (S.later ||= []).push('crossroads'); return `חצי שנה בדרום אמריקה. הוצאת ${kshekel(c)}. {חזרת|חזרת} {שזוף|שזופה}, {רגוע|רגועה}, ועם סיפורים לכל החיים.`; }, mem: 'הטיול הגדול', me: '🎒', img: 'm_trip' },
     { e: '💰', t: 'עבודה וחיסכון', if: () => release, hint: 'שנה כ{מאבטח|מאבטחת} עם מענק עבודה מועדפת. בערך ₪7K נטו בחודש, ואחר כך מחליטים עם כסף ביד.',
       do: (S, api) => { api.setJob(S, { d: 'security', spec: 'הגנת מתקנים', role: 'pro', lvl: 0, sector: 'small', bonus: 0.85, like: -6, company: 'חברת אבטחה' }); S.money += 11000; (S.later ||= []).push('end_temp'); return `{התחלת|התחלת} לעבוד באבטחה: ${shekel(netOf(S.job.salary))} נטו בחודש, ועוד ₪11K מענק עבודה מועדפת. בעוד שנה מחליטים מה הלאה.`; } },
@@ -122,7 +122,9 @@ function crossroads(S, release) {
 // ---------- האירועים ----------
 const CORE = [
   { id: 'service', forced: true, e: '🪖', tone: 'life', title: 'איפה {שירתת|שירתת}?', text: 'המסלול בצבא קובע עם מה {יוצא|יוצאת} לחיים: מיומנויות, קשרים וכסף.',
-    choices: Object.entries(ARMY_TRACKS).map(([k, t]) => ({ e: t.e, t: t.t, hint: TRACK_HINT[k], stay: true, do: S => { applyTrack(S, k); S.queue.unshift('dream', 'release'); return ''; } })) },
+    // שש אפשרויות: חמש נפוצות ועוד אחת מיוחדת שמשתנה מחיים לחיים
+    init: () => ({ opts: ['combat', 'intel', 'tech', 'medic', pick(['pilot', 'media', 'maint', 'admin', 'edu']), 'national'] }),
+    choices: (S, d) => (d && d.opts ? d.opts : Object.keys(ARMY_TRACKS)).map(k => { const t = ARMY_TRACKS[k]; return { e: t.e, t: t.t, hint: TRACK_HINT[k], stay: true, do: S => { applyTrack(S, k); S.queue.unshift('dream', 'release'); return ''; } }; }) },
   { id: 'release', forced: true, e: '📄', tone: 'life', title: 'יום השחרור', text: S => `החזרת את הנשק והחוגר. בחשבון ${kshekel(S.money)}, כולל מענק השחרור. מה עכשיו?`, choices: S => crossroads(S, true) },
   { id: 'crossroads', forced: true, e: '🧭', tone: 'life', title: '{חזרת|חזרת} מהטיול', text: S => `חצי שנה אחרי, שוב בבית. בחשבון ${kshekel(S.money)}. מה הלאה?`, choices: S => crossroads(S, false) },
   { id: 'end_temp', forced: true, e: '💰', tone: 'life', title: 'יש חסכונות', if: { employed: true }, text: 'מה עכשיו?',

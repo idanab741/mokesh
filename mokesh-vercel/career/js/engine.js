@@ -4,6 +4,7 @@ export { HOBBIES };
 import { checkAch, DREAMS } from './goals.js';
 import { PINGS } from './pings.js';
 import { STORY, ARMY_TRACKS, REGIONS, FAMILIES, BAGRUT } from './events.js';
+import { affairMsgs } from './social.js';
 
 export const END_AGE = 67;
 
@@ -144,6 +145,8 @@ export function applyTrack(S, key) {
 }
 
 export const has = (S, tag) => S.tags.includes(tag);
+// לאיזה מגדר הדמות נמשכת (לדמויות רומנטיות חדשות)
+export const loveG = S => (S.attract === 'm' || S.attract === 'f' ? S.attract : S.people.partner ? S.people.partner.g : S.gender === 'f' ? 'm' : 'f');
 export const tag = (S, t) => { if (!has(S, t)) S.tags.push(t); };
 export const untag = (S, t) => { S.tags = S.tags.filter(x => x !== t); };
 export const hasQual = (S, q) => S.quals.includes(q);
@@ -513,6 +516,7 @@ export function startYear(S) {
   S.yearStart = yearSnap(S);
   S.screen = null;
   if (S.later && S.later.length) { S.queue.push(...S.later); S.later = []; }
+  if (S.affair && S.affair.age < S.age && S.people.partner) affairMsgs(S);
   drainQueue(S);
   if (!S.track) return;
   const hasFork = S.inbox.some(i => i.kind === 'fork');
@@ -546,6 +550,16 @@ export function startYear(S) {
   if (S.age >= END_AGE) endGame(S, 'retire');
 }
 
+// Match: פותח את אפליקציית ההיכרויות פעם בשנה, מתי שרוצים
+export function openDating(S) {
+  const e = storyById('dating');
+  if (!e || S.people.partner || !condOk(S, e.if)) return -1;
+  S.acts.match = true;
+  const at = S.inbox.findIndex(i => i.id === 'dating');
+  if (at >= 0) return at;
+  pushItem(S, e);
+  return S.inbox.findIndex(i => i.id === 'dating');
+}
 export function openItem(S, idx) {
   const it = S.inbox[idx];
   if (!it) return;
@@ -672,6 +686,12 @@ export const forksLeft = S => (S.inbox || []).filter(i => i.kind !== 'chat').len
 
 // סוף השנה בלחיצה של השחקן
 export function endTurn(S) {
+  // רומן: הודעות שנשארו בטלפון כמעט תמיד מתגלות
+  const A = S.affair;
+  if (A && S.people.partner && !(S.later || []).includes('affair_caught')) {
+    const risk = (A.trace > 0 ? 0.45 + Math.min(0.35, A.trace * 0.05) : 0.1) + (A.lies || 0) * 0.06 + (S.age - A.age) * 0.04;
+    if (rnd() < risk) { A.how = A.trace > 0 ? 'msgs' : 'seen'; (S.later ||= []).push('affair_caught'); }
+  }
   for (const it of S.inbox || []) { const e = storyById(it.id); if (e && (e.forced || e.tone === 'crisis')) (S.later ||= []).push(it.id); }
   S.inbox = [];
   S.pings = [];
@@ -1070,7 +1090,7 @@ export function yearReport(S) {
   // אנשים
   const ppl = [];
   for (const [r, p] of Object.entries(now.ppl)) {
-    if (['boss', 'coworker', 'rm', 'ex', 'oldfriend', 'oldboss', 'oldcoworker', 'pet'].includes(r)) continue;
+    if (['boss', 'coworker', 'rm', 'ex', 'oldfriend', 'oldboss', 'oldcoworker', 'pet', 'fling', 'oldfling'].includes(r)) continue;
     const per = r.startsWith('kid') ? S.children[+r.slice(3)] : S.people[r], was = ys.ppl[r];
     ppl.push({ r, name: p.name, img: per && per.img, g: per && per.g, fromArmy: per && per.fromArmy, per: per ? { g: per.g, fromArmy: per.fromArmy } : null, d: was ? Math.round(p.close - was.close) : null });
   }
