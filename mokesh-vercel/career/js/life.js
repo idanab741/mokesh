@@ -3,14 +3,16 @@
 // אנשים בטקסט: @mom @dad @sib @friend @partner @kid @boss @coworker @fallen @pet
 // מגדר של אדם: [friend:מארגן|מארגנת]. מגדר השחקן: {אתה|את}.
 // close: { friend: +10 } משנה קרבה. mem: 'טקסט' נשמר כזיכרון לסוף המשחק.
-import { has, clamp, ri, pick, kshekel, newPerson, kidAge, NAMES, who } from './engine.js';
+import { has, clamp, ri, pick, kshekel, newPerson, kidAge, NAMES, who, g } from './engine.js';
 
+// איפה הכרתם: נשמר עם בן/בת הזוג ועולה שוב בחתונה, בימי נישואין ובריבים
+const MET = { dating: 'הדייט מהאפליקציה', blind_date: 'הקפה ש@friend [friend:סידר|סידרה]', meet_work: 'מכונת הקפה בעבודה', meet_uni: 'הפרויקט בלימודים', meet_wedding: 'שולחן 12 בחתונה', meet_dog: 'גינת הכלבים', meet_trip: 'ההוסטל בפטגוניה', meet_run: 'קבוצת הריצה', meet_singles: 'ערב הרווקים', office_flirt: 'הכנס בעבודה' };
 export function makePartner(S, p) {
   // המשיכה מתגלה מתוך הבחירות, לא משאלה בהתחלה
   S.attract = !S.attract ? p.g : S.attract !== p.g ? 'b' : S.attract;
   S.planDirty = true;
   S.partner = true;
-  S.people.partner = { role: 'partner', g: p.g, name: p.name, close: 72, alive: true, img: p.img || PIMG[p.g][0], loyal: p.loyal ?? ri(25, 95), loc: S.region, age: S.age + ri(-3, 3) };
+  S.people.partner = { role: 'partner', g: p.g, name: p.name, close: 72, alive: true, img: p.img || PIMG[p.g][0], loyal: p.loyal ?? ri(25, 95), loc: S.region, age: S.age + ri(-3, 3), since: S.age, met: p.met || (MET[S._evId] ? g(S, MET[S._evId]) : ''), livesWith: false, metParents: false, fought: false, engaged: false };
   S.partnerIncome = ri(7000, 14000);
 }
 export function breakUp(S) {
@@ -19,6 +21,8 @@ export function breakUp(S) {
   S.people.ex = { ...p, role: 'ex', close: 20, alive: true };
   S.people.partner = null;
   S.partner = false;
+  // רומן מהצד לא ממשיך לזוגיות הבאה
+  S.affair = null; S.tags = S.tags.filter(t => t !== 'affair');
   if (S.kids > 0) S.queue.unshift('divorce_kids');
   if (S.married) { S.tags.push('divorced'); S.married = false; S.money -= 40000; if (S.property) { S.money += (S.property - S.mortgage) / 2 - (S.property - S.mortgage); } }
   S.happiness = clamp(S.happiness - 15);
@@ -46,6 +50,23 @@ export function candidates(S, n = 2) {
 const twoNames = S => candidates(S, 2);
 const PETS = ['לוקה', 'צ\'ופר', 'שוקו', 'בונו', 'לולה', 'קפה', 'פיתה', 'במבה'];
 const P = (S, r) => who(S, r);
+const PT = S => S.people.partner || {};
+function wed(S) {
+  S.married = true;
+  const p = S.people.partner; if (p) { p.livesWith = true; p.engaged = true; p.wedAge = S.age; }
+  if (['parents', 'shared'].includes(S.home)) S.home = 'rent';
+}
+// מי מההורים שם, ואיך, בחתונה
+function weddingParents(S) {
+  const mom = who(S, 'mom'), dad = who(S, 'dad');
+  const same = S.people.partner && S.people.partner.g === S.gender;
+  if (same && mom && S.seen.coming_out != null && !S.seen.mom_accepts && !(S.facts && S.facts.coming_out && /לספר/.test(S.facts.coming_out.c) && S.facts.coming_out.won !== false)) return 'הכיסא של אמא נשאר ריק. כולם ראו.';
+  if (mom && dad) return same && S.seen.mom_accepts != null ? 'אמא ישבה בשורה הראשונה ובכתה. אבא רקד.' : 'אמא רקדה. אבא בכה.';
+  if (mom) return 'אמא רקדה, והסתכלה פעם אחת על הכיסא של אבא.';
+  if (dad) return 'אבא בכה. הכיסא של אמא היה מלא פרחים.';
+  return '@sib נשא[sib:|ה] נאום על ההורים. כולם בכו.';
+}
+const together = S => !!(S.people.partner && (S.people.partner.livesWith || S.married));
 
 export const LIFE = [
   // ================= משפחה =================
@@ -246,47 +267,49 @@ export const LIFE = [
         lose: { eff: { close: { friend: -2 } }, text: 'קפה, שיחה מנומסת, "נדבר".' } })),
       { e: '🙅', t: 'לא, תודה', eff: { close: { friend: -3 } }, text: '@friend [friend:נעלב|נעלבה] קצת.' },
     ] },
-  { id: 'first_fight', m: true, once: true, e: '🍽️', tone: 'life', who: 'partner', w: 3, if: { who: ['partner'] },
+  { id: 'first_fight', m: true, e: '🍽️', tone: 'life', who: 'partner', w: 3, cool: 1, if: { who: ['partner'], test: S => together(S) && !PT(S).fought },
     title: 'הריב הראשון',
     text: 'על כלים בכיור. כמובן.',
     choices: [
-      { e: '🙏', t: 'להתנצל ראשון', eff: { close: { partner: 8 } }, text: '@partner [partner:חייך|חייכה]. "גם אני מצטער[partner:|ת]."' },
-      { e: '🧽', t: 'לשטוף בשקט', eff: { close: { partner: 2 } }, text: 'השקט היה רועש.' },
-      { e: '🙄', t: 'להתעקש', eff: { close: { partner: -8 } }, text: 'ישנתם עם הגב אחד לשני.' },
+      { e: '🙏', t: 'להתנצל ראשון', eff: { close: { partner: 8 }, pset: { fought: true } }, text: '@partner [partner:חייך|חייכה]. "גם אני מצטער[partner:|ת]."' },
+      { e: '🧽', t: 'לשטוף בשקט', eff: { close: { partner: 2 }, pset: { fought: true } }, text: 'השקט היה רועש.' },
+      { e: '🙄', t: 'להתעקש', eff: { close: { partner: -8 }, pset: { fought: true } }, text: 'ישנתם עם הגב אחד לשני.' },
     ] },
-  { id: 'meet_parents', m: true, once: true, e: '🍰', tone: 'life', who: 'partner', w: 3, if: { who: ['partner'] },
+  { id: 'meet_parents', m: true, e: '🍰', tone: 'life', who: 'partner', w: 3, cool: 1, if: { who: ['partner'], married: false, test: S => !PT(S).metParents && S.age - (PT(S).since ?? S.age) <= 3 },
     title: 'ההורים של @partner',
     text: 'ארוחת שישי ראשונה אצלם. הלב דופק.',
     choices: [
       { e: '🍰', t: 'להביא עוגה', chance: 0.7,
-        win: { eff: { close: { partner: 8 } }, text: 'אמא של @partner כבר שולחת לך מתכונים בוואטסאפ.' },
-        lose: { eff: { close: { partner: -2 } }, text: 'הם טבעונים. העוגה עם חמאה. אופס.' } },
-      { e: '🗳️', t: 'לדבר על פוליטיקה', eff: { close: { partner: -6 } }, text: 'אבא של @partner עדיין לא סלח.' },
+        win: { eff: { close: { partner: 8 }, pset: { metParents: true } }, text: 'אמא של @partner כבר שולחת לך מתכונים בוואטסאפ.' },
+        lose: { eff: { close: { partner: -2 }, pset: { metParents: true } }, text: 'הם טבעונים. העוגה עם חמאה. אופס.' } },
+      { e: '🗳️', t: 'לדבר על פוליטיקה', eff: { close: { partner: -6 }, pset: { metParents: true } }, text: 'אבא של @partner עדיין לא סלח.' },
     ] },
-  { id: 'move_in', once: true, e: '📦', tone: 'life', who: 'partner', w: 4, if: { who: ['partner'], married: false, home: ['parents', 'shared', 'rent'] },
+  { id: 'move_in', e: '📦', tone: 'life', who: 'partner', w: 4, cool: 2, if: { who: ['partner'], married: false, home: ['parents', 'shared', 'rent'], test: S => !PT(S).livesWith && S.age - (PT(S).since ?? S.age) >= 1 },
     title: '"נעבור לגור ביחד?"',
     text: '@partner כבר מחזיק[partner:|ה] מברשת שיניים אצלך.',
+    recall: S => (PT(S).saidEarly ? 'בפעם הקודמת אמרת "עוד מוקדם". @partner לא [partner:שכח|שכחה].' : ''),
     choices: [
-      { e: '🏠', t: 'כן!', eff: { home: 'rent', close: { partner: 12 }, happiness: 6 }, text: 'שלושה חדרים, שני ארגזים של ספרים, ויכוח אחד על הספה.', mem: 'עברתם לגור יחד', me: '📦' },
-      { e: '⏳', t: 'עוד מוקדם', eff: { close: { partner: -8 } }, text: '"אוקיי." זה לא היה אוקיי.' },
+      { e: '🏠', t: 'כן!', eff: { home: 'rent', close: { partner: 12 }, happiness: 6, pset: { livesWith: true } }, text: 'שלושה חדרים, שני ארגזים של ספרים, ויכוח אחד על הספה.', mem: 'עברתם לגור יחד', me: '📦' },
+      { e: '⏳', t: 'עוד מוקדם', eff: { close: { partner: -8 }, pset: { saidEarly: true } }, text: '"אוקיי." זה לא היה אוקיי.' },
     ] },
-  { id: 'proposal', once: true, e: '💍', tone: 'life', who: 'partner', w: 3, if: { who: ['partner'], married: false, age: [23, 55], closeAbove: { partner: 50 } },
+  { id: 'proposal', e: '💍', tone: 'life', who: 'partner', w: 3, cool: 2, if: { who: ['partner'], married: false, age: [23, 55], closeAbove: { partner: 50 }, test: S => !PT(S).engaged && PT(S).livesWith && S.age - (PT(S).since ?? S.age) >= 2 },
     title: 'זה הזמן?',
     text: 'טבעת בכיס. שקיעה בחוף. הידיים רועדות.',
     choices: [
       { e: '💍', t: 'לכרוע ברך', chance: S => clamp(S.people.partner.close / 100 + 0.25, 0.3, 0.95),
-        win: { eff: { close: { partner: 12 }, happiness: 10, queue: 'wedding' }, text: '@partner [partner:בכה|בכתה] ו[partner:צחק|צחקה] ביחד. "כן!"', mem: '@partner [partner:אמר|אמרה] כן', me: '💍' },
+        win: { eff: { close: { partner: 12 }, happiness: 10, queue: 'wedding', pset: { engaged: true } }, text: '@partner [partner:בכה|בכתה] ו[partner:צחק|צחקה] ביחד. "כן!"', mem: '@partner [partner:אמר|אמרה] כן', me: '💍' },
         lose: { eff: { close: { partner: -10 }, happiness: -8 }, text: '"אני עוד לא שם." השקיעה הייתה מאוד שקטה.' } },
       { e: '⏳', t: 'עוד לא', text: 'הטבעת חזרה למגירה.' },
     ] },
-  { id: 'wedding', forced: true, e: '💒', tone: 'life', who: 'partner', title: 'החתונה',
+  { id: 'wedding', forced: true, e: '💒', tone: 'life', who: 'partner', title: 'החתונה', if: { who: ['partner'] },
     text: 'רבנות, אולם, או קפריסין?',
+    recall: S => (PT(S).met ? `מאז ${PT(S).met}. ${S.age - (PT(S).since ?? S.age)} שנים.` : ''),
     choices: [
-      { e: '🎊', t: '400 איש באולם', do: S => { S.married = true; S.money -= 25000; }, eff: { close: { partner: 8, parents: 8 }, happiness: 8 }, text: 'אמא רקדה. אבא בכה. המתנות כיסו כמעט הכול.', mem: 'החתונה עם @partner', me: '💒' },
-      { e: '🌊', t: 'חתונה בקפריסין', do: S => { S.married = true; S.money -= 15000; }, eff: { close: { partner: 12, parents: -3 } }, text: 'שנינו, הים, ופקיד עירייה בחליפה.', mem: 'החתונה בקפריסין עם @partner', me: '🌊' },
-      { e: '🌳', t: 'בחצר, רק הקרובים', do: S => { S.married = true; S.money -= 9000; }, eff: { close: { partner: 10, friend: 6 }, happiness: 6 }, text: S => (who(S, 'friend') ? 'אורות על העץ, @friend [friend:מנחה|מנחה] את הטקס.' : 'אורות על העץ, ו@sib מנחה את הטקס.'.replace('מנחה', '[sib:מנחה|מנחה]')), mem: 'החתונה בחצר עם @partner', me: '🌳' },
+      { e: '🎊', t: '400 איש באולם', do: S => { wed(S); S.money -= 25000; }, eff: { close: { partner: 8, parents: 8 }, happiness: 8 }, text: S => `${weddingParents(S)} המתנות כיסו כמעט הכול.`, mem: 'החתונה עם @partner', me: '💒' },
+      { e: '🌊', t: 'חתונה בקפריסין', do: S => { wed(S); S.money -= 15000; }, eff: { close: { partner: 12, parents: -3 } }, text: 'שנינו, הים, ופקיד עירייה בחליפה.', mem: 'החתונה בקפריסין עם @partner', me: '🌊' },
+      { e: '🌳', t: 'בחצר, רק הקרובים', do: S => { wed(S); S.money -= 9000; }, eff: { close: { partner: 10, friend: 6 }, happiness: 6 }, text: S => (who(S, 'friend') ? 'אורות על העץ, @friend [friend:מנחה|מנחה] את הטקס.' : 'אורות על העץ, ו@sib מנחה את הטקס.'.replace('מנחה', '[sib:מנחה|מנחה]')), mem: 'החתונה בחצר עם @partner', me: '🌳' },
     ] },
-  { id: 'money_fight', m: true, e: '💳', tone: 'life', who: 'partner', w: 2, cool: 4, if: { who: ['partner'], money: [-1e12, 30000] },
+  { id: 'money_fight', m: true, e: '💳', tone: 'life', who: 'partner', w: 2, cool: 4, if: { who: ['partner'], money: [-1e12, 30000], test: S => together(S) },
     title: 'ויכוח על כסף',
     text: 'מישהו קנה ספה ב-₪9,000 בלי להתייעץ.',
     choices: [
@@ -320,11 +343,12 @@ export const LIFE = [
     ] },
 
   // ================= ילדים =================
-  { id: 'baby_talk', e: '👶', tone: 'life', who: 'partner', w: S => (S.kids === 0 ? 4 : 2), cool: 2, if: { who: ['partner'], age: [24, 45], kids: [0, 4], notTags: ['done_kids'] },
+  { id: 'baby_talk', e: '👶', tone: 'life', who: 'partner', w: S => (S.kids === 0 ? 4 : 2), cool: 2, if: { who: ['partner'], age: [24, 45], kids: [0, 4], notTags: ['done_kids'], test: S => together(S) && (S.gender === 'f' ? S.age <= 44 : PT(S).g !== 'f' || (PT(S).age ?? S.age) <= 44) },
     title: S => (S.kids ? 'עוד אחד?' : '"אולי הגיע הזמן?"'),
     text: S => (S.kids ? `@partner [partner:מסתכל|מסתכלת] על ${S.children.map(k => k.name).join(' ו')} שישנים.` : '@partner [partner:מניח|מניחה] יד על היד שלך.'),
     choices: [
-      { e: '👶', t: 'כן', eff: { close: { partner: 8 }, queue: 'baby_born' }, text: 'שני פסים. ידיים רועדות.' },
+      { e: '👶', t: 'כן', if: S => !(S.gender === 'm' && PT(S).g === 'm'), eff: { close: { partner: 8 }, queue: 'baby_born' }, text: S => (S.gender === 'f' && PT(S).g === 'f' ? 'תרומת זרע, שלושה טיפולים, ואז שני פסים.' : 'שני פסים. ידיים רועדות.') },
+      { e: '👶', t: 'כן, דרך פונדקאות', if: S => S.gender === 'm' && PT(S).g === 'm', cost: 150000, eff: { money: -150000, close: { partner: 10 }, later: 'baby_born' }, text: 'שנה וחצי של טפסים, ואז טלפון מקנדה.' },
       { e: '⏳', t: 'עוד לא', eff: { close: { partner: -3 } }, text: '"בסדר. אבל לא לנצח."' },
       { e: '✋', t: 'אנחנו שלמים', if: S => S.kids > 0, eff: { tag: 'done_kids' }, text: 'המשפחה שלמה.' },
     ] },

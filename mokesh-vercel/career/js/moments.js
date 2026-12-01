@@ -1,6 +1,6 @@
 // קריירה עם טעם של מקצוע, נפילות גדולות, חלום, אזורים, ודרכים להכיר בני ובנות זוג.
 import { DOMAINS } from './careers.js';
-import { has, skill, clamp, pick, kshekel, netWorth, who, ri } from './engine.js';
+import { has, skill, clamp, pick, kshekel, netWorth, who, ri, fact } from './engine.js';
 import { REGIONS } from './events.js';
 import { DREAMS } from './goals.js';
 import { candidates, makePartner } from './life.js';
@@ -324,7 +324,7 @@ export const MOMENTS = [
     ] },
 
   // ===== להכיר =====
-  meet('meet_work', { e: '☕', if: { employed: true, age: [22, 55] }, title: 'ליד מכונת הקפה',
+  meet('meet_work', { e: '☕', if: { employed: true, age: [22, 55], role: ['pro', 'mgr', 'acad'] }, title: 'ליד מכונת הקפה',
     text: 'פנים חדשות בצוות, ושיחת קפה שנמשכת רבע שעה.',
     ask: p => `להזמין את ${p.name} לבירה`, win: p => `${p.name} ${gp(p, 'אמר', 'אמרה')} כן. ועוד איך.`,
     lose: p => `${p.name} ${gp(p, 'תפוס', 'תפוסה')}. אופס.`, mem: p => `הבירה הראשונה עם ${p.name}` }),
@@ -340,11 +340,11 @@ export const MOMENTS = [
     text: '@pet כבר החליטה. עכשיו תורך.',
     ask: p => `טיול כלבים עם ${p.name}`, win: p => `שני כלבים, שני אנשים, ספסל אחד.`,
     lose: p => `${p.name} ${gp(p, 'נחמד', 'נחמדה')}, אבל לא יותר.`, mem: p => `${p.name} מגינת הכלבים` }),
-  meet('meet_trip', { e: '🛕', if: { age: [21, 33] }, once: true, title: 'הוסטל בהודו', img: 'm_trip',
-    text: 'גסטהאוס בהימלאיה. שני תרמילים, מדורה אחת.',
+  meet('meet_trip', { e: '🏔️', if: { age: [21, 33], test: S => S.tags.includes('traveled') && fact(S, 'release') && S.age - fact(S, 'release').age <= 1 }, once: true, title: 'הוסטל בפטגוניה', img: 'm_trip', w: 6,
+    text: 'בקתה למרגלות ההרים, באמצע הטיול הגדול. שני תרמילים, מדורה אחת.',
     ask: p => `להמשיך לטייל עם ${p.name}`, win: p => `שלושה חודשים, שני תרמילים, אהבה אחת.`, bonus: 0.1,
-    lose: p => `${p.name} ${gp(p, 'טס', 'טסה')} הביתה מחר.`, mem: p => `${p.name} מהטיול בהודו` }),
-  meet('meet_run', { e: '🏃', if: { age: [24, 60] }, title: 'קבוצת הריצה',
+    lose: p => `${p.name} ${gp(p, 'טס', 'טסה')} הביתה מחר.`, mem: p => `${p.name} מהטיול בדרום אמריקה` }),
+  meet('meet_run', { e: '🏃', if: { age: [24, 60], test: S => S.hobby === 'running' || ((S.plan && S.plan.health) || 0) >= 15 }, title: 'קבוצת הריצה',
     text: 'שבת בבוקר. אותו קצב בדיוק, כבר שלושה שבועות.',
     ask: p => `קפה עם ${p.name} אחרי הריצה`, win: p => `עכשיו אתם רצים ביחד. גם בחיים.`,
     lose: p => `${p.name} רק ${gp(p, 'רוצה', 'רוצה')} לשפר זמנים.`, mem: p => `${p.name} מקבוצת הריצה` }),
