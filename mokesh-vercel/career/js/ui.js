@@ -461,18 +461,43 @@ function recapView() {
   const k = Math.max(0, Math.min(1, V.rs || 0));
   let body;
   if (k === 0) {
-    // עמוד 1: סיכום השנה
-    const T = (e, n, now, was, money, inv) => { const d = Math.round(now - (was ?? now)), good = inv ? d < 0 : d > 0; return `<div class="st1"><small>${e} ${n}</small><b class="num">${money ? K(now) : Math.round(now)}</b><em class="${d === 0 ? '' : good ? 'up' : 'dn'}">${d === 0 ? '—' : (d > 0 ? '▲' : '▼') + (money ? K(Math.abs(d)) : Math.abs(d))}</em></div>`; };
-    const chapters = R.beats.map(b => `<li><span>${esc(b.e)}</span><div><b>${esc(b.title)}</b><small>${esc(short(b.text || b.chose, 80))}</small></div></li>`).join('');
-    const ppl = R.ppl.filter(p => p.d == null || Math.abs(p.d) >= 3).slice(0, 4).map(p => `<span class="${p.d == null ? 'nw' : p.d > 0 ? 'up' : 'dn'}">${esc(p.name)} ${p.d == null ? '· ' + esc(newRel(p.r, p.per || {})) : p.d > 0 ? '❤️+' + p.d : '💔' + p.d}</span>`).join('');
-    body = `<div class="y1"><div class="y1h" style="--bg:url('${IMG(R.img)}')"><small>השנה שלך · ${S.year - 1}</small><h2>גיל ${age} · ${esc(yearWord(R).replace(/\.$/, ''))}</h2><i>סיפוק ${E.satisfaction(S)}</i></div>
-      <div class="y1in">
-        <div class="st4">${T('💰', 'שווי', E.netWorth(S), R.ys.money, true)}${T('😊', 'אושר', S.happiness, R.ys.happiness)}${T('❤️', 'בריאות', S.health, R.ys.health)}${T('🔥', 'לחץ', S.stress, R.ys.stress, false, true)}</div>
-        ${chapters ? `<h3>מה קרה</h3><ol class="ych">${chapters}</ol>` : ''}
-        ${goals ? `<h3>המטרות</h3><div class="ygo">${goals.x.split('\n').map(l => `<span class="${l.startsWith('✅') ? 'ok' : 'no'}">${esc(l)}</span>`).join('')}</div>` : ''}
-        ${ppl ? `<h3>האנשים</h3><div class="ypp">${ppl}</div>` : ''}
-        ${achToast()}
-      </div></div>`;
+    // עמוד 1: פוסטר סרט, טבעות לכל תחום, וציר של 12 חודשים
+    const mo = R.moment, sat = E.satisfaction(S);
+    const title = !mo ? yearWord(R).replace(/\.$/, '') : /\?$/.test(mo.title) && mo.chose ? `השנה של ${short(mo.chose.replace(/["״]/g, ''), 28)}` : mo.title.replace(/["״]/g, '');
+    const me = { name: S.name, img: S.img };
+    const stars = [me, ...R.ppl.filter(p => p.img).sort((a, b) => (b.d == null ? 50 : Math.abs(b.d)) - (a.d == null ? 50 : Math.abs(a.d))).slice(0, 3)];
+    const credits = [];
+    if (S.people.boss) credits.push(`בתפקיד ה${S.people.boss.g === 'f' ? 'מנהלת' : 'מנהל'} <b>${esc(S.people.boss.name)}</b>`);
+    if (S.job) credits.push(`במקום העבודה <b>${esc(S.job.company)}</b>`);
+    const saved = R.now.money - R.ys.money;
+    credits.push(saved >= 0 ? `בהשתתפות <b>${K(saved)} שנחסכו</b>` : `ו<b>${K(-saved)} שהלכו</b>`);
+    const salPct = R.ys.salary ? Math.round((R.now.salary / R.ys.salary - 1) * 100) : 0;
+    const poster = `<div class="mv" style="--bg:url('${IMG(R.img)}')"><div class="mvin">
+      <small class="mvpre">סרט חדש · גיל ${age} · ${S.year - 1}</small>
+      <h1>${esc(title)}</h1><p class="mvtag">"${esc(yearWord(R).replace(/\.$/, ''))}"</p>
+      <div class="mvstars">${stars.map(p => `<div><img src="${IMG(p.img)}" alt=""><small>${esc(p.name)}</small></div>`).join('')}</div>
+      <div class="mvcred">${credits.join(' · ')}</div>
+      <div class="mvrate"><span><b class="num">★ ${sat}</b>סיפוק</span>${S.job && salPct ? `<span><b class="num">${salPct > 0 ? '+' : ''}${salPct}%</b>שכר</span>` : ''}<span><b class="num">${K(E.netWorth(S))}</b>שווי</span></div></div></div>`;
+    // טבעות: עד שלושה תחומים
+    const pick3 = ['love', 'career', 'health', 'family', 'friends', 'money'].map(k2 => R.grades.find(g => g.k === k2)).filter(Boolean).slice(0, 3);
+    const RC = { love: '#e2557a', career: '#2b5ea7', health: '#2f8a5b', family: '#c77d2e', friends: '#8a4fb0', money: '#2f8a5b' };
+    const RB = { love: '#fde3ea', career: '#e2ebfa', health: '#e4f3ea', family: '#fbefd9', friends: '#efe4f8', money: '#e4f3ea' };
+    const radii = [90, 72, 54];
+    const rings = `<div class="rg"><div class="rgw"><svg viewBox="0 0 200 200">${pick3.map((g, q) => { const r = radii[q], c = 2 * Math.PI * r; return `<circle cx="100" cy="100" r="${r}" fill="none" stroke="${RB[g.k]}" stroke-width="12"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${RC[g.k]}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - g.g / 100)).toFixed(1)}"/>`; }).join('')}</svg>
+      <div class="rgc"><b class="num">${sat}</b></div></div>
+      <div class="rgl">${pick3.map(g => `<div><i style="background:${RC[g.k]}"></i><span><b>${esc(g.n)}</b><small>${esc(g.note)}</small></span><em class="num" style="color:${RC[g.k]}">${g.g}</em></div>`).join('')}</div></div>`;
+    // ציר חודשים: הפרקים מפוזרים על השנה לפי הסדר שבו קרו
+    const MN = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
+    const TC = { love: 'love', career: 'work', home: 'fam', family: 'fam', self: 'self' };
+    const all = (S.beats || []).filter(b => b.title);
+    const moments = feedL.filter(f => !['goals', 'work', 'money', 'people', 'body'].includes(f.k) && f.t).map(f => ({ title: f.t, text: f.x, img: f.img, id: '' }));
+    const evs = [...all, ...moments].slice(0, 11).map(b => ({ b, cls: b.id ? (TC[b.thread || E.threadOf(b.id)] || 'self') : 'self' }));
+    const slot = {}; evs.forEach((x, q) => { let m = Math.min(11, Math.round((q + 1) * 12 / (evs.length + 1)) - 1 + 1); while (slot[m]) m = (m + 1) % 12; slot[m] = x; });
+    if (goals) { let m = 11; while (slot[m] && m > 0) m--; slot[m] = { goal: goals }; }
+    const months = MN.map((n, m) => { const x = slot[m]; if (!x) return '';
+      if (x.goal) return `<div class="mo"><small>${n}</small><div class="mev self"><span>${x.goal.x.split('\n').map(esc).join(' · ')}<small>המטרות שהצבת</small></span></div></div>`;
+      const b = x.b; return `<div class="mo"><small>${n}</small><div class="mev ${x.cls}">${b.img ? `<img src="${IMG(b.img)}" alt="">` : ''}<span>${esc(b.title)}<small>${esc(short(b.text || b.chose, 60))}</small></span></div></div>`; }).join('');
+    body = `${poster}<div class="y1in"><h3>איך הלך השנה</h3>${rings}<h3>חודש אחרי חודש</h3><div class="mos">${months}</div>${achToast()}</div>`;
   } else {
     // עמוד 2: החלטות לשנה הבאה, הכול במקום אחד וקומפקטי
     draft ||= { ...S.plan, goals: [...(S.goals || [])].filter(id => { const Gl = E.GOALS.find(x => x.id === id); return Gl && (!Gl.if || Gl.if(S)); }), hobby: S.hobby, week: null, manual: false };
@@ -491,7 +516,7 @@ function recapView() {
       <div class="seg four">${E.LIFESTYLE.map((L, i) => `<button class="${draft.life === i ? 'on' : ''}" data-life="${i}">${L.n}</button>`).join('')}</div>
       <p class="ylife">${esc(LIFE_D[draft.life] || '')}</p></div>`;
   }
-  const nav = `<div class="rnav"><button class="rb" data-rs="0" ${k ? '' : 'disabled'} aria-label="הקודם">→</button>${k ? `<button class="rn" id="startyear">להתחיל את גיל ${age + 1} ←</button>` : `<button class="rn" data-rs="1">להחלטות לשנה הבאה ←</button>`}</div>`;
+  const nav = `<div class="rnav"><button class="rb" data-rs="0" ${k ? '' : 'disabled'} aria-label="הקודם">→</button>${k ? `<button class="rn" id="startyear">להתחיל את גיל ${age + 1} ←</button>` : `<button class="rn gold" data-rs="1">להמשך הסרט · גיל ${age + 1} ←</button>`}</div>`;
   return `<div class="screen recap yr2 ${k ? 'p2' : ''}">${statusbar(!k)}<div class="slide">${body}</div>${nav}</div>`;
 }
 // מילה אחת שמתארת את השנה

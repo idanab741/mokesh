@@ -861,6 +861,28 @@ img { display: block; max-width: 100%; }
 .ylife { margin: 0; color: var(--muted); font-size: .82rem; }
 .yup { background: var(--navy); color: #fff; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
 .yup b { color: var(--mustard); font-size: .78rem; letter-spacing: .04em; } .yup span { font-weight: 700; font-size: .92rem; }
+.mv { position: relative; min-height: 470px; background: #0b0d14 var(--bg) center 30% / cover; color: #fff; display: flex; align-items: flex-end; }
+.mv::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,13,20,.35) 0%, rgba(11,13,20,0) 22%, rgba(11,13,20,.55) 48%, #0b0d14 72%); }
+.mvin { position: relative; z-index: 1; width: 100%; padding: 60px 20px 16px; text-align: center; }
+.mvpre { font-size: .72rem; letter-spacing: .28em; color: var(--mustard); font-weight: 800; }
+.mv h1 { font-family: 'Frank Ruhl Libre', var(--display); font-weight: 900; font-size: clamp(2.1rem, 10vw, 2.9rem); line-height: 1; margin: 6px 0; }
+.mvtag { font-style: italic; opacity: .85; font-size: .95rem; margin: 0; }
+.mvstars { display: flex; justify-content: center; gap: 12px; margin: 14px 0 10px; }
+.mvstars div { text-align: center; } .mvstars img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,.75); margin: 0 auto 3px; } .mvstars small { font-size: .7rem; font-weight: 800; }
+.mvcred { font-size: .68rem; letter-spacing: .08em; line-height: 1.7; opacity: .75; border-top: 1px solid rgba(255,255,255,.2); border-bottom: 1px solid rgba(255,255,255,.2); padding: 6px 0; } .mvcred b { opacity: 1; color: #fff; }
+.mvrate { display: flex; justify-content: center; gap: 20px; margin-top: 10px; font-size: .75rem; font-weight: 800; } .mvrate b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.2rem; color: var(--mustard); }
+.rg { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 10px; }
+.rgw { position: relative; width: 130px; height: 130px; flex: none; } .rgw svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.rgc { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; } .rgc b { font-size: 1.35rem; font-weight: 800; line-height: 1; display: block; } .rgc small { font-size: .65rem; color: var(--muted); font-weight: 800; }
+.rgl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; } .rgl div { display: flex; align-items: center; gap: 7px; } .rgl i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.rgl span { flex: 1; min-width: 0; } .rgl b { display: block; font-size: .88rem; } .rgl small { display: block; font-size: .72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rgl em { font-style: normal; font-weight: 800; }
+.mos { display: flex; flex-direction: column; gap: 3px; }
+.mo { display: grid; grid-template-columns: 34px 1fr; gap: 6px; align-items: center; min-height: 22px; } .mo > small { font-weight: 800; font-size: .66rem; color: var(--muted); text-align: center; }
+.mdot { display: block; height: 3px; border-radius: 2px; background: #e5dccd; }
+.mev { border-radius: 12px; padding: 5px 9px; font-size: .82rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.mev img { width: 38px; height: 38px; border-radius: 9px; object-fit: cover; flex: none; } .mev span small { display: block; font-weight: 700; font-size: .7rem; opacity: .85; }
+.mev.love { background: #fde3ea; color: #a32a4c; } .mev.work { background: #e2ebfa; color: #1f4a8a; } .mev.fam { background: #fbefd9; color: #8a5a10; } .mev.self { background: #e4f3ea; color: #1d6b44; }
+.yr2 .rnav .rn.gold { background: var(--mustard); color: #1a1405; }
 </style>
 </head>
 <body>
