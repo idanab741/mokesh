@@ -430,13 +430,17 @@ function recapView() {
     ${R.remark ? `<div class="rem">${esc(R.remark)}</div>` : ''}
     ${goals ? `<div class="cgoals">${goals.x.split('\n').map(l => `<span class="${l.startsWith('✅') ? 'ok' : 'no'}">${esc(l)}</span>`).join('')}</div>` : ''}
     <div class="csig"><i>החיים ✍️</i><div class="seal"><div><b class="num">${sat}</b>סיפוק</div></div></div></div>` });
-  // 6. השנה הבאה
+  // 6. עוד מהשנה (רשימה קצרה)
   const rest = feedL.filter(f => !['goals', 'people'].includes(f.k));
-  slides.push({ cls: 'next', html: `<div class="scroll">${rest.length ? `<div class="rsec"><h3>✨ עוד מהשנה</h3>${rest.map(f => `<div class="fi">${f.img ? `<img src="${IMG(f.img)}" alt="">` : ''}<div class="fb"><b>${f.e} ${esc(f.t)}</b><p>${esc(f.x).replace(/\n/g, '<br>')}</p>${f.d ? `<div class="dl">${chips(f.d)}</div>` : ''}</div></div>`).join('')}</div>` : ''}${achToast()}${goalsPicker()}</div>` });
+  if (rest.length) slides.push({ cls: 'pp', tap: false, html: `<div class="ppin"><h2>מה עוד קרה השנה</h2><div class="more">${rest.map(f => `<div class="mr">${f.img ? `<img src="${IMG(f.img)}" alt="">` : `<span class="me">${f.e}</span>`}<div><b>${esc(f.t)}</b><p>${esc(short(f.x.replace(/\n/g, ' · '), 110))}</p></div></div>`).join('')}</div>${achToast()}</div>` });
+  // 7-9. השנה הבאה: שאלה אחת בכל מסך
+  slides.push(...nextYearSlides(age + 1));
   const n = slides.length, k = Math.max(0, Math.min(n - 1, V.rs || 0)), sl = slides[k];
+  const last = k === n - 1;
   const bars = `<div class="sbars">${slides.map((_, q) => `<i class="${q < k ? 'on' : q === k ? 'cur' : ''}" data-rs="${q}"></i>`).join('')}</div>`;
-  const nav = k < n - 1 ? `<div class="rnav"><button class="rb" data-rs="${Math.max(0, k - 1)}" ${k ? '' : 'disabled'} aria-label="הקודם">→</button><button class="rn" data-rs="${k + 1}">${k === n - 2 ? 'למטרות של השנה הבאה ←' : 'הבא ←'}</button></div>` : '';
-  return `<div class="screen recap yr ${sl.cls}" ${sl.bg ? `style="--bg:url('${IMG(sl.bg)}')"` : ''}>${statusbar(true)}${bars}<div class="slide" ${k < n - 1 ? `data-rs="${k + 1}"` : ''}>${sl.html}</div>${nav}</div>`;
+  const lbl = sl.next || (slides[k + 1] && slides[k + 1].q === 'goals' ? 'לשנה הבאה ←' : 'הבא ←');
+  const nav = `<div class="rnav"><button class="rb" data-rs="${Math.max(0, k - 1)}" ${k ? '' : 'disabled'} aria-label="הקודם">→</button>${last ? `<button class="rn" id="startyear">להתחיל את גיל ${age + 1} ←</button>` : `<button class="rn" data-rs="${k + 1}" ${sl.block ? 'disabled' : ''}>${lbl}</button>`}</div>`;
+  return `<div class="screen recap yr ${sl.cls}" ${sl.bg ? `style="--bg:url('${IMG(sl.bg)}')"` : ''}>${statusbar(true)}${bars}<div class="slide" ${!last && sl.tap !== false ? `data-rs="${k + 1}"` : ''}>${sl.html}</div>${nav}</div>`;
 }
 // מילה אחת שמתארת את השנה
 function yearWord(R) {
@@ -452,6 +456,43 @@ function yearWord(R) {
   return 'עוד שנה בדרך.';
 }
 
+// סגנונות שבוע מוכנים: אחוזים מתוך 70 השעות הפנויות
+const WEEKS = [
+  { id: 'career', e: '💼', n: 'קריירה קודם', d: 'הרבה עבודה, פחות חיים', p: { work: 55, love: 15, friends: 10, health: 10, me: 10 } },
+  { id: 'balance', e: '⚖️', n: 'מאוזן', d: 'קצת מהכול', p: { work: 40, love: 20, friends: 15, health: 10, me: 15 } },
+  { id: 'family', e: '❤️', n: 'משפחה וזוגיות', d: 'הבית במרכז', p: { work: 30, love: 40, friends: 10, health: 10, me: 10 } },
+  { id: 'social', e: '🍻', n: 'חברים וחיים', d: 'יוצאים, נפגשים, צוחקים', p: { work: 30, love: 15, friends: 30, health: 10, me: 15 } },
+  { id: 'body', e: '🏃', n: 'גוף ונפש', d: 'ספורט, שינה, שקט', p: { work: 30, love: 15, friends: 10, health: 25, me: 20 } },
+];
+const WCOL = { work: '#2b5ea7', love: '#e2557a', friends: '#e9b13c', health: '#2f8a5b', me: '#8a4fb0' };
+const LIFE_D = ['כל שקל נספר. חוסכים יותר, נהנים פחות.', 'כמו כולם. בלי פינוקים מיוחדים.', 'מסעדות, חופשה בשנה. עוד 30% הוצאות.', 'בלי לספור. עוד 70% הוצאות.'];
+function recWeek(goals) {
+  if (goals.includes('promo')) return 'career';
+  if (goals.includes('family') || goals.includes('love')) return 'family';
+  if (goals.includes('friends')) return 'social';
+  if (goals.includes('fit') || goals.includes('calm')) return 'body';
+  return 'balance';
+}
+function nextYearSlides(nextAge) {
+  draft ||= { ...S.plan, goals: [...(S.goals || [])].filter(id => { const Gl = E.GOALS.find(x => x.id === id); return Gl && (!Gl.if || Gl.if(S)); }), hobby: S.hobby, week: null, manual: false };
+  const avail = E.GOALS.filter(Gl => !Gl.if || Gl.if(S));
+  const rec = recWeek(draft.goals);
+  const wk = draft.week || (draft.manual ? null : rec);
+  if (wk && !draft.manual) Object.assign(draft, WEEKS.find(w => w.id === wk).p);
+  const used = PREF_UI.reduce((a, [k]) => a + draft[k], 0);
+  const bar = p => `<span class="wbar">${PREF_UI.map(([k]) => `<i style="flex:${p[k]};background:${WCOL[k]}"></i>`).join('')}</span>`;
+  const legend = `<div class="wleg">${PREF_UI.map(([k, e, n]) => `<span><i style="background:${WCOL[k]}"></i>${n.split(' ')[0]}</span>`).join('')}</div>`;
+  const manual = draft.manual ? `<div class="wman">${PREF_UI.map(([k, e, n]) => `<div class="wrow"><span>${e} ${n}</span><button data-step="${k}" data-d="-5" ${draft[k] <= 0 ? 'disabled' : ''} aria-label="פחות">−</button><b class="num">${Math.round(draft[k] * 0.7)}</b><button data-step="${k}" data-d="5" ${used >= 100 ? 'disabled' : ''} aria-label="יותר">+</button></div>`).join('')}<small class="${used === 100 ? 'ok' : ''}">${used === 100 ? '70 שעות בשבוע ✓' : `נשארו ${Math.round((100 - used) * 0.7)} שעות לחלק`}</small></div>` : '';
+  return [
+    { cls: 'pp', tap: false, q: 'goals', html: `<div class="ppin"><small class="qk">השנה הבאה · גיל ${nextAge}</small><h2>מה חשוב לך השנה?</h2><p class="qsub">עד שתיים. בסוף השנה נבדוק אם הצלחת.</p>
+      <div class="gcards">${avail.map(Gl => `<button class="${draft.goals.includes(Gl.id) ? 'on' : ''}" data-goal="${Gl.id}"><span>${Gl.e}</span><b>${esc(Gl.t)}</b></button>`).join('')}</div></div>` },
+    { cls: 'pp', tap: false, block: draft.manual && used !== 100, html: `<div class="ppin"><small class="qk">השנה הבאה · גיל ${nextAge}</small><h2>איך יתחלק השבוע?</h2><p class="qsub">70 שעות פנויות. מה שמקבל זמן, מתקדם.</p>
+      <div class="weeks">${WEEKS.map(w => `<button class="${!draft.manual && wk === w.id ? 'on' : ''}" data-week="${w.id}"><span class="we">${w.e}</span><span class="wt"><b>${w.n}${w.id === rec ? ' <em>מומלץ</em>' : ''}</b><small>${w.d}</small>${bar(w.p)}</span></button>`).join('')}</div>
+      ${legend}<button class="wlink" data-manual="1">${draft.manual ? 'חזרה לסגנונות מוכנים' : 'להתאים בעצמי'}</button>${manual}</div>` },
+    { cls: 'pp', tap: false, html: `<div class="ppin"><small class="qk">השנה הבאה · גיל ${nextAge}</small><h2>איך חיים השנה?</h2><p class="qsub">רמת החיים קובעת כמה נשאר בסוף החודש.</p>
+      <div class="lifes">${E.LIFESTYLE.map((L, i) => `<button class="${draft.life === i ? 'on' : ''}" data-life="${i}"><b>${L.n}</b><small>${LIFE_D[i]}</small></button>`).join('')}</div></div>` },
+  ];
+}
 function goalsPicker() {
   draft ||= { ...S.plan, goals: [...(S.goals || [])].filter(id => { const Gl = E.GOALS.find(x => x.id === id); return Gl && (!Gl.if || Gl.if(S)); }), hobby: S.hobby };
   const used = PREF_UI.reduce((a, [k]) => a + draft[k], 0), freeH = Math.round((100 - used) * 0.7);
@@ -704,11 +745,10 @@ function bind() {
   on('[data-next]', next);
   on('[data-sel]', b => { const i = +b.dataset.sel; if (E.storyView(S).grid) return act(i); sel = sel === i ? null : i; render(); });
   const dec = $('#decide'); if (dec) dec.onclick = () => { if (sel != null) act(sel); };
-  on('[data-goal]', b => { const id = b.dataset.goal; draft.goals = draft.goals.includes(id) ? draft.goals.filter(x => x !== id) : [...draft.goals, id].slice(-2); render(); });
+  on('[data-goal]', b => { const id = b.dataset.goal; const on = !draft.goals.includes(id); draft.goals = on ? [...draft.goals, id].slice(-2) : draft.goals.filter(x => x !== id); const Gl = E.GOALS.find(x => x.id === id); if (on && Gl && Gl.life != null) draft.life = Gl.life; render(); });
   const rs = $('#restart'); if (rs) rs.onclick = () => { if (confirm('למחוק את המשחק הנוכחי ולהתחיל מההתחלה?')) { clearSave(); S = null; V = { app: 'home' }; renderStart(); } };
   const sy = $('#startyear'); if (sy) sy.onclick = () => {
     const plan = { ...draft };
-    for (const id of draft.goals) { const Gl = E.GOALS.find(x => x.id === id); if (Gl && Gl.life != null) plan.life = Gl.life; }
     E.setPlan(S, plan); E.setHobby(S, draft.hobby); E.setGoals(S, draft.goals); draft = null; next();
   };
   on('[data-go]', b => { if (S.screen && ['story', 'plan'].includes(S.screen.kind)) S.screen = null; sel = null; draft = null; toast = ''; V = { app: b.dataset.go }; save(); render(); });
@@ -722,6 +762,8 @@ function bind() {
   // העדפות
   on('[data-step]', b => { const k = b.dataset.step, d = +b.dataset.d; draft[k] = Math.max(0, Math.min(100, draft[k] + d)); render(); });
   on('[data-life]', b => { draft.life = +b.dataset.life; render(); });
+  on('[data-week]', b => { draft.week = b.dataset.week; draft.manual = false; render(); });
+  on('[data-manual]', b => { draft.manual = !draft.manual; if (!draft.manual) draft.week = null; render(); });
   on('[data-hobby]', b => { draft.hobby = draft.hobby === b.dataset.hobby ? null : b.dataset.hobby; render(); });
   const sp = $('#saveplan'); if (sp) sp.onclick = () => { E.setPlan(S, draft); E.setHobby(S, draft.hobby); draft = null; if (S.screen && S.screen.kind === 'plan') S.screen = null; V = { app: 'home' }; save(); render(); };
   // משא ומתן ומשכנתא
