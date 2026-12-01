@@ -77,9 +77,11 @@ function renderStart() {
   else body = `<h2>איפה גדלת?</h2><p class="osub">${R.e} <b>${esc(R.n)}</b>: ${esc(R.desc)}.</p>
     <div class="oreg">${Object.entries(REGIONS).map(([k, X]) => `<button class="${onb.region === k ? 'on' : ''}" data-reg="${k}" style="--bg:url('${IMG(X.img)}')"><span>${X.e}</span><b>${esc(X.n)}</b></button>`).join('')}</div>
     <button class="cta" id="ogo">להתחיל את החיים ←</button>`;
-  app.innerHTML = `<div class="phone"><div class="screen onb">
-    <div class="obg" style="--bg:url('${IMG(bg)}')"></div>
+  const wide = onb.step < 2;
+  app.innerHTML = `<div class="phone"><div class="screen onb ${wide ? 'wide' : ''}">
+    <div class="obg ${wide ? 'wide' : ''}" style="--bg:url('${IMG(bg)}')">${wide ? `<img src="${IMG(bg)}" alt="">` : ''}</div>
     <div class="otop">${onb.step ? '<button class="oback" id="oback" aria-label="חזרה">→</button>' : '<span></span>'}<div class="obrand"><b>מסלול</b><small><span class="num">${countCareers().toLocaleString('he-IL')}</span> קריירות · חיים אחד</small></div></div>
+    ${wide ? '<div class="otease"><span>🪖 מהשחרור</span><span>🎓 לימודים</span><span>💼 קריירה</span><span>❤️ אהבה</span><span>👶 משפחה</span><span>🌅 ועד הפנסיה</span></div>' : ''}
     <div class="ocard"><div class="odots">${dots}</div>${body}</div>
   </div></div>`;
   const go = st => { onb.step = st; renderStart(); };

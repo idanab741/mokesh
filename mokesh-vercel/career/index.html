@@ -665,6 +665,17 @@ img { display: block; max-width: 100%; }
 .yr.next .slide > .scroll { padding-top: 4px; }
 
 /* ===== פתיחה ===== */
+/* תמונה רחבה: מוצגת שלמה למעלה, והמשך מטושטש שלה ממלא את המסך */
+.obg.wide { background: #141b30; overflow: hidden; }
+.obg.wide { background: radial-gradient(120% 60% at 50% 35%, #2b3a63 0%, #1a2340 55%, #10162b 100%); }
+.obg.wide::before { content: ''; position: absolute; inset: -60px -60px auto; height: 70%; background: var(--bg) center top / cover; filter: blur(40px) saturate(1.2); opacity: .22; }
+.obg.wide img { position: relative; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-top: env(safe-area-inset-top, 0px); -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent); mask-image: linear-gradient(180deg, #000 72%, transparent); }
+.obg.wide::after { background: none; }
+.onb.wide .otop { padding-top: calc(66.6% + env(safe-area-inset-top, 0px) - 6px); }
+.onb.wide .otop { position: static; }
+.onb.wide .oback { grid-column: auto; grid-row: auto; z-index: 3; position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; background: rgba(15,20,36,.45); }
+.onb.wide .obrand b { font-size: 2.6rem; }
+.onb.wide .obrand small { font-size: .9rem; }
 .onb { background: #0f1424; color: #fff; justify-content: space-between; }
 .obg { position: absolute; inset: 0; background: var(--bg) center 30% / cover; animation: obgin .6s ease both; }
 .obg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,14,30,.55) 0%, rgba(10,14,30,.05) 28%, rgba(10,14,30,.25) 48%, rgba(10,14,30,.92) 70%); }
@@ -676,6 +687,8 @@ img { display: block; max-width: 100%; }
 .obrand .num { color: var(--mustard); }
 .oback { grid-column: 1; grid-row: 1; width: 42px; height: 42px; border-radius: 14px; background: rgba(255,255,255,.16); color: #fff; font-size: 1.2rem; backdrop-filter: blur(8px); }
 .ocard { position: relative; z-index: 2; margin: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(255,250,243,.97); color: var(--ink); border-radius: 28px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px -20px rgba(0,0,0,.6); animation: rise .35s ease-out; }
+.otease { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 24px; margin: auto 0; }
+.otease span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); color: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: .85rem; }
 .odots { display: flex; gap: 5px; justify-content: center; }
 .odots i { width: 22px; height: 5px; border-radius: 3px; background: var(--line); }
 .odots i.done { background: var(--mustard); } .odots i.cur { background: var(--navy); width: 34px; }
