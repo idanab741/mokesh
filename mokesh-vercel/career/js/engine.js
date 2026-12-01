@@ -430,7 +430,6 @@ export function startYear(S) {
   if (S.later && S.later.length) { S.queue.push(...S.later); S.later = []; }
   drainQueue(S);
   if (!S.track) return;
-  if (planDue(S)) { S.inbox.unshift({ id: 'plan', kind: 'plan', data: {} }); S.planDirty = false; }
   const hasFork = S.inbox.some(i => i.kind === 'fork');
   if (!S.job && !S.study && !S.inbox.some(i => i.id === 'unemployed')) pushItem(S, storyById('unemployed'));
   else if (!hasFork && rnd() < 0.8) {
@@ -449,6 +448,10 @@ export function startYear(S) {
     const e = wpick(pool(S, e => e.m && !e.fork && !e.msg), e => W_(S, e));
     if (e) pushItem(S, e);
   }
+  // מטרה: למצוא זוגיות
+  if ((S.goals || []).includes('love') && !S.partner && rnd() < 0.8) { const e = wpick(pool(S, e => /^meet_|^dating$|^blind_date$/.test(e.id)), e => W_(S, e)); if (e) pushItem(S, e); }
+  if (!S.inbox.length) pushItem(S, storyById('quiet_year'));
+  S.yearTotal = S.inbox.length;
   if (S.age >= END_AGE) endGame(S, 'retire');
 }
 
@@ -464,7 +467,30 @@ function closeItem(S) {
   S.screen = null;
   drainQueue(S);
   pruneInbox(S);
+  // השנה נגמרת כשהאירועים שלה נגמרים
+  if (S.track && !S.inbox.length && !S.ended) endTurn(S);
 }
+export const yearProgress = S => ({ done: Math.max(0, (S.yearTotal || 0) - (S.inbox || []).length), total: Math.max(S.yearTotal || 0, (S.inbox || []).length) });
+
+// ---------- מטרות לשנה הבאה ----------
+export const GOALS = [
+  { id: 'promo', e: '📈', t: 'קידום בעבודה', if: S => !!S.job, plan: { work: 10 }, ok: (S, ys) => S.job && (S.job.salary > ys.salary * 1.04 || (ys.job && ys.job !== jobTitle(S, S.job) + ' · ' + S.job.company)) },
+  { id: 'save', e: '💰', t: 'לחסוך ₪50K', life: 0, ok: (S, ys) => S.money - ys.cash >= 50000 },
+  { id: 'family', e: '❤️', t: 'להתקרב למשפחה', plan: { love: 10 }, ok: (S, ys) => avgDelta(S, ys, ['mom', 'dad', 'sib', 'partner', 'kid0', 'kid1', 'kid2']) >= 3 },
+  { id: 'friends', e: '🍻', t: 'יותר זמן עם חברים', plan: { friends: 10 }, ok: (S, ys) => avgDelta(S, ys, ['friend', 'buddy2', 'buddy3']) >= 3 },
+  { id: 'fit', e: '🏃', t: 'כושר ובריאות', plan: { health: 10 }, ok: (S, ys) => S.health - ys.health >= 2 || S.health >= 95 },
+  { id: 'love', e: '💘', t: 'למצוא זוגיות', if: S => !S.partner, ok: S => !!S.partner },
+  { id: 'travel', e: '✈️', t: 'לטוס לחו"ל', ok: S => !!(S.acts && S.acts.trip) },
+  { id: 'insta', e: '📸', t: 'לגדול באינסטגרם', plan: { me: 5 }, ok: (S, ys) => S.followers >= (ys.followers || 0) * 1.2 },
+  { id: 'study', e: '🎓', t: 'להתחיל ללמוד', if: S => !S.study, ok: S => !!S.study },
+  { id: 'calm', e: '🧘', t: 'פחות לחץ', plan: { me: 10, work: -10 }, ok: (S, ys) => ys.stress - S.stress >= 5 || S.stress < 25 },
+];
+function avgDelta(S, ys, keys) {
+  const now = snapshot(S); let n = 0, t = 0;
+  for (const k of keys) if (now.ppl[k] && ys.ppl[k]) { t += now.ppl[k].close - ys.ppl[k].close; n++; }
+  return n ? t / n : 0;
+}
+export function setGoals(S, ids) { S.goals = (ids || []).slice(0, 2); }
 // פריטים שהאנשים שלהם כבר לא בחיים שלך (פרידה, פיטורים) נעלמים מהתיבה
 export function pruneInbox(S) {
   S.inbox = (S.inbox || []).filter(it => {
@@ -522,7 +548,7 @@ function snapshot(S) {
   for (const [r, p] of Object.entries(S.people || {})) if (p && p.alive !== false && r !== 'fallen') ppl[r] = { name: p.name, close: p.close };
   (S.children || []).forEach((k, i) => { ppl['kid' + i] = { name: k.name, close: k.close }; });
   return { money: netWorth(S), cash: S.money, health: S.health, happiness: S.happiness, network: S.network, reputation: S.reputation, stress: S.stress, ppl,
-           job: S.job ? jobTitle(S, S.job) + ' · ' + S.job.company : '', salary: S.job ? S.job.salary : 0, partner: S.people.partner ? S.people.partner.name : '', home: S.home, region: S.region };
+           job: S.job ? jobTitle(S, S.job) + ' · ' + S.job.company : '', salary: S.job ? S.job.salary : 0, partner: S.people.partner ? S.people.partner.name : '', home: S.home, region: S.region, followers: S.followers || 0 };
 }
 const yearSnap = snapshot;
 
@@ -976,6 +1002,11 @@ export function endYear(S) {
 // סיכום השנה: למה קרה מה שקרה
 function writeRecap(S, ys, b, net, P) {
   const now = snapshot(S), j = S.job;
+  if ((S.goals || []).length) {
+    const res = S.goals.map(id => { const G = GOALS.find(x => x.id === id); const ok = G && G.ok(S, ys); S.happiness = clamp(S.happiness + (ok ? 3 : -2)); return `${ok ? '✅' : '❌'} ${G ? G.t : ''}`; });
+    (S.feed ||= []).unshift({ e: '🎯', t: g(S, 'המטרות {שהצבת|שהצבת}'), x: res.join('\n'), d: null, img: null });
+    S.goalHist = (S.goalHist || 0) + res.filter(r => r.startsWith('✅')).length;
+  }
   if (j) {
     let x = `${shekel(netOf(j.salary))} נטו בחודש.`;
     if (ys.job && ys.job !== now.job && ys.job.split(' · ').pop() === j.company) { x = `📈 {עלית|עלית} דרגה: ${levelTitle(S, j)}${S._quietPromo ? ` (אחרי ${S._quietPromo} שנים של עבודה טובה)` : ''}. ` + x; S._quietPromo = 0; }

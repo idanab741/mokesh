@@ -114,7 +114,8 @@ function home() {
   const warn = warnings();
   return `<div class="screen home" style="--wall:url('${IMG(R.img)}')">${statusbar(true)}
     <div class="homescroll">
-      <div class="clock"><b class="num">${S.age}</b><span>${R.e} ${esc(R.n)} · ${S.year}</span></div>
+      <div class="clock"><b class="num">${S.age}</b><span>${R.e} ${esc(R.n)} · ${S.year}</span>${S.track ? (() => { const pr = E.yearProgress(S); return `<div class="yprog"><i>${Array.from({ length: pr.total }, (_, k) => `<u class="${k < pr.done ? 'on' : ''}"></u>`).join('')}</i><small>${pr.total - pr.done ? `עוד ${pr.total - pr.done} ${pr.total - pr.done === 1 ? 'דבר' : 'דברים'} עד סוף השנה` : 'השנה נגמרת'}</small></div>`; })() : ''}</div>
+      ${(S.goals || []).length ? `<div class="goalsnow">${S.goals.map(id => { const Gl = E.GOALS.find(x => x.id === id); return Gl ? `<span>${Gl.e} ${esc(Gl.t)}</span>` : ''; }).join('')}</div>` : ''}
       <div class="meters2">
         <div class="satw" style="--v:${sat}"><b class="num">${sat}</b><small>סיפוק מהחיים</small></div>
         <div class="aspw">${D ? `<span>${D.e} ${esc(dreamTitle(S, S.dream))}</span><i><u style="width:${Math.round(dp * 100)}%"></u></i><small>השאיפה שלך · ${Math.round(dp * 100)}%</small>` : '<span>✨ עוד אין שאיפה</span>'}
@@ -125,7 +126,6 @@ function home() {
         ${info.who ? av(info.who) : `<span class="bi">${info.icon}</span>`}<span class="bt"><b>${esc(info.from || '')}</b><small>${esc(info.text)}</small></span><em>עכשיו</em></button>`).join('')}</div>` : ''}
       <div class="grid4">${APPS.map(([k, i, n]) => { const b = badge(k); return `<button class="appicon" data-app="${k}"><span class="ic ic-${k}">${i}${b ? `<em>${b}</em>` : ''}</span><small>${n}</small></button>`; }).join('')}</div>
     </div>
-    ${S.track ? `<button class="endyear ${left ? 'locked' : ''}" id="endyear">${left ? `⏳ ${left === 1 ? 'משהו בטלפון מחכה לתשובה שלך' : `${left} דברים בטלפון מחכים לתשובה שלך`}` : `⏭️ לשנה הבאה${chats ? `<small>${chats} ${chats === 1 ? 'הודעה תישאר' : 'הודעות יישארו'} בלי מענה</small>` : ''}`}</button>` : ''}
   </div>`;
 }
 
@@ -268,7 +268,6 @@ function calendarView() {
       <h3>על הפרק השנה</h3>${items.length ? items.map(({ i, info }) => `<button class="row" data-open="${i}"><span class="bi">${info.icon || (info.call ? '📞' : '💬')}</span><span><b>${esc(info.from)}</b><small>${esc(info.text)}</small></span></button>`).join('') : '<p class="empty">השנה פנויה.</p>'}
       ${[...bdays, ...kidsB].length ? `<h3>ימי הולדת עגולים</h3>${[...bdays, ...kidsB].map(b => `<div class="row"><span><b>${esc(b)}</b></span></div>`).join('')}` : ''}
       <h3>השבוע שלי</h3>${PREF_UI.map(([k, e, n]) => `<div class="brow"><span>${e} ${n}</span><b class="num">${Math.round(S.plan[k] * 0.7)} ש׳</b></div>`).join('')}
-      <button class="ghost" data-app="prefs">לשנות בהעדפות</button>
       ${S.acts.trip ? `<div class="row"><span><b>✈️ טיול השנה: ${esc(E.TRIPS.find(t => t.id === S.acts.trip).n)}</b></span></div>` : '<button class="ghost" data-app="flights">✈️ עוד לא תכננת טיול השנה</button>'}
     </div></div>`;
 }
@@ -276,23 +275,13 @@ function calendarView() {
 // ---------- העדפות ----------
 const PREF_UI = [['work', '💼', 'עבודה ולימודים', 'קידום, שכר ומיומנות. הרבה = לחץ.'], ['love', '❤️', 'משפחה וזוגיות', 'קרבה להורים, לבן/בת הזוג ולילדים.'], ['friends', '🍻', 'חברים', 'קרבה לחברים, קשרים, הזמנות.'], ['health', '🏃', 'ספורט ובריאות', 'בריאות לאורך שנים, פחות לחץ.'], ['me', '🧘', 'זמן לעצמי', 'אושר, מנוחה, תחביב ותוכן לאינסטגרם.']];
 function prefsView() {
-  draft ||= { ...S.plan, hobby: S.hobby };
-  const used = PREF_UI.reduce((a, [k]) => a + draft[k], 0);
-  const freeH = Math.round((100 - used) * 0.7);
-  const tmp = { ...S, plan: draft };
-  const b = E.yearBudget(tmp), net = (b.income - b.housing - b.living - b.tuition) / 12;
-  return `<div class="screen prefs">${statusbar()}${V.chapter ? `<div class="bar"><b class="ttl">⚙️ איך תיראה השנה?</b></div>` : bar('⚙️ העדפות החיים', '', 'home')}
-    <div class="scroll">
-      <p class="sub">יש לך 70 שעות פנויות בשבוע. איך מחלקים אותן?</p>
-      <div class="hours ${used > 100 ? 'over' : ''}"><b class="num">${Math.round(used * 0.7)}/70</b><span>${used === 100 ? 'השבוע מלא ✓' : used < 100 ? `נשארו ${freeH} שעות לחלק` : 'חרגת'}</span></div>
-      ${PREF_UI.map(([k, e, n, d]) => `<div class="stepper"><span class="sl"><b>${e} ${n}</b><small>${d.replace('בן/בת הזוג', 'בן או בת הזוג')}</small></span>
-        <button data-step="${k}" data-d="-5" ${draft[k] <= 0 ? 'disabled' : ''} aria-label="פחות">−</button><b class="num sv">${Math.round(draft[k] * 0.7)}</b><button data-step="${k}" data-d="5" ${used >= 100 ? 'disabled' : ''} aria-label="יותר">+</button></div>
-        <div class="sbar"><u style="width:${draft[k]}%"></u></div>`).join('')}
-      <h3>רמת חיים</h3><div class="seg four">${E.LIFESTYLE.map((L, i) => `<button class="${draft.life === i ? 'on' : ''}" data-life="${i}">${L.n}</button>`).join('')}</div>
-      <div class="budget"><div><span>הכנסה בחודש</span><b class="num">${K(b.income / 12)}</b></div><div><span>הוצאות בחודש</span><b class="num">${K((b.housing + b.living + b.tuition) / 12)}</b></div><div class="${net < 0 ? 'neg' : 'pos'}"><span>${net < 0 ? 'חסר בחודש' : 'נשאר בחודש'}</span><b class="num">${K(Math.abs(net))}</b></div></div>
-      <h3>תחביב</h3><div class="ptypes">${Object.entries(HOBBIES).map(([k, H]) => `<button class="${draft.hobby === k ? 'on' : ''}" data-hobby="${k}">${H.e} ${H.n}</button>`).join('')}</div>
-      <button class="cta" id="saveplan" ${used === 100 ? '' : 'disabled'}>${used === 100 ? 'לשמור' : `צריך לחלק עוד ${freeH} שעות`}</button>
-    </div></div>`;
+  const goals = (S.goals || []).map(id => E.GOALS.find(x => x.id === id)).filter(Boolean);
+  return `<div class="screen prefs">${statusbar()}${bar('⚙️ העדפות החיים')}
+    <div class="scroll"><p class="sub">המטרות והשבוע נקבעים בסוף כל שנה, בסיכום "השנה שלך".</p>
+      <h3>🎯 המטרות לשנה הזו</h3>${goals.length ? goals.map(Gl => `<div class="brow"><span>${Gl.e} ${esc(Gl.t)}</span></div>`).join('') : '<p class="empty">עוד לא הצבת מטרות.</p>'}
+      <h3>⏱️ השבוע שלי</h3>${PREF_UI.map(([k, e, n]) => `<div class="brow"><span>${e} ${n}</span><b class="num">${Math.round(S.plan[k] * 0.7)} ש׳</b></div>`).join('')}
+      <div class="brow"><span>💳 רמת חיים</span><b>${E.LIFESTYLE[S.plan.life].n}</b></div>
+      ${S.hobby ? `<div class="brow"><span>${HOBBIES[S.hobby].e} תחביב</span><b>${HOBBIES[S.hobby].n}</b></div>` : ''}</div></div>`;
 }
 
 // ---------- גיליון החלטה ----------
@@ -357,7 +346,22 @@ function recapView() {
   return `<div class="screen recap">${statusbar(true)}
     <div class="rhead" style="--bg:url('${IMG(REGIONS[S.region].img)}')"><span>השנה שלך</span><b class="num">גיל ${sc.age}</b><small>${S.year - 1} · ${esc(REGIONS[S.region].n)} · סיפוק מהחיים ${E.satisfaction(S)}</small></div>
     <div class="scroll">${sc.feed.map(f => `<div class="fi">${f.img ? `<img src="${IMG(f.img)}" alt="">` : ''}<div class="fb"><b>${f.e} ${esc(f.t)}</b><p>${esc(f.x).replace(/\n/g, '<br>')}</p>${f.d ? `<div class="dl">${chips(f.d)}</div>` : ''}</div></div>`).join('')}
-      ${achToast()}<button class="cta" data-next="1">לשנה הבאה · גיל ${S.age} ←</button></div></div>`;
+      ${achToast()}${goalsPicker()}</div></div>`;
+}
+
+function goalsPicker() {
+  draft ||= { ...S.plan, goals: [...(S.goals || [])].filter(id => { const Gl = E.GOALS.find(x => x.id === id); return Gl && (!Gl.if || Gl.if(S)); }), hobby: S.hobby };
+  const used = PREF_UI.reduce((a, [k]) => a + draft[k], 0), freeH = Math.round((100 - used) * 0.7);
+  const avail = E.GOALS.filter(Gl => !Gl.if || Gl.if(S));
+  return `<div class="nextgoals"><h3>🎯 המטרות שלך לגיל ${S.age}</h3><p class="sub">עד שתיים. בסוף השנה נבדוק אם הצלחת.</p>
+    <div class="ptypes">${avail.map(Gl => `<button class="${draft.goals.includes(Gl.id) ? 'on' : ''}" data-goal="${Gl.id}">${Gl.e} ${esc(Gl.t)}</button>`).join('')}</div>
+    <h3>⏱️ איך יתחלקו 70 השעות הפנויות בשבוע</h3>
+    <div class="hours ${used > 100 ? 'over' : ''}"><b class="num">${Math.round(used * 0.7)}/70</b><span>${used === 100 ? 'השבוע מלא ✓' : `נשארו ${freeH} שעות`}</span></div>
+    ${PREF_UI.map(([k, e, n, d]) => `<div class="stepper"><span class="sl"><b>${e} ${n}</b><small>${d.replace('בן/בת הזוג', 'בן או בת הזוג')}</small></span>
+      <button data-step="${k}" data-d="-5" ${draft[k] <= 0 ? 'disabled' : ''} aria-label="פחות">−</button><b class="num sv">${Math.round(draft[k] * 0.7)}</b><button data-step="${k}" data-d="5" ${used >= 100 ? 'disabled' : ''} aria-label="יותר">+</button></div>`).join('')}
+    <h3>רמת חיים</h3><div class="seg four">${E.LIFESTYLE.map((L, i) => `<button class="${draft.life === i ? 'on' : ''}" data-life="${i}">${L.n}</button>`).join('')}</div>
+    <h3>תחביב</h3><div class="ptypes">${Object.entries(HOBBIES).map(([k, H]) => `<button class="${draft.hobby === k ? 'on' : ''}" data-hobby="${k}">${H.e} ${H.n}</button>`).join('')}</div>
+    <button class="cta" id="startyear" ${used === 100 ? '' : 'disabled'}>${used === 100 ? `להתחיל את גיל ${S.age} ←` : `צריך לחלק עוד ${freeH} שעות`}</button></div>`;
 }
 
 // ---------- קריירה, לימודים, בנק, גלריה, הישגים ----------
@@ -570,7 +574,13 @@ function render() {
   } else {
     html = ({ chat: chatView, whatsapp: whatsappList, phone: phoneApp, insta: instaView, gps: gpsView, contacts: contactsView, flights: flightsView, calendar: calendarView, prefs: prefsView, work: jobsView, bank: bankView, gallery: galleryView, trophies: trophiesView }[V.app] || home)();
   }
+  // לשמור על מיקום הגלילה כשמשנים משהו באותו מסך
+  const sig = (V.app || '') + '|' + (sc ? sc.kind + (sc.id || '') : '');
+  const scEl = app.querySelector('.scroll, .homescroll');
+  const keep = scEl && render._sig === sig ? scEl.scrollTop : 0;
   app.innerHTML = `<div class="phone">${html}${lightbox != null ? lightboxHtml() : ''}</div>`;
+  render._sig = sig;
+  const scEl2 = app.querySelector('.scroll, .homescroll'); if (scEl2 && keep) scEl2.scrollTop = keep;
   bind();
   const th = $('#thread'); if (th) th.scrollTop = th.scrollHeight;
 }
@@ -583,7 +593,12 @@ function bind() {
   on('[data-next]', next);
   on('[data-sel]', b => { const i = +b.dataset.sel; if (E.storyView(S).grid) return act(i); sel = sel === i ? null : i; render(); });
   const dec = $('#decide'); if (dec) dec.onclick = () => { if (sel != null) act(sel); };
-  const ey = $('#endyear'); if (ey) ey.onclick = () => { if (E.forksLeft(S)) { ey.classList.add('shake'); setTimeout(() => ey.classList.remove('shake'), 400); return; } E.endTurn(S); V = { app: 'home' }; save(); render(); };
+  on('[data-goal]', b => { const id = b.dataset.goal; draft.goals = draft.goals.includes(id) ? draft.goals.filter(x => x !== id) : [...draft.goals, id].slice(-2); render(); });
+  const sy = $('#startyear'); if (sy) sy.onclick = () => {
+    const plan = { ...draft };
+    for (const id of draft.goals) { const Gl = E.GOALS.find(x => x.id === id); if (Gl && Gl.life != null) plan.life = Gl.life; }
+    E.setPlan(S, plan); E.setHobby(S, draft.hobby); E.setGoals(S, draft.goals); draft = null; next();
+  };
   on('[data-go]', b => { if (S.screen && ['story', 'plan'].includes(S.screen.kind)) S.screen = null; sel = null; draft = null; toast = ''; V = { app: b.dataset.go }; save(); render(); });
   on('[data-app]', b => { draft = null; toast = ''; V = { app: b.dataset.app }; save(); render(); });
   on('[data-chat]', b => { V = { app: 'chat', key: b.dataset.chat, readonly: true }; render(); });
