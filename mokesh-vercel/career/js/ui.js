@@ -456,48 +456,41 @@ function datingView() {
 
 // ---------- סיכום שנה ----------
 function recapView() {
-  const sc = S.screen, R = E.yearReport(S), feedL = sc.feed || [];
-  const sat = E.satisfaction(S), year = S.year - 1, age = sc.age;
-  const by = k => feedL.filter(f => f.k === k);
-  const goals = by('goals')[0];
-  const slides = [];
-  const dl = d => (d ? chips(d) : '');
-  // 1. פתיחה (סטוריז)
-  const headline = R.beats.length ? R.beats.slice(0, 3).map(b => b.title).join(' · ') : 'שנה שקטה';
-  slides.push({ cls: 'st', bg: R.img, html: `<div class="stx"><small class="kick">השנה שלך · ${year}</small><h1>גיל ${age}</h1><p>${esc(headline)}</p>
-    <div class="stchips"><span>📖 ${R.beats.length} ${R.beats.length === 1 ? 'פרק' : 'פרקים'}</span><span>😊 סיפוק ${sat}</span></div></div>` });
-  // 2. פרק לכל החלטה (סטוריז)
-  R.beats.forEach((b, k) => slides.push({ cls: 'st', bg: b.img || REGIONS[S.region].img, html: `<div class="stx"><small class="kick">פרק ${k + 1} מתוך ${R.beats.length}</small><h1>${esc(b.e)} ${esc(b.title)}</h1>
-    ${b.chose ? `<div class="stchose">${G('בחרת', 'בחרת')}: <b>${esc(short(b.chose, 70))}</b></div>` : ''}${b.text ? `<p>${b.res === '✅' || b.res === '❌' ? b.res + ' ' : ''}${esc(b.text)}</p>` : ''}${b.d ? `<div class="dl stdl">${dl(b.d)}</div>` : ''}</div>` }));
-  // 3. השנה במספרים
-  const T = (cls, e, n, now, was, money, inv) => { const d = Math.round(now - (was ?? now)), good = inv ? d < 0 : d > 0; return `<div class="nt ${cls}"><small>${e} ${n}</small><b class="num">${money ? K(now) : Math.round(now)}</b><em class="${d === 0 ? '' : good ? 'up' : 'dn'}">${d === 0 ? 'ללא שינוי' : (d > 0 ? '▲ ' : '▼ ') + (money ? K(Math.abs(d)) : Math.abs(d))}</em></div>`; };
-  const mo = R.moment;
-  slides.push({ cls: 'nums', html: `<i class="blob b1"></i><i class="blob b2"></i><div class="numin"><small class="k">השנה שלך במספרים</small><h1>גיל ${age}.<br>${esc(yearWord(R))}</h1>
-    <div class="ntiles">${T('dk', '💰', 'שווי נקי', E.netWorth(S), R.ys.money, true)}${T('y', '😊', 'אושר', S.happiness, R.ys.happiness)}${T('w', '🔥', 'לחץ', S.stress, R.ys.stress, false, true)}${T('dk', '❤️', 'בריאות', S.health, R.ys.health)}</div>
-    ${mo ? `<div class="ntop"><small>הרגע של השנה</small><b>${esc(mo.e)} ${esc(mo.title)}</b><p>${esc(short(mo.text || mo.chose, 80))}</p></div>` : ''}</div>` });
-  // 4. המסע
-  const stops = R.beats.slice(0, 4);
-  slides.push({ cls: 'jr', html: `<div class="jtop"><div class="ring" style="--v:${sat}"><div><b class="num">${sat}</b><small>סיפוק<br>מהחיים</small></div></div><div><h1>גיל ${age}</h1><p>${stops.length ? `${stops.length === 1 ? 'תחנה אחת' : stops.length + ' תחנות'} בדרך · ${year}` : `שנה שקטה · ${year}`}</p></div></div>
-    <div class="jpath">${stops.length ? stops.map((b, k) => `${k ? `<i class="jcon ${k % 2 ? 'tl' : 'tr'}"></i>` : ''}<div class="jstop ${k % 2 ? 'l' : 'r'}"><span class="jdot">${esc(b.e)}</span><span class="jlb"><b>${esc(short(b.title, 30))}</b><small>${esc(short(b.chose ? G('בחרת', 'בחרת') + ': ' + b.chose : b.text, 44))}</small></span></div>`).join('') : '<div class="jstop r"><span class="jdot">☀️</span><span class="jlb"><b>שנה שקטה</b><small>בלי דרמות. גם זה משהו.</small></span></div>'}</div>
-    <div class="jcard"><h3>האנשים שלך השנה</h3><div class="ppl">${R.ppl.map(p => `<div>${av(p)}<b>${esc(p.name)}</b><small class="${p.d == null ? 'nw' : p.d > 0 ? 'up' : p.d < 0 ? 'dn' : ''}">${p.d == null ? esc(newRel(p.r, p.per || {})) : p.d > 0 ? '+' + p.d : p.d < 0 ? p.d : '='}</small></div>`).join('')}</div></div>` });
-  // 5. תעודה
-  const gc = v => (v >= 80 ? 'a' : v >= 60 ? 'b' : 'c');
-  slides.push({ cls: 'cert', html: `<div class="certin"><div class="chd"><small>תעודת סוף שנה</small><b>${esc(S.fullName || S.name)}</b><span>גיל ${age} · ${year} · ${esc(REGIONS[S.region].n)}</span></div>
-    <table>${R.grades.map(x => `<tr><td>${x.e} ${esc(x.n)}<small>${esc(x.note)}</small></td><td class="gr ${gc(x.g)}">${x.g}</td></tr>`).join('')}</table>
-    ${R.remark ? `<div class="rem">${esc(R.remark)}</div>` : ''}
-    ${goals ? `<div class="cgoals">${goals.x.split('\n').map(l => `<span class="${l.startsWith('✅') ? 'ok' : 'no'}">${esc(l)}</span>`).join('')}</div>` : ''}
-    <div class="csig"><i>החיים ✍️</i><div class="seal"><div><b class="num">${sat}</b>סיפוק</div></div></div></div>` });
-  // 6. עוד מהשנה (רשימה קצרה)
-  const rest = feedL.filter(f => !['goals', 'people'].includes(f.k));
-  if (rest.length) slides.push({ cls: 'pp', tap: false, html: `<div class="ppin"><h2>מה עוד קרה השנה</h2><div class="more">${rest.map(f => `<div class="mr">${f.img ? `<img src="${IMG(f.img)}" alt="">` : `<span class="me">${f.e}</span>`}<div><b>${esc(f.t)}</b><p>${esc(short(f.x.replace(/\n/g, ' · '), 110))}</p></div></div>`).join('')}</div>${achToast()}</div>` });
-  // 7-9. השנה הבאה: שאלה אחת בכל מסך
-  slides.push(...nextYearSlides(age + 1));
-  const n = slides.length, k = Math.max(0, Math.min(n - 1, V.rs || 0)), sl = slides[k];
-  const last = k === n - 1;
-  const bars = `<div class="sbars">${slides.map((_, q) => `<i class="${q < k ? 'on' : q === k ? 'cur' : ''}" data-rs="${q}"></i>`).join('')}</div>`;
-  const lbl = sl.next || (slides[k + 1] && slides[k + 1].q === 'goals' ? 'לשנה הבאה ←' : 'הבא ←');
-  const nav = `<div class="rnav"><button class="rb" data-rs="${Math.max(0, k - 1)}" ${k ? '' : 'disabled'} aria-label="הקודם">→</button>${last ? `<button class="rn" id="startyear">להתחיל את גיל ${age + 1} ←</button>` : `<button class="rn" data-rs="${k + 1}" ${sl.block ? 'disabled' : ''}>${lbl}</button>`}</div>`;
-  return `<div class="screen recap yr ${sl.cls}" ${sl.bg ? `style="--bg:url('${IMG(sl.bg)}')"` : ''}>${statusbar(true)}${bars}<div class="slide" ${!last && sl.tap !== false ? `data-rs="${k + 1}"` : ''}>${sl.html}</div>${nav}</div>`;
+  const sc = S.screen, R = E.yearReport(S), feedL = sc.feed || [], age = sc.age;
+  const goals = feedL.find(f => f.k === 'goals');
+  const k = Math.max(0, Math.min(1, V.rs || 0));
+  let body;
+  if (k === 0) {
+    // עמוד 1: סיכום השנה
+    const T = (e, n, now, was, money, inv) => { const d = Math.round(now - (was ?? now)), good = inv ? d < 0 : d > 0; return `<div class="st1"><small>${e} ${n}</small><b class="num">${money ? K(now) : Math.round(now)}</b><em class="${d === 0 ? '' : good ? 'up' : 'dn'}">${d === 0 ? '—' : (d > 0 ? '▲' : '▼') + (money ? K(Math.abs(d)) : Math.abs(d))}</em></div>`; };
+    const chapters = R.beats.map(b => `<li><span>${esc(b.e)}</span><div><b>${esc(b.title)}</b><small>${esc(short(b.text || b.chose, 80))}</small></div></li>`).join('');
+    const ppl = R.ppl.filter(p => p.d == null || Math.abs(p.d) >= 3).slice(0, 4).map(p => `<span class="${p.d == null ? 'nw' : p.d > 0 ? 'up' : 'dn'}">${esc(p.name)} ${p.d == null ? '· ' + esc(newRel(p.r, p.per || {})) : p.d > 0 ? '❤️+' + p.d : '💔' + p.d}</span>`).join('');
+    body = `<div class="y1"><div class="y1h" style="--bg:url('${IMG(R.img)}')"><small>השנה שלך · ${S.year - 1}</small><h2>גיל ${age} · ${esc(yearWord(R).replace(/\.$/, ''))}</h2><i>סיפוק ${E.satisfaction(S)}</i></div>
+      <div class="y1in">
+        <div class="st4">${T('💰', 'שווי', E.netWorth(S), R.ys.money, true)}${T('😊', 'אושר', S.happiness, R.ys.happiness)}${T('❤️', 'בריאות', S.health, R.ys.health)}${T('🔥', 'לחץ', S.stress, R.ys.stress, false, true)}</div>
+        ${chapters ? `<h3>מה קרה</h3><ol class="ych">${chapters}</ol>` : ''}
+        ${goals ? `<h3>המטרות</h3><div class="ygo">${goals.x.split('\n').map(l => `<span class="${l.startsWith('✅') ? 'ok' : 'no'}">${esc(l)}</span>`).join('')}</div>` : ''}
+        ${ppl ? `<h3>האנשים</h3><div class="ypp">${ppl}</div>` : ''}
+        ${achToast()}
+      </div></div>`;
+  } else {
+    // עמוד 2: החלטות לשנה הבאה, הכול במקום אחד וקומפקטי
+    draft ||= { ...S.plan, goals: [...(S.goals || [])].filter(id => { const Gl = E.GOALS.find(x => x.id === id); return Gl && (!Gl.if || Gl.if(S)); }), hobby: S.hobby, week: null, manual: false };
+    const avail = E.GOALS.filter(Gl => !Gl.if || Gl.if(S)), rec = recWeek(draft.goals), wk = draft.week || rec;
+    Object.assign(draft, WEEKS.find(w => w.id === wk).p); draft.manual = false;
+    body = `<div class="y2"><small class="qk">השנה הבאה · גיל ${age + 1}</small>
+      <h3>🎯 מה חשוב לך? <small>עד שתיים</small></h3>
+      <div class="ychips">${avail.map(Gl => `<button class="${draft.goals.includes(Gl.id) ? 'on' : ''}" data-goal="${Gl.id}">${Gl.e} ${esc(Gl.t)}</button>`).join('')}</div>
+      <h3>⏱️ איך יתחלק השבוע?</h3>
+      <div class="ychips">${WEEKS.map(w => `<button class="${wk === w.id ? 'on' : ''}" data-week="${w.id}">${w.e} ${w.n}${w.id === rec ? ' ★' : ''}</button>`).join('')}</div>
+      <span class="wbar big">${PREF_UI.map(([kk]) => `<i style="flex:${draft[kk]};background:${WCOL[kk]}"></i>`).join('')}</span>
+      <div class="wleg">${PREF_UI.map(([kk, e, n]) => `<span><i style="background:${WCOL[kk]}"></i>${n.split(' ')[0]} ${Math.round(draft[kk] * 0.7)}ש׳</span>`).join('')}</div>
+      <h3>💳 רמת חיים</h3>
+      <div class="seg four">${E.LIFESTYLE.map((L, i) => `<button class="${draft.life === i ? 'on' : ''}" data-life="${i}">${L.n}</button>`).join('')}</div>
+      <p class="ylife">${esc(LIFE_D[draft.life] || '')}</p></div>`;
+  }
+  const nav = `<div class="rnav"><button class="rb" data-rs="0" ${k ? '' : 'disabled'} aria-label="הקודם">→</button>${k ? `<button class="rn" id="startyear">להתחיל את גיל ${age + 1} ←</button>` : `<button class="rn" data-rs="1">להחלטות לשנה הבאה ←</button>`}</div>`;
+  return `<div class="screen recap yr2 ${k ? 'p2' : ''}">${statusbar(!k)}<div class="slide">${body}</div>${nav}</div>`;
 }
 // מילה אחת שמתארת את השנה
 function yearWord(R) {
