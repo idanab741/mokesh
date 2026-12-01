@@ -105,7 +105,8 @@ const APPS = [['whatsapp', '💬', 'וואטסאפ'], ['phone', '📞', 'טלפ�
   ['bank', '🏦', 'בנק'], ['work', '💼', 'קריירה'], ['flights', '✈️', 'טיסות'], ['calendar', '🗓️', 'יומן'], ['prefs', '⚙️', 'העדפות'], ['trophies', '🏅', 'הישגים']];
 function home() {
   const R = REGIONS[S.region];
-  const items = (S.inbox || []).map((it, i) => ({ it, i, info: itemInfo(it) }));
+  const SOCIAL = ['chat', 'call', 'insta'];
+  const items = (S.inbox || []).map((it, i) => ({ it, i, info: itemInfo(it) })).filter(x => SOCIAL.includes(x.it.kind));
   const badge = k => items.filter(x => (x.info.app || 'life') === k).length + (k === 'trophies' ? (S.newAch || []).length : 0);
   const sat = E.satisfaction(S);
   const D = S.dream && DREAMS[S.dream], dp = D ? Math.max(0, Math.min(1, D.p(S))) : 0;
@@ -124,7 +125,7 @@ function home() {
         ${info.who ? av(info.who) : `<span class="bi">${info.icon}</span>`}<span class="bt"><b>${esc(info.from || '')}</b><small>${esc(info.text)}</small></span><em>עכשיו</em></button>`).join('')}</div>` : ''}
       <div class="grid4">${APPS.map(([k, i, n]) => { const b = badge(k); return `<button class="appicon" data-app="${k}"><span class="ic ic-${k}">${i}${b ? `<em>${b}</em>` : ''}</span><small>${n}</small></button>`; }).join('')}</div>
     </div>
-    ${S.track ? `<button class="endyear ${left ? 'locked' : ''}" id="endyear">${left ? `⏳ נשארו ${left} דברים לטפל בהם השנה` : `⏭️ לשנה הבאה${chats ? `<small>${chats} ${chats === 1 ? 'הודעה תישאר' : 'הודעות יישארו'} בלי מענה</small>` : ''}`}</button>` : ''}
+    ${S.track ? `<button class="endyear ${left ? 'locked' : ''}" id="endyear">${left ? `⏳ ${left === 1 ? 'משהו בטלפון מחכה לתשובה שלך' : `${left} דברים בטלפון מחכים לתשובה שלך`}` : `⏭️ לשנה הבאה${chats ? `<small>${chats} ${chats === 1 ? 'הודעה תישאר' : 'הודעות יישארו'} בלי מענה</small>` : ''}`}</button>` : ''}
   </div>`;
 }
 
@@ -280,7 +281,7 @@ function prefsView() {
   const freeH = Math.round((100 - used) * 0.7);
   const tmp = { ...S, plan: draft };
   const b = E.yearBudget(tmp), net = (b.income - b.housing - b.living - b.tuition) / 12;
-  return `<div class="screen prefs">${statusbar()}${bar('⚙️ העדפות החיים', '', 'home')}
+  return `<div class="screen prefs">${statusbar()}${V.chapter ? `<div class="bar"><b class="ttl">⚙️ איך תיראה השנה?</b></div>` : bar('⚙️ העדפות החיים', '', 'home')}
     <div class="scroll">
       <p class="sub">יש לך 70 שעות פנויות בשבוע. איך מחלקים אותן?</p>
       <div class="hours ${used > 100 ? 'over' : ''}"><b class="num">${Math.round(used * 0.7)}/70</b><span>${used === 100 ? 'השבוע מלא ✓' : used < 100 ? `נשארו ${freeH} שעות לחלק` : 'חרגת'}</span></div>
@@ -336,14 +337,15 @@ function sheetView() {
       ${v.grid ? '' : `<button class="cta" id="decide" ${sel == null ? 'disabled' : ''}>${sel == null ? G('בחר', 'בחרי') + ' אפשרות כדי לראות מה צפוי' : 'להחליט ←'}</button>`}`;
   } else body = `<h2 class="muted">${esc(v ? v.title : '')}</h2><div class="result"><span class="re">${sc.e || '✨'}</span><p>${esc(sc.text)}</p></div><div class="dls">${deltas(sc.before)}</div>${memToast()}${achToast()}<button class="cta" data-next="1">המשך ←</button>`;
   const head = V.app === 'insta' ? `<div class="igtag">📸 Instagram</div>` : '';
-  return `<div class="screen scene t-${v ? v.tone : ''} ${fail ? 'fail' : ''}">${statusbar(true)}${top}<div class="sheet"><button class="back light" data-go="home">→</button>${head}${body}</div></div>`;
+  const chap = V.chapter && sc.kind === 'story' ? `<div class="chapter">פרק חדש · גיל ${S.age}</div>` : '';
+  return `<div class="screen scene t-${v ? v.tone : ''} ${fail ? 'fail' : ''}">${statusbar(true)}${top}<div class="sheet">${V.chapter ? '' : '<button class="back light" data-go="home">→</button>'}${chap}${head}${body}</div></div>`;
 }
 function datingView() {
   const sc = S.screen;
   if (sc.kind !== 'story') { V.last = { e: '💘', img: 'm_date', title: 'דייט', tone: 'life' }; return sheetView(); }
   const v = E.storyView(S), c = v.data.c || [];
   const bios = ['ים, פלאפל וספרים 📚', 'טיולים, קפה ומוזיקה 🎶', 'כלבים > אנשים 🐶', 'שקשוקה של שישי 🍳', 'יוגה בבוקר, בירה בערב 🍺', 'מחפש/ת שותף/ה לסופ"שים'];
-  return `<div class="screen dating">${statusbar()}${bar('Match 🔥', 'match')}
+  return `<div class="screen dating">${statusbar()}${V.chapter ? `<div class="bar match"><b class="ttl">Match 🔥</b></div>` : bar('Match 🔥', 'match')}
     <div class="cards">${c.map((p, i) => `<div class="pcard"><img src="${IMG(p.img)}" alt=""><div class="pinfo"><b>${esc(p.name)}, ${S.age + [-1, 1, 2, 0][i % 4]}</b><small>📍 ${esc(S.city)} · ${bios[(p.name.length + i * 3) % 5]}</small></div>
       <button class="like" data-i="${i}">💬 לצאת לדייט <em class="pill mid">🎲 ${Math.round((v.choices[i]?.p || 0.6) * 100)}%</em></button></div>`).join('')}</div>
     <button class="ghost" data-i="${c.length}">לא עכשיו</button></div>`;
@@ -490,12 +492,13 @@ function renderEnd() {
 }
 
 // ---------- פעולות ----------
-function openItem(i) {
+function openItem(i, chapter) {
   const it = S.inbox[i];
   if (!it) return;
+  V.chapter = !!chapter;
   memBefore = S.memories.length; sel = null; draft = null; toast = '';
   E.openItem(S, i);
-  if (it.kind === 'plan') { V = { app: 'prefs' }; save(); return render(); }
+  if (it.kind === 'plan') { V = { app: 'prefs', chapter: !!chapter }; save(); return render(); }
   if (it.kind === 'call') { const v = E.storyView(S); V = { app: 'incoming', caller: v.caller }; save(); return render(); }
   if (it.kind === 'chat') {
     const v = E.storyView(S);
@@ -507,7 +510,7 @@ function openItem(i) {
     setTimeout(() => { typing = false; save(); render(); }, 700);
     return;
   }
-  V = { app: it.kind === 'insta' ? 'insta' : it.id === 'dating' ? 'dating' : 'sheet' };
+  V = { app: it.kind === 'insta' ? 'insta' : it.id === 'dating' ? 'dating' : 'sheet', chapter: !!chapter };
   save(); render();
 }
 function routeAfter() {
@@ -543,9 +546,18 @@ function act(i) {
 }
 function next() { E.choose(S, 0); V = { app: 'home' }; sel = null; draft = null; save(); render(); }
 
+// החלטות חיים לא מגיעות כהתראה: הן נפתחות כפרק במסך מלא כשחוזרים למסך הבית
+function nextChapter() {
+  if (S.screen || V.app !== 'home') return false;
+  const i = (S.inbox || []).findIndex(it => !['chat', 'call', 'insta'].includes(it.kind));
+  if (i < 0) return false;
+  openItem(i, true);
+  return true;
+}
 function render() {
   if (!S) return renderStart();
   if (S.ended || (S.screen && S.screen.kind === 'end')) { save(); return renderEnd(); }
+  if (nextChapter()) return;
   const sc = S.screen;
   let html;
   if (sc && sc.kind === 'recap') html = recapView();
