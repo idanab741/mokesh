@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1f2a44">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&family=Frank+Ruhl+Libre:wght@700;900&display=swap">
 <style>
 /* פריסה: טלפון אחד. בדסקטופ — מכשיר במרכז; בנייד — המסך כולו. עולם חזותי אחד (בהיר וחם), בכוונה בלי מצב כהה. */
 :root {
@@ -559,6 +559,110 @@ img { display: block; max-width: 100%; }
 .plist { display: flex; flex-direction: column; gap: 5px; }
 .plist span { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: .9rem; }
 .talks { margin: 0; font-size: .85rem; color: var(--muted); }
+
+/* ===== סיכום השנה: סטוריז → מספרים → מסע → תעודה → השנה הבאה ===== */
+.yr { background: #0f1424; color: #fff; }
+.yr .status { position: absolute; top: 0; left: 0; right: 0; }
+.yr .sbars { position: absolute; top: 34px; left: 14px; right: 14px; display: flex; gap: 4px; z-index: 6; }
+.yr .sbars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); cursor: pointer; }
+.yr .sbars i.on, .yr .sbars i.cur { background: #fff; }
+.yr .slide { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; cursor: pointer; }
+.yr .rnav { position: absolute; bottom: 16px; left: 16px; right: 16px; display: flex; gap: 8px; z-index: 6; }
+.yr .rnav .rb { width: 54px; height: 54px; border-radius: 16px; background: rgba(255,255,255,.16); color: #fff; font-size: 1.3rem; backdrop-filter: blur(8px); }
+.yr .rnav .rb[disabled] { opacity: .3; }
+.yr .rnav .rn { flex: 1; height: 54px; border-radius: 16px; background: #fff; color: var(--navy); font-weight: 800; font-size: 1.05rem; }
+/* סטוריז */
+.yr.st { background: #0f1424 var(--bg) center / cover; }
+.yr.st::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,.1) 42%, rgba(10,14,30,.94) 74%); }
+.yr.st .slide { justify-content: flex-end; padding: 0 24px 96px; z-index: 2; }
+.stx .kick { color: var(--mustard); font-weight: 800; letter-spacing: .06em; font-size: .9rem; }
+.yr h1 { color: inherit; }
+.stx h1 { font-family: var(--display); font-weight: 400; font-size: 2.6rem; line-height: 1.05; margin: 6px 0 10px; }
+.stx p { font-size: 1.08rem; line-height: 1.45; opacity: .93; margin: 6px 0 0; }
+.stchose { background: rgba(255,255,255,.14); backdrop-filter: blur(8px); border-radius: 14px; padding: 8px 12px; font-size: .95rem; }
+.stchose b { font-weight: 800; }
+.stchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.stchips span { background: rgba(255,255,255,.16); backdrop-filter: blur(8px); border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: .85rem; }
+.stdl { margin-top: 12px; }
+.stdl .d { background: rgba(255,255,255,.92); }
+/* במספרים */
+.yr.nums { background: #ff5a36; color: #1a0f2e; overflow: hidden; }
+.yr.nums .status, .yr.nums .sbars i { color: #1a0f2e; }
+.yr.nums .sbars i { background: rgba(26,15,46,.25); } .yr.nums .sbars i.on, .yr.nums .sbars i.cur { background: #1a0f2e; }
+.yr.nums .blob { position: absolute; border-radius: 50%; }
+.yr.nums .b1 { width: 380px; height: 380px; background: #ffd23f; top: -120px; left: -150px; }
+.yr.nums .b2 { width: 280px; height: 280px; background: #7b2ff7; bottom: -90px; right: -90px; }
+.numin { position: relative; z-index: 2; padding: 62px 22px 90px; display: flex; flex-direction: column; gap: 12px; }
+.numin .k { font-weight: 800; letter-spacing: .1em; font-size: .85rem; }
+.numin h1 { font-family: var(--display); font-weight: 400; font-size: 2.9rem; line-height: .98; margin: 0 0 6px; }
+.ntiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.nt { border-radius: 20px; padding: 13px 14px; display: flex; flex-direction: column; min-width: 0; }
+.nt.dk { background: #1a0f2e; color: #fff; } .nt.y { background: #ffd23f; } .nt.w { background: #fff; }
+.nt small { font-weight: 700; opacity: .75; font-size: .82rem; }
+.nt b { font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1.05; }
+.nt em { font-style: normal; font-weight: 800; font-size: .82rem; margin-top: 2px; opacity: .8; }
+.nt em.up { color: #0d7a4b; opacity: 1; } .nt.dk em.up { color: #3be39a; } .nt em.dn { color: #c4452f; opacity: 1; } .nt.dk em.dn { color: #ff9a85; }
+.ntop { background: #1a0f2e; color: #fff; border-radius: 20px; padding: 14px 16px; }
+.ntop small { color: #ffd23f; font-weight: 800; font-size: .78rem; letter-spacing: .08em; }
+.ntop b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.3rem; margin: 2px 0; line-height: 1.2; }
+.ntop p { margin: 0; opacity: .8; font-size: .92rem; }
+/* המסע */
+.yr.jr { background: linear-gradient(180deg, #1f2a44 0%, #2b3a63 100%); }
+.yr.jr .slide { padding: 58px 18px 90px; gap: 14px; overflow-y: auto; }
+.jtop { display: flex; align-items: center; gap: 14px; }
+.ring { --v: 50; width: 96px; height: 96px; border-radius: 50%; background: conic-gradient(var(--mustard) calc(var(--v) * 1%), rgba(255,255,255,.15) 0); display: grid; place-items: center; flex: none; }
+.ring > div { width: 76px; height: 76px; border-radius: 50%; background: #24315a; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.ring b { font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1; color: #fff; }
+.ring small { font-size: .62rem; font-weight: 700; opacity: .8; line-height: 1.15; }
+.yr .status .num { color: inherit; }
+.jtop h1 { font-family: var(--display); font-weight: 400; font-size: 2.2rem; line-height: 1; margin: 0; }
+.jtop p { margin: 4px 0 0; opacity: .8; font-weight: 700; }
+.jpath { display: flex; flex-direction: column; flex: none; padding: 14px 0; gap: 4px; }
+.jstop { display: flex; align-items: center; gap: 10px; max-width: 86%; }
+.jstop.r { align-self: flex-start; } .jstop.l { align-self: flex-end; flex-direction: row-reverse; text-align: left; }
+.jdot { width: 46px; height: 46px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.35rem; box-shadow: 0 0 0 5px rgba(233,177,60,.45); flex: none; }
+.jlb { background: rgba(255,255,255,.13); border-radius: 14px; padding: 7px 11px; min-width: 0; }
+.jlb b { display: block; font-size: .92rem; color: #fff; } .jlb small { display: block; font-size: .78rem; opacity: .85; line-height: 1.3; }
+.jstop.l .jlb { text-align: right; }
+.jcon { display: block; height: 26px; width: 46%; align-self: center; border: 2px dashed rgba(233,177,60,.75); border-bottom: 0; border-left: 0; border-right: 0; }
+.jcon.tr { border-top-right-radius: 0; transform: rotate(-8deg); } .jcon.tl { transform: rotate(8deg); }
+.jcard { margin-top: auto; background: #fff; color: var(--ink); border-radius: 22px; padding: 14px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.45); flex: none; }
+.jcard h3 { margin: 0 0 10px; font-size: .9rem; color: var(--muted); }
+.jcard .ppl { display: flex; gap: 6px; }
+.jcard .ppl > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+.jcard .ppl .av { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--soft); font-weight: 800; }
+.jcard .ppl b { color: var(--ink); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.jcard .ppl small { font-weight: 800; font-size: .8rem; color: var(--muted); }
+.jcard .ppl small.up { color: var(--good); } .jcard .ppl small.dn { color: var(--bad); } .jcard .ppl small.nw { color: var(--rose); }
+/* תעודה */
+.yr.cert { background: #f4efe4; color: var(--ink); }
+.yr.cert .status { color: var(--ink); }
+.yr.cert .sbars i { background: rgba(31,42,68,.2); } .yr.cert .sbars i.on, .yr.cert .sbars i.cur { background: var(--navy); }
+.yr.cert .slide { padding: 52px 14px 86px; overflow-y: auto; }
+.certin { background: #fffdf7; border: 2px solid #b89b5e; outline: 5px double #e2d2a8; outline-offset: -10px; border-radius: 6px; padding: 20px 18px 16px; }
+.chd { text-align: center; }
+.chd small { font-weight: 800; color: #9a7d3f; letter-spacing: .12em; font-size: .72rem; display: block; }
+.chd b { display: block; font-family: 'Frank Ruhl Libre', var(--display); font-weight: 900; font-size: 1.6rem; margin: 2px 0; }
+.chd span { font-size: .82rem; color: var(--muted); font-weight: 700; }
+.certin table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.certin td { padding: 8px 2px; border-bottom: 1px dashed #d8c9a3; font-weight: 800; font-size: .95rem; vertical-align: middle; }
+.certin td small { display: block; font-weight: 600; color: var(--muted); font-size: .76rem; }
+.certin td.gr { text-align: left; font-family: var(--display); font-weight: 400; font-size: 1.35rem; width: 46px; }
+.certin .gr.a { color: var(--good); } .certin .gr.b { color: #8a7a2e; } .certin .gr.c { color: var(--bad); }
+.certin .rem { margin-top: 12px; font-family: 'Frank Ruhl Libre', serif; font-size: .95rem; line-height: 1.45; background: #f8f1df; padding: 9px 11px; border-right: 3px solid #b89b5e; }
+.cgoals { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.cgoals span { flex: 1 1 40%; border-radius: 10px; padding: 7px 9px; font-weight: 800; font-size: .82rem; }
+.cgoals .ok { background: #e3f3e8; color: var(--good); } .cgoals .no { background: #fbe9e4; color: var(--bad); }
+.certin .csig { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.certin .seal { width: 66px; height: 66px; border-radius: 50%; background: radial-gradient(circle, #c9a24a 55%, #b08a2e 56%); color: #fff; display: grid; place-items: center; text-align: center; font-weight: 800; font-size: .66rem; line-height: 1.1; }
+.certin .seal b { font-family: var(--display); font-size: 1.3rem; font-weight: 400; display: block; }
+.certin .csig i { font-style: normal; font-family: var(--display); font-size: 1.3rem; color: #2b3d7a; }
+/* השנה הבאה */
+.yr.next { background: var(--paper); color: var(--ink); }
+.yr.next .status { color: var(--ink); position: relative; }
+.yr.next .sbars i { background: rgba(31,42,68,.2); } .yr.next .sbars i.on, .yr.next .sbars i.cur { background: var(--navy); }
+.yr.next .slide { cursor: default; padding-top: 12px; }
+.yr.next .slide > .scroll { padding-top: 4px; }
 </style>
 </head>
 <body>

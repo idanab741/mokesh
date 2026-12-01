@@ -515,7 +515,8 @@ function addBeat(S, it, sc) {
   S._kid = it.data.kid;
   let text = sc.text || '';
   if (sc.job && S.job) text = g(S, `{התחלת|התחלת} לעבוד: ${jobTitle(S, S.job)} ב${S.job.company}.`);
-  const b = { id: it.id, kind: it.kind, e: e.e || '✨', res: sc.e || '', title: g(S, V_(S, e.title, it.data) || ''), chose: S._chose || '', text, main: isMain(it), age: S.age };
+  const img = S._evImg || (typeof e.img === 'string' ? e.img : null);
+  const b = { id: it.id, kind: it.kind, e: e.e || '✨', res: sc.e || '', title: g(S, V_(S, e.title, it.data) || ''), chose: S._chose || '', text, main: isMain(it), age: S.age, img, d: sc.before ? diffOf(sc.before, snapshot(S)) : null };
   (S.beats ||= []).push(b);
   if (b.main) S.lastBeat = b;
   S._chose = '';
@@ -956,6 +957,56 @@ export function post(S, typeId, img) {
 }
 
 // סיפוק מהחיים: אושר, אנשים, חלום, בריאות וביטחון כלכלי
+// ---------- דוח השנה: מספרים, ציונים, אנשים והרגע של השנה ----------
+export function yearReport(S) {
+  const ys = S.yearStart || snapshot(S), now = snapshot(S);
+  const beats = (S.beats || []).filter(b => b.main);
+  const clampG = v => Math.round(Math.max(20, Math.min(100, v)));
+  const avgD = keys => { let n = 0, t = 0; for (const k of keys) if (now.ppl[k] && ys.ppl[k]) { t += now.ppl[k].close - ys.ppl[k].close; n++; } return n ? t / n : null; };
+  const grades = [];
+  // קריירה
+  if (S.job) {
+    const raise = ys.salary ? now.salary / ys.salary - 1 : 0, moved = ys.job && ys.job !== now.job;
+    const sc = 60 + (moved ? 12 : 0) + Math.max(-18, Math.min(14, raise * 90)) + Math.max(-10, Math.min(10, (S.reputation - (ys.reputation ?? S.reputation)) * 0.6)) + (S.job.lvl >= 4 ? 6 : 0);
+    grades.push({ k: 'career', e: '💼', n: 'קריירה', g: clampG(sc), note: !ys.job ? `התחלת: ${now.job.split(' · ')[0]}` : moved ? `תפקיד חדש: ${now.job.split(' · ')[0]}` : raise > 0.02 ? `העלאה של ${Math.round(raise * 100)}%` : 'שנה יציבה' });
+  } else if (S.study) grades.push({ k: 'career', e: '🎓', n: 'לימודים', g: 74, note: `${QUALS[S.study.q].s || QUALS[S.study.q].n}, עוד ${S.study.left} ${S.study.left === 1 ? 'שנה' : 'שנים'}` });
+  else if (S.track) grades.push({ k: 'career', e: '💼', n: 'קריירה', g: 38, note: 'בלי עבודה קבועה' });
+  // זוגיות
+  const wed = beats.some(b => b.id === 'wedding');
+  if (now.partner || ys.partner) {
+    if (!ys.partner && now.partner) grades.push({ k: 'love', e: '❤️', n: 'זוגיות', g: 92, note: `${g(S, '{הכרת|הכרת}')} את ${now.partner}` });
+    else if (ys.partner && !now.partner) grades.push({ k: 'love', e: '💔', n: 'זוגיות', g: 30, note: `נפרדתם` });
+    else { const dd = avgD(['partner']) ?? 0; grades.push({ k: 'love', e: '❤️', n: 'זוגיות', g: clampG(wed ? 98 : 70 + dd * 1.6), note: wed ? 'התחתנתם' : dd >= 4 ? 'התקרבתם' : dd <= -4 ? 'התרחקתם' : 'יציב' }); }
+  }
+  // כסף
+  const saved = now.money - ys.money;
+  grades.push({ k: 'money', e: '💰', n: 'כסף', g: clampG(62 + Math.max(-38, Math.min(36, saved / 5000))), note: saved >= 0 ? `+${kshekel(saved)} בשווי` : `${kshekel(saved)} בשווי` });
+  // חברים ומשפחה
+  const fr = avgD(['friend', 'buddy2', 'buddy3']);
+  if (fr != null) grades.push({ k: 'friends', e: '🍻', n: 'חברים', g: clampG(66 + fr * 2.2), note: fr >= 3 ? 'הייתם שם אחד בשביל השני' : fr <= -3 ? 'פחות נפגשתם' : 'כמו תמיד' });
+  const fam = avgD(['mom', 'dad', 'sib', ...S.children.map((_, i) => 'kid' + i)]);
+  if (fam != null) grades.push({ k: 'family', e: '👨‍👩‍👧', n: 'משפחה', g: clampG(66 + fam * 2.2), note: fam >= 3 ? 'יותר קרובים' : fam <= -3 ? 'פחות זמן ביחד' : 'יציב' });
+  // בריאות
+  const hd = S.health - (ys.health ?? S.health);
+  grades.push({ k: 'health', e: '🏃', n: 'בריאות', g: clampG(40 + S.health * 0.5 + hd * 1.5 - Math.max(0, S.stress - 60) * 0.4), note: hd >= 3 ? 'הגוף מודה לך' : hd <= -3 ? (S.stress > 60 ? 'הלחץ גובה מחיר' : 'פחות ספורט') : S.stress > 65 ? `לחץ ${Math.round(S.stress)}` : 'בסדר' });
+  const sorted = [...grades].sort((a, b) => b.g - a.g), best = sorted[0], worst = sorted[sorted.length - 1];
+  const remark = best && worst && best !== worst
+    ? g(S, `"${S.name} {השקיע|השקיעה} השנה ב${best.n === 'זוגיות' ? 'זוגיות' : best.n === 'כסף' ? 'עתיד הכלכלי' : best.n === 'חברים' ? 'חברים' : best.n === 'משפחה' ? 'משפחה' : best.n === 'בריאות' ? 'גוף' : best.n === 'לימודים' ? 'לימודים' : 'קריירה'}. ${worst.g < 55 ? `כדאי לשים לב ל${worst.n === 'כסף' ? 'כסף' : worst.n}.` : 'שנה מאוזנת.'}"`)
+    : '';
+  // אנשים
+  const ppl = [];
+  for (const [r, p] of Object.entries(now.ppl)) {
+    if (['boss', 'coworker', 'rm', 'ex', 'oldfriend', 'oldboss', 'oldcoworker', 'pet'].includes(r)) continue;
+    const per = r.startsWith('kid') ? S.children[+r.slice(3)] : S.people[r], was = ys.ppl[r];
+    ppl.push({ r, name: p.name, img: per && per.img, d: was ? Math.round(p.close - was.close) : null });
+  }
+  ppl.sort((a, b) => (b.d == null ? 99 : Math.abs(b.d)) - (a.d == null ? 99 : Math.abs(a.d)));
+  // הרגע של השנה: הפרק שהזיז הכי הרבה
+  const weight = b => (b.d ? Math.abs(b.d.money || 0) / 5000 + Math.abs(b.d.happiness || 0) + Math.abs(b.d.health || 0) + (b.d.ppl || []).length * 3 + (b.d.job ? 8 : 0) + (b.d.breakup ? 10 : 0) : 0) + (b.img ? 2 : 0);
+  const moment = beats.length ? [...beats].sort((a, b) => weight(b) - weight(a))[0] : null;
+  const mem = (S.memories || []).filter(m => m.age === S.age - 1 && m.img).pop();
+  return { ys, now, beats, grades, remark, ppl: ppl.slice(0, 5), moment, img: (moment && moment.img) || (mem && mem.img) || REGIONS[S.region].img };
+}
 export function satisfaction(S) {
   const near = [...Object.entries(S.people).filter(([r, p]) => p && p.alive !== false && NEAR.includes(r)).map(([, p]) => p.close), ...S.children.map(k => k.close)];
   const bond = near.length ? near.reduce((a, b) => a + b, 0) / near.length : 30;
