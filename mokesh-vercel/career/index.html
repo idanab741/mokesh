@@ -708,8 +708,8 @@ img { display: block; max-width: 100%; }
 
 /* ===== פתיחה: פוסטר ===== */
 .splash { background: #0d1846 url('img/intro_end.webp') center / cover; color: #fff; justify-content: flex-end; }
-.spvid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0b1020; }
-.splash .spshade { display: block; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(8,12,30,.35) 0%, rgba(8,12,30,0) 18%, rgba(8,12,30,0) 46%, rgba(8,12,30,.7) 66%, rgba(8,12,30,.94) 84%); }
+.spvid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0b1020; image-rendering: auto; filter: saturate(1.08) contrast(1.04); }
+.splash .spshade { display: block; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(8,12,30,0) 0%, rgba(8,12,30,0) 56%, rgba(8,12,30,.55) 70%, rgba(8,12,30,.9) 86%); }
 .splash .spbody { animation: rise .7s .4s ease-out both; }
 .splash.done .spgo { animation: glowp 2.4s ease-in-out infinite; }
 @keyframes glowp { 50% { box-shadow: 0 0 0 6px rgba(233,177,60,.25), 0 12px 30px -12px rgba(233,177,60,.8); } }
@@ -754,7 +754,18 @@ img { display: block; max-width: 100%; }
 .qreg button.on::after { content: '✓'; position: absolute; top: 8px; left: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--mustard); color: #1a1405; font-weight: 900; font-size: .85rem; display: grid; place-items: center; }
 
 /* ===== שאלות הפתיחה: באותו עולם של הסרטון ===== */
-.wz { background: radial-gradient(140% 90% at 50% 45%, #08154c 55%, #050d33 100%); color: #fff; }
+.wnm { padding: 0 22px; display: flex; flex-direction: column; gap: 2px; flex: none; }
+.wnm h2 { font-size: clamp(1.5rem, 6.5vw, 1.9rem); text-align: center; }
+.wnm .win { margin: 4px 0 0; }
+.wpair { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 10px 0; }
+.wpair button { position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; transition: transform .3s, opacity .3s, filter .3s; }
+.wpair img { flex: 1; min-height: 0; width: 100%; object-fit: contain; object-position: bottom; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 96%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 96%, transparent); mask-composite: intersect; animation: hfloat 4s ease-in-out infinite alternate; }
+.wpair button:nth-child(2) img { animation-delay: -2s; }
+.wpair b { flex: none; font-family: var(--display); font-weight: 400; font-size: 1.2rem; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 2px 20px; }
+.wpair .on b { background: var(--mustard); color: #1a1405; border-color: var(--mustard); }
+.wpair .off { opacity: .4; }
+.wpair .on { transform: scale(1.03); }
+.wz { background: #071449; color: #fff; }
 .wz::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .7; background-image: radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 78% 12%, #fff, transparent), radial-gradient(1.4px 1.4px at 64% 30%, #ffe9b0, transparent), radial-gradient(1px 1px at 30% 8%, #fff, transparent), radial-gradient(1.2px 1.2px at 90% 44%, #fff, transparent), radial-gradient(1px 1px at 6% 52%, #fff, transparent), radial-gradient(1px 1px at 44% 22%, #fff, transparent); animation: twk 4s ease-in-out infinite alternate; }
 @keyframes twk { to { opacity: .35; } }
 .wtop { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 0; flex: none; }

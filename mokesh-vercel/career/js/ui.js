@@ -89,13 +89,10 @@ function renderStart() {
   const hero = onb.gender ? `hero_${onb.gender}` : '';
   let body = '', foot = '';
   if (onb.step === 0) {
-    body = `<div class="wq"><small class="wk">פרק 0 · לפני שיוצאים</small><h2>מי יוצא לדרך?</h2></div>
-      <div class="wheroes">${[['m', 'הוא'], ['f', 'היא']].map(([k, n]) => `<button class="whero ${onb.gender === k ? 'on' : onb.gender ? 'off' : ''}" data-gen="${k}"><img src="${IMG('hero_' + k)}" alt=""><b>${n}</b></button>`).join('')}</div>`;
-  } else if (onb.step === 1) {
-    body = `<div class="wq"><small class="wk">פרק 0 · לפני שיוצאים</small><h2>איך קוראים ${he ? 'לה' : 'לו'}?</h2></div>
-      <div class="wone"><img src="${IMG(hero)}" alt="">${onb.name.trim() ? `<span class="wtag" id="wtag">${esc(onb.name.trim())}</span>` : '<span class="wtag empty" id="wtag">?</span>'}</div>
-      <input id="name" class="win" maxlength="30" placeholder="שם פרטי ושם משפחה" aria-label="שם מלא" value="${esc(onb.name)}" autocomplete="off" enterkeyhint="next">`;
-    foot = `<button class="wgo" id="qnext" ${onb.name.trim().length >= 2 ? '' : 'disabled'}>המשך</button>`;
+    body = `<div class="wnm"><h2>איך קוראים לך?</h2>
+      <input id="name" class="win" maxlength="30" placeholder="שם פרטי ושם משפחה" aria-label="שם מלא" value="${esc(onb.name)}" autocomplete="off" enterkeyhint="done"></div>
+      <div class="wpair">${[['m', 'זכר'], ['f', 'נקבה']].map(([k, n]) => `<button class="${onb.gender === k ? 'on' : onb.gender ? 'off' : ''}" data-gen="${k}" aria-label="${n}"><img src="${IMG('hero_' + k)}" alt=""><b>${n}</b></button>`).join('')}</div>`;
+    foot = `<button class="wgo" id="qnext" ${onb.name.trim().length >= 2 && onb.gender ? '' : 'disabled'}>המשך</button>`;
   } else {
     const keys = Object.keys(REGIONS), R = REGIONS[onb.region];
     body = `<div class="wq"><small class="wk">פרק 0 · לפני שיוצאים</small><h2>מאיפה ${esc(onb.name.trim().split(/\s+/)[0] || '')}?</h2></div>
@@ -105,19 +102,20 @@ function renderStart() {
     foot = `<button class="wgo" id="qgo">להתחיל את החיים</button>`;
   }
   app.innerHTML = `<div class="phone"><div class="screen wz">
-    <div class="wtop"><button class="wback" id="qback" aria-label="חזרה">→</button><div class="wbar"><i style="width:${(onb.step + 1) * 33.34}%"></i></div></div>
+    <div class="wtop"><button class="wback" id="qback" aria-label="חזרה">→</button><div class="wbar"><i style="width:${(onb.step + 1) * 50}%"></i></div></div>
     <div class="wbody">${body}</div>
     ${foot ? `<div class="wfoot">${foot}</div>` : ''}
   </div></div>`;
   $('#qback').onclick = () => go(onb.step - 1);
+  if (onb.step > 1) onb.step = 1;
   const nm = $('#name');
   if (nm) {
-    nm.oninput = () => { onb.name = nm.value; const t = $('#wtag'); t.textContent = onb.name.trim() || '?'; t.classList.toggle('empty', !onb.name.trim()); $('#qnext').disabled = onb.name.trim().length < 2; };
-    nm.onkeydown = ev => { if (ev.key === 'Enter' && onb.name.trim().length >= 2) go(2); };
+    nm.oninput = () => { onb.name = nm.value; $('#qnext').disabled = onb.name.trim().length < 2 || !onb.gender; };
+    nm.onkeydown = ev => { if (ev.key === 'Enter') nm.blur(); };
     if (!matchMedia('(pointer:coarse)').matches) nm.focus();
   }
-  const nx = $('#qnext'); if (nx) nx.onclick = () => go(2);
-  app.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { onb.gender = b.dataset.gen; renderStart(); setTimeout(() => go(1), 380); });
+  const nx = $('#qnext'); if (nx) nx.onclick = () => go(1);
+  app.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { onb.gender = b.dataset.gen; renderStart(); });
   // קרוסלת האיים: גלילה או לחיצה בוחרות אזור
   const car = $('#wcar');
   if (car) {
