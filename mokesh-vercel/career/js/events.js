@@ -241,7 +241,6 @@ const CORE = [
     w: S => (S.job ? { start: 3, corp: 1.4, small: 1.2, abroad: 1.2, npo: 1 }[S.job.sector] || 0 : 0),
     if: { employed: true, sector: ['start', 'corp', 'small', 'abroad', 'npo'], role: ['pro', 'mgr'] },
     who: 'coworker',
-    recall: S => (chose(S, 'poach', /טוב לי/) ? `${agoText(yearsAgo(S, 'poach'))} סירבת להצעה מבחוץ ונשארת. זה נזכר עכשיו.` : ''),
     text: S => who(S, 'coworker') && who(S, 'boss') ? '@coworker [coworker:פוטר|פוטרה] הבוקר. @boss לא [boss:מסתכל|מסתכלת] לך בעיניים.' : who(S, 'coworker') ? '@coworker [coworker:פוטר|פוטרה] הבוקר. כולם מסתכלים על כולם.' : `${S.job.company} מקצצת 20%.`,
     choices: [
       { e: '💪', t: 'להוכיח את עצמי', chance: S => clamp(0.45 + skill(S, S.job.d) / 200 + S.reputation / 300 + (chose(S, 'poach', /טוב לי/) ? 0.12 : 0), 0, 0.92),
@@ -599,3 +598,38 @@ const SAY = {
   promotion: {}, manage_offer: {}, poach: {},
 };
 for (const e of STORY) if (SAY[e.id]) e.say = SAY[e.id];
+
+// ===== זיכרון: החלטות מהעבר שחוזרות בפרקים מאוחרים =====
+// כל פונקציה מחזירה שורת 💭 שמופיעה בפרק (או כהודעה בוואטסאפ), או '' אם אין מה להזכיר.
+const ago = (S, id) => agoText(yearsAgo(S, id));
+const sameKid = (S, id) => { const f = fact(S, id); return f && f.kid === S._kid; };
+const RECALL = {
+  promotion: S => (chose(S, 'promotion', /טוב לי/) ? `${ago(S, 'promotion')} אמרת "לא עכשיו". @boss לא [boss:שכח|שכחה].` : fact(S, 'promotion') && fact(S, 'promotion').won === false ? `${ago(S, 'promotion')} הגשת ולא קיבלת. הפעם?` : ''),
+  proposal: S => { const f = fact(S, 'proposal'); return f && f.won === false && S.people.partner && f.age >= (S.people.partner.since ?? 0) ? `${ago(S, 'proposal')} @partner [partner:אמר|אמרה] "עוד לא". הטבעת חיכתה במגירה.` : ''; },
+  couple_crisis: S => {
+    const p = S.people.partner || {};
+    if (chose(S, 'partner_abroad', /תוותר/)) return `"ויתרתי על ברלין בשבילך" עלה שוב.`;
+    if (p.swallowed) return 'הבגידה ההיא אף פעם לא באמת נסגרה.';
+    if (chose(S, 'baby_talk', /עוד לא/) && fact(S, 'baby_talk').n >= 2) return '"אמרת שלא לנצח." זה עלה שוב.';
+    if (chose(S, 'fight_work', /חשבונות/)) return 'כל הערבים שנגמרו ב"מישהו צריך לשלם".';
+    return '';
+  },
+  sib_wedding: S => (chose(S, 'sib_loan', /לסרב/) ? `@sib עדיין [sib:זוכר|זוכרת] את ה-15 אלף שלא נתת.` : fact(S, 'sib_loan') && fact(S, 'sib_loan').won === false ? '@sib עדיין [sib:חייב|חייבת] לך 15 אלף. אף אחד לא מזכיר.' : ''),
+  anniversary: S => (chose(S, 'sib_loan', /לסרב/) ? 'מאז ה-15 אלף, הקשר עם @sib קצת זהיר.' : ''),
+  kid_army: S => (sameKid(S, 'teen') && chose(S, 'teen', /הטלפון/) ? '@kid עדיין [kid:זוכר|זוכרת] את השבוע בלי הטלפון.' : sameKid(S, 'teen') && chose(S, 'teen', /פיצה/) ? 'הפיצה מתחת לדלת. @kid [kid:סיפר|סיפרה] על זה לחברים.' : ''),
+  kid_home: S => (sameKid(S, 'teen') && chose(S, 'teen', /הטלפון/) ? 'השבוע ההוא בלי הטלפון. היום זו בדיחה משפחתית.' : ''),
+  friend_drift: S => (chose(S, 'friend_night', /מחר/) ? 'מאז הלילה שלא ענית, משהו נסדק.' : chose(S, 'blind_date', /לא, תודה/) ? 'מאז שסירבת להיכרות ש@friend [friend:ניסה|ניסתה] לסדר.' : ''),
+  unit_reunion: S => { const f = fact(S, 'release'); return f ? `ביום השחרור ${G(S, 'בחרת')}: ${f.c}. ${S.age - f.age} שנים אחרי.` : ''; },
+  midlife: S => { const D = S.dream ? DREAM_T[S.dream] : ''; const fj = (S.jobsHeld || []).find(x => x.company !== 'חברת אבטחה' && x.sector !== 'army'); return [D ? `בגיל ${S.releaseAge || 21} רצית ${D}.` : '', fj ? `העבודה הראשונה: ${fj.title.split(' · ')[0]}.` : ''].filter(Boolean).join(' '); },
+  health_check: S => (S.tags.includes('collapse') ? 'מאז הלילה שקרסת במשרד, הגוף שולח תזכורות.' : S.tags.includes('health_hit') ? 'מאז האשפוז, כל בדיקה מרגישה אחרת.' : ''),
+  bankruptcy: S => (S.parentsBailout ? `${agoText(S.age - S.parentsBailout)} ההורים כבר הצילו אותך פעם.` : ''),
+  fight_inlaws: S => (S.parentsBailout ? 'וכולם זוכרים מי שילם כשהכול קרס.' : ''),
+  return_home: S => (S.abroad ? `${ago(S, 'relocation')} ארזתם ל${S.abroad}. ההורים ספרו ימים.` : ''),
+  graduated: S => (chose(S, 'study_doubt', /לעזוב|להפסיק/) ? 'והיה רגע שכמעט {עזבת|עזבת}.' : ''),
+  layoffs: S => (chose(S, 'poach', /טוב לי/) ? `${ago(S, 'poach')} סירבת להצעה מבחוץ ונשארת. זה נזכר עכשיו.` : chose(S, 'bad_boss', /לשתוק/) ? 'כל השתיקות מול @boss לא קנו לך כלום.' : ''),
+  early_retire: S => { const f = fact(S, 'release'); return f ? `${S.age - f.age} שנים מאז יום השחרור.` : ''; },
+  meet_ex: S => (S.people.ex && S.people.ex.met ? `{זוכר|זוכרת}? ${S.people.ex.met}.` : ''),
+};
+const G = (S, t) => t; // הטקסט עובר דרך g() בתצוגה
+const DREAM_T = { rich: 'להיות {עשיר|עשירה}', top: 'להגיע לפסגה', family: 'משפחה גדולה', fame: 'להיות {מפורסם|מפורסמת}', peace: 'חיים שקטים', free: 'חופש כלכלי' };
+for (const e of STORY) if (RECALL[e.id] && !e.recall) e.recall = RECALL[e.id];

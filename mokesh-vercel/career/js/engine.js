@@ -328,7 +328,7 @@ export function startStudy(S, q, evening = false) {
 // ---------- זיכרון: כל החלטה נשמרת, ואירועים מאוחרים יכולים לחזור אליה ----------
 export function setFact(S, id, c, i, won) {
   const F = (S.facts ||= {}), was = F[id];
-  F[id] = { c: c.t, e: c.e || '', i, won: won ?? null, age: S.age, n: (was ? was.n : 0) + 1 };
+  F[id] = { c: c.t, e: c.e || '', i, won: won ?? null, age: S.age, n: (was ? was.n : 0) + 1, kid: S._kid ?? null, prev: was ? { c: was.c, age: was.age, won: was.won } : null };
 }
 export const fact = (S, id) => (S.facts || {})[id] || null;
 // chose(S, 'sib_loan', /לתת/) → האם בחרת באפשרות שמתאימה

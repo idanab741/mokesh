@@ -7,7 +7,7 @@ import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
-const SAVE = 'maslul-save-v9';
+const SAVE = 'maslul-save-v10';
 // העמוד מתפרסם גם בלי תגית html שלנו, אז מוודאים כיוון מימין לשמאל
 document.documentElement.dir = 'rtl'; document.documentElement.lang = 'he';
 let S = null;

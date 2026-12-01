@@ -16,7 +16,7 @@ const setTitle = (S, spec, role, lvl, sector, extra = {}) => { const j = S.job; 
 // ---------- מעבר אזור: הכול עובר איתך ----------
 function moveTo(S, api, k) {
   const from = S.region, R = REGIONS[k];
-  S.movedFrom = from; S.movedAge = S.age;
+  S.movedFrom = from; S.movedAge = S.age; S.movedFromName = REGIONS[from].n;
   S.region = k; S.city = R.n; S.network = clamp(S.network - 5);
   const j = S.job;
   if (j && j.role === 'own') { const sale = Math.round(j.salary * 10); S.money += sale; api.leaveJob(S, 'מכירת העסק במעבר'); S._moveNote = ` העסק נמכר ב-${kshekel(sale)}.`; }

@@ -50,6 +50,13 @@ export const PINGS = [
   { id: 'cw_gossip', who: 'coworker', if: S => !!S.job, t: 'שמעת מה קרה עם המנהלת של השיווק? 👀', r: ['ספר[coworker:|י]!!'.replace('ספר[coworker:|י]', '[coworker:ספר|ספרי]'), 'לא רוצה לדעת 🙉'] },
   { id: 'cw_meeting', who: 'coworker', if: S => !!S.job, t: 'הישיבה של 9 הייתה יכולה להיות מייל 💀', r: ['כל ישיבה יכולה להיות מייל', '😂'] },
   { id: 'boss_late', who: 'boss', t: 'שאלה קטנה, יש לך דקה? (זו לא שאלה קטנה)', r: ['כן, מה צריך?', 'מחר בבוקר?'], if: S => !!S.job },
+  // הודעות שנולדות מההיסטוריה
+  { id: 'sib_memorial_dad', who: 'sib', if: S => S.people.dad && S.people.dad.alive === false, t: 'היום שנה לאבא 🕯️ אני [sib:הולך|הולכת] לבית העלמין בעשר. {תבוא|תבואי}?', r: ['אני שם ❤️', 'לא אוכל. תדליק[sib:|י] נר גם בשבילי'] },
+  { id: 'sib_memorial_mom', who: 'sib', if: S => S.people.mom && S.people.mom.alive === false, t: 'מצאתי את המתכון של אמא לעוגת שמרים. בכיתי כמו ילד[sib:|ה] 🥲', r: ['שלח[sib:|י] לי. נאפה ביחד', '❤️'] },
+  { id: 'mom_abroad', who: 'mom', if: S => !!S.abroad, t: S => `מתי {אתה בא|את באה}? ${S.abroad} רחוקה מדי בשבילי 🥲`, r: ['בפסח, מבטיח[|ה]'.replace('מבטיח[|ה]', '{מבטיח|מבטיחה}'), 'נעשה וידאו הערב ❤️'] },
+  { id: 'friend_old_region', who: 'friend', if: S => !!S.movedFromName && S.people.friend && S.people.friend.loc === S.movedFrom && S.age - (S.movedAge || 0) <= 4, t: S => `מתי {באה|בא} לבקר ב${S.movedFromName}? החמישי שלנו לא אותו דבר בלעדיך`.replace('{באה|בא}', '{בא|באה}'), r: ['בשבוע הבא! תשמור[friend:|י] לי כיסא', 'גם לי חסר 🥲'] },
+  { id: 'pt_anniv', who: 'partner', if: S => S.married && S.people.partner && S.people.partner.wedAge != null && S.age - S.people.partner.wedAge >= 1, t: S => `${S.age - S.people.partner.wedAge === 1 ? 'שנה' : (S.age - S.people.partner.wedAge) + ' שנים'} מאז החתונה. הזמנתי שולחן לשמונה ❤️`, r: ['הכי טוב שקרה לי ❤️', 'רגע... זה היום?! 😳'] },
+  { id: 'oldcw_lunch', who: 'oldcoworker', if: S => !!S.people.oldcoworker, t: 'צהריים השבוע? אני מתגעגע[oldcoworker:|ת] לרכילות של המשרד הישן 😂', r: ['יאללה, חמישי?', 'עמוס, בחודש הבא'] },
   // ילדים
   { id: 'kid_money', who: 'kid', t: 'אפשר 50 שקל? זה דחוף (זה לא דחוף)', r: ['על מה? 🤨', 'מעביר[|ה] 🙄'.replace('מעביר[|ה]', '{מעביר|מעבירה}')], kidAge: [10, 25] },
   { id: 'kid_ride', who: 'kid',  t: 'אפשר לאסוף אותי ב-12 מהמסיבה? 🙏', r: ['אני שם', 'עד 12 וחצי, לא דקה יותר'], kidAge: [14, 19] },
