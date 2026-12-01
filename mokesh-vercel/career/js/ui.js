@@ -84,41 +84,68 @@ function renderStart() {
     const r = $('#resume'); if (r) r.onclick = () => { S = saved.S; V = saved.V || { app: 'home' }; render(); };
     return;
   }
-  const first = onb.name.trim().split(/\s+/)[0] || '';
-  const R = REGIONS[onb.region];
+  // שלוש שאלות באותו עולם של הפתיחה: מי יוצא לדרך, איך קוראים לו, ומאיפה
+  const he = onb.gender === 'f';
+  const hero = onb.gender ? `hero_${onb.gender}` : '';
   let body = '', foot = '';
   if (onb.step === 0) {
-    body = `<h2>איך קוראים לך?</h2><p class="qsub">שם פרטי ושם משפחה.</p>
-      <input id="name" class="qin" maxlength="30" placeholder="נועה כהן" aria-label="שם מלא" value="${esc(onb.name)}" autocomplete="off" enterkeyhint="next">`;
-    foot = `<button class="cta" id="qnext" ${onb.name.trim().length >= 2 ? '' : 'disabled'}>המשך</button>`;
+    body = `<div class="wq"><small class="wk">פרק 0 · לפני שיוצאים</small><h2>מי יוצא לדרך?</h2></div>
+      <div class="wheroes">${[['m', 'הוא'], ['f', 'היא']].map(([k, n]) => `<button class="whero ${onb.gender === k ? 'on' : onb.gender ? 'off' : ''}" data-gen="${k}"><img src="${IMG('hero_' + k)}" alt=""><b>${n}</b></button>`).join('')}</div>`;
   } else if (onb.step === 1) {
-    body = `<h2>נעים מאוד, ${esc(first)}.</h2><p class="qsub">זכר או נקבה? ככה כולם ידברו אליך.</p>
-      <div class="qgen">${[['m', 'זכר', 'me_m'], ['f', 'נקבה', 'me_f']].map(([k, n, im]) => `<button class="${onb.gender === k ? 'on' : ''}" data-gen="${k}"><img src="${IMG(im)}" alt=""><b>${n}</b></button>`).join('')}</div>`;
+    body = `<div class="wq"><small class="wk">פרק 0 · לפני שיוצאים</small><h2>איך קוראים ${he ? 'לה' : 'לו'}?</h2></div>
+      <div class="wone"><img src="${IMG(hero)}" alt="">${onb.name.trim() ? `<span class="wtag" id="wtag">${esc(onb.name.trim())}</span>` : '<span class="wtag empty" id="wtag">?</span>'}</div>
+      <input id="name" class="win" maxlength="30" placeholder="שם פרטי ושם משפחה" aria-label="שם מלא" value="${esc(onb.name)}" autocomplete="off" enterkeyhint="next">`;
+    foot = `<button class="wgo" id="qnext" ${onb.name.trim().length >= 2 ? '' : 'disabled'}>המשך</button>`;
   } else {
-    body = `<h2>איפה גדלת?</h2><p class="qsub"><b>${R.e} ${esc(R.n)}</b> · ${esc(R.desc)}</p>
-      <div class="qreg">${Object.entries(REGIONS).map(([k, X]) => `<button class="${onb.region === k ? 'on' : ''}" data-reg="${k}" style="--bg:url('${IMG(X.img)}')"><b>${esc(X.n)}</b></button>`).join('')}</div>`;
-    foot = `<button class="cta" id="qgo">להתחיל את החיים</button>`;
+    const keys = Object.keys(REGIONS), R = REGIONS[onb.region];
+    body = `<div class="wq"><small class="wk">פרק 0 · לפני שיוצאים</small><h2>מאיפה ${esc(onb.name.trim().split(/\s+/)[0] || '')}?</h2></div>
+      <div class="wcar" id="wcar">${keys.map(k => { const X = REGIONS[k], art = ISL[k]; return `<button class="wisl ${onb.region === k ? 'on' : ''} ${art ? '' : 'old'}" data-reg="${k}"><img src="${IMG(art || X.img)}" alt=""></button>`; }).join('')}</div>
+      <div class="wreg"><b>${R.e} ${esc(R.n)}</b><small>${esc(R.desc)}</small><div class="wchips">${regionChips(R).map(c => `<span>${c}</span>`).join('')}</div>
+        <div class="wdots">${keys.map(k => `<i class="${onb.region === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
+    foot = `<button class="wgo" id="qgo">להתחיל את החיים</button>`;
   }
-  app.innerHTML = `<div class="phone"><div class="screen qs">
-    <div class="qtop"><button class="qback" id="qback" aria-label="חזרה">→</button><div class="qbar"><i style="width:${(onb.step + 1) * 33.34}%"></i></div><span class="qn num">${onb.step + 1}/3</span></div>
-    <div class="qbody">${body}</div>
-    ${foot ? `<div class="qfoot">${foot}</div>` : ''}
+  app.innerHTML = `<div class="phone"><div class="screen wz">
+    <div class="wtop"><button class="wback" id="qback" aria-label="חזרה">→</button><div class="wbar"><i style="width:${(onb.step + 1) * 33.34}%"></i></div></div>
+    <div class="wbody">${body}</div>
+    ${foot ? `<div class="wfoot">${foot}</div>` : ''}
   </div></div>`;
   $('#qback').onclick = () => go(onb.step - 1);
   const nm = $('#name');
   if (nm) {
-    nm.oninput = () => { onb.name = nm.value; $('#qnext').disabled = onb.name.trim().length < 2; };
-    nm.onkeydown = ev => { if (ev.key === 'Enter' && onb.name.trim().length >= 2) go(1); };
-    nm.focus();
+    nm.oninput = () => { onb.name = nm.value; const t = $('#wtag'); t.textContent = onb.name.trim() || '?'; t.classList.toggle('empty', !onb.name.trim()); $('#qnext').disabled = onb.name.trim().length < 2; };
+    nm.onkeydown = ev => { if (ev.key === 'Enter' && onb.name.trim().length >= 2) go(2); };
+    if (!matchMedia('(pointer:coarse)').matches) nm.focus();
   }
-  const nx = $('#qnext'); if (nx) nx.onclick = () => go(1);
-  app.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { onb.gender = b.dataset.gen; go(2); });
-  app.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => { onb.region = b.dataset.reg; renderStart(); });
+  const nx = $('#qnext'); if (nx) nx.onclick = () => go(2);
+  app.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { onb.gender = b.dataset.gen; renderStart(); setTimeout(() => go(1), 380); });
+  // קרוסלת האיים: גלילה או לחיצה בוחרות אזור
+  const car = $('#wcar');
+  if (car) {
+    const cur = car.querySelector('.wisl.on'); if (cur) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
+    let tmr;
+    car.onscroll = () => { clearTimeout(tmr); tmr = setTimeout(() => {
+      const mid = car.getBoundingClientRect().left + car.clientWidth / 2; let best = null, d = 1e9;
+      car.querySelectorAll('.wisl').forEach(b => { const r = b.getBoundingClientRect(), dd = Math.abs(r.left + r.width / 2 - mid); if (dd < d) { d = dd; best = b; } });
+      if (best && best.dataset.reg !== onb.region) { onb.region = best.dataset.reg; renderStart(); }
+    }, 120); };
+    car.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => { onb.region = b.dataset.reg; renderStart(); });
+  }
   const qg = $('#qgo'); if (qg) qg.onclick = () => {
     S = E.createCharacter({ name: onb.name.trim(), gender: onb.gender || 'm', region: onb.region });
     onb = { step: -1, name: '', gender: '', region: 'center' };
     V = { app: 'home' }; save(); render();
   };
+}
+// איורי האיים לכל אזור (מה שעוד לא הגיע מוצג בינתיים באיור הישן)
+const ISL = { center: 'isl_center', sharon: 'isl_sharon' };
+function regionChips(R) {
+  const c = [];
+  c.push(R.sal >= 1.05 ? '💼 הרבה עבודה' : R.sal <= 0.88 ? '💼 פחות עבודה' : '💼 עבודה סבירה');
+  c.push(R.cost >= 1.2 ? '🏠 יקר' : R.cost <= 0.85 ? '🏠 זול' : '🏠 מחירים בינוניים');
+  if (R.dating >= 1.2) c.push('💘 קל להכיר'); else if (R.dating <= 0.7) c.push('💘 פחות היכרויות');
+  if (R.nature >= 3) c.push('🌿 טבע ושקט');
+  if (R.alarm >= 1.3) c.push('🚨 אזעקות');
+  return c;
 }
 
 function statusbar(dark) {

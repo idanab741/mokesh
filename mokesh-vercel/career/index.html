@@ -752,6 +752,50 @@ img { display: block; max-width: 100%; }
 .qreg b { font-size: .98rem; text-shadow: 0 1px 6px rgba(0,0,0,.4); }
 .qreg button.on { border-color: var(--mustard); }
 .qreg button.on::after { content: '✓'; position: absolute; top: 8px; left: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--mustard); color: #1a1405; font-weight: 900; font-size: .85rem; display: grid; place-items: center; }
+
+/* ===== שאלות הפתיחה: באותו עולם של הסרטון ===== */
+.wz { background: radial-gradient(140% 90% at 50% 45%, #08154c 55%, #050d33 100%); color: #fff; }
+.wz::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .7; background-image: radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 78% 12%, #fff, transparent), radial-gradient(1.4px 1.4px at 64% 30%, #ffe9b0, transparent), radial-gradient(1px 1px at 30% 8%, #fff, transparent), radial-gradient(1.2px 1.2px at 90% 44%, #fff, transparent), radial-gradient(1px 1px at 6% 52%, #fff, transparent), radial-gradient(1px 1px at 44% 22%, #fff, transparent); animation: twk 4s ease-in-out infinite alternate; }
+@keyframes twk { to { opacity: .35; } }
+.wtop { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 0; flex: none; }
+.wback { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.1); color: #fff; font-size: 1.15rem; flex: none; }
+.wbar { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+.wbar i { display: block; height: 100%; background: var(--mustard); border-radius: 3px; box-shadow: 0 0 12px rgba(233,177,60,.7); transition: width .4s ease; }
+.wbody { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: clamp(10px, 3vh, 26px) 0 8px; overflow: hidden; }
+.wq { padding: 0 22px; text-align: center; animation: qin .35s ease-out both; }
+.wk { color: var(--mustard); font-weight: 800; letter-spacing: .06em; font-size: .78rem; }
+.wq h2 { font-size: clamp(1.8rem, 8vw, 2.4rem); line-height: 1.1; margin-top: 2px; }
+.wheroes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 0 6px; }
+.whero { position: relative; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: center; transition: transform .35s ease, opacity .35s ease, filter .35s; }
+.whero img { width: auto; max-width: 100%; height: 82%; object-fit: contain; -webkit-mask-image: radial-gradient(farthest-side, #000 75%, transparent); mask-image: radial-gradient(farthest-side, #000 75%, transparent); animation: hfloat 4s ease-in-out infinite alternate; }
+.whero:nth-child(2) img { animation-delay: -2s; }
+@keyframes hfloat { to { transform: translateY(-8px); } }
+.whero b { margin-top: -6px; font-family: var(--display); font-weight: 400; font-size: 1.5rem; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 4px 22px; }
+.whero.on { transform: scale(1.06); } .whero.on b { background: var(--mustard); color: #1a1405; border-color: var(--mustard); }
+.whero.off { opacity: .35; filter: grayscale(.6); transform: scale(.94); }
+.wone { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; }
+.wone img { height: 100%; max-height: 100%; width: auto; max-width: 100%; object-fit: contain; -webkit-mask-image: radial-gradient(farthest-side, #000 75%, transparent); mask-image: radial-gradient(farthest-side, #000 75%, transparent); animation: hfloat 4s ease-in-out infinite alternate; }
+.wtag { position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%) rotate(-3deg); background: #fffaf3; color: var(--navy); font-family: var(--display); font-size: 1.25rem; padding: 6px 16px; border-radius: 12px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.6), 0 0 0 3px var(--mustard); white-space: nowrap; max-width: 86%; overflow: hidden; text-overflow: ellipsis; transition: transform .2s; }
+.wtag.empty { opacity: .55; }
+.win { margin: 6px 22px 0; flex: none; font: inherit; font-family: var(--display); font-size: 1.5rem; text-align: center; padding: 8px 4px 10px; border: 0; border-bottom: 3px solid rgba(255,255,255,.25); background: transparent; color: #fff; border-radius: 0; }
+.win:focus { outline: none; border-bottom-color: var(--mustard); }
+.win::placeholder { color: rgba(255,255,255,.35); font-size: 1.1rem; }
+.wcar { flex: 1; min-height: 0; display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 16%; align-items: center; }
+.wcar::-webkit-scrollbar { display: none; }
+.wisl { flex: 0 0 68%; height: 100%; scroll-snap-align: center; display: grid; place-items: center; transition: transform .35s ease, opacity .35s; opacity: .45; transform: scale(.78); }
+.wisl img { width: 122%; max-width: none; max-height: 100%; object-fit: contain; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
+.wisl.old img { width: 78%; max-height: 82%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; -webkit-mask-image: none; mask-image: none; box-shadow: 0 0 0 3px rgba(233,177,60,.5), 0 18px 40px -16px #000; }
+.wisl.on { opacity: 1; transform: scale(1); }
+.wisl.on img { animation: hfloat 4s ease-in-out infinite alternate; }
+.wreg { flex: none; text-align: center; padding: 0 22px; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: qin .3s ease-out both; }
+.wreg b { font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
+.wreg small { opacity: .75; font-size: .9rem; }
+.wchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.wchips span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 4px 10px; font-size: .78rem; font-weight: 700; }
+.wdots { display: flex; gap: 5px; margin-top: 8px; } .wdots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.25); } .wdots i.on { background: var(--mustard); width: 18px; border-radius: 3px; }
+.wfoot { position: relative; z-index: 2; flex: none; padding: 8px 18px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.wgo { width: 100%; height: 54px; border-radius: 18px; background: var(--mustard); color: #1a1405; font-weight: 800; font-size: 1.08rem; box-shadow: 0 12px 30px -12px rgba(233,177,60,.7); }
+.wgo[disabled] { opacity: .3; box-shadow: none; }
 </style>
 </head>
 <body>
