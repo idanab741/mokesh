@@ -1,6 +1,6 @@
 // קריירה עם טעם של מקצוע, נפילות גדולות, חלום, אזורים, ודרכים להכיר בני ובנות זוג.
 import { DOMAINS } from './careers.js';
-import { has, skill, clamp, pick, kshekel, netWorth, who, ri, fact } from './engine.js';
+import { has, skill, clamp, pick, kshekel, netWorth, who, ri, fact, creditLimit, chose, yearsAgo, agoText, jobTitle, salaryOf, trackPeak, newPerson } from './engine.js';
 import { REGIONS } from './events.js';
 import { DREAMS } from './goals.js';
 import { candidates, makePartner } from './life.js';
@@ -9,8 +9,23 @@ const gp = (p, a, b) => (p.g === 'f' ? b : a);
 const sk = S => (S.job ? skill(S, S.job.d) : 0);
 const pr = (S, base, k = 160) => clamp(base + sk(S) / k + S.reputation / 400, 0.08, 0.92);
 const meetChance = S => clamp(0.3 + (S.charm + S.happiness) / 400 + (REGIONS[S.region].dating - 1) * 0.12, 0.2, 0.85);
-const setTitle = (S, spec, role, lvl, sector, extra = {}) => { const j = S.job; Object.assign(j, { spec, role, lvl, sector, ...extra }); j.salary = Math.round(j.salary); };
+// מעבר תפקיד באותו מקום: התפקיד הקודם נשמר בהיסטוריה, השכר לא יורד, והדרגה לא יורדת
+const keepPast = S => { const j = S.job; S.jobsHeld.push({ title: jobTitle(S, j), company: j.company, d: j.d, from: j.startAge, to: S.age, sector: j.sector }); j.startAge = S.age; j.years = 0; };
+const setTitle = (S, spec, role, lvl, sector, extra = {}) => { const j = S.job; keepPast(S); const old = j.salary; Object.assign(j, { spec, role, lvl: role === j.role ? Math.max(lvl, j.lvl) : lvl, sector, ...extra }); j.salary = Math.max(old, salaryOf(j)); trackPeak(S); };
 
+// ---------- מעבר אזור: הכול עובר איתך ----------
+function moveTo(S, api, k) {
+  const from = S.region, R = REGIONS[k];
+  S.movedFrom = from; S.movedAge = S.age;
+  S.region = k; S.city = R.n; S.network = clamp(S.network - 5);
+  const j = S.job;
+  if (j && j.role === 'own') { const sale = Math.round(j.salary * 10); S.money += sale; api.leaveJob(S, 'מכירת העסק במעבר'); S._moveNote = ` העסק נמכר ב-${kshekel(sale)}.`; }
+  else if (j && !['ind'].includes(j.role) && !['abroad', 'army'].includes(j.sector)) api.leaveJob(S, 'מעבר אזור');
+  if (S.home === 'parents') S.home = 'rent';
+  if (S.people.partner) S.people.partner.loc = k;
+  const f = S.people.friend;
+  if (f) f.close = clamp(f.close + (f.loc === k ? 6 : -6));
+}
 // ---------- הכרויות ----------
 function meet(id, o) {
   return {
@@ -33,7 +48,7 @@ export const MOMENTS = [
     choices: Object.entries(DREAMS).map(([k, D]) => ({ e: D.e, t: D.t, stay: true, do: S => { S.dream = k; return ''; } })) },
 
   // ===== נפילות =====
-  { id: 'bankruptcy', forced: true, e: '💸', tone: 'crisis', img: 'f_bankrupt', title: 'פשיטת רגל',
+  { id: 'bankruptcy', forced: true, e: '💸', tone: 'crisis', img: 'f_bankrupt', title: 'פשיטת רגל', stale: S => S.money > -creditLimit(S),
     text: S => `החוב הגיע ל-${kshekel(-S.money)}. הבנק סוגר את החשבון.`,
     choices: [
       { e: '⚖️', t: 'חדלות פירעון', do: S => {
@@ -43,10 +58,10 @@ export const MOMENTS = [
           if (S.people.partner) S.people.partner.close = clamp(S.people.partner.close - 15);
           return 'הכול נמכר. מתחילים מאפס, עם כתם בדירוג האשראי.'; }, mem: 'פשיטת הרגל', me: '💸', img: 'f_bankrupt' },
       { e: '🙏', t: 'לבקש מההורים', if: S => who(S, 'mom') && S.family !== 'poor', chance: 0.5,
-        win: { do: S => { S.money += 180000; S.people.mom.close = clamp(S.people.mom.close - 6); }, text: 'אמא לא שאלה שאלות. רק חיבקה.' },
+        win: { do: S => { S.money = Math.max(S.money + 180000, Math.min(S.money + 400000, -20000)); S.people.mom.close = clamp(S.people.mom.close - 6); S.parentsBailout = S.age; }, text: 'אמא לא שאלה שאלות. רק חיבקה.' },
         lose: { do: S => { S.tags.push('bankrupt'); S.money = -40000; S.reputation = clamp(S.reputation - 15); S.happiness = clamp(S.happiness - 18); }, text: 'גם להם אין. פשיטת רגל.', mem: 'פשיטת הרגל', me: '💸', img: 'f_bankrupt' } },
     ] },
-  { id: 'collapse', forced: true, e: '🪫', tone: 'crisis', img: 'f_burnout', title: '{קרסת|קרסת}', if: { employed: true },
+  { id: 'collapse', forced: true, e: '🪫', tone: 'crisis', img: 'f_burnout', title: '{קרסת|קרסת}', if: { employed: true }, stale: S => !S.job || S.stress < 70,
     text: 'מצאו {אותך מעולף|אותך מעולפת} ליד השולחן בשתיים בלילה.',
     choices: [
       { e: '🛏️', t: 'לעזוב הכול ולהחלים', do: (S, api) => { S.tags.push('collapse'); api.leaveJob(S, 'קריסה משחיקה'); S.stress = 25; S.health = clamp(S.health - 10); return 'חצי שנה בלי מייל אחד.'; }, mem: 'השנה שבה הגוף אמר די', me: '🪫', img: 'f_burnout' },
@@ -72,7 +87,7 @@ export const MOMENTS = [
     ] },
 
   // ===== הייטק =====
-  { id: 'tech_outage', e: '🔥', tone: 'career', title: 'הכול נפל', w: 3, cool: 3, if: { cluster: ['tech'] },
+  { id: 'tech_outage', e: '🔥', tone: 'career', title: 'הכול נפל', w: 3, cool: 3, if: { cluster: ['tech'], role: ['pro', 'mgr'] },
     text: 'שבת, 03:12. השרתים למטה. לקוחות בחו"ל צורחים.',
     choices: [
       { e: '🧑‍💻', t: 'לתקן לבד', chance: S => pr(S, 0.35), win: { eff: { reputation: 9, skillJob: 4, stress: 6 }, text: 'עד הבוקר הכול עבד. ביום ראשון כולם ידעו מי הציל.' },
@@ -84,7 +99,7 @@ export const MOMENTS = [
   { id: 'tech_early', e: '🚀', tone: 'career', img: 'w_tech', title: 'משרה מספר 5', w: 2, once: true, if: { cluster: ['tech'], notSector: ['start'], role: ['pro'] },
     text: 'סטארטאפ בגיוס A רוצה אותך. פחות כסף, הרבה אופציות.',
     choices: [
-      { e: '🎢', t: 'לקפוץ', do: S => { S.job.sector = 'start'; S.job.company = pick(['נובה', 'רקיע', 'קוונטה', 'סיגנל']) + ' AI'; S.job.bonus *= 0.85; S.job.salary = Math.round(S.job.salary * 0.85); S.job.years = 0; S.tags.push('early'); return 'שמונה אנשים, חלום אחד. %company%.'; }, mem: 'עובד מספר 5'.replace('עובד', '{עובד|עובדת}'), me: '🚀' },
+      { e: '🎢', t: 'לקפוץ', do: S => { keepPast(S); S.job.sector = 'start'; S.job.company = pick(['נובה', 'רקיע', 'קוונטה', 'סיגנל']) + ' AI'; S.job.bonus *= 0.85; S.job.salary = salaryOf(S.job); S.tags.push('early'); return 'שמונה אנשים, חלום אחד. %company%.'; }, mem: 'עובד מספר 5'.replace('עובד', '{עובד|עובדת}'), me: '🚀' },
       { e: '🏢', t: 'ביטחון', text: 'אולי בפעם הבאה.' },
     ] },
   { id: 'tech_found', e: '💡', tone: 'career', img: 'm_startup', title: 'הרעיון', w: 1.5, cool: 8, if: { cluster: ['tech'], lvl: [2, 5], role: ['pro', 'mgr'] },
@@ -96,17 +111,17 @@ export const MOMENTS = [
     ] },
 
   // ===== רפואה =====
-  { id: 'med_er', e: '🚨', tone: 'career', title: 'שלושה מטופלים, {רופא אחד|רופאה אחת}', w: 3, cool: 3, if: { cluster: ['med'] },
+  { id: 'med_er', e: '🚨', tone: 'career', title: 'שלושה מטופלים, {רופא אחד|רופאה אחת}', w: 3, cool: 3, if: { domain: ['medicine'] },
     text: 'יש לך דקה. את מי בודקים קודם?',
     choices: [
       { e: '🫀', t: 'כאבים בחזה, 71', chance: S => pr(S, 0.6), win: { eff: { reputation: 10, happiness: 6 }, text: 'אוטם. תפסת בזמן. הוא חי.', mem: 'הצלת חיים במיון', me: '🫀' }, lose: { eff: { stress: 10 }, text: 'עשית הכול. לא תמיד זה מספיק.' } },
       { e: '👶', t: 'תינוק עם 40 חום', chance: 0.6, win: { eff: { reputation: 4 }, text: 'דלקת אוזניים. ובינתיים, בחדר 3...' }, lose: { eff: { reputation: -6, stress: 8 }, text: 'בזמן שטיפלת בתינוק, המצב בחדר 3 הסתבך.' } },
       { e: '🩹', t: 'חתך ביד, 25', eff: { reputation: -10, stress: 12 }, text: 'תפרת יפה. ובחדר 3, אוטם שלא אובחן. תחקיר.' },
     ] },
-  { id: 'med_private', e: '💼', tone: 'career', title: 'פי 2.5 בפרטי', w: 1.6, once: true, if: { cluster: ['med'], sector: ['pub'], lvl: [2, 5] },
+  { id: 'med_private', e: '💼', tone: 'career', title: 'פי 2.5 בפרטי', w: 1.6, once: true, if: { domain: ['medicine'], sector: ['pub'], lvl: [2, 5] },
     text: 'קליניקה פרטית רוצה אותך. בלי תורנויות.',
     choices: [
-      { e: '💸', t: 'לעבור לפרטי', do: S => { S.job.sector = 'small'; S.job.company = 'קליניקה פרטית'; S.job.salary = Math.round(S.job.salary * 2.5); S.stress = clamp(S.stress - 10); return 'כסף, שקט, ופחות משמעות?'; } },
+      { e: '💸', t: 'לעבור לפרטי', do: S => { keepPast(S); S.job.sector = 'small'; S.job.company = 'קליניקה פרטית'; S.job.bonus *= 2.5; S.job.salary = salaryOf(S.job); S.stress = clamp(S.stress - 10); return 'כסף, שקט, ופחות משמעות?'; } },
       { e: '🏥', t: 'להישאר בציבורי', eff: { reputation: 6, happiness: 3 }, text: 'כאן מצילים. כאן נשארים.' },
     ] },
   { id: 'med_suit', e: '📑', tone: 'crisis', title: 'תביעת רשלנות', w: 1, cool: 10, if: { cluster: ['med'] },
@@ -117,14 +132,14 @@ export const MOMENTS = [
     ] },
 
   // ===== משפט =====
-  { id: 'law_tycoon', e: '💼', tone: 'career', title: 'הטייקון', w: 2, cool: 5, if: { cluster: ['law'], lvl: [1, 5] },
+  { id: 'law_tycoon', e: '💼', tone: 'career', title: 'הטייקון', w: 2, cool: 5, if: { domain: ['law'], lvl: [1, 4], notTags: ['judge'] },
     text: 'טייקון חשוד בהונאה רוצה {אותך|אותך} בתיק. שכר טרחה של מיליון.',
     choices: [
       { e: '🦈', t: 'לקחת את התיק', chance: S => pr(S, 0.35), win: { do: (S, api) => api.promote(S), eff: { money: 150000, reputation: 10 }, text: 'זיכוי. כל המשרדים מתקשרים.', mem: 'הזיכוי הגדול', me: '⚖️', img: 'w_law' },
         lose: { eff: { money: 60000, reputation: -9 }, text: 'הוא הורשע. ואת השם שלך שמעו כולם.' } },
       { e: '🙅', t: 'לסרב', eff: { reputation: 3 }, text: 'יש תיקים שלא לוקחים.' },
     ] },
-  { id: 'law_bribe', e: '💵', tone: 'crisis', title: '"בונוס" מתחת לשולחן', w: 1.2, once: true, if: { cluster: ['law'] },
+  { id: 'law_bribe', e: '💵', tone: 'crisis', title: '"בונוס" מתחת לשולחן', w: 1.2, once: true, if: { cluster: ['law'], notTags: ['judge'] },
     text: 'לקוח מציע ₪80K במזומן, "על הטרחה".',
     choices: [
       { e: '🤫', t: 'לקחת', chance: 0.5, win: { eff: { money: 80000 }, text: 'אף אחד לא ידע. בינתיים.' },
@@ -152,7 +167,7 @@ export const MOMENTS = [
     text: 'הרמטכ"ל שוקל {אותך|אותך} לדרגת {אלוף|אלופה}.',
     choices: [{ e: '🫡', t: 'להתייצב לראיון', chance: S => clamp(S.reputation / 100, 0.2, 0.75),
       win: { do: (S, api) => api.promote(S), eff: { reputation: 15 }, text: 'עוד כוכב על הכתף. אלוף.'.replace('אלוף.', '{אלוף|אלופה}.'), mem: 'דרגת אלוף'.replace('אלוף', '{אלוף|אלופה}'), me: '🎖️', img: 's_top' },
-      lose: { eff: { happiness: -6 }, text: 'נבחר מישהו אחר. הקריירה הצבאית מגיעה לסופה.' } }] },
+      lose: { eff: { happiness: -6 }, do: (S, api) => { S.pension = Math.round(S.job.salary * 0.45); S.tags.push('army_pensioner'); api.leaveJob(S, 'שחרור מצה"ל'); }, text: 'נבחר מישהו אחר. אחרי כל השנים, {השתחררת|השתחררת} עם פנסיה.' } }] },
 
   // ===== עסקים =====
   { id: 'biz_ceo', e: '👔', tone: 'career', img: 'w_biz', title: 'הכיסא הגדול', w: 3, once: true, if: { cluster: ['biz', 'tech', 'law'], lvl: [3, 4], role: ['mgr', 'pro'], notSector: ['army'] },
@@ -160,7 +175,7 @@ export const MOMENTS = [
     choices: [
       { e: '🏆', t: 'להתמודד', chance: S => pr(S, 0.2, 220),
         win: { do: S => { setTitle(S, S.job.spec, 'mgr', 5, S.job.sector); S.job.salary = Math.round(S.job.salary * 1.8); S.job.bonus *= 1.8; }, eff: { reputation: 15, stress: 10 }, text: '{מנכ"ל|מנכ"לית}. הטלפון לא מפסיק לצלצל.', mem: 'המינוי למנכ"ל'.replace('מנכ"ל', '{מנכ"ל|מנכ"לית}'), me: '👔', img: 's_top' },
-        lose: { eff: { happiness: -6, like: -6 }, text: 'הביאו מישהו מבחוץ. ועכשיו את/ה כפוף/ה לו.'.replace('את/ה כפוף/ה', '{אתה כפוף|את כפופה}') } },
+        lose: { eff: { happiness: -6, like: -6 }, do: S => { S.people.boss = newPerson(S, 'boss', 'm', { close: 35 }); }, text: 'הביאו מישהו מבחוץ. ועכשיו את/ה כפוף/ה לו.'.replace('את/ה כפוף/ה', '{אתה כפוף|את כפופה}') } },
       { e: '🙂', t: 'לא בשבילי', text: 'יש חיים גם מחוץ לחדר הישיבות.' },
     ] },
   { id: 'biz_books', e: '📉', tone: 'crisis', title: 'המספרים', w: 1.2, once: true, if: { cluster: ['biz', 'law'], role: ['pro', 'mgr'] },
@@ -204,7 +219,7 @@ export const MOMENTS = [
       { e: '🚀', t: 'למנף עכשיו', chance: S => pr(S, 0.35), win: { do: (S, api) => { api.promote(S); S.sideIncome += 4000; }, eff: { reputation: 15 }, text: 'הופעה בטלוויזיה, חסויות, ודלתות שנפתחו.', mem: 'הסרטון שהתפוצץ', me: '📱' }, lose: { eff: { reputation: 3 }, text: 'שבוע של תהילה. ואז שקט.' } },
       { e: '🎨', t: 'להמשיך ליצור בשקט', eff: { skillJob: 5 }, text: 'האמנות קודמת לאלגוריתם.' },
     ] },
-  { id: 'arts_audition', e: '🎭', tone: 'career', img: 'w_arts', title: 'הגדול', w: 2, cool: 5, if: { cluster: ['arts'] },
+  { id: 'arts_audition', e: '🎭', tone: 'career', img: 'w_arts', title: 'הגדול', w: 2, cool: 5, if: { domain: ['arts', 'media'] },
     text: 'אודישן לפרויקט הכי גדול של השנה.',
     choices: [
       { e: '🎬', t: 'לתת הכול', chance: S => pr(S, 0.2, 180), win: { do: (S, api) => api.promote(S, 2), eff: { reputation: 18, happiness: 10 }, text: 'קיבלת! השם שלך על הפוסטר.', mem: 'התפקיד הגדול', me: '🎭', img: 's_top' }, lose: { eff: { happiness: -8 }, text: '"לא בדיוק מה שחיפשנו."' } },
@@ -247,7 +262,7 @@ export const MOMENTS = [
       { e: '✍️', t: 'לחתום', chance: S => pr(S, 0.45), win: { do: (S, api) => api.promote(S), eff: { money: 60000 }, text: 'גייסת שני עובדים. העסק גדל.', mem: 'החוזה הגדול', me: '🤝' }, lose: { eff: { money: -50000, stress: 12 }, text: 'הם לא שילמו שלושה חודשים.' } },
       { e: '🐢', t: 'גדול עלינו', text: 'נשארים קטנים ובטוחים.' },
     ] },
-  { id: 'craft_branch', e: '🏪', tone: 'career', img: 'w_craft', title: 'סניף שני', w: 2, cool: 6, if: { role: ['own'], lvl: [2, 4] },
+  { id: 'craft_branch', e: '🏪', tone: 'career', img: 'w_craft', title: 'סניף שני', w: 2, cool: 6, if: { role: ['own'], lvl: [2, 4], domain: ['hospitality', 'retail', 'beauty', 'sport', 'trades'], notSector: ['start'] },
     text: 'יש מקום פנוי בקניון החדש.',
     choices: [
       { e: '🏬', t: 'לפתוח', cost: 150000, off: S => S.money < 150000, need: 'צריך ₪150K', chance: S => pr(S, 0.4), win: { do: (S, api) => api.promote(S), eff: { money: -150000, reputation: 6 }, text: 'שני סניפים. רשת קטנה.', mem: 'הסניף השני', me: '🏪' }, lose: { eff: { money: -150000, stress: 14 }, text: 'הקניון ריק. הסניף נסגר אחרי שנה.' } },
@@ -259,7 +274,7 @@ export const MOMENTS = [
       { e: '🏥', t: 'להחלים כמו שצריך', eff: { health: -12, money: -15000 }, do: S => { if (S.job) S.job.paused = true; }, text: 'שלושה חודשים בגבס.' },
       { e: '💪', t: 'לחזור מהר', eff: { health: -22 }, text: 'הגב לא שכח.' },
     ] },
-  { id: 'kitchen_review', e: '🍽️', tone: 'career', img: 'w_kitchen', title: 'מבקר מסעדות', w: 2, cool: 5, if: { domain: ['hospitality'] },
+  { id: 'kitchen_review', e: '🍽️', tone: 'career', img: 'w_kitchen', title: 'מבקר מסעדות', w: 2, cool: 5, if: { domain: ['hospitality'], test: S => /בישול|קונדיטור|מסעד|קייטרינג|בית קפה|שף|מטבח/.test(S.job.spec) },
     text: 'שולחן 7. מבקר האוכל הכי מפחיד בארץ.',
     choices: [
       { e: '🔥', t: 'מנה חדשה ונועזת', chance: S => pr(S, 0.3), win: { eff: { reputation: 14 }, do: (S, api) => api.promote(S), text: '"החוויה הקולינרית של השנה". תור לחודשיים.', mem: 'הביקורת שהפכה הכול', me: '🍽️' }, lose: { eff: { reputation: -8 }, text: '"יומרני ותפל."' } },
@@ -271,14 +286,14 @@ export const MOMENTS = [
     title: 'לעבור אזור?', text: S => `${REGIONS[S.region].n}: ${REGIONS[S.region].desc}.`,
     choices: S => Object.entries(REGIONS).filter(([k]) => k !== S.region).map(([k, R]) => ({
       e: R.e, t: R.n, hint: R.desc,
-      do: (S2, api) => { S2.region = k; S2.city = R.n; S2.network = clamp(S2.network - 5); if (S2.people.friend) S2.people.friend.close = clamp(S2.people.friend.close - 6); if (S2.job && S2.job.role !== 'ind' && S2.job.sector !== 'abroad') { api.leaveJob(S2, 'מעבר אזור'); } return `שלום ${R.n}! ${R.desc}.`; }, mem: `עברנו ל${R.n}`, me: R.e, img: R.img }))
+      do: (S2, api) => { S2._moveNote = ''; moveTo(S2, api, k); return `שלום ${R.n}! ${R.desc}.${S2._moveNote}`; }, mem: `עברנו ל${R.n}`, me: R.e, img: R.img }))
       .concat([{ e: '🏠', t: 'להישאר', text: 'פה הבית.' }]) },
   { id: 'rent_hike', m: true, fork: true, e: '📈', tone: 'life', w: 2, cool: 4, if: { region: ['center', 'sharon', 'jlm'], home: ['rent', 'shared'] },
     title: 'שכר הדירה עולה', text: '"עוד ₪900 בחודש, או שתפנו עד סוף החודש."',
     choices: [
       { e: '💸', t: 'לשלם', eff: { money: -10800, stress: 3 }, text: 'עוד חודש. עוד העלאה.' },
-      { e: '🏜️', t: 'לעבור לדרום', do: (S, api) => { S.region = 'south'; S.city = REGIONS.south.n; if (S.job && S.job.role !== 'ind') api.leaveJob(S, 'מעבר לדרום'); return 'דירה גדולה פי שתיים, בחצי מחיר.'; }, mem: 'עברנו לנגב', me: '🏜️', img: 'r_south' },
-      { e: '🏡', t: 'לחזור להורים', eff: { home: 'parents', happiness: -6, close: { mom: 4 } }, text: 'החדר מהתיכון מחכה.' },
+      { e: '🏜️', t: 'לעבור לדרום', do: (S, api) => { S._moveNote = ''; moveTo(S, api, 'south'); return 'דירה גדולה פי שתיים, בחצי מחיר.' + S._moveNote; }, mem: 'עברנו לנגב', me: '🏜️', img: 'r_south' },
+      { e: '🏡', t: 'לחזור להורים', if: S => !!who(S, 'mom') && S.people.mom.loc === S.region && !S.kids && !S.partner, eff: { home: 'parents', happiness: -6, close: { mom: 4 } }, text: 'החדר מהתיכון מחכה.' },
     ] },
   { id: 'tlv_night', m: true, e: '🍸', tone: 'life', w: 2, cool: 2, if: { region: ['center'], age: [21, 38] },
     title: 'חמישי בלילה', text: 'בר על גג, מוזיקה, כל העיר בחוץ עד שלוש.',
@@ -299,21 +314,21 @@ export const MOMENTS = [
       { e: '🙅', t: 'לא עכשיו', text: 'בפעם אחרת.' },
     ] },
   { id: 'negev_cyber', e: '🛡️', tone: 'career', img: 'r_south', title: 'פארק הסייבר', w: 2, cool: 6, if: { region: ['south'], age: [21, 50] },
-    text: 'פארק הסייבר בבאר שבע מגייס, עם מענק מעבר לנגב.',
+    text: 'פארק הסייבר בבאר שבע מגייס. עשר דקות מהבית.',
     choices: [
-      { e: '💻', t: 'להגיש', do: (S, api) => { S.money += 15000; api.offers(S, 3, { prefer: ['cyber', 'hitech_dev', 'data'] }); } },
+      { e: '💻', t: 'להגיש', do: (S, api) => { api.offers(S, 3, { prefer: ['cyber', 'hitech_dev', 'data'] }); } },
       { e: '🙅', t: 'לא בשבילי', text: 'הדרום יחכה.' },
     ] },
-  { id: 'zimmer', e: '🏡', tone: 'career', img: 'r_north', title: 'צימר למכירה', w: 1.5, once: true, if: { region: ['north'], age: [27, 62], money: [250000, 1e12] },
+  { id: 'zimmer', e: '🏡', tone: 'career', img: 'r_north', title: 'צימר למכירה', w: 1.5, once: true, if: { region: ['north'], age: [27, 62], money: [250000, 1e12], notTags: ['zimmer'] },
     text: 'צימר עם נוף לכנרת. בעלים פורשים.',
     choices: [
-      { e: '🔑', t: 'לקנות ולנהל', do: (S, api) => { S.money -= 250000; api.leaveJob(S, null); api.setJob(S, { d: 'hospitality', spec: 'צימר בגליל', role: 'own', lvl: 2, sector: 'small', bonus: 1, like: 18, company: 'צימר הנוף' }); return 'בוקר, נוף, ואורחים מתל אביב.'; }, mem: 'הצימר בגליל', me: '🏡', img: 'r_north' },
+      { e: '🔑', t: 'לקנות ולנהל', cost: 250000, do: (S, api) => { S.money -= 250000; S.property += 250000; S.tags.push('zimmer'); api.leaveJob(S, null); api.setJob(S, { d: 'hospitality', spec: 'צימר בגליל', role: 'own', lvl: 2, sector: 'small', bonus: 1, like: 18, company: 'צימר הנוף' }); return 'בוקר, נוף, ואורחים מתל אביב.'; }, mem: 'הצימר בגליל', me: '🏡', img: 'r_north' },
       { e: '🙅', t: 'לא', text: 'חלום ששמור לפנסיה.' },
     ] },
-  { id: 'kibbutz', m: true, fork: true, e: '🌾', tone: 'life', w: 1.5, once: true, if: { region: ['north', 'south'], age: [25, 50] },
+  { id: 'kibbutz', m: true, fork: true, e: '🌾', tone: 'life', w: 1.5, once: true, if: { region: ['north', 'south'], age: [25, 50], test: S => S.home !== 'own' },
     title: 'קהילה', text: 'הקיבוץ קולט משפחות צעירות. גן, חדר אוכל, וכולם מכירים את כולם.',
     choices: [
-      { e: '🏘️', t: 'להצטרף', eff: { happiness: 8, network: 6, stress: -6, close: { partner: 5, kids: 8 } }, text: 'הילדים רצים יחפים. אתם נושמים.', mem: 'הצטרפנו לקהילה', me: '🌾', img: 'r_north' },
+      { e: '🏘️', t: 'להצטרף', eff: { happiness: 8, network: 6, stress: -6, close: { partner: 5, kids: 8 }, tag: 'kibbutz' }, text: S => (S.kids ? 'הילדים רצים יחפים. אתם נושמים.' : S.partner ? 'חדר אוכל, שבילים, ושקט. אתם נושמים.' : 'חדר אוכל, שבילים, ושכנים שיודעים איך קוראים לך.'), mem: 'הצטרפנו לקהילה', me: '🌾', img: 'r_north' },
       { e: '🙅', t: 'פרטיות קודם', text: 'יש דברים שלא מחליפים.' },
     ] },
   { id: 'nature', m: true, e: '🥾', tone: 'life', w: 1.5, cool: 3, if: { region: ['north', 'south', 'sharon', 'haifa'] },
@@ -354,8 +369,9 @@ export const MOMENTS = [
     lose: p => `${p.name} ${gp(p, 'הלך', 'הלכה')} מוקדם.`, mem: p => `${p.name} מערב הרווקים` }),
   { id: 'meet_ex', m: true, e: '📱', tone: 'life', w: 1.5, once: true, who: 'ex', if: { no: ['partner'], who: ['ex'], age: [30, 60] },
     title: '@ex', msg: 'היי. הרבה זמן. חשבתי {עליך|עלייך} היום.', text: '',
+    recall: S => (S.people.ex && S.people.ex.met ? `{זוכר|זוכרת}? ${S.people.ex.met}.` : ''),
     choices: [
-      { e: '☕', t: 'להיפגש', chance: 0.5, win: { do: S => { makePartner(S, S.people.ex); S.people.ex = null; }, eff: { happiness: 10 }, text: 'כאילו לא עברו שנים.', mem: 'חזרתם', me: '💞' },
+      { e: '☕', t: 'להיפגש', chance: 0.5, win: { do: S => { const ex = S.people.ex; makePartner(S, { ...ex, loyal: ex.loyal }); S.people.partner.reunited = S.age; if (S.chats) { S.chats.partner = S.chats.ex || []; S.chats.ex = []; } S.people.ex = null; }, eff: { happiness: 10 }, text: 'כאילו לא עברו שנים.', mem: 'חזרתם', me: '💞' },
         lose: { eff: { happiness: -6 }, text: 'נזכרתם למה נפרדתם.' } },
       { e: '🚪', t: 'להשאיר בעבר', text: 'סגור.' },
     ] },

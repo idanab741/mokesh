@@ -3,7 +3,7 @@
 // {זכר|נקבה} לפי הדמות, [role:זכר|נקבה] לפי השולח.
 const alive = (S, r) => !!(S.people[r] && S.people[r].alive !== false);
 const home = S => !!(S.people.partner && (S.people.partner.livesWith || S.married));
-const near = (S, r) => alive(S, r) && S.people[r].loc !== 'abroad';
+const near = (S, r) => alive(S, r) && !String(S.people[r].loc || '').startsWith('abroad');
 export const PINGS = [
   // אמא
   { id: 'mom_ate', who: 'mom', t: 'אכלת היום משהו חוץ מקפה? 🙄', r: ['כן אמא 😅', '❤️'] },

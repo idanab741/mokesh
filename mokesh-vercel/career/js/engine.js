@@ -267,6 +267,7 @@ export function makeOffers(S, n = 3, o = {}) {
   return out;
 }
 
+export function moveChat(S, from, to) { if (!S.chats) return; S.chats[to] = S.chats[from] || []; S.chats[from] = []; }
 export function setJob(S, j) {
   if (S.job) leaveJob(S, null);
   S.job = { ...j, years: 0, startAge: S.age };
@@ -285,8 +286,8 @@ export function leaveJob(S, why) {
   if (why) addLog(S, g(S, why));
   S.job = null;
   // מי שעזב עבודה כבר לא מקבל הודעות מהבוס והצוות, והכנסה שקשורה לעבודה נגמרת
-  if (S.people.boss) S.people.oldboss = { ...S.people.boss, role: 'oldboss' };
-  if (S.people.coworker) S.people.oldcoworker = { ...S.people.coworker, role: 'oldcoworker' };
+  if (S.people.boss) { S.people.oldboss = { ...S.people.boss, role: 'oldboss' }; moveChat(S, 'boss', 'oldboss'); }
+  if (S.people.coworker) { S.people.oldcoworker = { ...S.people.coworker, role: 'oldcoworker' }; moveChat(S, 'coworker', 'oldcoworker'); }
   S.people.boss = null; S.people.coworker = null;
   if (S.sideJob) { S.sideIncome = Math.max(0, S.sideIncome - S.sideJob); S.sideJob = 0; }
 }
@@ -379,7 +380,7 @@ export function storyById(id) { return STORY.find(e => e.id === id); }
 const fresh = (S, e) => !(e.once && S.seen[e.id] != null) && (S.seen[e.id] == null || S.age - S.seen[e.id] >= (e.cool || 4));
 const V_ = (S, v, ...a) => (typeof v === 'function' ? v(S, ...a) : v);
 const W_ = (S, e) => (typeof e.w === 'function' ? e.w(S) : e.w ?? 1);
-const CHAT_ROLES = ['mom', 'dad', 'sib', 'friend', 'partner', 'coworker', 'boss', 'ex', 'kid'];
+const CHAT_ROLES = ['mom', 'dad', 'sib', 'friend', 'partner', 'coworker', 'boss', 'ex', 'kid', 'oldcoworker'];
 
 // ---------- תכנון השבוע ורמת חיים ----------
 export const PLAN_KEYS = ['work', 'love', 'friends', 'health', 'me'];
@@ -1040,6 +1041,8 @@ export function endYear(S) {
       remember(S, '🎓', `{סיימת|סיימת} ${Q.s || Q.n}`, 'm_grad');
       S.study = null; S.planDirty = true;
       if (S.studentJob !== 'keep') S.queue.unshift('graduated');
+      // הלוואת הסטודנט חוזרת אחרי התואר, לא לפני
+      if (S.loanOwed) S.later = [...(S.later || []), 'loan_repay'];
       S.studentJob = null;
     }
   }
@@ -1080,6 +1083,9 @@ export function endYear(S) {
   if (!S.acts.posts) S.followers = Math.max(100, Math.round(S.followers * 0.97));
   writeRecap(S, ys, b, net, P);
   // דיכאון: שנתיים רצופות של אושר נמוך
+  // חזרה מחו"ל: המשפחה חוזרת איתך
+  if (S.abroad && (!S.job || S.job.sector !== 'abroad')) { feed(S, '🏠', 'חזרתם הביתה', `אחרי ${S.abroad}, ${REGIONS[S.region].n} נראה אחרת.`); S.abroad = null; if (S.people.partner) S.people.partner.loc = S.region; }
+  if (S.loanYears > 0) { S.money -= S.loanPerYear; S.loanYears--; if (!S.loanYears) { S.loanOwed = 0; feed(S, '🏦', 'סגרת את הלוואת הסטודנט', 'התשלום האחרון ירד. נקי.'); } }
   S.lowYears = S.happiness < 25 ? (S.lowYears || 0) + 1 : 0;
   if (S.lowYears >= 2 && !S.tags.includes('depressed')) { S.tags.push('depressed'); S.queue.unshift('depression'); }
   if (S.tags.includes('depressed') && S.happiness > 45) { S.tags = S.tags.filter(t => t !== 'depressed'); feed(S, '🌤️', 'יוצאים מזה', 'בפעם הראשונה מזמן, הבקרים קלים יותר.'); }
@@ -1167,7 +1173,7 @@ const NEWS = [
   { id: 'f_move', who: 'friend', e: '📦', if: S => S.age > 23, t: '@ [עבר|עברה] לגור ברמת גן. "דירה עם מרפסת!"' },
   { id: 'f_study', who: 'friend', e: '📚', if: S => S.age > 24, t: '@ [התחיל|התחילה] ללמוד משפטים. בגיל הזה.' },
   { id: 'f_love', who: 'friend', e: '💞', if: S => S.age > 24, t: '@ [התאהב|התאהבה]. מעלה סטוריז כל שעה.' },
-  { id: 'f_abroad', who: 'friend', e: '✈️', if: S => S.age > 28, t: '@ [קיבל|קיבלה] רילוקיישן לאמסטרדם. מבטיח[|ה] לבקר.', do: (S, p) => { p.close = clamp(p.close - 8); p.loc = 'abroad'; } },
+  { id: 'f_abroad', who: 'friend', e: '✈️', if: S => S.age > 28, t: '@ [קיבל|קיבלה] רילוקיישן לאמסטרדם. מבטיח[|ה] לבקר.', do: (S, p) => { p.close = clamp(p.close - 8); p.loc = 'abroad:אמסטרדם'; } },
   { id: 'f_back', who: 'friend', e: '🏠', if: S => (S.newsSeen || []).includes('f_abroad'), t: '@ [חזר|חזרה] לארץ. "התגעגעתי לחומוס."', do: (S, p) => { p.close = clamp(p.close + 6); p.loc = S.region; } },
   { id: 'f_baby', who: 'friend', e: '🍼', if: S => S.age > 28, t: 'ל@ נולד תינוק. התמונות בקבוצה לא נגמרות.' },
   { id: 'f_band', who: 'friend', e: '🎸', if: S => S.age > 30, t: '@ [פתח|פתחה] להקה. ההופעה הראשונה בבר בפלורנטין.' },

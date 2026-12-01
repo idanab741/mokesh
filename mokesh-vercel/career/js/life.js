@@ -3,7 +3,7 @@
 // אנשים בטקסט: @mom @dad @sib @friend @partner @kid @boss @coworker @fallen @pet
 // מגדר של אדם: [friend:מארגן|מארגנת]. מגדר השחקן: {אתה|את}.
 // close: { friend: +10 } משנה קרבה. mem: 'טקסט' נשמר כזיכרון לסוף המשחק.
-import { has, clamp, ri, pick, kshekel, newPerson, kidAge, NAMES, who, g } from './engine.js';
+import { has, clamp, ri, pick, kshekel, newPerson, kidAge, NAMES, who, g, chose, yearsAgo, agoText, moveChat } from './engine.js';
 
 // איפה הכרתם: נשמר עם בן/בת הזוג ועולה שוב בחתונה, בימי נישואין ובריבים
 const MET = { dating: 'הדייט מהאפליקציה', blind_date: 'הקפה ש@friend [friend:סידר|סידרה]', meet_work: 'מכונת הקפה בעבודה', meet_uni: 'הפרויקט בלימודים', meet_wedding: 'שולחן 12 בחתונה', meet_dog: 'גינת הכלבים', meet_trip: 'ההוסטל בפטגוניה', meet_run: 'קבוצת הריצה', meet_singles: 'ערב הרווקים', office_flirt: 'הכנס בעבודה' };
@@ -19,6 +19,7 @@ export function breakUp(S) {
   const p = S.people.partner;
   if (!p) return;
   S.people.ex = { ...p, role: 'ex', close: 20, alive: true };
+  moveChat(S, 'partner', 'ex');
   S.people.partner = null;
   S.partner = false;
   // רומן מהצד לא ממשיך לזוגיות הבאה
@@ -72,11 +73,12 @@ export const LIFE = [
   // ================= משפחה =================
   { id: 'shabbat', m: true, e: '🍗', tone: 'life', who: 'mom', w: 3, cool: 2, if: { who: ['mom'], age: [21, 60] },
     title: 'ארוחת שישי',
-    text: 'אבא שואל, שוב, מה התוכניות. אמא מעמיסה לך עוד שניצל.',
+    text: S => (who(S, 'dad') ? 'אבא שואל, שוב, מה התוכניות. אמא מעמיסה לך עוד שניצל.' : 'אמא מעמיסה לך עוד שניצל. הכיסא של אבא ריק.'),
+    recall: S => (chose(S, 'shabbat', /פוליטיקה/) && yearsAgo(S, 'shabbat') <= 3 ? 'בפעם הקודמת זה נגמר בריב על פוליטיקה.' : ''),
     choices: [
       { e: '🍽️', t: 'להישאר עד מאוחר', eff: { close: { parents: 6 }, happiness: 2 }, text: 'דיברתם עד חצות. אמא ארזה לך קופסאות.' },
       { e: '🏃', t: 'לברוח לחברים', eff: { close: { parents: -3, friend: 4 } }, text: '"שוב רק לשעה?" אמא נעלבה קצת.' },
-      { e: '🗣️', t: 'לריב על פוליטיקה', eff: { close: { dad: -5 }, happiness: -2 }, text: 'אבא קם מהשולחן. בשבוע הבא ידברו כאילו כלום.' },
+      { e: '🗣️', t: 'לריב על פוליטיקה', if: S => !!who(S, 'dad'), eff: { close: { dad: -5 }, happiness: -2 }, text: 'אבא קם מהשולחן. בשבוע הבא ידברו כאילו כלום.' },
     ] },
   { id: 'mom_calls', m: true, e: '📞', tone: 'life', who: 'mom', w: 2, cool: 3, if: { who: ['mom'] },
     title: 'אמא על הקו',
@@ -112,26 +114,28 @@ export const LIFE = [
     ] },
   { id: 'sib_baby', m: true, once: true, e: '🍼', tone: 'life', who: 'sib', w: 3, if: { who: ['sib'], age: [26, 48], test: S => S.seen.sib_wedding != null },
     title: '{אתה דוד|את דודה}!',
-    text: '@sib [sib:הפך לאבא|הפכה לאמא]. תינוק[sib:|] קטנטן[sib:|] בשמיכה כחולה.',
+    init: S => ({ bg: pick(['m', 'f']) }),
+    text: (S, d) => `@sib [sib:הפך לאבא|הפכה לאמא]. ${d.bg === 'f' ? 'תינוקת קטנטנה בשמיכה ורודה' : 'תינוק קטנטן בשמיכה כחולה'}.`,
     choices: [
       { e: '🧸', t: 'דובי ענק', eff: { money: -800, close: { sib: 6 } }, text: 'הדובי גדול מהתינוק.' },
       { e: '🍼', t: 'להציע בייביסיטר', eff: { close: { sib: 12 }, stress: 2 }, text: '@sib כמעט [sib:בכה|בכתה] מהקלה.', mem: '{הפכת לדוד|הפכת לדודה}', me: '🍼' },
     ] },
-  { id: 'anniversary', m: true, once: true, e: '🎂', tone: 'life', w: 2, if: { who: ['mom', 'dad'], age: [26, 50] },
+  { id: 'anniversary', m: true, once: true, e: '🎂', tone: 'life', w: 2, if: { who: ['mom', 'dad', 'sib'], age: [36, 46] },
     title: '40 שנה ביחד',
     text: 'ההורים חוגגים 40 שנות נישואים. @sib [sib:מציע|מציעה] מסיבת הפתעה.',
     choices: [
       { e: '🎉', t: 'לארגן ביחד', eff: { money: -4000, close: { parents: 12, sib: 8 } }, text: 'אבא נאם. אף אחד לא ידע שהוא יודע לדבר ככה.', mem: 'מסיבת ה-40 של ההורים', me: '🎂' },
       { e: '💐', t: 'זר פרחים', eff: { close: { parents: 2, sib: -4 } }, text: '@sib [sib:ארגן|ארגנה] לבד.' },
     ] },
-  { id: 'parent_ill', once: true, via: 'call', e: '🏥', tone: 'crisis', who: 'sib', w: 1.8, if: { who: ['dad'], age: [36, 62] },
+  { id: 'parent_ill', once: true, via: 'call', e: '🏥', tone: 'crisis', who: S => (who(S, 'sib') ? 'sib' : 'mom'), w: 1.8, if: { who: ['dad'], age: [36, 62] },
     title: 'אבא אושפז',
-    text: '"אבא אושפז. אני בדרך לבית החולים. {תבוא|תבואי}?"',
+    text: S => (who(S, 'sib') ? '"אבא אושפז. אני בדרך לבית החולים. {תבוא|תבואי}?"' : '"אבא בבית חולים. אני לא יכולה לבד. {תבוא|תבואי}?"'),
     choices: [
       { e: '🫂', t: 'להיות שם כל ערב', eff: { close: { dad: 15, sib: 8 }, stress: 10, like: -3 }, do: S => { if (S.job) S.job.paused = true; }, text: 'ישבת לידו ערב ערב. הוא סיפר דברים שלא ידעת.', mem: 'הערבים עם אבא בבית החולים', me: '🏥' },
       { e: '💳', t: 'לממן מטפל', eff: { money: -40000, close: { dad: 3, sib: -8 }, stress: 4 }, text: 'הוא בידיים טובות. @sib [sib:מרגיש|מרגישה] קצת לבד בזה.' },
     ] },
   { id: 'parent_loss', once: true, e: '🕯️', tone: 'crisis', who: 'dad', w: 2.5, if: { who: ['dad'], age: [48, 66], test: S => S.seen.parent_ill != null && S.age - S.seen.parent_ill >= 3 },
+    recall: S => (chose(S, 'parent_ill', /להיות שם/) ? `${agoText(yearsAgo(S, 'parent_ill'))} ישבת לידו בבית החולים ערב ערב. הוא זכר.` : chose(S, 'parent_ill', /מטפל/) ? `${agoText(yearsAgo(S, 'parent_ill'))} שילמת על מטפל. @sib ישב[sib:|ה] שם כל ערב.` : ''),
     title: 'אבא',
     text: 'הוא נפטר בשקט, בבית. השבעה אצל אמא.',
     choices: [
@@ -142,7 +146,7 @@ export const LIFE = [
     text: 'הבית שקט מדי. היא אומרת שהכול בסדר.',
     choices: [
       { e: '📞', t: 'שיחה כל ערב', eff: { close: { mom: 10 } }, text: 'שבע וחצי, כל ערב. היא מחכה לזה.' },
-      { e: '🏡', t: 'שתגור איתנו', if: S => S.home === 'own', eff: { close: { mom: 18, partner: -4 }, stress: 6 }, text: 'הילדים מקבלים סבתא בבית. הסלון קצת צפוף.' },
+      { e: '🏡', t: 'שתגור איתנו', if: S => S.home === 'own', eff: { close: { mom: 18, partner: -4 }, stress: 6 }, text: S => (S.kids ? 'הילדים מקבלים סבתא בבית. הסלון קצת צפוף.' : 'הסלון קצת צפוף. הלב פחות.') },
       { e: '🍲', t: 'ארוחת שישי אצלה', eff: { close: { mom: 8, sib: 4 } }, text: 'עכשיו {אתה מבשל|את מבשלת}, היא מבקרת.' },
     ] },
   { id: 'inheritance', once: true, e: '🤍', tone: 'life', w: 1, if: { age: [50, 66], test: S => S.family !== 'poor' && S.people.dad && S.people.dad.alive === false },
@@ -226,10 +230,10 @@ export const LIFE = [
       { e: '🍃', t: 'לשחרר', do: S => { S.people.oldfriend = { ...S.people.friend, role: 'oldfriend' }; S.people.friend = null; S.happiness = clamp(S.happiness - 5); }, text: 'יש חברויות שנגמרות בשקט.' },
     ] },
   { id: 'new_friend', m: true, once: true, e: '🤝', tone: 'life', w: 3, if: { no: ['friend'], age: [25, 60] },
-    title: 'חבר חדש',
-    init: S => ({ p: newPerson(S, 'friend', S.gender) }),
-    text: (S, d) => `${d.p.name} מהשכונה. מתחיל כמו שיחה ליד הגן, נגמר בבירה כל חמישי.`,
-    choices: [{ e: '🍻', t: 'לבירה של חמישי', do: (S, api, d) => { S.people.friend = { ...d.p, close: 60 }; S.happiness = clamp(S.happiness + 5); }, text: 'יש לך שוב חבר[friend:|ה] לחמישי.' }] },
+    title: (S, d) => (d.p.g === 'f' ? 'חברה חדשה' : 'חבר חדש'),
+    init: S => ({ p: newPerson(S, 'friend', S.gender, { fromArmy: false, loc: S.region }) }),
+    text: (S, d) => `${d.p.name} מהשכונה. מתחיל כמו שיחה ${S.kids ? 'ליד הגן' : 'בחדר הכושר'}, נגמר בבירה כל חמישי.`,
+    choices: [{ e: '🍻', t: 'לבירה של חמישי', do: (S, api, d) => { if (S.chats) S.chats.friend = []; S.people.friend = { ...d.p, close: 60 }; S.happiness = clamp(S.happiness + 5); }, text: 'יש לך שוב חבר[friend:|ה] לחמישי.' }] },
   { id: 'reunion', m: true, once: true, e: '🎓', tone: 'life', w: 2, if: { age: [30, 40] },
     title: 'מפגש מחזור',
     text: '15 שנה לתיכון. מישהו כבר מיליונר, מישהו כבר גרוש.',
@@ -353,7 +357,7 @@ export const LIFE = [
       { e: '✋', t: 'אנחנו שלמים', if: S => S.kids > 0, eff: { tag: 'done_kids' }, text: 'המשפחה שלמה.' },
     ] },
   { id: 'solo_parent', once: true, e: '🍼', tone: 'life', w: 2, if: { no: ['partner'], age: [34, 44], kids: [0, 0] },
-    title: 'הורות {יחידנית|יחידנית}?',
+    title: '{הורות יחידנית|הורות יחידנית}?'.replace('{הורות יחידנית|', '{אבהות יחידנית|'),
     text: 'אין %spouse%. הרצון לילד לא מחכה.',
     choices: [
       { e: '🍼', t: 'ללכת על זה', cost: 60000, off: S => S.money < 60000, need: 'צריך ₪60K', eff: { money: -60000, queue: 'baby_born' }, text: 'אחרי שנה של בדיקות וטפסים, הנה זה.' },
@@ -406,7 +410,7 @@ export const LIFE = [
       { e: '🍕', t: 'פיצה מתחת לדלת', eff: { close: { kid: 6 } }, text: 'אחרי עשר דקות: "תודה." זה משהו.' },
       { e: '📵', t: 'לקחת את הטלפון', eff: { close: { kid: -12 } }, text: 'שבוע של שתיקה רועמת.' },
     ] },
-  { id: 'bar_mitzvah', e: '🎉', tone: 'life', who: 'kid', w: 6, cool: 2, if: { kidAge: [12, 13] },
+  { id: 'bar_mitzvah', e: '🎉', tone: 'life', who: 'kid', w: 6, cool: 1, if: { kidAge: [12, 13] }, init: S => { const ok = S.children.map((k, i) => [k, i]).filter(([k]) => !k.mitzvah && kidAge(S, k) >= 12 && kidAge(S, k) <= 13); return ok.length ? { kid: pick(ok)[1] } : { kid: 0 }; }, stale: (S, d) => !!(S.children[d.kid] || {}).mitzvah,
     title: '[kid:בר|בת] מצווה ל@kid',
     text: 'כל המשפחה מחכה לשמוע מה מתכננים.',
     choices: [
@@ -423,7 +427,7 @@ export const LIFE = [
     ] },
   { id: 'kid_trip', m: true, e: '🎒', tone: 'life', who: 'kid', w: 4, cool: 2, if: { kidAge: [21, 24] },
     title: 'חדר ריק',
-    text: '@kid [kid:טס|טסה] לדרום אמריקה. כמו שפעם {טסת|טסת}.',
+    text: S => (S.tags.includes('traveled') ? '@kid [kid:טס|טסה] לדרום אמריקה. כמו שפעם {טסת|טסת}.' : '@kid [kid:טס|טסה] לדרום אמריקה. משהו שאף פעם לא {העזת|העזת}.'),
     choices: [
       { e: '💸', t: 'להעביר ₪8K', eff: { money: -8000, close: { kid: 6 } }, text: '"תודה! לא לספר לאף אחד."' },
       { e: '📱', t: 'וידאו כל שבוע', eff: { close: { kid: 5 } }, text: 'כל שבוע מעיר אחרת.' },
@@ -436,10 +440,10 @@ export const LIFE = [
       { e: '🤝', t: 'לתת ₪40K', off: S => S.money < 40000, need: 'אין ₪40K', eff: { money: -40000, close: { kid: 8 } }, text: 'עזרה. לא הכול.' },
       { e: '🙅', t: 'שיסתדר[kid:|י]', eff: { close: { kid: -10 } }, text: '"צריך ללמוד לבד." @kid לא [kid:מסכים|מסכימה].' },
     ] },
-  { id: 'kid_wedding', m: true, e: '💒', tone: 'life', who: 'kid', w: 3, cool: 4, if: { kidAge: [25, 40], age: [48, 66] },
+  { id: 'kid_wedding', m: true, e: '💒', tone: 'life', who: 'kid', w: 3, cool: 2, if: { kidAge: [25, 40], age: [48, 66] }, init: S => { const ok = S.children.map((k, i) => [k, i]).filter(([k]) => !k.married && kidAge(S, k) >= 25 && kidAge(S, k) <= 40); return ok.length ? { kid: pick(ok)[1] } : { kid: 0 }; }, stale: (S, d) => !!(S.children[d.kid] || {}).married,
     title: '@kid [kid:מתחתן|מתחתנת]',
     text: 'רגע לפני החופה, @kid [kid:מחפש|מחפשת] את העיניים שלך.',
-    choices: [{ e: '💒', t: 'להוביל לחופה', eff: { close: { kid: 10 }, happiness: 8 }, text: 'ראית את כל החיים שלכם בשלוש דקות.', mem: 'החתונה של @kid', me: '💒' }] },
+    choices: [{ e: '💒', t: 'להוביל לחופה', eff: { close: { kid: 10 }, happiness: 8 }, do: S => { if (S.children[S._kid]) S.children[S._kid].married = true; }, text: 'ראית את כל החיים שלכם בשלוש דקות.', mem: 'החתונה של @kid', me: '💒' }] },
   { id: 'grandkid', m: true, once: true, e: '👶', tone: 'life', w: 5, if: { kidAge: [27, 45], age: [50, 66] },
     title: '{סבא|סבתא}!',
     text: '@kid שולח[kid:|ת] תמונה: תינוק אדום ומקומט.',
@@ -518,7 +522,7 @@ export const LIFE = [
     title: '30',
     text: 'שלושים. איך זה קרה?',
     choices: [
-      { e: '🎉', t: 'מסיבה גדולה', eff: { money: -3000, happiness: 6, network: 4, close: { friend: 6 } }, text: '@friend [friend:הכין|הכינה] מצגת עם תמונות מביכות מהצבא.', mem: 'מסיבת ה-30', me: '🎂' },
+      { e: '🎉', t: 'מסיבה גדולה', eff: { money: -3000, happiness: 6, network: 4, close: { friend: 6 } }, text: S => (who(S, 'friend') ? `@friend [friend:הכין|הכינה] מצגת עם תמונות מביכות ${S.people.friend.fromArmy ? 'מהצבא' : 'מהשנים האחרונות'}.` : 'החבר׳ה מהעבודה הפתיעו עם עוגה.'), mem: 'מסיבת ה-30', me: '🎂' },
       { e: '🍷', t: 'ערב שקט עם @partner', if: S => !!S.people.partner, eff: { close: { partner: 8 }, happiness: 4 }, text: 'מסעדה קטנה, נר אחד, הרבה צחוק.' },
       { e: '🛋️', t: 'לעבור את זה בשקט', text: 'עוד יום. בערך.' },
     ] },
@@ -531,8 +535,8 @@ export const LIFE = [
     ] },
   { id: 'bday60', m: true, once: true, e: '🎂', tone: 'life', w: 9, if: { age: [60, 60] },
     title: '60',
-    text: '{הילדים|הילדים} הכינו סרטון. או לפחות ניסו.',
-    choices: [{ e: '🥲', t: 'לצפות עד הסוף', eff: { happiness: 8, close: { kids: 6 } }, text: 'ראית את עצמך בגיל 21. איזה ילד.'.replace('ילד', '{ילד|ילדה}'), mem: 'יום הולדת 60', me: '🎂' }] },
+    text: S => (S.kids ? 'הילדים הכינו סרטון. או לפחות ניסו.' : who(S, 'sib') ? '@sib [sib:הכין|הכינה] סרטון. או לפחות [sib:ניסה|ניסתה].' : 'החברים הכינו סרטון. או לפחות ניסו.'),
+    choices: [{ e: '🥲', t: 'לצפות עד הסוף', eff: { happiness: 8, close: { kids: 6 } }, text: S => `ראית את עצמך בגיל ${S.releaseAge || 21}. איזה {ילד|ילדה}.`, mem: 'יום הולדת 60', me: '🎂' }] },
   { id: 'health_check', m: true, e: '🩺', tone: 'life', w: S => (S.age > 45 ? 2.5 : 0.5), cool: 5, if: { age: [35, 66] },
     title: 'בדיקה שנתית',
     text: 'הרופאה מרימה גבה. לחץ דם, כולסטרול.',
@@ -553,7 +557,7 @@ export const LIFE = [
     title: '"בוא נקים משהו"'.replace('בוא', '{בוא|בואי}'),
     text: '@coworker [coworker:עוזב|עוזבת] להקים חברה. רוצה אותך {כשותף|כשותפה}.',
     choices: [
-      { e: '🚀', t: '"יאללה, אני בפנים 🚀"', do: (S, api) => { const d = S.job.d, name = S.people.coworker.name; api.leaveJob(S, null); api.setJob(S, { d, spec: S.job ? S.job.spec : 'מוצר', role: 'own', lvl: 1, sector: 'start', bonus: 1, like: 12, company: `${name} & ${S.name}` }); }, text: 'שני לפטופים בבית קפה. ככה זה מתחיל.', mem: 'הקמת חברה עם @coworker', me: '🚀' },
+      { e: '🚀', t: '"יאללה, אני בפנים 🚀"', do: (S, api) => { const d = S.job.d, spec = S.job.spec, name = S.people.coworker.name; api.leaveJob(S, null); api.setJob(S, { d, spec, role: 'own', lvl: 1, sector: 'start', bonus: 1, like: 12, company: `${name} & ${S.name}` }); }, text: 'שני לפטופים בבית קפה. ככה זה מתחיל.', mem: 'הקמת חברה עם @coworker', me: '🚀' },
       { e: '💼', t: '"מחזיק לך אצבעות, אבל אני נשאר"'.replace('מחזיק', '{מחזיק|מחזיקה}').replace('נשאר', '{נשאר|נשארת}'), eff: { close: { coworker: -5 } }, text: '"אם תתחרט, הדלת פתוחה."'.replace('תתחרט', '{תתחרט|תתחרטי}') },
     ] },
   { id: 'boss_praise', m: true, e: '👏', tone: 'career', who: 'boss', w: 1.5, cool: 3, if: { who: ['boss'] },

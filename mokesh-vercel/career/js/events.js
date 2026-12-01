@@ -2,7 +2,7 @@
 // טקסט: {זכר|נקבה} לפי הדמות, %title% %company% %spec% %city% (שם האזור), %one% (מישהו/מישהי), %spouse%.
 // בחירה: { e, t, eff | do | chance+win/lose, cost (מוצג כתג), off+need (כפתור נעול) }
 import { DOMAINS, QUALS } from './careers.js';
-import { has, skill, hasQual, hasDegree, clamp, ri, pick, kshekel, netWorth, applyTrack, newPerson, who } from './engine.js';
+import { has, skill, hasQual, hasDegree, clamp, ri, pick, kshekel, netWorth, applyTrack, newPerson, who, fact, chose, agoText, yearsAgo, canAfford } from './engine.js';
 import { LIFE } from './life.js';
 import { MOMENTS } from './moments.js';
 import { DRAMA } from './drama.js';
@@ -75,6 +75,15 @@ const CERTS = Object.keys(QUALS).filter(q => q.startsWith('cert:'));
 const promoChance = S => clamp(0.22 + skill(S, S.job.d) / 230 + S.reputation / 320 + S.network / 450 - S.job.lvl * 0.06, 0.05, 0.85);
 const pension = (S, api) => { S.pension = Math.round(S.job.salary * 0.45); S.tags.push('army_pensioner'); api.leaveJob(S, 'פרישה מצה"ל'); };
 
+// מי שפוטר בגל הפיטורים כבר לא בצוות. שנה אחרי הוא כותב.
+function coworkerGone(S) {
+  const c = S.people.coworker;
+  if (!c) return;
+  S.people.oldcoworker = { ...c, role: 'oldcoworker' };
+  if (S.chats) { S.chats.oldcoworker = S.chats.coworker || []; S.chats.coworker = []; }
+  S.people.coworker = null;
+  (S.later ||= []).push('oldcoworker_news');
+}
 function crossroads(S, release) {
   const t = ARMY_TRACKS[S.track] || {};
   return [
@@ -102,7 +111,7 @@ const CORE = [
   { id: 'end_temp', forced: true, e: '💰', tone: 'life', title: 'יש חסכונות', if: { employed: true }, text: 'מה עכשיו?',
     choices: S => [
       { e: '⏳', t: 'עוד שנה כאן', do: () => 'החיסכון גדל.' },
-      ...crossroads(S, false).map(c => ({ ...c, do: (S, api, d) => { api.leaveJob(S, null); return c.do(S, api, d); } })),
+      ...crossroads(S, false).map(c => (['ללמוד', 'לעבוד', 'הייטק דרך חבר מהיחידה'].includes(c.t) ? c : { ...c, do: (S, api, d) => { api.leaveJob(S, null); return c.do(S, api, d); } })),
     ] },
   { id: 'choose_study', forced: true, e: '📬', tone: 'study', title: 'הציון הגיע', text: 'לאן נרשמים?',
     choices: [
@@ -112,7 +121,7 @@ const CORE = [
     ] },
 
   // ===== לימודים =====
-  { id: 'student_money', e: '🪙', tone: 'study', title: 'מימון התואר', w: 6, cool: 99,
+  { id: 'student_money', e: '🪙', tone: 'study', title: 'מימון התואר', w: 6, cool: 1,
     if: { studying: true, test: S => !S.studentJob && !S.study.evening },
     text: S => `שכר לימוד: ${kshekel(QUALS[S.study.q].cost)} בשנה.`,
     choices: [
@@ -121,10 +130,15 @@ const CORE = [
         win: { text: 'יש משרה בתחום!', do: S => { S.studentJob = 'field'; } },
         lose: { text: 'אין. בסוף משמרות.', do: S => { S.studentJob = 'shift'; } } },
       { e: '🏡', t: 'עזרה מההורים', if: S => S.family !== 'poor', do: S => { S.studentJob = 'parents'; S.apt += 3; return 'זמן ללמוד.'; } },
-      { e: '🏦', t: 'הלוואה', do: S => { S.studentJob = 'loan'; S.money += 30000; (S.later ||= []).push('loan_repay'); return '+₪30K. להחזיר אחר כך.'; } },
+      { e: '🏦', t: 'הלוואה', do: S => { S.studentJob = 'loan'; S.money += 30000; S.loanOwed = (S.loanOwed || 0) + 34000; return '+₪30K. מחזירים ₪34K אחרי התואר.'; } },
     ] },
-  { id: 'loan_repay', forced: true, e: '🏦', tone: 'life', title: 'החזר הלוואה', if: { studying: false }, text: 'הזמן להחזיר.',
-    choices: [{ e: '💸', t: 'לשלם', eff: { money: -34000 }, text: 'סגור.' }] },
+  { id: 'loan_repay', forced: true, e: '🏦', tone: 'life', title: 'החזר הלוואה', if: { test: S => S.loanOwed > 0 && !S.study }, stale: S => !S.loanOwed,
+    text: S => `ההלוואה מהתואר: ${kshekel(S.loanOwed)} להחזיר.`,
+    recall: S => (fact(S, 'student_money') ? `לקחת אותה ${agoText(yearsAgo(S, 'student_money'))}, בשנה הראשונה של התואר.` : ''),
+    choices: [
+      { e: '💸', t: 'לשלם בבת אחת', off: S => !canAfford(S, S.loanOwed), need: 'אין מספיק', do: S => { S.money -= S.loanOwed; S.loanOwed = 0; return 'סגור. בלי חובות.'; } },
+      { e: '📆', t: 'פריסה ל-3 שנים', do: S => { S.loanPerYear = Math.round(S.loanOwed * 1.1 / 3); S.loanYears = 3; return `${kshekel(S.loanPerYear)} בשנה, שלוש שנים.`; } },
+    ] },
   { id: 'exams', e: '📚', tone: 'study', title: 'מבחנים', w: 3, cool: 2, if: { studying: true }, text: 'שלושה מבחנים בעשרה ימים.',
     choices: [
       { e: '🌙', t: 'ללמוד בלילות', chance: S => clamp(S.apt / 90, 0.2, 0.92),
@@ -209,10 +223,10 @@ const CORE = [
     if: { role: ['pro'], notSector: ['army'], lvl: [2, 5], test: S => DOMAINS[S.job.d].roles.includes('mgr') },
     text: 'יותר כסף, פחות עבודה מקצועית.',
     choices: [
-      { e: '👔', t: '"כן, אני רוצה לנהל"', do: S => { S.job.role = 'mgr'; S.job.lvl = S.job.lvl >= 4 ? 1 : 0; S.job.bonus = 1.05; return '%title%'; } },
+      { e: '👔', t: '"כן, אני רוצה לנהל"', do: (S, api) => { S.job.role = 'mgr'; S.job.lvl = S.job.lvl >= 4 ? 1 : 0; S.job.bonus = 1.05; api.promote(S, 0); return '%title%. השכר מתעדכן מהחודש הבא.'; } },
       { e: '🛠️', t: '"אני מעדיף להישאר בצד המקצועי"'.replace('מעדיף', '{מעדיף|מעדיפה}'), eff: { skillJob: 3 }, text: 'המומחיות קודם.' },
     ] },
-  { id: 'poach', e: '📩', tone: 'career', title: 'מגייסת בלינקדאין', w: 3, cool: 3,
+  { id: 'poach', e: '📩', tone: 'career', title: S => (who(S, 'friend') ? 'הצעה דרך @friend' : 'מגייסת בלינקדאין'), w: 3, cool: 3,
     if: { employed: true, notSector: ['army'], role: ['pro', 'mgr'], skillJob: 25, jobYears: 2 },
     who: S => (who(S, 'friend') ? 'friend' : null),
     text: S => who(S, 'friend') ? '@friend: "אצלנו מגייסים. כבר סיפרתי עלייך."'.replace('עלייך', '{עליך|עלייך}') : 'חברה אחרת רוצה אותך.',
@@ -227,13 +241,14 @@ const CORE = [
     w: S => (S.job ? { start: 3, corp: 1.4, small: 1.2, abroad: 1.2, npo: 1 }[S.job.sector] || 0 : 0),
     if: { employed: true, sector: ['start', 'corp', 'small', 'abroad', 'npo'], role: ['pro', 'mgr'] },
     who: 'coworker',
+    recall: S => (chose(S, 'poach', /טוב לי/) ? `${agoText(yearsAgo(S, 'poach'))} סירבת להצעה מבחוץ ונשארת. זה נזכר עכשיו.` : ''),
     text: S => who(S, 'coworker') && who(S, 'boss') ? '@coworker [coworker:פוטר|פוטרה] הבוקר. @boss לא [boss:מסתכל|מסתכלת] לך בעיניים.' : who(S, 'coworker') ? '@coworker [coworker:פוטר|פוטרה] הבוקר. כולם מסתכלים על כולם.' : `${S.job.company} מקצצת 20%.`,
     choices: [
-      { e: '💪', t: 'להוכיח את עצמי', chance: S => clamp(0.45 + skill(S, S.job.d) / 200 + S.reputation / 300, 0, 0.92),
-        win: { text: '{שרדת|שרדת}.', eff: { stress: 10, reputation: 3 } },
-        lose: { text: '{פוטרת|פוטרת}.', do: (S, api) => { S.tags.push('fired'); S.money += S.job.salary * 2; api.leaveJob(S, 'פיטורים'); S.happiness = clamp(S.happiness - 10); } } },
-      { e: '🕵️', t: 'לחפש בשקט', do: (S, api) => api.offers(S, 2, { prefer: [S.job.d] }, { declineText: 'הגל עבר.' }) },
-      { e: '🎁', t: 'לעזוב עם פיצויים', do: (S, api) => { S.money += S.job.salary * 4; api.leaveJob(S, 'עזיבה עם פיצויים'); return '4 משכורות פיצויים.'; } },
+      { e: '💪', t: 'להוכיח את עצמי', chance: S => clamp(0.45 + skill(S, S.job.d) / 200 + S.reputation / 300 + (chose(S, 'poach', /טוב לי/) ? 0.12 : 0), 0, 0.92),
+        win: { text: '{שרדת|שרדת}.', eff: { stress: 10, reputation: 3 }, do: S => { coworkerGone(S); } },
+        lose: { text: '{פוטרת|פוטרת}.', do: (S, api) => { coworkerGone(S); S.tags.push('fired'); S.money += S.job.salary * 2; api.leaveJob(S, 'פיטורים'); S.happiness = clamp(S.happiness - 10); } } },
+      { e: '🕵️', t: 'לחפש בשקט', do: (S, api) => coworkerGone(S) || api.offers(S, 2, { prefer: [S.job.d] }, { declineText: 'הגל עבר.' }) },
+      { e: '🎁', t: 'לעזוב עם פיצויים', do: (S, api) => { coworkerGone(S); S.money += S.job.salary * 4; api.leaveJob(S, 'עזיבה עם פיצויים'); return '4 משכורות פיצויים.'; } },
     ] },
   { id: 'bad_boss', e: '😤', tone: 'career', who: 'boss', title: '@boss', w: 1.6, cool: 6, if: { employed: true, role: ['pro', 'mgr', 'acad'], notSector: ['army'] },
     init: S => { S.people.boss = newPerson(S, 'boss', null, { close: 30 }); return {}; },
@@ -328,14 +343,21 @@ const CORE = [
   { id: 'relocation', e: '🌍', tone: 'career', title: 'רילוקיישן', w: 1.4, once: true,
     if: { employed: true, notSector: ['abroad', 'army', 'pub'], skillJob: 45, age: [26, 48] }, text: 'כמה שנים בחו"ל, שכר גבוה.',
     choices: [
-      { e: '🧳', t: 'לארוז', mem: 'רילוקיישן', me: '🌍', do: S => { const c = pick(['לונדון', 'ניו יורק', 'ברלין', 'טורונטו', 'אמסטרדם']); S.job.sector = 'abroad'; S.job.company = S.job.company.split(' · ')[0] + ' · ' + c; S.job.salary = Math.round(S.job.salary * 1.45); S.tags.push('abroad_ok'); S.network = clamp(S.network - 8); return `שלום ${c}!`; } },
+      { e: '🧳', t: 'לארוז', mem: 'רילוקיישן', me: '🌍', do: S => { const c = pick(['לונדון', 'ניו יורק', 'ברלין', 'טורונטו', 'אמסטרדם']); S.job.sector = 'abroad'; S.job.company = S.job.company.split(' · ')[0] + ' · ' + c; S.abroad = c; if (S.people.partner) S.people.partner.loc = 'abroad:' + c; S.job.salary = Math.round(S.job.salary * 1.45); S.tags.push('abroad_ok'); S.network = clamp(S.network - 8); return `שלום ${c}!`; } },
       { e: '🇮🇱', t: 'להישאר', text: 'הבית חשוב.' },
     ] },
-  { id: 'return_home', e: '🏠', tone: 'life', title: 'לחזור?', w: 3, cool: 3, if: { sector: ['abroad'], jobYears: 3 },
+  { id: 'return_home', recall: S => (S.abroad ? `${agoText(yearsAgo(S, 'relocation'))} ארזתם ל${S.abroad}.` : ''), e: '🏠', tone: 'life', title: 'לחזור?', w: 3, cool: 3, if: { sector: ['abroad'], jobYears: 3 },
     text: 'ההורים מזדקנים.',
     choices: [
       { e: '✈️', t: 'לחזור', do: (S, api) => api.offers(S, 3, { domains: [S.job.d], minLvl: Math.max(0, S.job.lvl), notSector: 'abroad' }, { declineText: 'עוד לא.' }) },
       { e: '⏳', t: 'עוד קצת', text: 'עוד לא.' },
+    ] },
+  // מי שפוטר בגל ההוא, שנה אחרי
+  { id: 'oldcoworker_news', e: '📨', tone: 'career', who: 'oldcoworker', if: { who: ['oldcoworker'] }, title: '@oldcoworker',
+    msg: 'היי! מצאתי עבודה חדשה. רציתי שתדע[|י] ראשון[|ה]. תודה שהיית שם בתקופה ההיא 🙏'.replace('תדע[|י] ראשון[|ה]', '{תדע ראשון|תדעי ראשונה}'), text: '',
+    choices: [
+      { e: '🎉', t: '"איזה כיף! מגיע לך"', eff: { network: 3 }, do: S => { S.people.oldcoworker.close = clamp(S.people.oldcoworker.close + 10); }, text: 'קבעתם בירה. הפעם באמת.' },
+      { e: '😉', t: '"תזכור אותי אם יש משהו אצלכם"', eff: { network: 6 }, text: '"ברור. אתה הראשון שאני ממליץ עליו."'.replace('אתה הראשון', '{אתה הראשון|את הראשונה}') },
     ] },
   { id: 'public_wage', e: '🤝', tone: 'career', title: 'הסכם שכר', w: 1.5, cool: 5, if: { sector: ['pub'] }, text: 'הוועד חתם.',
     choices: [{ e: '🙌', t: 'סוף סוף', eff: { salaryPct: 6, happiness: 2 }, text: '+6% בתלוש.' }] },
@@ -356,7 +378,7 @@ const CORE = [
   { id: 'teach_side', e: '🧑‍🏫', tone: 'career', title: 'להרצות?', w: 1, once: true, if: { employed: true, skillJob: 60, notSector: ['army'] },
     text: 'ערב בשבוע במכללה.',
     choices: [
-      { e: '👍', t: 'כן', eff: { reputation: 6, stress: 4, network: 5 }, do: S => { S.sideIncome += 2500; return '+₪2,500 בחודש.'; } },
+      { e: '👍', t: 'כן', eff: { reputation: 6, stress: 4, network: 5 }, do: S => { S.sideIncome += 2500; S.sideJob = (S.sideJob || 0) + 2500; return '+₪2,500 בחודש, כל עוד {אתה|את} בתחום.'; } },
       { e: '👋', t: 'אין זמן', text: 'בעתיד.' },
     ] },
   { id: 'board_seat', e: '🪑', tone: 'career', title: 'דירקטוריון', w: 1.2, once: true, if: { employed: true, lvl: [4, 5], age: [42, 66] },
@@ -382,7 +404,7 @@ const CORE = [
   { id: 'side_takeoff', forced: true, e: '🚀', tone: 'career', title: 'הפרויקט ממריא', if: { employed: true }, text: 'מכניס כמו משכורת.',
     choices: [
       { e: '🦅', t: 'לקפוץ', do: (S, api) => { const d = S.job.d; api.leaveJob(S, null); api.setJob(S, ownJob(S, DOMAINS[d].roles.includes('own') ? d : 'business', 'own', 2)); return 'העסק שלך.'; } },
-      { e: '⚖️', t: 'גם וגם', do: S => { S.sideIncome += 5000; S.stress = clamp(S.stress + 10); return 'שתי עבודות.'; } },
+      { e: '⚖️', t: 'גם וגם', do: S => { S.sideIncome += 5000; S.sideJob = (S.sideJob || 0) + 5000; S.stress = clamp(S.stress + 10); return 'שתי עבודות.'; } },
       { e: '💰', t: 'למכור', eff: { money: 120000 }, text: '+₪120K' },
     ] },
   { id: 'networking', e: '🎤', tone: 'career', title: 'כנס מקצועי', w: 1.2, cool: 3, if: { employed: true }, text: 'כולם שם.',
@@ -406,8 +428,8 @@ const CORE = [
     choices: [
       { e: '🫡', t: 'להתייצב', do: S => {
           S.network = clamp(S.network + 4); S.reputation = clamp(S.reputation + 3); S.stress = clamp(S.stress + 10);
-          if (S.job && ['ind', 'own'].includes(S.job.role)) { S.money -= 20000; return 'העסק ספג מכה.'; }
           if (who(S, 'friend')) S.people.friend.close = clamp(S.people.friend.close + 6);
+          if (S.job && ['ind', 'own'].includes(S.job.role)) { S.money -= 20000; return 'העסק ספג מכה. אבל @friend היה שם.'.replace('היה', '[friend:היה|הייתה]'); }
           return who(S, 'friend') ? 'שלושה שבועות עם @friend בשטח. כמו פעם.' : 'שלושה שבועות בשטח. החבר\'ה מהצוות הם משפחה.'; }, mem: 'סבב מילואים ארוך', me: '🪖' },
       { e: '📄', t: 'לבקש דחייה', eff: { reputation: -2 }, text: 'אושר. תחושה לא נוחה.' },
     ] },
@@ -423,18 +445,18 @@ const CORE = [
         { e: '🔑', t: 'לבנות תמהיל משכנתא', hint: `הון עצמי מ-${kshekel(down)}${help ? ' (עם עזרה מההורים)' : ''}`, do: (S, api) => api.mortgage(S, price, help) },
         { e: '📈', t: 'דירה להשקעה', cost: 300000, off: S => S.money < 300000, need: 'צריך ₪300K',
           do: S => { S.money -= 300000; S.property += 1100000; S.mortgage += 800000; return 'השכירות מכסה את המשכנתא.'; } },
-        { e: '📄', t: 'להמשיך לשכור', text: 'עוד לא.' },
+        { e: '📄', t: S.home === 'parents' ? 'להישאר אצל ההורים' : 'להמשיך לשכור', text: 'עוד לא.' },
       ];
     } },
   { id: 'health_crisis', forced: true, e: '🚑', tone: 'crisis', title: 'אשפוז', text: 'ככה אי אפשר להמשיך.',
     choices: [
-      { e: '🐢', t: 'להאט', do: S => { S.tags.push('health_hit'); S.health = 55; S.stress = 20; if (S.job && S.job.lvl > 0) { S.job.lvl--; S.job.salary = Math.round(S.job.salary * 0.8); } return 'בריאות קודם.'; } },
+      { e: '🐢', t: 'להאט', do: S => { S.tags.push('health_hit'); S.health = Math.min(S.health, 55); S.stress = Math.max(20, S.stress - 30); if (S.job && S.job.lvl > 0) { S.job.lvl--; S.job.salary = Math.round(S.job.salary * 0.8); } return 'בריאות קודם.'; } },
       { e: '🌅', t: 'לפרוש', if: S => S.age >= 50, do: (S, api) => { S.tags.push('health_hit'); S.health = 60; api.leaveJob(S, 'פרישה (בריאות)'); S.ended = true; S.endWhy = 'health'; return ''; } },
     ] },
   { id: 'debt', forced: true, e: '🏦', tone: 'crisis', title: 'מינוס', text: S => `בחשבון: ${kshekel(S.money)}`,
     choices: [
       { e: '✂️', t: 'תוכנית חיסכון', eff: { stress: 10, happiness: -6 }, do: S => { S.money = Math.round(S.money * 0.85); return 'שלוש שנים קשוחות.'; } },
-      { e: '🏠', t: 'לחזור להורים', if: S => S.home !== 'own', eff: { home: 'parents', happiness: -8 }, text: 'צעד אחורה.' },
+      { e: '🏠', t: 'לחזור להורים', if: S => S.home !== 'own' && !!(who(S, 'mom') || who(S, 'dad')) && !S.kids && !S.partner, eff: { home: 'parents', happiness: -8 }, text: 'צעד אחורה.' },
       { e: '⚖️', t: 'הסדר חובות', if: S => S.money < -250000, do: S => { S.tags.push('bankrupt'); S.money = -60000; S.reputation = clamp(S.reputation - 12); S.happiness = clamp(S.happiness - 12); return 'מתחילים מחדש.'; } },
       { e: '🏷️', t: 'למכור את הדירה', if: S => S.home === 'own', do: S => { S.money += S.property - S.mortgage; S.property = 0; S.mortgage = 0; S.mortgagePay = 0; S.home = 'rent'; return 'החובות נסגרו.'; } },
     ] },
