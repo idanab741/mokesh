@@ -476,7 +476,7 @@ export function upcoming(S) {
       if (!condOk(S, e.if)) continue;
       let t = '';
       try { t = g(S, V_(S, e.title, {}) || ''); } catch (er) { t = ''; }
-      if (t && !/@|\[/.test(t)) out.push({ e: e.e, t, th: e.thread });
+      if (t && !/@|\[/.test(t)) out.push({ e: e.e, t, th: e.thread, img: typeof e.img === 'string' ? e.img : null });
     }
   } finally { S.age -= 1; }
   return out.slice(0, 3);

@@ -499,25 +499,28 @@ function recapView() {
       const b = x.b; return `<div class="mo"><small>${n}</small><div class="mev ${x.cls}">${b.img ? `<img src="${IMG(b.img)}" alt="">` : ''}<span>${esc(b.title)}<small>${esc(short(b.text || b.chose, 60))}</small></span></div></div>`; }).join('');
     body = `${poster}<div class="y1in"><h3>איך הלך השנה</h3>${rings}<h3>חודש אחרי חודש</h3><div class="mos">${months}</div>${achToast()}</div>`;
   } else {
-    // עמוד 2: החלטות לשנה הבאה, הכול במקום אחד וקומפקטי
-    draft ||= { ...S.plan, goals: [...(S.goals || [])].filter(id => { const Gl = E.GOALS.find(x => x.id === id); return Gl && (!Gl.if || Gl.if(S)); }), hobby: S.hobby, week: null, manual: false };
-    const avail = E.GOALS.filter(Gl => !Gl.if || Gl.if(S)), rec = recWeek(draft.goals), wk = draft.week || rec;
-    Object.assign(draft, WEEKS.find(w => w.id === wk).p); draft.manual = false;
-    const up = E.upcoming(S);
-    body = `<div class="y2"><small class="qk">השנה הבאה · גיל ${age + 1}</small>
-      ${up.length ? `<div class="yup"><b>בקרוב בחיים שלך</b>${up.map(u => `<span>${u.e} ${esc(u.t)}</span>`).join('')}</div>` : ''}
-      <h3>🎯 מה חשוב לך? <small>עד שתיים</small></h3>
-      <div class="ychips">${avail.map(Gl => `<button class="${draft.goals.includes(Gl.id) ? 'on' : ''}" data-goal="${Gl.id}">${Gl.e} ${esc(Gl.t)}</button>`).join('')}</div>
-      <h3>⏱️ איך יתחלק השבוע?</h3>
-      <div class="ychips">${WEEKS.map(w => `<button class="${wk === w.id ? 'on' : ''}" data-week="${w.id}">${w.e} ${w.n}${w.id === rec ? ' ★' : ''}</button>`).join('')}</div>
-      <span class="wbar big">${PREF_UI.map(([kk]) => `<i style="flex:${draft[kk]};background:${WCOL[kk]}"></i>`).join('')}</span>
-      <div class="wleg">${PREF_UI.map(([kk, e, n]) => `<span><i style="background:${WCOL[kk]}"></i>${n.split(' ')[0]} ${Math.round(draft[kk] * 0.7)}ש׳</span>`).join('')}</div>
-      <h3>💳 רמת חיים</h3>
-      <div class="seg four">${E.LIFESTYLE.map((L, i) => `<button class="${draft.life === i ? 'on' : ''}" data-life="${i}">${L.n}</button>`).join('')}</div>
-      <p class="ylife">${esc(LIFE_D[draft.life] || '')}</p></div>`;
+    // עמוד 2: "בפרק הבא" — טריילר של השנה הבאה, סצנות (מטרות), מיקסר של השבוע ורמת חיים
+    if (!draft) { draft = { ...S.plan, goals: [...(S.goals || [])].filter(id => { const Gl = E.GOALS.find(x => x.id === id); return Gl && (!Gl.if || Gl.if(S)); }), hobby: S.hobby }; Object.assign(draft, WEEKS.find(w => w.id === recWeek(draft.goals)).p); }
+    const avail = E.GOALS.filter(Gl => !Gl.if || Gl.if(S)), rec = recWeek(draft.goals);
+    const up = E.upcoming(S), upImg = (up.find(u => u.img) || {}).img || REGIONS[S.region].img;
+    const head = up.length ? up.slice(0, 2).map(u => u.t).join(', ') : 'פרק חדש מתחיל';
+    const used = PREF_UI.reduce((a, [kk]) => a + draft[kk], 0);
+    const MIX_C = { work: '#6f9ae0', love: '#f19ab3', friends: '#f2c46a', health: '#7fcfa3', me: '#c3a3e6' };
+    const preset = WEEKS.find(w => PREF_UI.every(([kk]) => w.p[kk] === draft[kk]));
+    body = `<div class="nx">
+      <div class="nxtr" style="--bg:url('${IMG(upImg)}')"><div><small class="mvpre">בפרק הבא · גיל ${age + 1}</small><h1>${esc(head)}</h1></div></div>
+      ${up.length ? `<div class="nxteas">${up.map(u => `<div>${u.e} <i>${esc(u.t)}</i></div>`).join('')}</div>` : ''}
+      <h3 class="nxh">מה הסצנות החשובות לך? <small>עד שתיים</small></h3>
+      <div class="nxsc">${avail.map(Gl => `<button class="${draft.goals.includes(Gl.id) ? 'on' : ''}" data-goal="${Gl.id}"><b>${Gl.e} ${esc(Gl.t)}</b></button>`).join('')}</div>
+      <h3 class="nxh">לערבב את השבוע <small class="${used === 100 ? 'ok' : ''}">${Math.round(used * 0.7)}/70 שעות</small></h3>
+      <div class="nxpre">${WEEKS.map(w => `<button class="${preset && preset.id === w.id ? 'on' : ''}" data-week="${w.id}">${w.n}${w.id === rec ? ' ★' : ''}</button>`).join('')}</div>
+      <div class="nxmix">${PREF_UI.map(([kk, e, n]) => `<div class="nxch"><b class="num">${Math.round(draft[kk] * 0.7)}</b><div class="nxtrk" data-mix="${kk}"><i style="height:${draft[kk] / 0.6}%;background:${MIX_C[kk]}"></i><u style="bottom:${draft[kk] / 0.6}%"></u></div><small>${e}<br>${n.split(' ')[0]}</small></div>`).join('')}</div>
+      <h3 class="nxh">רמת חיים</h3>
+      <div class="nxlife">${E.LIFESTYLE.map((L, q) => `<button class="${draft.life === q ? 'on' : ''}" data-life="${q}">${L.n}</button>`).join('')}</div>
+      <p class="nxlt">${esc(LIFE_D[draft.life] || '')}</p></div>`;
   }
-  const nav = `<div class="rnav"><button class="rb" data-rs="0" ${k ? '' : 'disabled'} aria-label="הקודם">→</button>${k ? `<button class="rn" id="startyear">להתחיל את גיל ${age + 1} ←</button>` : `<button class="rn gold" data-rs="1">להמשך הסרט · גיל ${age + 1} ←</button>`}</div>`;
-  return `<div class="screen recap yr2 ${k ? 'p2' : ''}">${statusbar(!k)}<div class="slide">${body}</div>${nav}</div>`;
+  const nav = `<div class="rnav"><button class="rb" data-rs="0" ${k ? '' : 'disabled'} aria-label="הקודם">→</button>${k ? `<button class="rn gold" id="startyear">▶ להתחיל את גיל ${age + 1}</button>` : `<button class="rn gold" data-rs="1">להמשך הסרט · גיל ${age + 1} ←</button>`}</div>`;
+  return `<div class="screen recap yr2 ${k ? 'p2' : ''}">${statusbar(true)}<div class="slide">${body}</div>${nav}</div>`;
 }
 // מילה אחת שמתארת את השנה
 function yearWord(R) {
@@ -849,7 +852,18 @@ function bind() {
   // העדפות
   on('[data-step]', b => { const k = b.dataset.step, d = +b.dataset.d; draft[k] = Math.max(0, Math.min(100, draft[k] + d)); render(); });
   on('[data-life]', b => { draft.life = +b.dataset.life; render(); });
-  on('[data-week]', b => { draft.week = b.dataset.week; draft.manual = false; render(); });
+  on('[data-week]', b => { const w = WEEKS.find(x => x.id === b.dataset.week); if (w) Object.assign(draft, w.p); render(); });
+  app.querySelectorAll('[data-mix]').forEach(tr => tr.onpointerdown = ev => {
+    const r = tr.getBoundingClientRect(), key = tr.dataset.mix;
+    const v = Math.max(0, Math.min(60, Math.round((r.bottom - ev.clientY) / r.height * 60 / 5) * 5));
+    const others = PREF_UI.map(([kk]) => kk).filter(kk => kk !== key);
+    let rest = 100 - v; const sumO = others.reduce((a2, kk) => a2 + draft[kk], 0) || 1;
+    others.forEach(kk => { draft[kk] = Math.round(draft[kk] / sumO * rest / 5) * 5; });
+    draft[key] = v;
+    const diff = 100 - PREF_UI.reduce((a2, [kk]) => a2 + draft[kk], 0);
+    if (diff) { const big = others.sort((a2, b2) => draft[b2] - draft[a2])[0]; draft[big] = Math.max(0, draft[big] + diff); }
+    render();
+  });
   on('[data-manual]', b => { draft.manual = !draft.manual; if (!draft.manual) draft.week = null; render(); });
   on('[data-hobby]', b => { draft.hobby = draft.hobby === b.dataset.hobby ? null : b.dataset.hobby; render(); });
   const sp = $('#saveplan'); if (sp) sp.onclick = () => { E.setPlan(S, draft); E.setHobby(S, draft.hobby); draft = null; if (S.screen && S.screen.kind === 'plan') S.screen = null; V = { app: 'home' }; save(); render(); };
