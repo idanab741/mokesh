@@ -153,6 +153,33 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .cv { max-height: 40vh; overflow-y: auto; }
 .cv li { grid-template-columns: 4.6em 1fr; }
 
+/* ---- אנשים ---- */
+.face { width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--soft); border: 2.5px solid var(--line); font-size: .78rem; font-weight: 800; flex: none; }
+.face b { line-height: 1; white-space: nowrap; }
+.face.warm { border-color: #e2557a; } .face.mid { border-color: var(--mid); } .face.cold { border-color: var(--line); opacity: .7; }
+.face.big { width: 42px; height: 42px; font-size: .95rem; }
+.circle { display: flex; gap: 8px; overflow-x: auto; background: none; border: 0; padding: 2px 0 0; scrollbar-width: none; }
+.circle::-webkit-scrollbar { display: none; }
+.pf { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 34px; }
+.pf small { font-size: .66rem; color: var(--muted); max-width: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emo { position: relative; }
+.whob { position: absolute; bottom: -6px; left: -10px; }
+.whob .face { width: 40px; height: 40px; background: var(--card); font-size: .9rem; }
+.kicker { font-size: .75rem; font-weight: 800; letter-spacing: .08em; color: var(--olive); margin-bottom: -4px; }
+.card.moment { border-top-color: #e2557a; }
+.d.new { background: var(--mid-bg); color: var(--mid); }
+.panel h3, .card h3 { font-size: .8rem; letter-spacing: .06em; color: var(--muted); margin: 16px 0 8px; align-self: stretch; text-align: right; }
+.ppl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: right; }
+.ppl li { display: grid; grid-template-columns: auto 1fr 80px; gap: 10px; align-items: center; }
+.ppl li > span:nth-child(2) { min-width: 0; }
+.ppl b { display: block; } .ppl small { color: var(--muted); font-size: .82rem; }
+.pe { font-size: 1.5rem; }
+.heart { height: 7px; background: var(--soft); border-radius: 4px; overflow: hidden; }
+.heart u { display: block; height: 100%; background: #e2557a; text-decoration: none; }
+.mem li span { line-height: 1.35; }
+.cvline { color: var(--muted); font-size: .88rem; }
+.lonely { color: var(--muted); }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>

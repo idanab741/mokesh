@@ -4,7 +4,7 @@ import { CITIES } from './events.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
-const SAVE = 'maslul-save-v2';
+const SAVE = 'maslul-save-v3';
 let S = null;
 
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -49,6 +49,22 @@ function renderStart() {
   };
 }
 
+// ---------- אנשים ----------
+const ROLE = { mom: 'אמא', dad: 'אבא', sib: S2 => (S2.people.sib.g === 'f' ? 'אחות' : 'אח'), friend: 'חבר מהצבא', partner: 'זוגיות', boss: 'בוס', coworker: 'מהעבודה', pet: 'כלבה', ex: 'אקס' };
+function circle() {
+  const out = [];
+  const P = S.people || {};
+  for (const r of ['partner', 'mom', 'dad', 'sib', 'friend', 'pet']) { const p = P[r]; if (p && p.alive !== false) out.push({ r, name: p.name, close: p.close, g: p.g }); }
+  (S.children || []).forEach((k, i) => out.push({ r: 'kid', i, name: k.name, close: k.close, g: k.g }));
+  return out;
+}
+const ring = c => (c >= 65 ? 'warm' : c >= 35 ? 'mid' : 'cold');
+const roleName = p => p.r === 'kid' ? (p.g === 'f' ? 'בת' : 'בן') : p.r === 'friend' ? (p.g === 'f' ? 'חברה מהצבא' : 'חבר מהצבא') : typeof ROLE[p.r] === 'function' ? ROLE[p.r](S) : ROLE[p.r] || '';
+function face(p, big) {
+  const init = p.r === 'pet' ? '🐶' : p.r === 'mom' ? '👩' : p.r === 'dad' ? '👨' : p.name[0];
+  return `<span class="face ${ring(p.close)} ${big ? 'big' : ''}" title="${esc(p.name)}"><b>${esc(init)}</b></span>`;
+}
+
 // ---------- לוח עליון ----------
 const STATS = [['health', '❤️', 'בריאות'], ['happiness', '😊', 'אושר'], ['stress', '🔥', 'לחץ'], ['network', '🤝', 'קשרים']];
 function top() {
@@ -67,6 +83,7 @@ function top() {
       const v = Math.round(S[k]), bad = k === 'stress' ? v > 65 : v < (k === 'network' ? 12 : 35);
       return `<div class="st ${bad ? 'bad' : ''}" title="${n} ${v}"><span>${i}</span><i><u style="width:${v}%"></u></i></div>`; }).join('')}</div>
     <div class="now">${now}</div>
+    ${circle().length ? `<button class="circle" id="drawer2" aria-label="האנשים שלי">${circle().map(p => `<span class="pf">${face(p)}<small>${esc(p.name)}</small></span>`).join('')}</button>` : ''}
   </header>`;
 }
 
@@ -79,8 +96,9 @@ function card() {
   const sc = S.screen;
   if (sc.kind === 'story') {
     const v = E.storyView(S);
-    return `<article class="card t-${v.tone}">
-      <div class="emo">${v.e}</div>
+    return `<article class="card t-${v.tone} ${v.moment ? 'moment' : ''}">
+      ${v.moment ? '<span class="kicker">רגע</span>' : ''}
+      <div class="emo">${v.e}${v.who ? `<span class="whob">${face({ r: v.who.role, name: v.who.name, close: v.who.close })}</span>` : ''}</div>
       <h2>${esc(v.title)}</h2>
       ${v.text ? `<p>${esc(v.text)}</p>` : ''}
       <div class="ch ${v.grid ? 'grid' : ''}">${v.choices.map((c, i) => `
@@ -137,7 +155,21 @@ function deltas(b) {
     const good = k === 'stress' ? d < 0 : d > 0;
     const v = k === 'money' ? K(Math.abs(d)) : Math.round(Math.abs(d));
     return `<span class="d ${good ? 'good' : 'bad'}">${icon[k]} <b class="num">${d > 0 ? '+' : '−'}${v}</b></span>`;
-  }).join('');
+  }).join('') + peopleDeltas(b.ppl);
+}
+function peopleDeltas(before) {
+  if (!before) return '';
+  const now = {};
+  for (const [r, p] of Object.entries(S.people || {})) if (p && p.alive !== false && r !== 'fallen') now[r] = p;
+  (S.children || []).forEach((k, i) => { now['kid' + i] = k; });
+  let out = '';
+  for (const [r, p] of Object.entries(now)) {
+    if (!before[r]) { if (r.startsWith('kid') || r === 'partner' || r === 'pet' || r === 'friend') out += `<span class="d new">✨ ${esc(p.name)}</span>`; continue; }
+    const d = Math.round(p.close - before[r].close);
+    if (Math.abs(d) >= 2 && r !== 'boss' && r !== 'coworker' || Math.abs(d) >= 5) out += `<span class="d ${d > 0 ? 'good' : 'bad'}">${esc(p.name)} <b class="num">${d > 0 ? '❤️+' + d : '💔' + d}</b></span>`;
+  }
+  for (const r of Object.keys(before)) if (!now[r] && (r === 'partner' || r === 'friend' || r === 'dad' || r === 'mom')) out += `<span class="d bad">${esc(before[r].name)} 🕊️</span>`;
+  return out;
 }
 
 // ---------- מגירה: היומן ----------
@@ -148,7 +180,11 @@ function drawer() {
     <button class="x" id="close" aria-label="סגירה">✕</button>
     <h2>${esc(S.fullName)}</h2>
     <p class="sub">שווי נקי <b class="num">${K(E.netWorth(S))}</b> · ⭐ <span class="num">${Math.round(S.reputation)}</span></p>
-    ${quals ? `<div class="chips">${quals}</div>` : ''}
+    <h3>האנשים שלך</h3>
+    <ul class="ppl">${circle().map(p => `<li>${face(p, true)}<span><b>${esc(p.name)}</b><small>${esc(roleName(p))}${p.r === 'kid' ? ' · ' + E.kidAge(S, S.children[p.i]) : ''}</small></span><i class="heart"><u style="width:${Math.round(p.close)}%"></u></i></li>`).join('')}</ul>
+    ${(S.memories || []).length ? `<h3>רגעים</h3><ol class="log mem">${[...S.memories].reverse().map(m => `<li><b class="num">${m.age}</b><span>${m.e} ${esc(m.text)}</span></li>`).join('')}</ol>` : ''}
+    ${quals ? `<h3>תעודות</h3><div class="chips">${quals}</div>` : ''}
+    <h3>עבודה</h3>
     <ol class="log">${log}</ol>
     <button class="skip" id="restart">משחק חדש</button>
   </div></div>`;
@@ -158,17 +194,21 @@ function drawer() {
 function renderEnd() {
   const L = E.lifeSummary(S);
   app.className = 'end';
-  const cv = [...L.jobs].reverse().map(j => `<li><b class="num">${j.from}–${j.to}</b><span>${DOMAINS[j.d].e} ${esc(j.title)}</span></li>`).join('');
+  const cv = L.jobs.filter(j => j.company !== 'חברת אבטחה').map(j => esc(j.title.split(' · ')[0])).join(' ← ');
+  const ppl = L.people.map(p => `<li><span class="pe">${p.e}</span><span><b>${esc(p.name)}</b><small>${esc(p.note)}</small></span><i class="heart"><u style="width:${Math.round(p.close)}%"></u></i></li>`).join('');
+  const mems = L.memories.map(m => `<li><b class="num">${m.age}</b><span>${m.e} ${esc(m.text)}</span></li>`).join('');
   app.innerHTML = `<article class="card out">
     <div class="emo pop">${S.endWhy === 'early' ? '🏖️' : S.endWhy === 'health' ? '🌅' : '🏁'}</div>
     <h2>${esc(L.headline)}</h2>
-    <p>${esc(S.fullName)} · גיל ${S.age}</p>
+    <p>${esc(S.fullName)} · ${esc(S.city)} · גיל ${S.age}</p>
+    ${ppl ? `<h3>מי לידך</h3><ul class="ppl">${ppl}</ul>` : '<p class="lonely">אף אחד לא נשאר קרוב.</p>'}
+    ${mems ? `<h3>מה {תזכור|תזכרי}</h3><ol class="log mem">${mems}</ol>`.replace('{תזכור|תזכרי}', S.gender === 'f' ? 'תזכרי' : 'תזכור') : ''}
     <div class="tiles">
       <div><span>💰</span><b class="num">${K(L.nw)}</b><small>שווי נקי</small></div>
-      <div><span>🏆</span><b>${S.peak ? esc(S.peak.title.split(' · ')[0]) : '—'}</b><small>שיא הקריירה</small></div>
       <div><span>😊</span><b class="num">${Math.round(S.happiness)}</b><small>אושר</small></div>
+      <div><span>❤️</span><b class="num">${Math.round(S.health)}</b><small>בריאות</small></div>
     </div>
-    <ol class="log cv">${cv}</ol>
+    ${cv ? `<p class="cvline">💼 ${cv}</p>` : ''}
     <button class="go" id="again">לחיות חיים אחרים</button>
   </article>`;
   $('#again').onclick = () => { clearSave(); S = null; renderStart(); };
@@ -186,6 +226,7 @@ function render() {
   }));
   const sheet = $('#sheet');
   $('#drawer').onclick = () => { sheet.hidden = false; };
+  const d2 = $('#drawer2'); if (d2) d2.onclick = () => { sheet.hidden = false; };
   $('#close').onclick = () => { sheet.hidden = true; };
   sheet.onclick = e => { if (e.target === sheet) sheet.hidden = true; };
   const rs = $('#restart');

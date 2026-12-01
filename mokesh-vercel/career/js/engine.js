@@ -24,9 +24,35 @@ export function g(S, text) {
   if (!text) return '';
   const i = S.gender === 'f' ? 1 : 0;
   return text
+    .replace(/\[(\w+):([^|\]]*)\|([^\]]*)\]/g, (_, r, a, b) => (who(S, r)?.g === 'f' ? b : a))
+    .replace(/@(\w+)/g, (_, r) => who(S, r)?.name || '')
     .replace(/\{([^{}|]*)\|([^{}]*)\}/g, (_, a, b) => (i ? b : a))
     .replace(/%(\w+)%/g, (_, k) => fill(S, k));
 }
+
+// ---------- אנשים ----------
+export const NAMES = {
+  m: ['עומר', 'איתי', 'יונתן', 'דניאל', 'נועם', 'אורי', 'עידו', 'רועי', 'אלון', 'תומר', 'יואב', 'אביב', 'אמיר', 'מתן', 'גיא', 'אסף', 'שחר', 'ניר', 'עמית', 'אלמוג', 'יאיר', 'בן', 'אדם', 'אריאל', 'אליה', 'נדב', 'רז', 'אופיר'],
+  f: ['נועה', 'מאיה', 'שירה', 'תמר', 'יעל', 'רוני', 'מיכל', 'הדר', 'אור', 'עדי', 'שני', 'גל', 'דנה', 'אביגיל', 'טל', 'ענבל', 'קרן', 'שקד', 'אגם', 'ליה', 'הילה', 'רותם', 'אלה', 'נגה', 'שחר', 'עלמה', 'אורין'],
+};
+export function newPerson(S, role, gender, extra = {}) {
+  const gg = gender || pick(['m', 'f']);
+  const used = new Set([S.name, ...Object.values(S.people || {}).filter(Boolean).map(p => p.name), ...(S.children || []).map(k => k.name)]);
+  const pool = NAMES[gg].filter(n => !used.has(n));
+  return { role, g: gg, name: pick(pool.length ? pool : NAMES[gg]), close: 60, alive: true, ...extra };
+}
+export function who(S, r) {
+  if (r === 'kid') { const k = S.children || []; return k[S._kid ?? k.length - 1]; }
+  const p = S.people && S.people[r];
+  return p && p.alive !== false ? p : null;
+}
+export const kidAge = (S, k) => S.age - k.born;
+export function closeAdd(S, key, n) {
+  const list = key === 'parents' ? ['mom', 'dad'] : key === 'kids' ? null : [key];
+  if (key === 'kids') { (S.children || []).forEach(k => { k.close = clamp(k.close + n); }); return; }
+  for (const r of list) { const p = who(S, r); if (p) p.close = clamp(p.close + n); }
+}
+export function remember(S, e, text) { (S.memories ||= []).push({ age: S.age, e, text: g(S, text) }); }
 function fill(S, k) {
   const j = S.job;
   switch (k) {
@@ -70,7 +96,11 @@ export function createCharacter(o) {
     job: null, study: null, studentJob: null, home: 'parents', partner: false, married: false, kids: 0,
     property: 0, mortgage: 0, mortgagePay: 0, pension: 0, sideIncome: 0,
     jobsHeld: [], log: [], seen: {}, queue: ['service'], screen: null, ended: false, peak: null,
+    people: {}, children: [], memories: [], momentDone: false,
   };
+  S.people.mom = { role: 'mom', g: 'f', name: 'אמא', close: 72, alive: true };
+  S.people.dad = { role: 'dad', g: 'm', name: 'אבא', close: 64, alive: true };
+  S.people.sib = newPerson(S, 'sib', null, { close: 58, older: rnd() < 0.5 });
   nextScreen(S);
   return S;
 }
@@ -85,6 +115,8 @@ export function applyTrack(S, key) {
   S.tags.push('army:' + key, ...(t.tags || []));
   if (t.officer || (key !== 'national' && rnd() < 0.2)) { S.tags.push('officer'); S.age += t.officer ? 0 : 1; S.network = clamp(S.network + 8); S.reputation += 5; }
   for (const [d, v] of Object.entries(t.skills || {})) S.skills[d] = v;
+  S.people.friend = newPerson(S, 'friend', rnd() < 0.6 ? S.gender : null, { close: 75 });
+  if (key === 'combat' || key === 'pilot') S.people.fallen = newPerson(S, 'fallen', S.gender, { close: 0 });
   addLog(S, g(S, `שירות: ${t.n}${has(S, 'officer') && !t.officer ? ' · {קצין|קצינה}' : ''}`));
 }
 
@@ -214,10 +246,13 @@ export function makeOffers(S, n = 3, o = {}) {
 export function setJob(S, j) {
   if (S.job) leaveJob(S, null);
   S.job = { ...j, years: 0, startAge: S.age };
+  S.people.boss = (j.role === 'ind' || j.role === 'own') ? null : newPerson(S, 'boss', null, { close: 50 });
+  S.people.coworker = (j.role === 'ind' || j.sector === 'army') ? null : newPerson(S, 'coworker', null, { close: 45 });
   S.job.salary = salaryOf(S.job);
   if (j.d === 'law' && !has(S, 'bar')) tag(S, 'bar_pending');
   if (j.d === 'accounting' && hasQual(S, 'deg:acc') && !has(S, 'cpa')) tag(S, 'cpa_pending');
   addLog(S, `${S.job.spec} · ${S.job.company}`);
+  if (!S.jobsHeld.some(x => x.sector !== 'army' && x.company !== 'חברת אבטחה') && j.company !== 'חברת אבטחה') remember(S, '💼', `העבודה הראשונה: ${S.job.spec}, ${S.job.company}`);
   trackPeak(S);
 }
 export function leaveJob(S, why) {
@@ -283,20 +318,34 @@ function condOk(S, c) {
   if (c.stress && S.stress < c.stress) return false;
   if (c.happyBelow && S.happiness >= c.happyBelow) return false;
   if (c.skillJob && (!j || skill(S, j.d) < c.skillJob)) return false;
+  if (c.who && !c.who.every(r => who(S, r))) return false;
+  if (c.no && c.no.some(r => who(S, r))) return false;
+  if (c.closeBelow && Object.entries(c.closeBelow).some(([r, v]) => !who(S, r) || who(S, r).close >= v)) return false;
+  if (c.closeAbove && Object.entries(c.closeAbove).some(([r, v]) => !who(S, r) || who(S, r).close <= v)) return false;
+  if (c.kidAge && !(S.children || []).some(k => kidAge(S, k) >= c.kidAge[0] && kidAge(S, k) <= c.kidAge[1])) return false;
+  if (c.region && !c.region.includes(S.region)) return false;
   if (c.test && !c.test(S)) return false;
   return true;
 }
 
 export function storyById(id) { return STORY.find(e => e.id === id); }
 
+const fresh = (S, e) => !(e.once && S.seen[e.id] != null) && (S.seen[e.id] == null || S.age - S.seen[e.id] >= (e.cool || 4));
 function chooseStory(S) {
   while (S.queue.length) {
     const id = S.queue.shift();
     const e = storyById(id);
     if (e && condOk(S, e.if)) return e;
   }
+  // רגע מהחיים לפני ההחלטה הגדולה של השנה
+  if (!S.momentDone && S.track && rnd() < 0.62) {
+    S.momentDone = true;
+    const ms = STORY.filter(e => e.m && !e.forced && condOk(S, e.if) && fresh(S, e));
+    const m = wpick(ms, e => (typeof e.w === 'function' ? e.w(S) : e.w ?? 1));
+    if (m) return m;
+  }
   if (!S.job && !S.study) return storyById('unemployed');
-  const cands = STORY.filter(e => !e.forced && condOk(S, e.if)
+  const cands = STORY.filter(e => !e.forced && !e.m && condOk(S, e.if)
     && !(e.once && S.seen[e.id] != null)
     && (S.seen[e.id] == null || S.age - S.seen[e.id] >= (e.cool || 4)));
   const e = wpick(cands, e => (typeof e.w === 'function' ? e.w(S) : e.w ?? 1));
@@ -307,13 +356,19 @@ export function nextScreen(S) {
   if (S.age >= END_AGE) return endGame(S, 'retire');
   const e = chooseStory(S);
   S.seen[e.id] = S.age;
-  S.screen = { kind: 'story', id: e.id, data: e.init ? e.init(S) : {} };
+  const data = e.init ? e.init(S) : {};
+  if (e.if && e.if.kidAge && data.kid == null) {
+    const idx = (S.children || []).map((k, i) => [k, i]).filter(([k]) => kidAge(S, k) >= e.if.kidAge[0] && kidAge(S, k) <= e.if.kidAge[1]).map(([, i]) => i);
+    data.kid = pick(idx);
+  }
+  S.screen = { kind: 'story', id: e.id, data };
 }
 
 // בחירות של אירוע: נשמרות כמזהה, נבנות מחדש בהצגה (כדי שאפשר יהיה לשמור משחק)
 export function storyView(S) {
   const e = storyById(S.screen.id);
   const data = S.screen.data;
+  S._kid = data.kid;
   const val = (v, ...a) => (typeof v === 'function' ? v(S, ...a) : v);
   const choices = val(e.choices, data)
     .filter(c => !c.if || c.if(S, data))
@@ -322,19 +377,27 @@ export function storyView(S) {
       return { ...c, t: g(S, c.t), off, need: off && c.need ? c.need : '',
                p: c.chance != null ? val(c.chance, data) : null, cost: c.cost || 0 };
     });
-  return { e: e.e || '✨', title: g(S, val(e.title, data)), text: g(S, val(e.text, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
+  const wr = e.who ? val(e.who, data) : null;
+  const w = wr ? who(S, wr) : null;
+  return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close } : null, moment: !!e.m,
+           title: g(S, val(e.title, data)), text: g(S, val(e.text, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
 }
 
 function snapshot(S) {
-  return { money: netWorth(S), health: S.health, happiness: S.happiness, network: S.network, reputation: S.reputation, stress: S.stress };
+  const ppl = {};
+  for (const [r, p] of Object.entries(S.people || {})) if (p && p.alive !== false && r !== 'fallen') ppl[r] = { name: p.name, close: p.close };
+  (S.children || []).forEach((k, i) => { ppl['kid' + i] = { name: k.name, close: k.close }; });
+  return { money: netWorth(S), health: S.health, happiness: S.happiness, network: S.network, reputation: S.reputation, stress: S.stress, ppl };
 }
 
 export function choose(S, idx) {
   const sc = S.screen;
   if (sc.kind === 'story') {
     const view = storyView(S);
+    const ev = storyById(sc.id);
     const c = view.choices[idx];
     if (!c || c.off) return;
+    S._kid = sc.data.kid;
     const before = snapshot(S);
     let text = '';
     S._next = null;
@@ -350,7 +413,7 @@ export function choose(S, idx) {
     if (S.ended) { S.screen = { kind: 'end' }; return; }
     if (!text && c.stay && !S._next) { nextScreen(S); return; }
     if (S._next) { S.screen = { ...S._next, prevText: g(S, text) }; S._next = null; return; }
-    S.screen = { kind: 'outcome', e: (c.chance != null ? (S._won ? '✅' : '❌') : c.e) || '✨', text: g(S, text), before, year: !c.stay };
+    S.screen = { kind: 'outcome', e: (c.chance != null ? (S._won ? '✅' : '❌') : c.e) || '✨', text: g(S, text), before, year: !c.stay && !ev.m };
     return;
   }
   if (sc.kind === 'offers') {
@@ -399,6 +462,7 @@ function runBranch(S, b, data) {
   if (b.eff) applyEff(S, typeof b.eff === 'function' ? b.eff(S, data) : b.eff);
   if (b.do) { const r = b.do(S, API, data); if (typeof r === 'string') text = text ? text + ' ' + r : r; }
   if (b.log) addLog(S, g(S, b.log));
+  if (b.mem) remember(S, b.me || b.e || '✨', typeof b.mem === 'function' ? b.mem(S, data) : b.mem);
   return text;
 }
 
@@ -415,6 +479,7 @@ export function applyEff(S, e) {
   if (e.salaryPct && S.job) { S.job.bonus = (S.job.bonus || 1) * (1 + e.salaryPct / 100); S.job.salary = salaryOf(S.job); }
   if (e.queue) S.queue.push(...[].concat(e.queue));
   if (e.home) S.home = e.home;
+  if (e.close) for (const [r, n] of Object.entries(e.close)) closeAdd(S, r, n);
 }
 
 // פעולות שאירועים יכולים להפעיל
@@ -427,7 +492,7 @@ export const API = {
     const options = (list || Object.keys(QUALS)).filter(q => canStudy(S, q));
     S._next = { kind: 'study', options, intro: g(S, extra.intro || ''), evening: !!extra.evening };
   },
-  setJob, leaveJob, promote, startStudy, addLog, tag, untag, makeOffer, salaryOf, jobTitle,
+  setJob, leaveJob, promote, startStudy, addLog, tag, untag, makeOffer, salaryOf, jobTitle, newPerson, remember, closeAdd,
 };
 
 // ---------- סוף שנה ----------
@@ -503,6 +568,7 @@ export function endYear(S) {
       for (const [d, v] of Object.entries(Q.grants)) addSkill(S, d, v * 0.5);
       if (S.study.q === 'adv:mba') S.network = clamp(S.network + 10);
       addLog(S, `🎓 ${Q.s || Q.n}`);
+      remember(S, '🎓', `{סיימת|סיימת} ${Q.s || Q.n}`);
       S.study = null;
       if (S.studentJob !== 'keep') S.queue.unshift('graduated');
       S.studentJob = null;
@@ -516,13 +582,23 @@ export function endYear(S) {
   S.stress = clamp(S.stress + (st - S.stress) * 0.45);
   const aging = S.age > 45 ? (S.age - 45) / 18 : 0;
   S.health = clamp(S.health - Math.max(0, S.stress - 55) / 4 - aging + (S.stress < 40 ? 1.5 : 0));
-  let ht = 52 + (S.partner ? 8 : 0) + Math.min(S.kids, 3) * 3 - (S.stress - 40) * 0.35 + (S.money < 0 ? -10 : 0) + (S.health < 50 ? -10 : 0);
+  // אנשים: קשר שלא משקיעים בו נחלש
+  const decay = { mom: 2, dad: 2, sib: 2, friend: 3, partner: 2.5, boss: 0, coworker: 1 };
+  for (const [r, p] of Object.entries(S.people)) if (p && p.alive !== false && decay[r]) p.close = clamp(p.close - decay[r] + (r === 'partner' && S.stress < 45 ? 1.5 : 0));
+  S.children.forEach(k => { const a = kidAge(S, k); k.close = clamp(k.close - (a >= 13 && a <= 19 ? 3 : 1)); });
+  const near = [...Object.entries(S.people).filter(([r, p]) => p && p.alive !== false && ['mom', 'dad', 'sib', 'friend', 'partner'].includes(r)).map(([, p]) => p.close), ...S.children.map(k => k.close)];
+  const bond = near.length ? near.reduce((a, b) => a + b, 0) / near.length : 40;
+  let ht = 46 + (bond - 50) * 0.3 + (S.partner ? 6 : 0) + Math.min(S.kids, 3) * 2 - (S.stress - 40) * 0.35 + (S.money < 0 ? -10 : 0) + (S.health < 50 ? -10 : 0);
   if (j) ht += j.like * 0.8 + (j.years > 6 && j.lvl < 2 ? -6 : 0);
   else if (!S.study && S.age > 23) ht -= 12;
   S.happiness = clamp(S.happiness + (ht - S.happiness) * 0.35);
 
   S.age++; S.year++;
-  if (S.money < -80000 && (S.seen.debt == null || S.age - S.seen.debt >= 3) && !S.queue.includes('debt')) S.queue.unshift('debt');
+  S.momentDone = false;
+  const P = S.people;
+  if (P.partner && P.partner.close < 25 && (S.seen.couple_crisis == null || S.age - S.seen.couple_crisis >= 3)) S.queue.push('couple_crisis');
+  if (P.friend && P.friend.close < 22 && S.seen.friend_drift == null) S.queue.push('friend_drift');
+  if (S.money < -100000 && (S.seen.debt == null || S.age - S.seen.debt >= 4) && !S.queue.includes('debt')) S.queue.unshift('debt');
   if (S.health < 25) S.queue.unshift('health_crisis');
   if (S.age >= END_AGE) endGame(S, 'retire');
 }
@@ -534,6 +610,7 @@ export function endGame(S, why) {
   S.screen = { kind: 'end' };
 }
 
+const spread = (a, n) => (a.length <= n ? a : Array.from({ length: n }, (_, i) => a[Math.round(i * (a.length - 1) / (n - 1))]));
 // סיכום חיים לפי הנתונים
 export function lifeSummary(S) {
   const nw = netWorth(S);
@@ -546,7 +623,16 @@ export function lifeSummary(S) {
   else if (nw > 4000000) headline = 'ביטחון כלכלי מלא';
   else if (jobs.length && jobs.every(j => j.d === jobs[0].d)) headline = 'נאמנות למקצוע אחד';
   else headline = 'דרך משלך';
-  return { headline: g(S, headline), nw, jobs, domainsSeen };
+  const people = [];
+  const P = S.people || {};
+  if (P.partner) people.push({ e: '❤️', name: P.partner.name, close: P.partner.close, note: S.married ? 'נשואים' : 'ביחד' });
+  (S.children || []).forEach(k => people.push({ e: k.g === 'f' ? '👧' : '👦', name: k.name, close: k.close, note: `${k.g === 'f' ? 'בת' : 'בן'} ${kidAge(S, k)}` }));
+  if (P.friend) people.push({ e: '🤜', name: P.friend.name, close: P.friend.close, note: 'מהצבא' });
+  if (P.sib) people.push({ e: '🧑‍🤝‍🧑', name: P.sib.name, close: P.sib.close, note: P.sib.g === 'f' ? 'אחות' : 'אח' });
+  const close = people.filter(p => p.close >= 60).length;
+  if (close >= 4) headline = '{מוקף|מוקפת} באנשים שאוהבים אותך';
+  else if (S.memories && S.memories.length >= 14 && S.happiness >= 60) headline = 'חיים מלאים';
+  return { headline: g(S, headline), nw, jobs, domainsSeen, people, memories: spread(S.memories || [], 12) };
 }
 
 export function careersVisitedKey(j) { return `${j.d}|${j.spec}|${j.role}|${j.lvl}|${j.sector}`; }
