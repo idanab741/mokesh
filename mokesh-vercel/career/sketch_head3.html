@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.08); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; }
+.ph { width: 402px; height: 600px; border-radius: 44px 44px 0 0; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55;
+  background: radial-gradient(60% 40% at 92% 4%, #ffd2c2 0%, transparent 70%), radial-gradient(60% 40% at 0% 50%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 40% at 85% 100%, #c9f1e4 0%, transparent 70%), #f8f5f2; }
+.ph::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(180deg, transparent, rgba(217,214,208,.9)); }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 9; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 18%; }
+
+/* שבוע */
+.wk { display: flex; justify-content: space-between; padding: 4px 18px 0; }
+.wk div { width: 44px; height: 66px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11.5px; font-weight: 600; color: var(--sub); position: relative; }
+.wk div b { font-size: 18px; font-weight: 700; color: var(--ink); }
+.wk div.on { background: var(--ink); color: rgba(255,255,255,.7); box-shadow: 0 10px 22px rgba(27,23,48,.25); } .wk div.on b { color: #fff; }
+.wk div.past { opacity: .45; }
+.wk div i { position: absolute; bottom: 7px; width: 5px; height: 5px; border-radius: 50%; }
+.wkh { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 22px 8px; } .wkh b { font-size: 17px; font-weight: 800; } .wkh span { font-size: 12.5px; color: var(--sub); font-weight: 600; }
+
+/* A: אריחי תמונה */
+.a .me { display: flex; align-items: center; gap: 14px; padding: 20px 22px 0; flex-direction: row-reverse; justify-content: space-between; }
+.a .av { width: 74px; height: 74px; flex: none; } .a .av img { box-shadow: 0 0 0 3px #fff, 0 10px 22px rgba(80,60,120,.2); }
+.a .me b { font-size: 28px; font-weight: 800; letter-spacing: -.7px; display: block; line-height: 1.1; } .a .me span { font-size: 14px; color: var(--sub); font-weight: 600; }
+.a .tiles { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; padding: 16px 14px 0; height: 250px; }
+.tile { position: relative; border-radius: 24px; overflow: hidden; color: #fff; box-shadow: 0 10px 24px rgba(40,30,60,.16); }
+.tile.big { grid-row: span 2; }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.7)); }
+.tile .t { position: absolute; z-index: 2; right: 12px; left: 12px; bottom: 11px; } .tile small { font-size: 11.5px; font-weight: 700; opacity: .85; letter-spacing: .03em; } .tile b { display: block; font-size: 16px; font-weight: 800; line-height: 1.2; } .tile span { font-size: 12px; opacity: .9; }
+.tile .k { position: absolute; z-index: 2; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.25); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 1px 1px rgba(255,255,255,.45); } .tile .k .ic { width: 16px; height: 16px; }
+
+/* B: כרטיס רשימה */
+.b .me { display: flex; flex-direction: column; align-items: center; padding-top: 18px; }
+.b .av { width: 92px; height: 92px; } .b .av img { box-shadow: 0 0 0 4px #fff, 0 12px 26px rgba(80,60,120,.22); }
+.b .me b { font-size: 28px; font-weight: 800; letter-spacing: -.7px; margin-top: 10px; } .b .me span { font-size: 14px; color: var(--sub); font-weight: 600; }
+.b .list { margin: 16px 14px 0; border-radius: 24px; background: rgba(255,255,255,.78); box-shadow: inset 0 1px 1px #fff, 0 10px 26px rgba(80,60,120,.08); padding: 4px 0; }
+.b .r { display: flex; align-items: center; gap: 12px; padding: 11px 16px; position: relative; } .b .r + .r::before { content: ''; position: absolute; top: 0; right: 62px; left: 16px; height: 1px; background: var(--hair); }
+.b .r .th { width: 36px; height: 36px; border-radius: 12px; overflow: hidden; flex: none; } .b .r .th img { width: 100%; height: 100%; object-fit: cover; }
+.b .r small { font-size: 11.5px; color: var(--sub); font-weight: 700; display: block; } .b .r b { font-size: 15.5px; font-weight: 700; } .b .r em { margin-right: auto; font-style: normal; color: rgba(27,23,48,.3); font-size: 20px; }
+
+/* C: מרכזי עם צ'יפים */
+.c .date { text-align: center; padding-top: 4px; } .c .date small { font-size: 13px; color: var(--sub); font-weight: 700; letter-spacing: .06em; } .c .date b { display: block; font-size: 44px; font-weight: 200; letter-spacing: -1.5px; line-height: 1; }
+.c .bar { margin: 10px 40px 0; height: 4px; border-radius: 2px; background: rgba(27,23,48,.08); position: relative; } .c .bar i { position: absolute; right: 0; top: 0; bottom: 0; width: 37%; border-radius: 2px; background: var(--ink); } .c .bar u { position: absolute; top: -4px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #f8f5f2; transform: translateX(50%); }
+.c .bl { display: flex; justify-content: space-between; margin: 6px 40px 0; font-size: 11px; color: var(--sub); font-weight: 600; }
+.c .me { display: flex; flex-direction: column; align-items: center; padding-top: 20px; }
+.c .av { width: 88px; height: 88px; } .c .av img { box-shadow: 0 0 0 4px #fff, 0 12px 26px rgba(80,60,120,.22); }
+.c .me b { font-size: 26px; font-weight: 800; letter-spacing: -.6px; margin-top: 10px; }
+.c .ch { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 12px; }
+.c .ch span { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px 0 14px; border-radius: 19px; background: rgba(255,255,255,.8); box-shadow: 0 4px 14px rgba(80,60,120,.08); font-size: 14px; font-weight: 600; }
+.c .ch span img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.c .ch span b { font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const SB = `<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const WEEK = [['א׳', 13], ['ב׳', 14, 'on'], ['ג׳', 15, '', '#5b4bff'], ['ד׳', 16], ['ה׳', 17, '', '#ff9500'], ['ו׳', 18], ['ש׳', 19, '', '#ff3d71']];
+const wk = () => `<div class="wkh"><b>מאי 2035</b><span>השבוע ה-20 · 3 אירועים</span></div><div class="wk">${WEEK.map((d, i) => `<div class="${d[2] || (i < 1 ? 'past' : '')}">${d[0]}<b>${d[1]}</b>${d[3] ? `<i style="background:${d[3]}"></i>` : ''}</div>`).join('')}</div>`;
+const col = (cls, inner, name, sub) => `<div class="col"><div class="ph ${cls}">${SB}${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+document.getElementById('root').outerHTML = [
+  col('a', `${wk()}
+    <div class="me"><span class="av"><img src="img/ui/noa_photo.webp"></span><div><b>נועה כהן</b><span>גיל 29</span></div></div>
+    <div class="tiles">
+      <div class="tile big"><img src="img/w_tech.webp"><span class="k">${I('briefcase-business')}</span><div class="t"><small>עבודה</small><b>מפתחת בכירה</b><span>נובה · שנה 4</span></div></div>
+      <div class="tile"><img src="img/m_apartment.webp"><span class="k">${I('house')}</span><div class="t"><small>מגורים</small><b>פלורנטין</b><span>שכירות · 3 חד׳</span></div></div>
+      <div class="tile"><img src="img/m_date.webp"><span class="k">${I('heart')}</span><div class="t"><small>זוגיות</small><b>עם עומר</b><span>3 שנים</span></div></div>
+    </div>`, 'א. שבוע + אריחי תמונה', 'שורת ימים כמו ביומן, ושלושה אריחים עם תמונה אמיתית'),
+  col('b', `${wk()}
+    <div class="me"><span class="av"><img src="img/ui/noa_photo.webp"></span><b>נועה כהן</b><span>גיל 29</span></div>
+    <div class="list">
+      <div class="r"><span class="th"><img src="img/w_tech.webp"></span><div><small>עבודה</small><b>מפתחת בכירה · נובה</b></div><em>‹</em></div>
+      <div class="r"><span class="th"><img src="img/m_apartment.webp"></span><div><small>מגורים</small><b>שכירות בפלורנטין</b></div><em>‹</em></div>
+      <div class="r"><span class="th"><img src="img/p_m1.webp" style="border-radius:50%"></span><div><small>זוגיות</small><b>בזוגיות עם עומר</b></div><em>‹</em></div>
+    </div>`, 'ב. שבוע + רשימה נקייה', 'כמו הגדרות של אייפון: תמונה קטנה, כותרת וחץ'),
+  col('c', `<div class="date"><small>יום שני · השבוע ה-20</small><b>14 במאי 2035</b></div>
+    <div class="bar"><i></i><u style="right:42%;background:#5b4bff"></u><u style="right:57%;background:#ff3d71"></u><u style="right:70%;background:#2f9bff"></u></div><div class="bl"><span>מאי</span><span>יוני</span><span>יולי</span></div>
+    <div class="me"><span class="av"><img src="img/ui/noa_photo.webp"></span><b>נועה כהן, 29</b></div>
+    <div class="ch"><span><img src="img/w_tech.webp"><em style="font-style:normal">מפתחת בכירה ב<b>נובה</b></em></span><span><img src="img/m_apartment.webp"><em style="font-style:normal">גרה ב<b>פלורנטין</b></em></span><span><img src="img/p_m1.webp"><em style="font-style:normal">בזוגיות עם <b>עומר</b></em></span></div>`, 'ג. תאריך גדול + משפטים', 'קריא כמו סיפור: "גרה בפלורנטין"'),
+].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>
