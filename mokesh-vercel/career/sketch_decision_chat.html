@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #8e8b99; --g: #16ad4b; --gd: #0f7d36; --dn: #e11d48; --hair: rgba(27,23,48,.07); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', -apple-system, sans-serif; padding: 40px; display: grid; grid-template-columns: repeat(4, 402px); gap: 50px 44px; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25); display: flex; flex-direction: column;
+  background: radial-gradient(70% 30% at 100% 0%, #d4f5e0 0%, transparent 70%), radial-gradient(70% 30% at 0% 60%, #e6e0ff 0%, transparent 70%), radial-gradient(70% 30% at 90% 100%, #ffe3ee 0%, transparent 70%), #f7f5f2; }
+.ph.sec { background: radial-gradient(70% 30% at 100% 0%, #e4e1ec 0%, transparent 70%), radial-gradient(70% 30% at 0% 70%, #ece3ea 0%, transparent 70%), #f1eff3; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; position: relative; z-index: 20; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: #111; z-index: 40; } .hb.w { background: #fff; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* כותרת */
+.hdr { flex: none; height: 92px; display: flex; align-items: center; padding: 0 14px; position: relative; border-bottom: 1px solid rgba(27,23,48,.06); background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.hdr .bk { color: var(--g); } .hdr .bk .ic { width: 24px; height: 24px; }
+.hdr .mid { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); text-align: center; white-space: nowrap; } .hdr .mid img, .hdr .mid .gi { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; margin: 0 auto; }
+.hdr .mid b { display: block; font-size: 12.5px; font-weight: 600; margin-top: 4px; line-height: 1.1; } .hdr .mid small { display: block; font-size: 11px; font-weight: 600; line-height: 1.2; }
+.hdr .rt { margin-right: auto; display: flex; gap: 18px; color: var(--g); } .hdr .rt .ic { width: 23px; height: 23px; }
+.gi { display: grid !important; place-items: center; background: linear-gradient(150deg, #8fe39b, #3fb950); } .gi svg { width: 22px; height: 22px; fill: #fff; }
+
+/* בועות */
+.thread { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 8px 12px 10px; overflow: hidden; }
+.b { max-width: 74%; padding: 8px 13px 7px; font-size: 16.5px; line-height: 1.36; border-radius: 20px; }
+.b .tm { font-size: 11px; opacity: .6; margin-right: 8px; float: left; margin-top: 7px; direction: ltr; }
+.them { align-self: flex-start; background: #fff; box-shadow: 0 1px 3px rgba(80,60,120,.08); } .me { align-self: flex-end; background: var(--g); color: #fff; }
+.them.t1 { border-bottom-right-radius: 6px; } .them.t2 { border-top-right-radius: 6px; } .me.t1 { border-bottom-left-radius: 6px; } .me.t2 { border-top-left-radius: 6px; } .me.t3 { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+.gap { height: 8px; }
+.day { align-self: center; font-size: 12px; color: var(--sub); font-weight: 600; margin: 8px 0 6px; } .day b { color: #3a3748; font-weight: 700; }
+.note { align-self: center; font-size: 12.5px; color: var(--sub); font-weight: 600; margin: 6px 0; text-align: center; }
+.note.red { color: var(--dn); }
+.sendr { font-size: 11px; font-weight: 700; margin: 0 6px 1px; align-self: flex-start; }
+.ph .typing { align-self: flex-start; background: #fff; border-radius: 20px; padding: 12px 15px; display: flex; gap: 5px; margin-top: 6px; box-shadow: 0 1px 3px rgba(80,60,120,.08); } .typing i { width: 8px; height: 8px; border-radius: 50%; background: #a9a6b6; }
+.fd { opacity: .45; }
+.tmr { display: inline-flex; align-items: center; gap: 3px; } .tmr .ic { width: 11px; height: 11px; }
+
+/* תשובות */
+.dock { flex: none; margin: 0 10px 30px; border-radius: 26px; padding: 10px; background: rgba(255,255,255,.7); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 1px 1px #fff, 0 10px 30px rgba(80,60,120,.1); }
+.dock .h { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--sub); padding: 2px 6px 8px; } .dock .h .warn { color: var(--dn); }
+.o { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 7px 7px 7px 14px; border-radius: 16px; background: #fff; font-size: 15.5px; margin-bottom: 6px; box-shadow: 0 1px 3px rgba(80,60,120,.07); }
+.snd { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #eefaf2; flex: none; } .snd svg { width: 17px; height: 17px; fill: none; stroke: var(--g); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tl { display: flex; gap: 8px; margin-top: 2px; } .tl span { height: 42px; border-radius: 21px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: #3a3748; background: #fff; box-shadow: 0 1px 3px rgba(80,60,120,.07); } .tl span.w { flex: 1; } .tl span.s { width: 42px; } .tl .ic { width: 19px; height: 19px; }
+.inline { flex: none; margin: 0 12px 8px; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.75); font-size: 13px; color: #6f6a85; display: flex; gap: 8px; align-items: center; } .inline .ic { width: 17px; height: 17px; flex: none; }
+
+/* גיליון */
+.dim { position: absolute; inset: 0; background: rgba(27,23,48,.25); z-index: 25; }
+.sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 26; border-radius: 40px; background: #f7f6f9; padding: 10px 12px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,.15); }
+.grab { width: 38px; height: 5px; border-radius: 3px; background: #d8d5e2; margin: 0 auto 14px; }
+.sh-h { text-align: center; margin-bottom: 14px; } .sh-h img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin: 0 auto 8px; } .sh-h b { font-size: 19px; font-weight: 800; display: block; } .sh-h small { font-size: 13px; color: var(--sub); }
+.qa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; } .qa div { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--g); padding: 12px 0 10px; border-radius: 16px; background: #fff; } .qa .ic { width: 22px; height: 22px; }
+.ml { border-radius: 16px; background: #fff; overflow: hidden; margin-bottom: 10px; }
+.ml > div { display: flex; align-items: center; gap: 12px; padding: 13px 14px; font-size: 15.5px; position: relative; } .ml > div + div::before { content: ''; position: absolute; top: 0; right: 48px; left: 0; height: 1px; background: var(--hair); }
+.ml .ic { width: 21px; height: 21px; color: #3a3748; } .ml small { margin-right: auto; font-size: 13.5px; color: var(--sub); }
+.ml .red, .ml .red .ic { color: var(--dn); }
+.tg { width: 46px; height: 28px; border-radius: 14px; background: #e4e2ea; position: relative; margin-right: auto; flex: none; } .tg::after { content: ''; position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); } .tg.on { background: var(--g); } .tg.on::after { right: auto; left: 2px; }
+
+/* שיחה קולית */
+.call .who { text-align: center; padding-top: 40px; } .call .who img { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; margin: 0 auto; box-shadow: 0 0 0 10px rgba(255,255,255,.6), 0 0 0 22px rgba(255,255,255,.3), 0 20px 40px rgba(80,60,120,.2); }
+.call .who b { display: block; font-size: 28px; font-weight: 800; margin-top: 30px; } .call .who small { font-size: 15px; color: var(--sub); } .call .who time { display: block; font-size: 15px; font-weight: 700; color: var(--g); margin-top: 2px; direction: ltr; }
+.call .said { margin: 22px 16px 0; padding: 12px 15px; border-radius: 20px; border-top-right-radius: 6px; background: #fff; font-size: 16px; line-height: 1.42; box-shadow: 0 1px 3px rgba(80,60,120,.08); }
+.cbar { display: flex; justify-content: center; gap: 20px; padding: 14px 0 6px; } .cbar span { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #3a3748; box-shadow: 0 4px 12px rgba(80,60,120,.12); } .cbar span .ic { width: 25px; height: 25px; } .cbar span.end { background: #ff3b30; color: #fff; }
+
+/* וידאו */
+.vd { background: #000 !important; color: #fff; }
+.vd > img.full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
+.vd .sh { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 40%, rgba(0,0,0,.8) 100%); }
+.vd .top { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 4px 18px; } .vd .top .ic { width: 24px; height: 24px; } .vd .top b { font-size: 18px; font-weight: 700; } .vd .top small { font-size: 13px; opacity: .85; direction: ltr; } .vd .top .pv { margin-right: auto; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.18); padding: 4px 10px; border-radius: 99px; display: flex; align-items: center; gap: 5px; } .vd .top .pv .ic { width: 13px; height: 13px; }
+.vd .pip { position: absolute; z-index: 3; top: 104px; left: 16px; width: 96px; height: 134px; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,.4); } .vd .pip img { width: 100%; height: 100%; object-fit: cover; }
+.vd .low { position: absolute; z-index: 3; left: 10px; right: 10px; bottom: 30px; }
+.vd .said { margin: 0 6px 10px; padding: 10px 14px; border-radius: 18px; border-top-right-radius: 6px; background: rgba(255,255,255,.95); color: var(--ink); font-size: 15.5px; display: inline-block; }
+.vd .dock { margin: 0; background: rgba(255,255,255,.18); box-shadow: inset 0 1px 1px rgba(255,255,255,.3); } .vd .dock .h { color: rgba(255,255,255,.8); } .vd .o { color: var(--ink); }
+.vd .cbar span { background: rgba(255,255,255,.2); color: #fff; box-shadow: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); } .vd .cbar span.end { background: #ff3b30; }
+
+/* קבוצה */
+.gp { padding: 0 12px; } .gp .hero { text-align: center; padding: 0 0 10px; } .gp .ml > div { padding-top: 9px; padding-bottom: 9px; } .gp .hero .gi { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto; } .gp .hero .gi svg { width: 42px; height: 42px; }
+.gp .hero b { display: block; font-size: 23px; font-weight: 800; margin-top: 10px; } .gp .hero small { font-size: 13.5px; color: var(--sub); }
+.gp .qa div { background: rgba(255,255,255,.85); }
+.gp h5 { font-size: 13px; color: var(--sub); font-weight: 600; padding: 6px 14px 7px; display: flex; justify-content: space-between; }
+.gp .ml { background: rgba(255,255,255,.9); } .gp .ml img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; } .gp .ml > div::before { right: 66px !important; }
+.gp .ml b { font-size: 15.5px; font-weight: 600; display: block; } .gp .ml span small { margin: 0; font-size: 12.5px; display: block; } .gp .ml .add { width: 40px; height: 40px; border-radius: 50%; background: #eefaf2; display: grid; place-items: center; color: var(--g); } .gp .ml .add .ic { color: var(--g); }
+.gp .ml .rm { margin-right: auto; font-size: 13px; font-weight: 600; color: var(--dn); } .gp .ml .adm { margin-right: auto; font-size: 12.5px; color: var(--sub); }
+
+/* סודי */
+.risk { flex: none; margin: 8px 12px 0; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.85); display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(80,60,120,.07); }
+.risk .rb { flex: 1; } .risk .rb div { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: #3a3748; } .risk .rb i { display: block; height: 5px; border-radius: 3px; background: #ece9f1; margin-top: 6px; overflow: hidden; } .risk .rb u { display: block; height: 100%; width: 64%; border-radius: 3px; background: linear-gradient(90deg, #fbbf24, #f97316); }
+.risk .del { flex: none; height: 34px; padding: 0 13px; border-radius: 17px; background: #fff0f2; color: var(--dn); font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 5px; } .risk .del .ic { width: 15px; height: 15px; }
+.sec .me { background: #4a4560; } .sec .snd { background: #efedf3; } .sec .snd svg { stroke: #4a4560; } .sec .hdr .rt, .sec .hdr .bk { color: #4a4560; }
+.o .fxo { display: flex; gap: 4px; margin-top: 4px; } .o .fxo i { font-style: normal; font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 7px; } .o .fxo i.p { color: #0f7d36; background: #e5f7ee; } .o .fxo i.m { color: #c2410c; background: #fff1e8; } .o .fxo i.n { color: #5b4bff; background: #efedff; }
+.o > span:first-child { display: flex; flex-direction: column; }
+.res { align-self: center; margin: 10px 0 4px; display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 18px; padding: 9px 13px; box-shadow: 0 6px 16px rgba(0,0,0,.07); } .res .gg { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; } .res .gg svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .res b { font-size: 13px; font-weight: 800; display: block; } .res small { font-size: 11.5px; font-weight: 800; }
+.ctx { align-self: center; font-size: 12px; font-weight: 700; color: #6f6a85; background: rgba(255,255,255,.75); padding: 5px 12px; border-radius: 12px; margin: 4px 0 8px; text-align: center; }
+.gs { font-size: 11px; font-weight: 800; margin: 4px 6px 1px; align-self: flex-end; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+SVG.chev = '<path d="m9 5 7 7-7 7"/>'; SVG.plus = '<path d="M12 5v14M5 12h14"/>';
+SVG.ellipsis = '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const SB = (c = '#111') => `<div class="isl"></div><div class="sb" style="color:${c}"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const SND = '<span class="snd"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>';
+const HDR = (img, name, st, stc = '#16a34a', grp) => `<div class="hdr"><span class="bk">${I('chev')}</span><div class="mid">${grp ? `<span class="gi"><svg viewBox="0 0 48 48">${GRP}</svg></span>` : `<img src="img/${img}.webp">`}<b>${name} ›</b><small style="color:${stc}">${st}</small></div><span class="rt">${I('video')}${I('phone')}</span></div>`;
+const GRP = '<path d="M4 38c0-6.5 4.6-11 11-11 2 0 3.8.5 5.3 1.3A12 12 0 0 1 24 27.5c1.3 0 2.5.2 3.7.6A10.9 10.9 0 0 1 33 27c6.4 0 11 4.5 11 11 0 1-.8 1.8-1.8 1.8H5.8C4.8 39.8 4 39 4 38z"/><circle cx="15" cy="17" r="6"/><circle cx="33" cy="17" r="6"/><circle cx="24" cy="14" r="7"/>';
+const DOCK = (who, opts, warn = '') => `<div class="dock"><div class="h"><span>תשובה ל${who}</span>${warn ? `<span class="warn">${warn}</span>` : ''}</div>${opts.map(o => `<div class="o"><span>${o}</span>${SND}</div>`).join('')}<div class="tl"><span class="s">${I('camera')}</span><span class="s">${I('mic')}</span><span class="w">${I('pen-line')}משהו אחר</span></div></div>`;
+const B = (w, t, txt, tm = '') => `<div class="b ${w} ${t}">${txt}${tm ? `<span class="tm">${tm}</span>` : ''}</div>`;
+const col = (inner, name, sub, cls = '') => `<div class="col"><div class="ph ${cls}">${inner}<span class="hb ${cls.includes('vd') ? 'w' : ''}"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+
+const Y = n => `people/a18/${n}`, P = n => `people/a65/${n}`;
+const OPT = (t, fx) => `<div class="o"><span>${t}<span class="fxo">${fx.map(f => `<i class="${f[1]}">${f[0]}</i>`).join('')}</span></span>${SND}</div>`;
+const DK = (who, opts, warn) => `<div class="dock"><div class="h"><span>תשובה ל${who}</span>${warn ? `<span class="warn">${warn}</span>` : ''}</div>${opts.join('')}</div>`;
+const RES = (c1, c2, ic, t, fx) => `<div class="res"><span class="gg" style="background:linear-gradient(150deg,${c2},${c1})"><svg viewBox="0 0 24 24">${SVG[ic]}</svg></span><div><b>${t}</b><small style="color:#0f7d36">${fx}</small></div></div>`;
+const T1 = col(`${SB()}${HDR(Y('f_040'), 'טל', 'נראתה לאחרונה אתמול', '#8e8b99')}<div class="thread"><span class="day"><b>אוקטובר</b></span>${B('them', '', 'נדבר בשבוע הבא?', '21:40')}<span class="ctx">4 חודשים בלי הודעה · אתן מתרחקות</span></div>
+  ${DK('טל', [OPT('מתגעגעת. קפה השבוע?', [['טל +15', 'p'], ['סיכוי 70%', 'n']]), OPT('להגיב לסטורי שלה', [['טל +5', 'p']]), OPT('לחכות שהיא תכתוב', [['טל −5', 'm']])])}`, '1. לכתוב לטל', 'קורה בצ׳אט עצמו: למעלה ההקשר, ובתשובות רואים מה כל אחת עושה');
+const T2 = col(`${SB()}${HDR(Y('f_040'), 'טל', 'מחוברת')}<div class="thread"><span class="day"><b>היום</b> 22:10</span>${B('me', 't1', 'טל! מתגעגעת. קפה השבוע?', '22:10')}<div class="gap"></div>${B('them', 't1', 'וואי נועה!! חשבתי עלייך בדיוק אתמול')}${B('them', 't2', 'חמישי? המקום הקבוע שלנו?', '22:12')}
+  ${RES('#3fb950', '#8fe39b', 'message-circle', 'טל חזרה לחיים שלך', 'טל +15 · בדידות −6')}</div>
+  ${DK('טל', [OPT('"קבענו! מחכה"', [['קפה ביום חמישי', 'n']]), OPT('"חמישי לא מסתדר, שבת?"', [])])}`, '2. התשובה והתוצאה', 'התוצאה מופיעה כתג קטן בתוך השיחה, והשיחה ממשיכה');
+const T3 = col(`${SB()}${HDR('', 'החבר׳ה מהשכונה', 'נועם, שירה, דנה ועוד 3', '#8e8b99', 1)}<div class="thread"><span class="day"><b>היום</b> 18:30</span><span class="ctx">לא נפגשתם כולם כבר חודשיים</span>
+  <span class="gs" style="color:#e8590c">נועם</span>${B('them', '', 'מתגעגע לכולכם. מישהו מארגן משהו?', '18:31')}<span class="gs" style="color:#5b4bff">שירה</span>${B('them', '', 'אני בעד! רק לא אצלי', '18:33')}</div>
+  ${DK('החבר׳ה', [OPT('"ארוחה אצלי בשישי"', [['₪350', 'm'], ['חברים +12', 'p']]), OPT('"ערב בבר בחמישי"', [['₪180', 'm'], ['חברים +8', 'p']]), OPT('"סופ״ש בצפון לכולם!"', [['₪1,200', 'm'], ['חברים +20', 'p']])])}`, '3. לארגן ערב', 'בקבוצה. כמה אנשים מגיבים, ואת מחליטה');
+const T4 = col(`${SB()}<div class="call" style="flex:1;display:flex;flex-direction:column"><div class="who"><img src="img/${P('m_011')}.webp"><b>אבא</b><small>שיחה קולית</small><time>00:42</time></div>
+  <div class="said">"נועה? הכל בסדר? לא שמעתי ממך המון זמן..."</div><div style="flex:1"></div>
+  ${DK('אבא', [OPT('"מתגעגעת. קפה ביום שישי, רק שנינו?"', [['אבא +18', 'p']]), OPT('"סתם רציתי לשמוע מה נשמע"', [['אבא +10', 'p']]), OPT('"הכל טוב, הייתי עסוקה"', [['אבא +2', 'p']])]).replace(/<\/div>$/, '<div class="cbar"><span>' + I('mic-off') + '</span><span class="end">' + I('phone-off') + '</span><span>' + I('ear') + '</span></div></div>')}</div>`, '4. להתקשר לאבא', 'שיחת טלפון: מה שהוא אומר, ומה עונים');
+document.getElementById('root').outerHTML = [T1, T2, T3, T4].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>
