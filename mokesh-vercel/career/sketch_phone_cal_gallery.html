@@ -69,6 +69,15 @@ img { display: block; }
 .mem { margin: 10px 12px 0; height: 190px; border-radius: 24px; overflow: hidden; position: relative; box-shadow: 0 12px 28px rgba(0,0,0,.14); } .mem img { width: 100%; height: 100%; object-fit: cover; } .mem::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,.7)); } .mem .t { position: absolute; z-index: 2; right: 16px; left: 16px; bottom: 14px; color: #fff; } .mem small { font-size: 12px; font-weight: 800; opacity: .9; } .mem b { font-size: 20px; font-weight: 800; display: block; }
 .gal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 0 12px; } .gal img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
 .alb { display: flex; gap: 10px; padding: 0 12px; } .alb div { flex: 1; } .alb img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 18px; } .alb b { font-size: 13px; font-weight: 800; display: block; margin-top: 5px; } .alb small { font-size: 11.5px; color: var(--sub); }
+.emp { aspect-ratio: 1; border-radius: 6px; background: rgba(27,23,48,.05); box-shadow: inset 0 0 0 1.5px rgba(27,23,48,.06); } .gnote { text-align: center; font-size: 12.5px; color: var(--sub); margin-top: 10px; }
+.ctop2 { display: flex; justify-content: space-between; align-items: flex-end; padding: 12px 20px 0; } .ctop2 b { font-size: 26px; font-weight: 800; display: block; line-height: 1; } .ctop2 small { font-size: 13px; color: var(--sub); font-weight: 600; } .ctop2 .cnt3 { font-size: 12.5px; font-weight: 800; color: #e0453a; background: #ffe8e4; padding: 5px 11px; border-radius: 12px; }
+.wk2 { display: flex; gap: 6px; padding: 12px 12px 0; } .wk2 div { flex: 1; text-align: center; padding: 8px 0 7px; border-radius: 16px; background: rgba(255,255,255,.85); box-shadow: 0 3px 10px rgba(0,0,0,.04); } .wk2 small { font-size: 11px; color: var(--sub); font-weight: 700; display: block; } .wk2 b { font-size: 17px; font-weight: 800; display: block; margin-top: 1px; } .wk2 i { display: flex; justify-content: center; gap: 2px; height: 5px; margin-top: 3px; } .wk2 u { width: 4px; height: 4px; border-radius: 50%; background: #e0453a; opacity: .6; }
+.wk2 div.on { background: linear-gradient(160deg, #ff7a5a, #e0453a); color: #fff; box-shadow: 0 8px 18px rgba(224,69,58,.35); } .wk2 div.on small { color: rgba(255,255,255,.85); } .wk2 div.on u { background: #fff; opacity: 1; }
+.up { margin: 12px 12px 0; border-radius: 20px; background: #fff; padding: 10px 12px; display: flex; gap: 12px; align-items: center; box-shadow: inset 0 0 0 1.5px rgba(255,106,61,.25), 0 8px 18px rgba(255,106,61,.08); } .up b { font-size: 14px; font-weight: 800; display: block; } .up small { font-size: 12px; color: #d9480f; font-weight: 600; }
+.g2 { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: 0 0 0 3px #fff, 0 5px 12px rgba(0,0,0,.12); } .g2 svg { width: 19px; height: 19px; fill: rgba(255,255,255,.3); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tl { position: relative; margin: 12px 12px 0; height: 470px; } .tl .hr { position: absolute; right: 0; left: 0; border-top: 1px solid rgba(27,23,48,.07); } .tl .hr span { position: absolute; right: 0; top: -8px; font-size: 11px; color: var(--sub); font-weight: 700; background: #f8f6f4; padding-left: 6px; direction: ltr; }
+.tl .blk { position: absolute; right: 50px; left: 4px; border-radius: 14px; color: #fff; display: flex; align-items: center; gap: 9px; padding: 0 11px; box-shadow: 0 6px 16px rgba(0,0,0,.12); overflow: hidden; } .tl .blk b { font-size: 13.5px; font-weight: 800; display: block; line-height: 1.2; } .tl .blk small { font-size: 11.5px; opacity: .9; } .tl .bi { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; flex: none; } .tl .bi svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tl .now { position: absolute; right: 40px; left: 0; height: 2px; background: #e0453a; z-index: 3; } .tl .now i { position: absolute; right: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e0453a; }
 </style>
 </head>
 <body>
@@ -80,30 +89,29 @@ const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>
 const SB = c => `<div class="isl"></div><div class="sb" style="color:${c || '#111'}"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
 const col = (cls, inner, name, sub) => `<div class="col"><div class="ph ${cls}">${inner}<span class="hb"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
 const FD = n => `img/feed/${n}.webp`, F = n => `img/people/a18/${n}.webp`, P = n => `img/people/a65/${n}.webp`, B45 = n => `img/people/a45/${n}.webp`;
+const G2 = (k, c, c2) => `<span class="g2" style="background:linear-gradient(150deg,${c2},${c})"><svg viewBox="0 0 24 24">${SVG[k] || ''}</svg></span>`;
 const H = (ic, t, r) => `<div class="hdr"><img class="ai" src="img/ui/ic_${ic}.webp"><h1>${t}</h1>${r ? `<span class="bal">${r}</span>` : ''}</div>`;
 
 const CALLS = [[F('m_021'), 'עומר', 'נכנסת · 12 דק׳', '20:41'], [P('f_002'), 'אמא', 'שיחה שלא נענתה · 2 פעמים', '19:05', 1], [F('m_011'), 'נועם', 'יוצאת · 4 דק׳', 'אתמול'], [B45('m_020'), 'אבי', 'שיחה שלא נענתה', 'אתמול', 1], [F('f_002'), 'שירה', 'נכנסת · 38 דק׳', 'שני']];
 const S1 = col('ph-g', `${SB()}${H('phone', 'טלפון', '')}<div class="sh"><h3>מועדפים</h3><span>עריכה</span></div>
   <div class="w favs">${[[F('m_021'), 'עומר', 'בן זוג'], [P('f_002'), 'אמא', 'משפחה'], [F('f_002'), 'שירה', 'חברה'], [F('m_011'), 'נועם', 'חבר']].map(f => `<div><img src="${f[0]}"><b>${f[1]}</b><small>${f[2]}</small></div>`).join('')}</div>
-  <div class="vm"><img src="${P('f_002')}"><div class="t"><b>הודעה קולית מאמא · 0:42</b><div class="wave">${[6, 12, 9, 16, 11, 7, 14, 18, 10, 6, 12, 15, 8, 11, 6, 9, 13, 7].map(h => `<i style="height:${h}px"></i>`).join('')}</div></div><span class="pl">${I('play')}</span></div>
   <div class="sh"><h3>שיחות אחרונות</h3></div><div class="w">${CALLS.map(c => `<div class="cl ${c[4] ? 'miss' : ''}"><img src="${c[0]}"><div class="t"><b>${c[1]}</b><small>${c[2]}</small></div><time>${c[3]}</time><span class="cb">${I('phone')}</span></div>`).join('')}</div>`,
-  '1. טלפון', 'מועדפים, הודעה קולית, ושיחות שלא נענו באדום. שיחה שלא חוזרים אליה פוגעת בקשר');
+  '1. טלפון', 'מועדפים ושיחות אחרונות. שיחה שלא נענתה באדום, ואם לא חוזרים אליה, הקשר נפגע');
 
-const S2 = col('ph-r', `${SB()}${H('cal', 'יומן', '')}<div class="mo"><b>מרץ</b><span>היום</span></div>
-  <div class="w wk">${[['א', 10, ['#5b4bff']], ['ב', 11, []], ['ג', 12, ['#5b4bff', '#ff3d71']], ['ד', 13, ['#12a58a']], ['ה', 14, ['#5b4bff', '#a855f7'], 1], ['ו', 15, ['#ff6a3d']], ['ש', 16, ['#ff3d71']]].map(d => `<div class="${d[3] ? 'on' : ''}">${d[0]}<b>${d[1]}</b><i>${d[2].map(c => `<u style="background:${c}"></u>`).join('')}</i></div>`).join('')}</div>
-  <div class="day" style="margin-top:12px">היום · חמישי</div>
-  <div class="ce" style="--c:#5b4bff"><time>09:30</time><div class="t"><b>פגישה עם אבי</b><small>נובה · חדר 3</small></div></div>
-  <div class="ce big" style="--c:#a855f7;--c2:#c89aff"><time>20:00</time><div class="t"><b>ערב משחקי קופסה</b><small>מפגשים · בר "הקובייה"</small></div><span class="av"><img src="${F('f_025')}"><img src="${F('f_031')}"></span></div>
-  <div class="day">מחר · שישי</div>
-  <div class="ce" style="--c:#ff6a3d"><time>13:00</time><div class="t"><b>ארוחת שישי אצל ההורים</b><small>רמת גן</small></div><span class="av"><img src="${P('f_002')}"><img src="${P('m_011')}"></span></div>
-  <div class="day">שבת</div>
-  <div class="ce" style="--c:#ff3d71"><time>19:30</time><div class="t"><b>ערב עם עומר</b><small>המקום הקטן ביפו</small></div></div>`,
-  '2. יומן', 'השבוע לפי ימים. כל תחום בצבע שלו: עבודה, מפגשים, משפחה, זוגיות');
-
+const HRS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
+const BLK = [[9.5, 1, '#5b4bff', '#9a8fff', 'briefcase-business', 'פגישה עם אבי', 'נובה · חדר 3'], [13, 1.5, '#12a58a', '#6fe0c8', 'dumbbell', 'אימון עם נועם', 'חדר כושר'], [17.5, 1, '#ff3d71', '#ff8fb0', 'heart', 'קפה עם עומר', 'לפני הערב'], [20, 2, '#a855f7', '#c89aff', 'users', 'ערב משחקי קופסה', 'מפגשים · עם דנה']];
+const S2 = col('ph-r', `${SB()}${H('cal', 'יומן', '')}
+  <div class="ctop2"><div><b>חמישי</b><small>14 במרץ 2028</small></div><div class="cnt3">4 אירועים היום</div></div>
+  <div class="wk2">${[['א', 10, 1], ['ב', 11, 0], ['ג', 12, 2], ['ד', 13, 1], ['ה', 14, 4, 1], ['ו', 15, 1], ['ש', 16, 1]].map(d => `<div class="${d[3] ? 'on' : ''}"><small>${d[0]}</small><b>${d[1]}</b><i>${'<u></u>'.repeat(Math.min(d[2], 3))}</i></div>`).join('')}</div>
+  <div class="up">${G2('cake', '#ff6a3d', '#ffae8a')}<div><b>יום ההולדת של אמא בעוד 3 ימים</b><small>עוד לא קנית מתנה</small></div></div>
+  <div class="tl">${HRS.map(h => `<div class="hr" style="top:${(h - 8) * 34}px"><span>${String(h).padStart(2, '0')}:00</span></div>`).join('')}
+    <div class="now" style="top:${(21.23 - 8) * 34}px"><i></i></div>
+    ${BLK.map(b => `<div class="blk" style="top:${(b[0] - 8) * 34 + 2}px;height:${b[1] * 34 - 4}px;background:linear-gradient(150deg,${b[3]},${b[2]})">${'<span class="bi"><svg viewBox="0 0 24 24">' + (SVG[b[4]] || '') + '</svg></span>'}<div><b>${b[5]}</b><small>${b[6]}</small></div></div>`).join('')}</div>`,
+  '2. יומן', 'היום כציר שעות עם בלוקים צבעוניים לפי תחום, השבוע למעלה, ותזכורת לדבר חשוב שמתקרב');
 const S3 = col('ph-c', `${SB()}${H('pics', 'גלריה', '1,204 תמונות')}<div class="mem"><img src="${FD('greece')}"><div class="t"><small>לפני שנה בדיוק</small><b>סנטוריני עם עומר</b></div></div>
   <div class="sh"><h3>אלבומים</h3></div><div class="alb">${[['wedding', 'חתונות', '86'], ['dog', 'הכלב', '212'], ['graduation', 'התואר', '45']].map(a => `<div><img src="${FD(a[0])}"><b>${a[1]}</b><small>${a[2]} תמונות</small></div>`).join('')}</div>
-  <div class="yr"><b>2028</b><span>החיים השנה</span></div><div class="gal">${['beach', 'cafe', 'birthday', 'concert', 'shakshuka', 'rooftop', 'picnic', 'galilee', 'paris', 'bonfire', 'run', 'new_keys'].map(g => `<img src="${FD(g)}">`).join('')}</div>`,
-  '3. גלריה', 'זיכרון מלפני שנה, אלבומים, וכל התמונות לפי שנים. כל אירוע בחיים מוסיף תמונות');
+  <div class="yr"><b>2028</b><span>החיים השנה</span></div><div class="gal">${['beach', 'cafe', 'birthday', 'concert', 'shakshuka'].map(g => `<img src="${FD(g)}">`).join('')}${Array(7).fill('<span class="emp"></span>').join('')}</div><p class="gnote">עוד 7 חודשים בשנה. התמונות יתווספו כשתחיי אותם</p>`,
+  '3. גלריה', 'מתמלאת רק כשמתקדמים: כל אירוע שקרה מוסיף תמונה, והשאר עוד ריק');
 
 document.getElementById('root').outerHTML = [S1, S2, S3].join('');
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
