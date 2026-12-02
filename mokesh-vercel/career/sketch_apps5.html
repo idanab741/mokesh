@@ -88,6 +88,7 @@ img { display: block; }
 .gw.wx.wxn { background: url(img/ui/wx_bg_night.webp) center/cover; padding: 12px 14px; } .wxn b { font-size: 38px !important; } .wxn .wxi2 { position: absolute; left: 12px; top: 14px; width: 50px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.25)); }
 .wxn p { position: static !important; font-size: 12px !important; font-weight: 600; margin-top: 1px; }
 .wxn .hrs { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; justify-content: space-between; direction: ltr; } .wxn .hrs span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 600; } .wxn .hrs img { position: static; width: 24px; height: 18px; object-fit: contain; }
+.gw.wx.wxd { background: url(img/ui/wx_bg_day.webp) center top/100% 128%; } .wxd .hrs span, .wxd p { text-shadow: 0 1px 4px rgba(0,70,160,.55); } .wxd .wxi2 { width: 46px; }
 </style>
 </head>
 <body>
@@ -107,6 +108,7 @@ const LUCK = `<div class="gw wide lotto"><div class="lh"><img src="img/ui/lotto_
   <div class="lft"><span class="lbtn">למלא טופס · ₪6</span><span class="tm">נסגר ב-21:45</span></div></div>`;
 const BANK = `<div class="gw sq bk"><small><img src="img/ui/ic_bank.webp">עו״ש</small><b>₪12,480</b><span>▲ 2,140 החודש</span><svg viewBox="0 0 160 50" preserveAspectRatio="none"><path d="M0 42 L20 38 L40 40 L60 32 L80 34 L100 24 L120 26 L140 14 L160 10 L160 50 L0 50Z" fill="currentColor" fill-opacity=".12"/><path d="M0 42 L20 38 L40 40 L60 32 L80 34 L100 24 L120 26 L140 14 L160 10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-opacity=".8"/></svg></div>`;
 const WX = `<div class="gw sq wx wxn"><small>תל אביב</small><b>19°</b><img class="wxi2" src="img/ui/wxf_cloudy.webp"><p>מעונן · 24° 17°</p><div class="hrs">${[['22', 'cloudy', 18], ['23', 'rain', 17], ['00', 'rain', 17], ['01', 'cloudy', 16]].map(h => `<span>${h[0]}<img src="img/ui/wxf_${h[1]}.webp">${h[2]}°</span>`).join('')}</div></div>`;
+const WXD = `<div class="gw sq wx wxn wxd"><small>תל אביב</small><b>27°</b><img class="wxi2" src="img/ui/wxf_sunny.webp"><p>שמשי · 29° 21°</p><div class="hrs">${[['12', 'sunny', 28], ['13', 'sunny', 29], ['14', 'partly', 28], ['15', 'storm', 24]].map(h => `<span>${h[0]}<img src="img/ui/wxf_${h[1]}.webp">${h[2]}°</span>`).join('')}</div></div>`;
 const CAL = `<div class="gw wide cal"><div class="d"><small>חמישי</small><b>14</b></div><div class="ev"><div class="e" style="border-color:#9a8fff">פגישה עם אבי<span>מחר 9:30 · נובה</span></div><div class="e" style="border-color:#ff8fb0">ערב עם עומר<span>שישי 19:30 · ההזמנה שלו</span></div><div class="e" style="border-color:#ffae8a">ארוחת שישי אצל ההורים<span>שישי 13:00</span></div></div></div>`;
 
 const NEWS = `<div class="gw nw"><div class="bar"><span class="br">חדשות<i>24</i></span><span class="live"><i></i>מבזק</span></div>
@@ -120,7 +122,7 @@ const JOB = `<div class="gw sq jb"><small><img src="img/ui/ic_job.webp">קריי
 
 const A = col(`<div class="two mb"><div>${BANK}<div class="wn">בנק</div></div><div>${WX}<div class="wn">מזג אוויר</div></div></div>${GRID(['match', 'ig', 'phone', 'cal'])}<div style="margin-top:14px">${LUCK}<div class="wn">לוטו</div></div><div style="margin-top:10px">${NEWS}<div class="wn">חדשות</div></div><div class="pg"><i class="on"></i><i></i></div>`,
   'עמוד 1', 'בנק ומזג אוויר למעלה, האפליקציות, וחדשות למטה', 'night');
-const B = col(`<div class="mb">${LUCK}<div class="wn">לוטו</div></div><div class="two mb"><div>${FLY}<div class="wn">טיסות</div></div><div>${HEALTH}<div class="wn">בריאות</div></div></div><div class="two"><div>${PIX}<div class="wn">פיקסגרם</div></div><div>${JOB}<div class="wn">קריירה</div></div></div><div class="pg"><i></i><i class="on"></i></div>`,
+const B = col(`<div class="two mb"><div>${WXD}<div class="wn">מזג אוויר · ביום</div></div><div>${WX}<div class="wn">מזג אוויר · בלילה</div></div></div><div class="two mb"><div>${FLY}<div class="wn">טיסות</div></div><div>${HEALTH}<div class="wn">בריאות</div></div></div><div class="two"><div>${PIX}<div class="wn">פיקסגרם</div></div><div>${JOB}<div class="wn">קריירה</div></div></div><div class="pg"><i></i><i class="on"></i></div>`,
   'עמוד 2: עוד ווידג׳טים אפשריים', 'לוטו, ספירה לאחור לטיסה, בריאות, תמונה מפיקס, משרה מתאימה', 'night');
 
 document.getElementById('root').outerHTML = [A, B].join('');
