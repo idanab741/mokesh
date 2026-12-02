@@ -9,6 +9,7 @@ import { DRAMA } from './drama.js';
 import { ARCS } from './arcs.js';
 import { CORPS, unitName } from './army.js';
 import { ABROAD, moveAbroad } from './abroad.js';
+import { SURPRISES } from './surprises.js';
 import { STAGES } from './stages.js';
 import { LOVE2 } from './love2.js';
 import { REWRITES } from './rewrites.js';
@@ -540,7 +541,10 @@ const CORE = [
 
 // רלוונטיות: אירוע כללי לא יופיע אם הוא סותר את מה שכבר קרה לאנשים בחיים שלך
 const P_ = (S, r) => (S.people[r] && S.people[r].alive !== false ? S.people[r] : null);
+const settled = S => !!S.job && S.job.years >= 2;
 const GUARDS = {
+  negev_cyber: S => !S.job || S.job.years >= 2, haifa_bay: S => !S.job || S.job.years >= 2, jlm_gov: S => !S.job || S.job.years >= 2, tech_found: settled, side_takeoff: settled,
+  headhunter: settled, poach: settled, tech_early: settled, go_independent: settled, coworker_startup: settled, career_change: settled, relocation: settled,
   friend_wedding: S => { const f = P_(S, 'friend'); return !!f && !f.married && !f.engaged && S.seen.fr_wed_news == null; },
   neighbor: S => S.seen.nb_hello == null,
   sib_wedding: S => { const b = P_(S, 'sib'); return !!b && !b.married && !b.engaged; },
@@ -567,7 +571,7 @@ function guard(e) {
   if (g) { const t = e.if && e.if.test; o.if = { ...(e.if || {}), test: S => (!t || t(S)) && g(S) }; }
   return o;
 }
-export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES, ...LOVE2, ...ABROAD].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
+export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES, ...LOVE2, ...ABROAD, ...SURPRISES].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
 
 // תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
 const IMG = {

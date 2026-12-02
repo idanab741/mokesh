@@ -1079,6 +1079,30 @@ img { display: block; max-width: 100%; }
 .macts button { background: var(--soft); border: 2px solid transparent; border-radius: 14px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; } .macts span { font-size: 1.3rem; } .macts b { font-size: .7rem; line-height: 1.15; text-align: center; } .macts small { font-size: .62rem; color: var(--muted); }
 .macts button.on { border-color: #8a4fb0; background: #fff; } .macts button[disabled] { opacity: .45; }
 .meetres { margin: 16px; padding: 20px; background: #fff; border-radius: 20px; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,.08); } .meetres > span { font-size: 2.6rem; } .meetres h2 { margin: 4px 0; } .meetres p { line-height: 1.55; } .meetres .dls { justify-content: center; }
+
+/* מסכי בחירה מזמינים יותר */
+.scene .hero { height: 42%; }
+.scene .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, transparent 25%, transparent 70%, rgba(0,0,0,.18)); pointer-events: none; }
+.scene .sheet { box-shadow: 0 -10px 30px rgba(0,0,0,.18); gap: 12px; }
+.scene .sheet h2 { font-family: 'Frank Ruhl Libre', var(--display); font-weight: 900; font-size: clamp(1.55rem, 7vw, 1.9rem); line-height: 1.15; }
+.scene .sheet > p { font-size: 1rem; line-height: 1.55; color: #3c4252; }
+.scene .opts { gap: 9px; }
+.scene .opt { background: #fff; border: 2px solid #ece6da; box-shadow: 0 3px 10px rgba(31,42,68,.06); padding: 12px 12px; animation: optIn .35s both; }
+.scene .opt:nth-child(2) { animation-delay: .05s; } .scene .opt:nth-child(3) { animation-delay: .1s; } .scene .opt:nth-child(4) { animation-delay: .15s; } .scene .opt:nth-child(5) { animation-delay: .2s; }
+@keyframes optIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.scene .opt .oh { gap: 12px; }
+.scene .opt .ct { font-size: 1rem; line-height: 1.3; }
+.scene .opt .ct small { display: block; font-weight: 600; font-size: .8rem; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+.scene .opt .ce { width: 44px; height: 44px; border-radius: 14px; flex: none; }
+.scene.t-life .opt .ce { background: #fde3ea; color: #c2185b; } .scene.t-career .opt .ce { background: #e2ebfa; color: #2b5ea7; }
+.scene.t-crisis .opt .ce { background: #ffe4dc; color: #c0392b; } .scene.t-study .opt .ce { background: #f3e8ff; color: #7b3fb0; }
+.scene .opt:active { transform: scale(.985); }
+.scene .opt.sel { border-color: var(--navy); background: #fffdf8; box-shadow: 0 0 0 4px rgba(31,42,68,.08), 0 10px 22px -10px rgba(31,42,68,.45); }
+.scene .opt.sel .ce { background: var(--navy); color: #fff; } .scene .opt.sel .ce .ix { filter: brightness(0) invert(1); }
+.scene .sheet .cta:not([disabled]) { background: linear-gradient(135deg, #1f2a44, #34456e); box-shadow: 0 10px 22px -8px rgba(31,42,68,.6); }
+.scene .sheet .cta[disabled] { background: #ece6da; color: #8a8275; }
+.scene .chapter { box-shadow: 0 2px 6px rgba(0,0,0,.06); background: #fff; }
+.ctile { background: #fff; border: 2px solid #ece6da; box-shadow: 0 3px 10px rgba(31,42,68,.06); animation: optIn .35s both; }
 </style>
 </head>
 <body>

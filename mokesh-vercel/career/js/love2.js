@@ -52,3 +52,20 @@ LOVE2.push({ id: 'reconcile', fork: true, max: 2, e: '🕊️', tone: 'life', wh
       { e: '🫂', t: 'לחבק', eff: { happiness: 10, stress: -8 }, do: S2 => { p.reconciled = true; p.close = clamp(p.close + 30); }, text: `${r === 'mom' ? 'היא בכתה' : 'הוא בכה'} על הכתף שלך במסדרון. "סליחה. לקח לי זמן להבין שזה לא עליי." ${S.people.partner ? 'בשישי הבא ' + (r === 'mom' ? 'היא שמה' : 'הוא שם') + ' צלחת גם ל' + S.people.partner.name + '.' : ''}`, mem: 'היום ש' + (r === 'mom' ? 'אמא חזרה' : 'אבא חזר'), me: '🕊️' },
       { e: '🚪', t: '"עוד לא. אני צריך{|ה} זמן"', eff: { stress: 6 }, do: S2 => { p.rejects = S2.age; }, text: 'סגרת את הדלת בעדינות. הסיר נשאר על השטיח.' },
     ]; } });
+
+// ===== הרומן: פגישות, תשוקה, ופחד להיתפס =====
+import { endAffair } from './social.js';
+LOVE2.push({ id: 'af_meet', fork: true, max: 3, cool: 1, e: '🏨', tone: 'crisis', w: 40, who: S => (S.affair ? S.affair.key : 'partner'),
+  if: { test: S => !!S.affair && !!S.people.partner && !!S.people[S.affair.key] && S.age > S.affair.age },
+  title: 'שעתיים באמצע יום שלישי',
+  text: S => { const n = S.affair.name, pn = S.people.partner.name; return pick([
+    `מלון קטן בהרצליה, חדר 214. ${n} כבר שם, עם שני כוסות קפה שאף אחד לא שותה. הוילון חצי פתוח, הטלפון על שקט, וב-14:30 צריך לחזור לישיבה. בדרך החוצה מצאת שערה על המעיל, וניקית אותה בחניון לפני ש${pn} התקשר${S.people.partner.g === 'f' ? 'ה' : ''}.`,
+    `${n} שולח{|ת} מיקום: דירה של חבר שבחו"ל. שעה וחצי של שקט, ידיים, וצחוק חנוק כשהשכנים דפקו בקיר. אחר כך, מול המראה במעלית, תרגלת את הפנים של "יום רגיל בעבודה".`.replace('שולח{|ת}', S.people[S.affair.key].g === 'f' ? 'שולחת' : 'שולח'),
+    `סופ"ש "כנס מקצועי" באילת. ${n} בחדר הסמוך, דלת מקשרת. שני לילות של חופש מטורף, ובבוקר השלישי ${pn} שלח${S.people.partner.g === 'f' ? 'ה' : ''} תמונה של הילדים ליד הכנרת עם "מתגעגעים ❤️". נשמת עמוק לפני שענית.`]); },
+  choices: S => [
+    { e: '🔥', t: 'להמשיך. זה מרגיש חי', eff: { happiness: 6, stress: 8, close: { partner: -6 } }, do: S2 => { S2.affair.trace = (S2.affair.trace || 0) + 2; S2.affair.lies = (S2.affair.lies || 0) + 1; }, text: 'עוד שבוע, עוד תירוץ, עוד הודעה שצריך למחוק. החיים הכפולים מתחילים להיות שגרה. וזה הכי מסוכן.' },
+    { e: '🛑', t: 'לסיים את זה, היום', eff: { stress: -6, happiness: -4 }, do: S2 => endAffair(S2), text: `"זה חייב להיגמר." ${S.affair.name} לא בכה{|תה}, רק הנהן. בדרך הביתה קנית פרחים, ולא ידעת אם זה בשביל ${S.people.partner.name} או בשבילך.`.replace('בכה{|תה}', S.people[S.affair.key] && S.people[S.affair.key].g === 'f' ? 'בכתה' : 'בכה') },
+    { e: '💬', t: `לספר ל${S.people.partner.name} הכול, לבד`, chance: S2 => clamp(S2.people.partner.close / 130, 0.15, 0.6), hint: 'להודות לפני שתיתפס{|י}. אולי זה ההבדל.'.replace('שתיתפס{|י}', S.gender === 'f' ? 'שתיתפסי' : 'שתיתפס'),
+      win: { eff: { close: { partner: -15 }, stress: 12 }, do: S2 => { endAffair(S2); S2.tags.push('forgiven'); }, text: 'הלילה הארוך בחיים שלכם. צעקות, שתיקה, ואז בכי משותף על הספה בארבע בבוקר. "אני לא יודע{|ת} אם אסלח. אבל אני רוצה לנסות." מחר מתקשרים לטיפול זוגי.'.replace('יודע{|ת}', S.people.partner.g === 'f' ? 'יודעת' : 'יודע'), mem: 'הלילה שסיפרתי הכול', me: '💔' },
+      lose: { do: S2 => { endAffair(S2); breakUp(S2); }, eff: { stress: 18, happiness: -12 }, text: 'הבית התרוקן תוך שבוע. החברים התחלקו. ההודאה לא הצילה כלום, רק שמה את הסוף בידיים שלך.', mem: 'הבגידה שפירקה הכול', me: '💔' } },
+  ] });

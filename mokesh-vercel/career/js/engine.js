@@ -274,7 +274,9 @@ export function makeOffers(S, n = 3, o = {}) {
 
 export function moveChat(S, from, to) { if (!S.chats) return; S.chats[to] = S.chats[from] || []; S.chats[from] = []; }
 export function setJob(S, j) {
+  const prev = S.job ? `${S.job.spec} ב${S.job.company}` : '';
   if (S.job) leaveJob(S, null);
+  if (S.track && S.age > 20) feed(S, '💼', 'עבודה חדשה', prev ? `סגרת פרק: ${prev}. מהיום: ${j.spec} ב${j.company}.` : `מהיום: ${j.spec} ב${j.company}.`);
   S.job = { ...j, years: 0, startAge: S.age };
   S.people.boss = (j.role === 'ind' || j.role === 'own') ? null : newPerson(S, 'boss', null, { close: 50, loc: S.region, age: S.age + ri(8, 20) });
   S.people.coworker = (j.role === 'ind' || j.sector === 'army') ? null : newPerson(S, 'coworker', null, { close: 45, loc: S.region, age: S.age + ri(-3, 4) });
@@ -519,15 +521,25 @@ function threadPick(S, skip) {
 }
 
 // תחילת שנה: מה יחכה בטלפון
+// הפתעה גדולה בערך פעם בשלוש שנים
+function surprise(S, q) {
+  const C = (S.clock ||= {});
+  if (S.age < 22 || (C.sp != null && S.age - C.sp < 3) || rnd() > 0.3) return;
+  const R = (S.arcRoll ||= {});
+  const c = STORY.filter(e => e.sp && S.seen[e.id] == null && (R[e.id] ??= rnd() < 0.45) && condOk(S, e.if));
+  if (c.length) { C.sp = S.age; q(pick(c).id); }
+}
 // שעון החיים: הזוגיות מתקדמת בקצב ישראלי (גרים ביחד, חתונה, ילדים), אבל כל שלב הוא בחירה
 function lifeClock(S) {
   const P = S.people.partner, f = S.gender === 'f', C = (S.clock ||= {});
   const ready = (k, gap = 2) => C[k] == null || S.age - C[k] >= gap;
   const q = id => { if (storyById(id) && !S.queue.includes(id) && !(S.inbox || []).some(i => i.id === id)) S.queue.push(id); };
   if (!P) {
+    surprise(S, q);
     if (S.age >= 22 && S.age <= 45 && ready('date', 1) && rnd() < (S.age <= 32 ? 0.8 : 0.5)) { C.date = S.age; q(pick(['dating', 'blind_date', 'meet_work', 'meet_singles', 'meet_run', 'meet_wedding'].filter(id => { const e = storyById(id); return e && condOk(S, e.if); })) || 'dating'); }
     return;
   }
+  surprise(S, q);
   const since = S.age - (P.since ?? S.age);
   if (!P.livesWith && !S.married && since >= 1 && S.age >= (f ? 22 : 23) && ready('movein')) { C.movein = S.age; q('move_in'); }
   else if (P.livesWith && !S.married && !P.engaged && since >= 2 && S.age >= (f ? 24 : 27) && ready('prop')) { C.prop = S.age; q(f && P.g === 'm' ? 'proposed_to' : rnd() < 0.3 ? 'proposed_to' : 'proposal'); }
@@ -560,7 +572,7 @@ export function startYear(S) {
     if (e) pushItem(S, e);
   }
   // רגעים קטנים שקורים מעצמם לפי סדרי העדיפויות
-  for (const p of [0.85, 0.5]) {
+  for (const p of [0.9, 0.7, 0.4]) {
     if (rnd() > p) continue;
     const e = wpick(pool(S, e => e.m && !e.fork && !e.msg), e => W_(S, e));
     if (e) pushItem(S, e);
@@ -568,7 +580,8 @@ export function startYear(S) {
   // מטרה: למצוא זוגיות
   if ((S.goals || []).includes('love') && !S.partner && rnd() < 0.8) { const e = wpick(pool(S, e => /^meet_|^dating$|^blind_date$/.test(e.id)), e => W_(S, e)); if (e) pushItem(S, e); }
   // לפעמים שנה עמוסה: פרק שני בקו הראשי
-  if (S.inbox.filter(isMain).length === 1 && rnd() < 0.45) { const used = new Set(S.inbox.map(i => threadOf(i.id))); const r = threadPick(S, used); if (r) pushItem(S, r.e); }
+  if (S.inbox.filter(isMain).length <= 1 && rnd() < 0.85) { const used = new Set(S.inbox.map(i => threadOf(i.id))); const r = threadPick(S, used); if (r) pushItem(S, r.e); }
+  if (S.inbox.filter(isMain).length <= 2 && rnd() < 0.45) { const used = new Set(S.inbox.map(i => threadOf(i.id))); const r = threadPick(S, used); if (r) pushItem(S, r.e); }
   // לכל שנה יש לפחות פרק אחד בקו הראשי
   if (!S.inbox.some(isMain)) { const r = threadPick(S); if (r) pushItem(S, r.e); }
   if (!S.inbox.some(isMain)) pushItem(S, storyById('quiet_year'));
