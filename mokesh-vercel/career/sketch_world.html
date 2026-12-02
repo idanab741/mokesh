@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Rubik:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* עולם מסלול: לילה כחול עמוק, איים מרחפים, שביל זהב זוהר */
+:root { --night: #070b33; --deep: #0d1452; --ind: #1c2580; --gold: #ffc65c; --amber: #ff9a3c; --glow: #ffd98a; --ink: #fff; --sub: rgba(225,230,255,.68); --pink: #ff5c8a; --blue: #5aa8ff; --green: #3ee08f; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d5ce; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; flex-wrap: wrap; gap: 46px 40px; width: 1500px; -webkit-font-smoothing: antialiased; color: #fff; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.lbl { font: 800 21px 'Rubik'; color: #23201c; } .lbl small { display: block; font: 500 14px 'Heebo'; color: #77706a; text-align: center; margin-top: 2px; }
+.ph { width: 402px; height: 874px; border-radius: 58px; overflow: hidden; position: relative; flex: none; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(20,20,40,.35);
+  background: radial-gradient(90% 50% at 50% 0%, #2a2f9a 0%, rgba(42,47,154,0) 60%), radial-gradient(70% 40% at 50% 100%, #3a1f6e 0%, rgba(58,31,110,0) 70%), linear-gradient(180deg, #0b1150 0%, #070b33 60%, #0a0d3a 100%); }
+.ph::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 78% 12%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 64% 30%, #ffe7b0 50%, transparent 51%), radial-gradient(1px 1px at 30% 42%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 88% 52%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 8% 66%, #fff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 46% 8%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 22% 88%, #ffe7b0 50%, transparent 51%), radial-gradient(1px 1px at 92% 82%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 56% 60%, #fff 50%, transparent 51%); opacity: .75; }
+img { display: block; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; position: relative; z-index: 5; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 9; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: #fff; opacity: .9; z-index: 9; }
+.gl { position: relative; background: rgba(255,255,255,.08); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: inset 0 1px 1px rgba(255,255,255,.25), 0 12px 30px rgba(0,0,20,.35); }
+.gl::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px; background: linear-gradient(150deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 30%, rgba(255,255,255,0) 60%, rgba(255,217,138,.35)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.btn { height: 56px; border-radius: 28px; display: grid; place-items: center; font: 800 17px 'Rubik'; color: #2a1600; background: linear-gradient(180deg, #ffe08f 0%, #ffb340 100%); box-shadow: 0 0 0 1px rgba(255,240,200,.6) inset, 0 10px 30px rgba(255,170,60,.45), 0 0 50px rgba(255,190,90,.25); }
+.btn.ghost { background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.25); }
+.logo { font: 900 46px 'Rubik'; letter-spacing: -1px; background: linear-gradient(180deg, #fff 30%, #ffd98a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 18px rgba(255,200,100,.35)); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px; border-radius: 16px; font-size: 13.5px; font-weight: 700; }
+.chip.on { background: linear-gradient(180deg, #ffe08f, #ffb340); color: #2a1600; box-shadow: 0 6px 16px rgba(255,170,60,.35); }
+
+/* 1. פתיחה */
+.s1 .art { position: absolute; inset: 0 0 auto; height: 640px; } .s1 .art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.s1 .art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,11,51,.55) 0%, rgba(7,11,51,0) 22%, rgba(7,11,51,0) 60%, #070b33 100%); }
+.s1 .tx { position: absolute; left: 0; right: 0; bottom: 44px; padding: 0 28px; text-align: center; z-index: 2; }
+.s1 .tx p { font-size: 19px; font-weight: 500; color: var(--sub); line-height: 1.45; margin: 6px 0 26px; } .s1 .tx p b { color: #fff; font-weight: 700; }
+.s1 .tx .btn + .btn { margin-top: 12px; }
+.s1 .tx small { display: block; margin-top: 18px; font-size: 12.5px; color: rgba(225,230,255,.45); }
+
+/* 2. הרשמה */
+.s2 .top { text-align: center; padding: 34px 28px 0; } .s2 .top img { width: 150px; height: 150px; margin: 0 auto -10px; object-fit: cover; border-radius: 50%; filter: drop-shadow(0 10px 30px rgba(255,190,90,.35)); }
+.s2 h2 { font: 800 30px 'Rubik'; letter-spacing: -.6px; margin-top: 14px; } .s2 h2 + p { color: var(--sub); font-size: 15.5px; margin-top: 6px; line-height: 1.45; }
+.s2 .card { margin: 24px 18px 0; border-radius: 32px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.s2 .soc { height: 54px; border-radius: 27px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 16px; background: #fff; color: #1a1a1a; }
+.s2 .soc.ap { background: #000; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.s2 .or { display: flex; align-items: center; gap: 10px; color: rgba(225,230,255,.45); font-size: 13px; margin: 4px 0; } .s2 .or::before, .s2 .or::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,.12); }
+.s2 .in { height: 54px; border-radius: 27px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); display: flex; align-items: center; padding: 0 18px; gap: 10px; color: rgba(225,230,255,.55); font-size: 16px; } .s2 .in b { color: #fff; font-weight: 600; direction: ltr; }
+.s2 .fine { text-align: center; font-size: 12px; color: rgba(225,230,255,.4); margin-top: 14px; padding: 0 30px; line-height: 1.5; }
+
+/* 3. יצירת דמות */
+.s3 .step { display: flex; gap: 6px; padding: 8px 24px 0; } .s3 .step i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); } .s3 .step i.d { background: linear-gradient(90deg, #ffb340, #ffe08f); }
+.s3 h2 { font: 800 28px 'Rubik'; letter-spacing: -.5px; padding: 16px 24px 0; } .s3 h2 + p { padding: 4px 24px 0; color: var(--sub); font-size: 14.5px; }
+.s3 .stage { position: relative; height: 360px; margin-top: 4px; } .s3 .stage img.h { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; height: 360px; -webkit-mask: radial-gradient(60% 55% at 50% 50%, #000 70%, transparent 100%); mask: radial-gradient(60% 55% at 50% 50%, #000 70%, transparent 100%); }
+.s3 .stage .glow { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: 260px; height: 60px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,200,100,.55), transparent); }
+.s3 .sw { position: absolute; top: 140px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; } .s3 .sw.r { right: 18px; } .s3 .sw.l { left: 18px; }
+.s3 .seg { display: flex; margin: 10px 24px 0; padding: 4px; border-radius: 22px; } .s3 .seg span { flex: 1; height: 38px; border-radius: 19px; display: grid; place-items: center; font-weight: 700; font-size: 14.5px; color: var(--sub); } .s3 .seg span.on { background: rgba(255,255,255,.16); color: #fff; box-shadow: inset 0 1px 1px rgba(255,255,255,.3); }
+.s3 .name { margin: 12px 24px 0; height: 54px; border-radius: 27px; display: flex; align-items: center; padding: 0 20px; font-size: 18px; font-weight: 700; } .s3 .name small { margin-right: auto; color: var(--sub); font-size: 13px; font-weight: 600; }
+.s3 .cities { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 24px 0; }
+.s3 .foot { position: absolute; left: 24px; right: 24px; bottom: 40px; }
+
+/* 4. בית */
+.s4 .hud { margin: 6px 14px 0; border-radius: 30px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+.s4 .av { position: relative; width: 58px; height: 58px; flex: none; } .s4 .av svg { position: absolute; inset: -5px; width: 68px; height: 68px; } .s4 .av img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; object-position: 50% 10%; background: #1c2580; }
+.s4 .av b { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); font: 800 11px 'Rubik'; color: #2a1600; background: linear-gradient(180deg, #ffe08f, #ffb340); padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+.s4 .nm b { font: 800 18px 'Rubik'; display: block; } .s4 .nm small { font-size: 12.5px; color: var(--sub); font-weight: 600; }
+.s4 .bars { margin-right: auto; display: flex; flex-direction: column; gap: 5px; width: 104px; }
+.s4 .bars div { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; } .s4 .bars span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; } .s4 .bars span i { display: block; height: 100%; border-radius: 3px; }
+.s4 .world { position: relative; height: 300px; margin-top: 2px; }
+.s4 .world img.isl2 { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); width: 340px; filter: drop-shadow(0 20px 40px rgba(255,170,60,.18)); -webkit-mask: radial-gradient(closest-side, #000 78%, transparent 100%); mask: radial-gradient(closest-side, #000 78%, transparent 100%); }
+.s4 .world .tag { position: absolute; top: 14px; right: 18px; } .s4 .world .yr { position: absolute; top: 14px; left: 18px; text-align: left; } .s4 .world .yr b { font: 800 22px 'Rubik'; display: block; } .s4 .world .yr small { font-size: 12px; color: var(--sub); font-weight: 600; }
+.s4 .next { margin: 0 14px; border-radius: 28px; padding: 10px; display: flex; gap: 12px; align-items: center; box-shadow: inset 0 0 0 1.5px rgba(255,200,100,.55), 0 0 40px rgba(255,170,60,.25), 0 12px 30px rgba(0,0,20,.35); }
+.s4 .next img { width: 74px; height: 74px; border-radius: 20px; object-fit: cover; flex: none; } .s4 .next small { font-size: 12px; font-weight: 800; color: var(--gold); } .s4 .next b { font: 800 18px 'Rubik'; display: block; margin-top: 2px; letter-spacing: -.3px; } .s4 .next .go { margin-right: auto; height: 44px; padding: 0 18px; font-size: 15px; }
+.s4 .apps { margin: 12px 14px 0; border-radius: 30px; padding: 14px 10px 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 0; }
+.app { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.88); }
+.app .ic { width: 56px; height: 56px; border-radius: 15px; position: relative; box-shadow: 0 6px 16px rgba(0,0,20,.4); } .app .ic img { width: 100%; height: 100%; border-radius: inherit; }
+.app em { position: absolute; top: -5px; left: -5px; min-width: 20px; height: 20px; border-radius: 10px; background: #ff3b30; color: #fff; font-style: normal; font-size: 11.5px; font-weight: 700; display: grid; place-items: center; padding: 0 5px; box-shadow: 0 0 0 2px #0d1452; }
+.nav { position: absolute; left: 14px; right: 14px; bottom: 26px; height: 66px; border-radius: 33px; display: flex; align-items: center; padding: 5px; z-index: 6; }
+.nav span { flex: 1; height: 56px; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; color: rgba(225,230,255,.55); }
+.nav span.on { background: rgba(255,255,255,.12); color: var(--gold); box-shadow: inset 0 1px 1px rgba(255,255,255,.25); } .nav span i { font-style: normal; font-size: 20px; line-height: 1; }
+
+/* 5. פרק */
+.s5 .art { position: absolute; inset: 0 0 auto; height: 430px; } .s5 .art img { width: 100%; height: 100%; object-fit: cover; }
+.s5 .art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,11,51,.5) 0%, rgba(7,11,51,0) 25%, rgba(7,11,51,.2) 60%, #070b33 100%); }
+.s5 .top5 { position: relative; z-index: 3; display: flex; justify-content: space-between; padding: 4px 16px; } .s5 .top5 span { height: 40px; padding: 0 14px; border-radius: 20px; display: flex; align-items: center; font-weight: 700; font-size: 13.5px; } .s5 .top5 .x { width: 40px; padding: 0; justify-content: center; font-size: 20px; }
+.s5 .body { position: absolute; left: 0; right: 0; top: 320px; padding: 0 20px; z-index: 3; }
+.s5 .kick { font-size: 13px; font-weight: 800; color: var(--gold); letter-spacing: .02em; } .s5 h2 { font: 900 32px 'Rubik'; letter-spacing: -.8px; line-height: 1.05; margin: 6px 0 8px; } .s5 p { font-size: 15.5px; line-height: 1.5; color: var(--sub); }
+.s5 .mem { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; color: #d9c9ff; } .s5 .mem img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+.s5 .opts { margin-top: 14px; display: flex; flex-direction: column; gap: 9px; }
+.s5 .op { border-radius: 24px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; } .s5 .op .e { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; font-size: 20px; background: rgba(255,255,255,.08); flex: none; }
+.s5 .op b { font-size: 16px; font-weight: 700; display: block; } .s5 .op small { font-size: 12.5px; color: var(--sub); } .s5 .op em { margin-right: auto; font-style: normal; font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,.08); flex: none; }
+.s5 .op.on { background: rgba(255,200,100,.14); box-shadow: inset 0 0 0 1.5px rgba(255,200,100,.7), 0 0 30px rgba(255,170,60,.2); } .s5 .op.on .e { background: linear-gradient(180deg, #ffe08f, #ffb340); }
+.s5 .foot { position: absolute; left: 20px; right: 20px; bottom: 40px; z-index: 3; }
+
+/* 6. סוף שנה */
+.s6 .hd { text-align: center; padding: 20px 24px 0; } .s6 .hd small { font-size: 14px; font-weight: 700; color: var(--gold); } .s6 .hd h2 { font: 900 40px 'Rubik'; letter-spacing: -1px; line-height: 1.05; margin-top: 4px; } .s6 .hd p { color: var(--sub); font-size: 15px; margin-top: 6px; }
+.s6 .road { position: relative; height: 250px; margin-top: 4px; } .s6 .road img { position: absolute; left: 50%; transform: translateX(-50%); height: 270px; top: -10px; -webkit-mask: radial-gradient(closest-side, #000 75%, transparent); mask: radial-gradient(closest-side, #000 75%, transparent); }
+.s6 .grid6 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+.s6 .k { border-radius: 24px; padding: 13px 14px; } .s6 .k small { font-size: 12.5px; color: var(--sub); font-weight: 700; } .s6 .k b { font: 800 26px 'Rubik'; display: block; letter-spacing: -.5px; } .s6 .k span { font-size: 12.5px; font-weight: 800; }
+.s6 .hl { margin: 10px 16px 0; border-radius: 24px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; } .s6 .hl img { width: 52px; height: 52px; border-radius: 14px; object-fit: cover; } .s6 .hl b { display: block; font-size: 15px; } .s6 .hl small { font-size: 12.5px; color: var(--sub); }
+.s6 .foot { position: absolute; left: 20px; right: 20px; bottom: 40px; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script>
+const SB = `<div class="isl"></div><div class="sb"><span>21:14</span><span style="display:flex;gap:7px;align-items:center"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="13" viewBox="0 0 26 13"><rect x=".7" y=".7" width="22" height="11.6" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/><rect x="2.5" y="2.5" width="15" height="8" rx="2" fill="#fff"/></svg></span></div>`;
+const col = (cls, inner, name, sub) => `<div class="col"><div class="ph ${cls}">${inner}<span class="hb"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const NAV = on => `<div class="nav gl">${[['🏝️', 'העולם שלי'], ['📱', 'טלפון'], ['📖', 'הסיפור'], ['⭐', 'אני']].map((n, i) => `<span class="${i === on ? 'on' : ''}"><i>${n[0]}</i>${n[1]}</span>`).join('')}</div>`;
+const app = (k, n, b) => `<div class="app"><span class="ic"><img src="img/ui/ic_${k}.webp">${b ? `<em>${b}</em>` : ''}</span>${n}</div>`;
+const ringAv = (vals) => { const R = [31, 26.5, 22], col = ['#ff5c8a', '#5aa8ff', '#3ee08f']; return `<svg viewBox="0 0 68 68">${R.slice(0, 1).map((r, i) => { const C = 2 * Math.PI * r; return `<circle cx="34" cy="34" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4"/><circle cx="34" cy="34" r="${r}" fill="none" stroke="url(#ga)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * .38}" transform="rotate(-90 34 34)"/>`; }).join('')}<defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08f"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient></defs></svg>`; };
+
+const S1 = col('s1', `${SB}<div class="art"><img src="img/splash.webp"></div>
+  <div class="tx"><div class="logo">מסלול</div><p>חיים שלמים, מהלידה ועד הסוף.<br><b>כל בחירה משנה את הדרך.</b></p><span class="btn">להתחיל חיים חדשים</span><span class="btn ghost">כבר יש לי חשבון</span><small>משחק סימולציית חיים בעברית · 18+</small></div>`, '1. פתיחה', 'האי המרחף, השביל הזוהר והכפתור');
+
+const S2 = col('s2', `${SB}<div class="top"><img src="img/intro_first.webp" style="object-position:50% 70%"><h2>בואו נכיר</h2><p>נשמור את החיים שלך, כדי שתוכלי להמשיך מכל מכשיר.</p></div>
+  <div class="card gl"><span class="soc ap"> המשך עם Apple</span><span class="soc"><b style="color:#4285f4">G</b> המשך עם Google</span><div class="or">או</div><div class="in">📱 <b>050-000-0000</b></div><span class="btn" style="height:52px">שלחו לי קוד</span></div>
+  <p class="fine">בהרשמה את מסכימה לתנאי השימוש ולמדיניות הפרטיות. אנחנו לא שולחים ספאם.</p>`, '2. הרשמה', 'Apple, Google או מספר טלפון');
+
+const S3 = col('s3', `${SB}<div class="step"><i class="d"></i><i class="d"></i><i></i><i></i></div><h2>מי את?</h2><p>שלב 2 מתוך 4 · אפשר לשנות אחר כך</p>
+  <div class="stage"><span class="glow"></span><img class="h" src="img/hero_f.webp"><span class="sw r gl">›</span><span class="sw l gl">‹</span></div>
+  <div class="seg gl"><span class="on">בת</span><span>בן</span></div>
+  <div class="name gl">נועה כהן<small>השם שלך במשחק</small></div>
+  <div class="cities">${['תל אביב', 'חיפה', 'ירושלים', 'באר שבע', 'גליל', 'שרון'].map((c, i) => `<span class="chip ${i ? 'gl' : 'on'}">${c}</span>`).join('')}</div>
+  <div class="foot"><span class="btn">להמשיך</span></div>`, '3. יצירת דמות', 'הדמות בתלת-ממד על האי, שם ועיר');
+
+const S4 = col('s4', `${SB}
+  <div class="hud gl"><div class="av">${ringAv()}<img src="img/me_f.webp"><b>גיל 29</b></div><div class="nm"><b>נועה כהן</b><small>מפתחת בכירה · ₪182,400</small></div>
+    <div class="bars"><div style="color:#ff8fae">❤️<span><i style="width:82%;background:#ff5c8a"></i></span></div><div style="color:#8fc3ff">💼<span><i style="width:64%;background:#5aa8ff"></i></span></div><div style="color:#7ff0b5">🏃<span><i style="width:55%;background:#3ee08f"></i></span></div></div></div>
+  <div class="world"><img class="isl2" src="img/isl_center.webp"><span class="tag chip gl">📍 תל אביב</span><div class="yr"><b>2035</b><small>אירוע 2 מתוך 4</small></div></div>
+  <div class="next gl"><img src="img/m_wedding.webp"><div><small>✨ הפרק הבא · אהבה</small><b>עומר על ברך אחת</b></div><span class="btn go">לפתוח</span></div>
+  <div class="apps gl">${app('wa', "צ'אטים", 3)}${app('match', 'ניצוץ', 2)}${app('ig', 'פיקס', 1)}${app('bank', 'בנק')}${app('job', 'קריירה', 1)}${app('fly', 'טיסות')}${app('luck', 'מזל')}${app('meet', 'מפגשים')}</div>
+  ${NAV(0)}`, '4. העולם שלי (בית)', 'האי של העיר שלך, הפרק הבא והאפליקציות');
+
+const S5 = col('s5', `${SB}<div class="art"><img src="img/m_wedding.webp"></div>
+  <div class="top5"><span class="gl">גיל 29 · פרק 7</span><span class="gl x">×</span></div>
+  <div class="body"><span class="kick">❤️ אהבה · 3 שנים ביחד</span><h2>עומר על ברך אחת</h2><p>ארוחת ערב רגילה ביום שלישי. פתאום הוא קם, כורע על ברך ומוציא קופסה קטנה.</p>
+    <div class="mem"><img src="img/p_m1.webp">זוכרת? בדייט הראשון הוא אמר שהוא "לא טיפוס של חתונות".</div>
+    <div class="opts"><div class="op gl on"><span class="e">💍</span><span><b>"כן! ברור שכן!"</b><small>מתחילים לתכנן חתונה</small></span><em style="color:#7ff0b5">❤️ +14</em></div>
+      <div class="op gl"><span class="e">⏳</span><span><b>"אני צריכה לחשוב"</b><small>הוא ייפגע</small></span><em style="color:#ffc65c">❤️ −12</em></div>
+      <div class="op gl"><span class="e">💔</span><span><b>"לא. אני לא רוצה"</b><small>זה יכול לגמור את הקשר</small></span><em>🎲 45%</em></div></div></div>
+  <div class="foot"><span class="btn">להחליט</span></div>`, '5. פרק', 'סיפור, זיכרון מהעבר ושלוש בחירות');
+
+const S6 = col('s6', `${SB}<div class="hd"><small>2035 · גיל 29</small><h2>שנה של כן</h2><p>התארסת, קיבלת קידום וקנית את הכרטיס לכרתים.</p></div>
+  <div class="road"><img src="img/intro_end.webp" style="object-position:50% 60%"></div>
+  <div class="grid6"><div class="k gl"><small>אהבה</small><b style="color:#ff8fae">96</b><span style="color:#7ff0b5">▲ 14</span></div><div class="k gl"><small>קריירה</small><b style="color:#8fc3ff">71</b><span style="color:#7ff0b5">▲ 7</span></div><div class="k gl"><small>בריאות</small><b style="color:#7ff0b5">52</b><span style="color:#ff8fae">▼ 3</span></div><div class="k gl"><small>כסף</small><b>₪169K</b><span style="color:#ff8fae">▼ ₪13K</span></div></div>
+  <div class="hl gl"><img src="img/m_wedding.webp"><div><b>רגע השנה: "כן!"</b><small>עומר על ברך אחת, מסעדת "האחים"</small></div></div>
+  <div class="foot"><span class="btn">לשנה הבאה · גיל 30</span></div>`, '6. סוף שנה', 'סיכום עם השביל, המדדים ורגע השנה');
+
+document.getElementById('root').outerHTML = [S1, S2, S3, S4, S5, S6].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 800));
+</script>
+</body>
+</html>
