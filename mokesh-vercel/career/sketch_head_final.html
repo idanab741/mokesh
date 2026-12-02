@@ -15,9 +15,9 @@ img { display: block; }
 
 /* ציר הזמן: היום תמיד באמצע, הימים גוללים */
 .wkh { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 22px 8px; } .wkh b { font-size: 17px; font-weight: 800; } .wkh span { font-size: 12.5px; color: var(--sub); font-weight: 600; transition: opacity .3s; }
-.strip { position: relative; height: 70px; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
-.pill { position: absolute; left: 50%; top: 2px; width: 46px; height: 66px; margin-left: -23px; border-radius: 23px; background: var(--ink); box-shadow: 0 10px 22px rgba(27,23,48,.28); z-index: 1; }
-.rail { position: absolute; top: 2px; left: 50%; height: 66px; z-index: 2; will-change: transform; }
+.strip { position: relative; height: 100px; margin: -10px 0 -20px; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
+.pill { position: absolute; left: 50%; top: 12px; width: 46px; height: 66px; margin-left: -23px; border-radius: 23px; background: var(--ink); box-shadow: 0 8px 18px rgba(27,23,48,.22), 0 2px 5px rgba(27,23,48,.12); z-index: 1; }
+.rail { position: absolute; top: 12px; left: 50%; height: 66px; z-index: 2; will-change: transform; }
 .d { position: absolute; top: 0; width: 46px; height: 66px; margin-left: -23px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11.5px; font-weight: 600; color: var(--sub); will-change: opacity, transform; }
 .d b { font-size: 18px; font-weight: 700; color: var(--ink); }
 .d.past { opacity: .4; } .d.on { color: rgba(255,255,255,.7); } .d.on b { color: #fff; }
