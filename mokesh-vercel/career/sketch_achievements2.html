@@ -71,6 +71,7 @@ img { display: block; }
 .mom .eff { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 22px; } .mom .eff div { background: rgba(255,255,255,.16); border-radius: 16px; padding: 9px 8px; } .mom .eff em { font-style: normal; font-size: 11px; opacity: .85; display: block; } .mom .eff strong { font-size: 15px; font-weight: 800; }
 .mom .go2 { margin-top: auto; height: 54px; border-radius: 27px; background: #fff; color: #9a5a00; font-size: 16px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.2); }
 .sb { position: relative; z-index: 12; }
+.rg .o .inr { position: absolute; inset: 11px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 1px 2px rgba(255,255,255,.6); } .rg .o .inr svg { width: 26px; height: 26px; fill: rgba(255,255,255,.3); stroke: #fff; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
 </style>
 </head>
 <body>
@@ -89,7 +90,7 @@ const NEXT = [['briefcase-business', 'purple', 'מנהלת בכירה', 'עוד 
 const PAGE = `${SB()}<div class="nav"><span class="bk">${I('chev')}</span><h1>הישגים</h1></div>
   <div class="job"><div class="co"><i>${'<svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4">' + SVG.trophy + '</svg>'}</i>החיים של נועה · שנה 11</div><h2>23 מתוך 60 הישגים</h2><p>4 מהם נדירים. רק 3% מהשחקנים הגיעו אליהם</p>
     <div class="nums"><div><em>זהב</em><strong>6</strong></div><div><em>כסף</em><strong>9</strong></div><div><em>ארד</em><strong>8</strong></div></div></div>
-  <div class="w rings" style="margin-top:12px">${[[43, '#5b4bff', 'קריירה', '6 מתוך 14'], [42, '#ff3d71', 'אהבה', '5 מתוך 12'], [36, '#0891c9', 'עולם', '8 מתוך 22']].map(r => `<div class="rg"><div class="o">${ring(r[0], r[1])}<b>${r[0]}%</b></div><span>${r[2]}</span><small>${r[3]}</small></div>`).join('')}</div>
+  <div class="w rings" style="margin-top:12px">${[[43, '#5b4bff', '#9a8fff', 'briefcase-business', 'קריירה', '6 מתוך 14'], [42, '#ff3d71', '#ff8fb0', 'heart', 'אהבה', '5 מתוך 12'], [36, '#0891c9', '#7fd8ff', 'plane', 'עולם', '8 מתוך 22']].map(r => `<div class="rg"><div class="o">${ring(r[0], r[1])}<span class="inr" style="background:linear-gradient(150deg,${r[2]},${r[1]})"><svg viewBox="0 0 24 24">${SVG[r[3]]}</svg></span></div><span>${r[4]}</span><small>${r[5]}</small></div>`).join('')}</div>
   <div class="sh"><h3>נפתחו לאחרונה</h3><span>23</span></div><div class="w">${DONE.map(d => `<div class="ach">${G(d[0], d[1])}<div class="t"><b>${d[2]}</b><small>${d[3]} · ${d[5]}</small></div><span class="tier ${d[4]}">${TN[d[4]]}</span></div>`).join('')}</div>
   <div class="sh"><h3>הכי קרוב</h3></div><div class="w">${NEXT.map(n => `<div class="ach">${G(n[0], n[1], 1)}<div class="t"><b>${n[2]}</b><small>${n[3]}</small><div class="bar"><u style="width:${n[4]}%;background:${n[5]}"></u></div></div><span class="pc">${n[4]}%</span></div>`).join('')}</div>
   <div class="sh"><h3>סודיים</h3><span>12</span></div><div class="w"><div class="ach">${G('star', 'gold', 1)}<div class="t"><b>???</b><small>יתגלה כשזה יקרה</small></div></div></div>
