@@ -152,6 +152,22 @@ img { display: block; }
 .dk .n span { color: #fff !important; } .dk .n b { background: linear-gradient(160deg, #ffe0a0 0%, #ffb07a 40%, #ff6f91 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; filter: drop-shadow(0 0 24px rgba(255,170,120,.35)) !important; }
 .dk .cta { background: linear-gradient(150deg, #ffe0a0, #ffb07a 50%, #ff6f91) !important; color: #2a1238 !important; box-shadow: 0 14px 34px rgba(255,140,120,.35) !important; }
 .dk .tw { opacity: .9 !important; }
+
+/* זהב */
+.ph.gd { background: radial-gradient(70% 34% at 50% 32%, #fffaf0 0%, rgba(255,250,240,0) 65%), radial-gradient(120% 50% at 50% 110%, #f0b429 0%, rgba(240,180,41,.35) 35%, transparent 65%), linear-gradient(180deg, #fff7e6 0%, #ffe9bf 50%, #f7c96a 100%) !important; }
+.gd .n b { background: linear-gradient(160deg, #f5b800, #d07a00 60%, #9a5a00) !important; -webkit-background-clip: text !important; background-clip: text !important; filter: drop-shadow(0 8px 16px rgba(180,110,0,.25)) !important; }
+.gd .cta { background: linear-gradient(150deg, #f5b800, #e08a00 55%, #b86a00) !important; box-shadow: 0 14px 30px rgba(224,138,0,.35) !important; } .gd .pill { color: #8a5a10 !important; }
+/* שקיעה */
+.ph.ss { background: radial-gradient(70% 30% at 50% 32%, rgba(255,250,240,.95) 0%, rgba(255,240,220,0) 65%), linear-gradient(180deg, #ffe2c8 0%, #ffc4a8 30%, #f4a7b9 58%, #b79ad8 82%, #8f86d6 100%) !important; }
+.ss .n b { background: linear-gradient(160deg, #ff8a4c, #e0247a 60%, #7a3cc4) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+.ss .cta { background: #fff !important; color: #b0305f !important; box-shadow: 0 14px 30px rgba(120,60,140,.25) !important; } .ss .hb { background: #fff !important; }
+/* סגול מלכותי */
+.ph.rp { background: radial-gradient(70% 32% at 50% 32%, rgba(255,220,160,.3) 0%, transparent 65%), radial-gradient(90% 40% at 50% 105%, rgba(240,180,41,.35) 0%, transparent 60%), linear-gradient(180deg, #3b1d5e 0%, #2a1248 50%, #1c0b33 100%) !important; }
+.rp .sb { color: #fff !important; } .rp .hb { background: #fff !important; } .rp .n span { color: #fff !important; }
+.rp .bloom { background: radial-gradient(circle, rgba(255,230,180,.45) 0%, rgba(255,200,120,.12) 40%, transparent 70%) !important; } .rp .av img { border-color: #2a1248 !important; } .rp .av { box-shadow: 0 0 60px rgba(255,200,120,.4) !important; }
+.rp .pill { background: rgba(255,255,255,.1) !important; color: #f3d9a4 !important; box-shadow: inset 0 0 0 1px rgba(243,217,164,.25) !important; }
+.rp .n b { background: linear-gradient(160deg, #fff3c4, #f0b429 50%, #c98a00) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+.rp .cta { background: linear-gradient(150deg, #fff3c4, #f0b429 55%, #c98a00) !important; color: #3b1d5e !important; box-shadow: 0 14px 30px rgba(240,180,41,.3) !important; }
 </style>
 </head>
 <body>
@@ -168,7 +184,8 @@ const SCR = `${SB()}<span class="bloom"></span><div class="hl"><svg viewBox="0 0
   ${TW.map(t => `<span class="tw" style="top:${t[0]}px;left:${t[1]}px;color:${t[2]};width:${t[3]}px;height:${t[3]}px;opacity:.7"></span>`).join('')}
   <div class="txt"><span class="pill"><i></i>המסלול של נועה הושלם</span><div class="n"><b>86</b><span>שנים</span></div></div>
   <div class="cta">לסיכום החיים</div>`;
-document.getElementById('root').outerHTML = `<div class="col"><div class="ph view hc">${SCR}<span class="hb"></span></div><div class="lbl">פסטל (עכשיו)<small>חגיגה של החיים, באותה שפה של כל המשחק</small></div></div><div class="col"><div class="ph view hc dk">${SCR}<span class="hb"></span></div><div class="lbl">דמדומים<small>לילה שנגמר באור חם באופק. ההילות זוהרות בחושך</small></div></div>`;
+const V = (cls, n, d) => `<div class="col"><div class="ph view hc ${cls}">${SCR}<span class="hb"></span></div><div class="lbl">${n}<small>${d}</small></div></div>`;
+document.getElementById('root').outerHTML = V('gd', 'א׳ · זהב', 'שמפניה וזהב, כמו טקס. מכובד וחגיגי, ומתחבר להישגים') + V('ss', 'ב׳ · שעת זהב', 'צבעי השקיעה של האיורים שלנו: אפרסק, ורוד ולבנדר') + V('rp', 'ג׳ · סגול וזהב', 'סגול מלכותי עמוק עם זהב. כבד ויוקרתי, בלי להיות עצוב');
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 1200));
 </script>
 </body>
