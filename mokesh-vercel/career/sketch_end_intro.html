@@ -143,6 +143,15 @@ img { display: block; }
 .hc .ln { font-size: 17px; font-weight: 500; line-height: 1.6; color: #4a4560; margin-top: 12px; } .hc .ln b { font-weight: 800; color: var(--ink); }
 .hc .cta { position: absolute; left: 16px; right: 16px; bottom: 30px; margin: 0; height: 58px; border-radius: 29px; font-size: 17px; }
 .hc .cta2 { position: absolute; left: 0; right: 0; bottom: 98px; text-align: center; font-size: 13px; font-weight: 700; color: var(--sub); }
+
+.ph.dk { background: radial-gradient(80% 32% at 50% 33%, rgba(255,190,140,.38) 0%, rgba(255,120,140,.12) 45%, transparent 70%), radial-gradient(120% 40% at 50% 108%, #ff9a6a 0%, rgba(255,90,120,.55) 30%, transparent 62%), linear-gradient(180deg, #0f0b24 0%, #1d1440 38%, #3a1a4f 68%, #6a2a55 100%) !important; }
+.dk .sb { color: #fff !important; } .dk .hb { background: #fff !important; }
+.dk .bloom { background: radial-gradient(circle, rgba(255,236,210,.55) 0%, rgba(255,170,150,.18) 40%, transparent 70%) !important; }
+.dk .av { box-shadow: 0 0 60px rgba(255,180,140,.45), 0 0 0 10px rgba(255,255,255,.08) !important; } .dk .av img { border-color: #1d1440 !important; }
+.dk .pill { background: rgba(255,255,255,.1) !important; color: rgba(255,255,255,.85) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14) !important; }
+.dk .n span { color: #fff !important; } .dk .n b { background: linear-gradient(160deg, #ffe0a0 0%, #ffb07a 40%, #ff6f91 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; filter: drop-shadow(0 0 24px rgba(255,170,120,.35)) !important; }
+.dk .cta { background: linear-gradient(150deg, #ffe0a0, #ffb07a 50%, #ff6f91) !important; color: #2a1238 !important; box-shadow: 0 14px 34px rgba(255,140,120,.35) !important; }
+.dk .tw { opacity: .9 !important; }
 </style>
 </head>
 <body>
@@ -159,7 +168,7 @@ const SCR = `${SB()}<span class="bloom"></span><div class="hl"><svg viewBox="0 0
   ${TW.map(t => `<span class="tw" style="top:${t[0]}px;left:${t[1]}px;color:${t[2]};width:${t[3]}px;height:${t[3]}px;opacity:.7"></span>`).join('')}
   <div class="txt"><span class="pill"><i></i>המסלול של נועה הושלם</span><div class="n"><b>86</b><span>שנים</span></div></div>
   <div class="cta">לסיכום החיים</div>`;
-document.getElementById('root').outerHTML = `<div class="col"><div class="ph view hc">${SCR}<span class="hb"></span></div><div class="lbl">ההילה<small>שבע הילות, אחת לכל תחום, עם נקודת אור על כל אחת. נועה במרכז</small></div></div>`;
+document.getElementById('root').outerHTML = `<div class="col"><div class="ph view hc">${SCR}<span class="hb"></span></div><div class="lbl">פסטל (עכשיו)<small>חגיגה של החיים, באותה שפה של כל המשחק</small></div></div><div class="col"><div class="ph view hc dk">${SCR}<span class="hb"></span></div><div class="lbl">דמדומים<small>לילה שנגמר באור חם באופק. ההילות זוהרות בחושך</small></div></div>`;
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 1200));
 </script>
 </body>
