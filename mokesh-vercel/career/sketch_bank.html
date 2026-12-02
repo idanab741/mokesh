@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --gd: #0f7d36; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; }
+.ph { width: 402px; height: 420px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55; padding-top: 18px;
+  background: radial-gradient(60% 50% at 100% 0%, #ffd2c2 0%, transparent 70%), radial-gradient(70% 50% at 0% 100%, #c9f1e4 0%, transparent 70%), #f8f5f2; }
+.st { display: flex; justify-content: space-between; align-items: center; padding: 0 22px 10px; } .st h3 { font-size: 15px; font-weight: 800; } .st a { font-size: 12.5px; color: var(--sub); font-weight: 700; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+
+/* א: כרטיס תמונה מלא */
+.a .card { margin: 0 14px; border-radius: 28px; overflow: hidden; color: #fff; position: relative; background: #0b5e3f url(img/ui/bank_bg.webp) left center/cover; box-shadow: 0 14px 30px rgba(11,94,63,.25), inset 0 1px 1px rgba(255,255,255,.35); padding: 18px; }
+.a .card small { font-size: 12.5px; font-weight: 600; opacity: .85; } .a .card .n { font-size: 36px; font-weight: 800; letter-spacing: -1px; display: block; text-align: right; } .a .card .u { font-size: 13px; font-weight: 700; }
+.a .card svg.l { width: 100%; height: 54px; display: block; margin: 10px 0 8px; }
+.a .tx { display: flex; flex-direction: column; gap: 6px; } .a .tx div { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: rgba(0,0,0,.2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 13.5px; }
+.a .tx .ic { width: 26px; height: 26px; padding: 5px; border-radius: 8px; background: rgba(255,255,255,.2); } .a .tx b { margin-right: auto; font-weight: 800; display: inline-block; }
+
+/* ב: כרטיס לבן */
+.b .card { margin: 0 14px; border-radius: 28px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); padding: 16px 16px 8px; }
+.b .top { display: flex; justify-content: space-between; align-items: flex-start; } .b .top small { font-size: 12.5px; font-weight: 700; color: var(--sub); } .b .top .n { font-size: 34px; font-weight: 800; letter-spacing: -1px; display: block; }
+.b .pill { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: rgba(22,163,74,.1); color: #16a34a; }
+.b svg.l { width: 100%; height: 60px; display: block; margin: 8px 0 4px; }
+.b .r { display: flex; align-items: center; gap: 11px; padding: 9px 0; border-top: 1px solid var(--hair); }
+.b .r .ic { width: 34px; height: 34px; padding: 8px; border-radius: 11px; color: #fff; } .b .r b { font-size: 14.5px; display: block; } .b .r small { font-size: 12px; color: var(--sub); } .b .r em { margin-right: auto; font-style: normal; font-weight: 800; font-size: 14.5px; }
+
+/* ג: חודש ויעד */
+.c .card { margin: 0 14px; border-radius: 28px; overflow: hidden; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); }
+.c .hd { color: #fff; padding: 16px 18px; background: #0b5e3f url(img/ui/bank_bg.webp) left center/cover; display: flex; justify-content: space-between; align-items: flex-end; }
+.c .hd small { font-size: 12.5px; opacity: .85; font-weight: 600; } .c .hd .n { font-size: 32px; font-weight: 800; letter-spacing: -1px; display: block; } .c .hd .u { font-size: 12.5px; font-weight: 800; background: rgba(255,255,255,.2); padding: 4px 10px; border-radius: 99px; }
+.c .body { padding: 14px 18px 16px; }
+.c h5 { font-size: 12.5px; font-weight: 800; color: var(--sub); margin-bottom: 8px; display: flex; justify-content: space-between; }
+.c .io div { display: grid; grid-template-columns: 52px 1fr 74px; gap: 10px; align-items: center; font-size: 13px; font-weight: 600; margin-bottom: 7px; } .c .io i { height: 10px; border-radius: 5px; } .c .io b { text-align: left; font-weight: 800; }
+.c .goal { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); display: flex; align-items: center; gap: 12px; }
+.c .goal .ring { position: relative; width: 54px; height: 54px; flex: none; } .c .goal svg { width: 54px; height: 54px; } .c .goal .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+.c .goal div b { font-size: 14.5px; display: block; } .c .goal div small { font-size: 12px; color: var(--sub); }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const pts = [58, 52, 55, 44, 47, 36, 38, 26, 28, 16]; // ימין = ינואר
+const line = (w, h, c, fill) => { const X = i => w - 4 - i * ((w - 8) / (pts.length - 1)), Y = v => v / 64 * h; const d = pts.map((v, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v)}`).join(' ');
+  return `<svg class="l" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${fill ? `<path d="${d} L4 ${h} L${w - 4} ${h}Z" fill="${fill}"/>` : ''}<path d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="${Y(pts.at(-1))}" r="4" fill="${c}" stroke="${fill ? '#fff' : 'rgba(0,0,0,.2)'}" stroke-width="2"/></svg>`; };
+const TX = [['briefcase-business', 'משכורת · נובה', '1 במאי', '+₪18,240', '#5b4bff', 1], ['gem', 'טבעת · תכשיטי שקד', '11 במאי', '−₪9,800', '#ff3d71'], ['house', 'שכר דירה', '3 במאי', '−₪6,200', '#ff9500']];
+const col = (k, inner, name, sub) => `<div class="col"><div class="ph ${k}"><div class="st"><h3>בנק</h3><a>עו"ש ‹</a></div>${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const C = 2 * Math.PI * 23;
+document.getElementById('root').outerHTML = [
+  col('a', `<div class="card"><small>יתרה</small><span class="n num">₪182,400</span><span class="u">▲ ₪19,600 מתחילת השנה</span>${line(340, 54, '#fff')}
+    <div class="tx">${TX.slice(0, 2).map(t => `<div>${I(t[0])}<span>${t[1]}</span><b class="num">${t[3]}</b></div>`).join('')}</div></div>`, 'א. כרטיס התמונה', 'הרקע הירוק שלך, גרף ושתי תנועות'),
+  col('b', `<div class="card"><div class="top"><div><small>יתרה בעו"ש</small><span class="n num">₪182,400</span></div><span class="pill">▲ 12% השנה</span></div>${line(340, 60, '#16a34a', 'rgba(22,163,74,.12)')}
+    ${TX.map(t => `<div class="r"><span style="background:${t[4]}" class="ic"><svg viewBox="0 0 24 24">${SVG[t[0]]}</svg></span><div><b>${t[1]}</b><small>${t[2]}</small></div><em class="num" style="${t[5] ? 'color:#16a34a' : ''}">${t[3]}</em></div>`).join('')}</div>`, 'ב. כרטיס לבן', 'נקי, גרף ושלוש תנועות עם סמלים'),
+  col('c', `<div class="card"><div class="hd"><div><small>יתרה</small><span class="n num">₪182,400</span></div><span class="u">▲ 12%</span></div>
+    <div class="body"><h5><span>החודש</span><span>מאי</span></h5><div class="io"><div><span>נכנס</span><i style="background:#16a34a;width:100%"></i><b class="num">₪18,240</b></div><div><span>יצא</span><i style="background:#ff6a3d;width:88%"></i><b class="num">₪16,040</b></div></div>
+    <div class="goal"><span class="ring"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" fill="none" stroke="#5b4bff" stroke-opacity=".15" stroke-width="6"/><circle cx="27" cy="27" r="23" fill="none" stroke="#5b4bff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * .41}" transform="rotate(-90 27 27)"/></svg><b>59%</b></span><div><b>דירה משלכם</b><small>₪312,000 מתוך ₪525,000 הון עצמי</small></div></div></div></div>`, 'ג. יתרה, חודש ויעד', 'כמה נכנס, כמה יצא, וכמה קרוב לדירה'),
+].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 600));
+</script>
+</body>
+</html>
