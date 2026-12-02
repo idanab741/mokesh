@@ -89,6 +89,9 @@ img { display: block; }
 .cc .yr { position: absolute; z-index: 2; top: 8px; right: 8px; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.9); color: var(--ink); }
 .cc b { display: block; font-size: 14px; font-weight: 800; margin-top: 8px; line-height: 1.2; } .cc span { font-size: 12px; color: var(--sub); }
 .cc.now .im { box-shadow: 0 0 0 3px #fbf8f5, 0 0 0 5.5px #9b5cff, 0 12px 24px rgba(155,92,255,.3); } .cc.now .yr { background: linear-gradient(90deg, #ff3d71, #9b5cff); color: #fff; }
+.rings .lg span small { display: block; font-size: 11.5px; color: var(--sub); font-weight: 500; margin-top: 1px; }
+.rings .lg div { padding: 6px 0 !important; }
+.rings { grid-template-columns: 176px 1fr !important; } .rw, .rw svg { width: 176px !important; height: 176px !important; } .rw .c b { font-size: 24px !important; } .rw .c small { font-size: 10px !important; }
 </style>
 </head>
 <body>
@@ -98,17 +101,16 @@ const SB = `<div class="isl"></div><div class="sb"><span>21:14</span><span style
 const gauge = v => { const r = 58, L = Math.PI * r * 1.5; return `<svg viewBox="0 0 140 140"><defs><linearGradient id="gq" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffb000"/><stop offset=".5" stop-color="#ff3d71"/><stop offset="1" stop-color="#9b5cff"/></linearGradient></defs><circle cx="70" cy="70" r="${r}" fill="none" stroke="rgba(27,23,48,.07)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L} 999" transform="rotate(135 70 70)"/><circle cx="70" cy="70" r="${r}" fill="none" stroke="url(#gq)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L * v / 100} 999" transform="rotate(135 70 70)"/></svg>`; };
 const MET = [['בריאות', '♥', 74, 'rgba(18,179,154,.14)', 'linear-gradient(90deg,#4fe0c4,#12b39a)', 'טובה', '#0f8f7b'], ['לחץ', '⚡', 61, 'rgba(255,149,0,.14)', 'linear-gradient(90deg,#ffc24d,#ff7a00)', 'גבוה · כדאי לנוח', '#d26a00'], ['קשרים', '✦', 58, 'rgba(91,75,255,.12)', 'linear-gradient(90deg,#a59dff,#5b4bff)', '12 חברים קרובים', '#5b4bff'], ['מוניטין', '★', 66, 'rgba(255,61,113,.12)', 'linear-gradient(90deg,#ff8fb0,#ff3d71)', 'מוכרת בתעשייה', '#d81e55']];
 const CH = [['m_firstjob', 'עכשיו', 'מפתחת בכירה', 'נובה · שנה 4', 1], ['m_date', '2032', 'הכירה את עומר', 'בר בלבונטין'], ['m_grad', '2030', 'תואר ראשון', 'מדעי המחשב'], ['m_trip', '2027', 'הטיול הגדול', 'דרום אמריקה'], ['m_bakum', '2024', 'שירות צבאי', 'קצינה במודיעין'], ['m_bday', '2006', 'נולדה', 'תל אביב']];
-const LV = [['אושר', 86, '#ff3d71', '+11'], ['שמחה', 78, '#ffb000', '+4'], ['קריירה', 64, '#5b4bff', '+7'], ['הנאה', 52, '#12b39a', '−6']];
-const rings = () => { const R = [74, 58, 42, 26]; return `<svg viewBox="0 0 168 168">${LV.map((l, i) => { const r = R[i], C = 2 * Math.PI * r; return `<circle cx="84" cy="84" r="${r}" fill="none" stroke="${l[2]}" stroke-opacity=".14" stroke-width="12"/><circle cx="84" cy="84" r="${r}" fill="none" stroke="${l[2]}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - l[1] / 100)}" transform="rotate(-90 84 84)"/>`; }).join('')}</svg>`; };
+const LV = [['אהבה', 88, '#ff3d71', '+12', 'עומר · 3 שנים'], ['הגשמה', 71, '#9b5cff', '+9', 'קרוב לקידום'], ['אנרגיה', 54, '#12b39a', '−8', 'ישנה 6 שעות'], ['שקט נפשי', 39, '#ffb000', '−14', 'לחץ בעבודה']];
+const rings = () => { const R = [82, 68, 54, 40]; return `<svg viewBox="0 0 176 176">${LV.map((l, i) => { const r = R[i], C = 2 * Math.PI * r; return `<circle cx="88" cy="88" r="${r}" fill="none" stroke="${l[2]}" stroke-opacity=".14" stroke-width="11"/><circle cx="88" cy="88" r="${r}" fill="none" stroke="${l[2]}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - l[1] / 100)}" transform="rotate(-90 88 88)"/>`; }).join('')}</svg>`; };
 const CV = [['עכשיו', '💼', 'נובה', 'מפתחת בכירה', 1], ['2032', '♥', 'עומר', 'הכרות'], ['2030', '🎓', 'תואר', 'מדמ"ח'], ['2027', '✈', 'הטיול', 'דרום אמריקה'], ['2024', '★', 'צבא', 'קצינה']];
 const EV = [['מחר', '15', 'פגישה עם אבי', '09:30 · "יש לי משהו גדול"', 'linear-gradient(160deg,#8f86ff,#5b4bff)', 'חשוב'], ['חמישי', '16', "בירה עם החבר'ה", '21:00 · הפטריוט', 'linear-gradient(160deg,#ffc24d,#ff9500)'], ['מאי', '22', 'יום הולדת 60 לאמא', 'צריך מתנה', 'linear-gradient(160deg,#ff7aa0,#ff3d71)'], ['יוני', '3', 'טיסה לכרתים', '6 לילות עם עומר', 'linear-gradient(160deg,#4fe0c4,#12b39a)']];
 const PAGE = `${SB}
   <div class="head"><div class="nm"><small>יום שלישי, 14 במאי 2035</small><b>נועה כהן</b><span>29 · מפתחת בכירה · תל אביב</span></div><span class="av"><img src="img/ui/noa_photo.webp"></span></div>
 
   <div class="st"><h3>איך את מרגישה</h3><a>השנה</a></div>
-  <div class="w mood"><div class="main"><div class="gauge">${gauge(70)}<div class="c"><b>70</b><small>אושר</small></div></div>
-      <div class="why"><b>שנה טובה</b><span>הזוגיות והעבודה מחזיקות אותך למעלה. הלחץ עולה.</span><em>▲ 8 מתחילת השנה</em></div></div>
-    <div class="mets">${MET.map(m => `<div class="mt"><div class="h"><span class="ic" style="background:${m[3]}">${m[1]}</span><span>${m[0]}</span><b>${m[2]}</b></div><div class="bar"><i style="width:${m[2]}%;background:${m[4]}"></i></div><small style="color:${m[6]}">${m[5]}</small></div>`).join('')}</div></div>
+  <div class="w rings"><div class="rw">${rings()}<div class="c"><div><b>70</b><small>אושר</small></div></div></div>
+    <div class="lg">${LV.map(l => `<div><i style="background:${l[2]}"></i><span>${l[0]}<small>${l[4]}</small></span><b>${l[1]}</b><em style="color:${l[3][0] === '+' ? '#16a34a' : '#e11d48'}">${l[3]}</em></div>`).join('')}</div></div>
 
   <div class="st"><h3>קורות חיים</h3><a>הכל</a></div>
   <div class="chap">${CH.map(c => `<div class="cc ${c[4] ? 'now' : ''}"><div class="im"><img src="img/${c[0]}.webp"><span class="yr">${c[1]}</span></div><b>${c[2]}</b><span>${c[3]}</span></div>`).join('')}</div>
