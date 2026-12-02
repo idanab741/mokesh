@@ -103,14 +103,13 @@ const OPTS = [['"הובלתי את ההשקה. מגיע לי 10%"', 'ישיר ו
 const col = (inner, name, sub, light) => `<div class="col"><div class="ph">${SB(light)}${BG}${inner}<span class="hb" style="z-index:13"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
 
 const TOP = `<div class="tp"><span>החלטה · קריירה</span><span class="x">${I('x')}</span></div><div class="who"><img src="img/boss_m.webp"><div><b>אבי</b><small>חדר ישיבות 3 · 16:30</small></div></div>`;
-const S1 = col(`<div class="mom">${TOP}<h2 class="q2">לבקש מאבי העלאה?</h2>
-  <div class="th"><div class="bb them">נועה, רצית לדבר? יש לי 10 דקות</div><div class="bb me">כן. רציתי לדבר על השכר שלי</div><div class="bb them">אני מקשיב</div></div>
-  <div class="opts"><div class="lab2"><span>מה להגיד</span><span>אבי · 55</span></div>${OPTS.map((o, i) => CH(o[0], o[1], o[2], i === 0)).join('')}</div></div>`,
-  '1. בוחרים מה להגיד', 'המסך המלא של ב׳, עם השיחה של ג׳ באמצע', '#fff');
+const S1 = col(`<div class="mom" style="padding-top:60px"><div class="tp"><span>החלטה · קריירה</span><span class="x">${I('x')}</span></div><img class="av" src="img/boss_m.webp"><h2>לבקש מאבי העלאה?</h2><p>שנתיים בלי העלאה, ואחרי השקה מוצלחת</p>
+  <div class="opts">${OPTS.map((o, i) => CH(o[0], o[1], o[2], i === 0)).join('')}</div></div>`,
+  '1. מתחילים במסך המלא', 'אבי במרכז, השאלה, והבחירות למטה', '#fff');
 const S2 = col(`<div class="mom">${TOP}<h2 class="q2">לבקש מאבי העלאה?</h2>
-  <div class="th"><div class="bb them">אני מקשיב</div><div class="bb me">הובלתי את ההשקה של החודש, והיא הצליחה מעל הציפיות. אני חושבת שמגיע לי 10%</div><div class="bb them">אני לא אגיד שלא הרווחת את זה...</div><div class="typ"><i></i><i></i><i></i></div></div>
+  <div class="th"><div class="bb them">נועה, רצית לדבר? יש לי 10 דקות</div><div class="bb me">הובלתי את ההשקה של החודש, והיא הצליחה מעל הציפיות. אני חושבת שמגיע לי 10%</div><div class="bb them">אני לא אגיד שלא הרווחת את זה...</div><div class="typ"><i></i><i></i><i></i></div></div>
   <div class="opts" style="text-align:center;font-size:13px;opacity:.75;padding-bottom:16px">אבי חושב...</div></div>`,
-  '2. השיחה ממשיכה', 'התשובה שבחרת נשלחת, ואבי מגיב. רגע של מתח', '#fff');
+  '2. עוברים לשיחה', 'אחרי הבחירה: המשפט שלך נשלח, ואבי מקליד', '#fff');
 const S3 = col(`<div class="mom">${TOP}<h2 class="q2">לבקש מאבי העלאה?</h2>
   <div class="th"><div class="bb me">...אני חושבת שמגיע לי 10%</div><div class="bb them">אני לא אגיד שלא הרווחת את זה. 8% מהחודש הבא, ובסוף השנה נדבר שוב</div></div>
   <div class="res"><div class="hd">${G('trending-up', 'green')}<div><b>קיבלת העלאה של 8%</b><small>לא כל מה שביקשת, אבל ניצחון</small></div></div>
