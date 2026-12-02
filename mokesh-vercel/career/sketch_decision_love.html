@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --wk: #5b4bff; --g2: #16ad4b; --gd: #0f7d36; --or: #e8590c; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: grid; grid-template-columns: repeat(3, 402px); gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(70% 14% at 95% 0%, #ddd8ff 0%, transparent 70%), radial-gradient(60% 12% at 0% 30%, #e2ddff 0%, transparent 70%), radial-gradient(70% 12% at 85% 65%, #ffe0ec 0%, transparent 70%), radial-gradient(70% 10% at 10% 95%, #d4f5e0 0%, transparent 70%), #f8f6f3; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 6; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav { display: flex; align-items: center; gap: 10px; padding: 4px 16px 0; } .bk { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.85); box-shadow: 0 4px 12px rgba(80,60,120,.1); } .bk .ic { width: 20px; height: 20px; } .nav h1 { font-size: 28px; font-weight: 800; letter-spacing: -.6px; }
+.sh { display: flex; align-items: baseline; justify-content: space-between; padding: 0 22px 8px; margin-top: 16px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); } .sh span { font-size: 12px; color: var(--sub); font-weight: 600; }
+.w { margin: 0 12px; border-radius: 26px; background: rgba(255,255,255,.88); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); overflow: hidden; }
+.g { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: 0 0 0 3px rgba(255,255,255,.95), 0 5px 12px rgba(40,30,60,.14), inset 0 1px 2px rgba(255,255,255,.6); }
+.g svg { width: 20px; height: 20px; fill: rgba(255,255,255,.32); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.r { display: flex; align-items: center; gap: 12px; padding: 11px 14px; position: relative; } .r + .r::before { content: ''; position: absolute; top: 0; right: 66px; left: 14px; height: 1px; background: var(--hair); }
+.r .t { flex: 1; min-width: 0; } .r b { font-size: 15px; font-weight: 700; display: block; } .r small { font-size: 12.5px; color: var(--sub); display: block; }
+.go { font-size: 13px; font-weight: 800; color: var(--wk); background: #efedff; padding: 6px 12px; border-radius: 14px; flex: none; }
+.up { color: var(--gd) !important; font-weight: 700; } .dn { color: var(--or) !important; font-weight: 700; }
+
+/* כרטיס תפקיד */
+.job { margin: 12px 12px 0; border-radius: 28px; padding: 18px; color: #fff; position: relative; overflow: hidden; background: radial-gradient(70% 90% at 100% 0%, #9a8fff 0%, transparent 60%), linear-gradient(150deg, #5b4bff, #3423c9 60%, #23188f); box-shadow: 0 16px 34px rgba(91,75,255,.32); }
+.job .co { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; opacity: .9; } .job .co i { width: 26px; height: 26px; border-radius: 8px; background: #fff; color: var(--wk); font-style: normal; font-weight: 900; display: grid; place-items: center; font-size: 13px; }
+.job h2 { font-size: 26px; font-weight: 800; margin-top: 10px; letter-spacing: -.5px; line-height: 1.1; } .job p { font-size: 13.5px; opacity: .85; margin-top: 3px; }
+.job .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; } .job .nums div { background: rgba(255,255,255,.14); border-radius: 16px; padding: 9px 11px; } .job .nums em { font-style: normal; font-size: 11px; opacity: .8; display: block; } .job .nums strong { font-size: 17px; font-weight: 800; direction: ltr; display: block; text-align: right; }
+.job .deco { position: absolute; left: -20px; top: -10px; width: 150px; height: 150px; border-radius: 50%; border: 22px solid rgba(255,255,255,.07); }
+
+/* סולם */
+.lad { padding: 6px 16px 10px; } .st { display: flex; align-items: center; gap: 14px; position: relative; padding: 9px 0; } .st::before { content: ''; position: absolute; right: 13px; top: 0; bottom: 0; width: 2px; background: #e6e3f2; } .st:first-child::before { top: 50%; } .st:last-child::before { bottom: 50%; }
+.st .d { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid #dcd8ec; z-index: 1; flex: none; display: grid; place-items: center; } .st.done .d { background: var(--wk); border-color: var(--wk); } .st.done .d::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.st.now .d { width: 34px; height: 34px; margin-right: -3px; background: var(--wk); border: 4px solid #d9d4ff; box-shadow: 0 4px 12px rgba(91,75,255,.35); }
+.st b { font-size: 15px; font-weight: 700; display: block; } .st small { font-size: 12px; color: var(--sub); } .st.next b { color: var(--sub); } .st .sal { margin-right: auto; font-size: 13px; font-weight: 700; color: var(--sub); direction: ltr; }
+.st.now b { font-size: 16px; font-weight: 800; } .st.now .sal { color: var(--wk); font-weight: 800; }
+.req { margin: 0 16px 14px; padding: 12px 14px; border-radius: 18px; background: #f5f4fb; } .req h4 { font-size: 13px; font-weight: 800; margin-bottom: 8px; display: flex; justify-content: space-between; } .req h4 span { color: var(--wk); }
+.req .q { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px; } .req .q i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: var(--g2); } .req .q.no i { background: #d9d6e2; }
+.req .bar { display: flex; height: 6px; border-radius: 3px; background: #e6e3f2; overflow: hidden; } .req .bar u { display: block; height: 100%; width: 66%; border-radius: 3px; background: linear-gradient(90deg, #9a8fff, #5b4bff); }
+
+/* טבעות */
+.rings { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 6px 12px; } .rg { text-align: center; } .rg .o { width: 78px; height: 78px; margin: 0 auto; position: relative; } .rg svg { width: 78px; height: 78px; } .rg .o b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; font-weight: 800; } .rg span { font-size: 13.5px; font-weight: 700; display: block; margin-top: 6px; } .rg small { font-size: 11.5px; color: var(--sub); }
+.acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 12px; } .acts div { border-radius: 20px; background: rgba(255,255,255,.88); box-shadow: inset 0 1px 1px #fff, 0 8px 20px rgba(80,60,120,.07); padding: 12px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; text-align: center; line-height: 1.2; }
+
+/* קורות חיים */
+.cv { padding: 8px 16px 12px; } .cv .it { display: flex; gap: 12px; position: relative; padding: 8px 0; } .cv .it::before { content: ''; position: absolute; right: 19px; top: 48px; bottom: -8px; width: 2px; background: #ebe8f3; } .cv .it:last-child::before { display: none; }
+.cv .it .t b { font-size: 15px; font-weight: 700; display: block; } .cv .it .t small { font-size: 12.5px; color: var(--sub); } .cv .it time { margin-right: auto; font-size: 12px; font-weight: 700; color: var(--sub); direction: ltr; white-space: nowrap; }
+.cv .it.now .t b { color: var(--wk); font-weight: 800; }
+.boss { display: flex; align-items: center; gap: 12px; padding: 12px 14px; } .boss img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; } .boss .t { flex: 1; } .boss b { font-size: 15px; font-weight: 700; display: block; } .boss small { font-size: 12.5px; color: var(--sub); }
+.job { background: url(img/ui/career_bg.webp) left center/cover !important; min-height: 160px; }
+
+.dim { position: absolute; inset: 0; background: rgba(20,16,40,.38); z-index: 10; }
+.sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 11; border-radius: 44px; background: #f8f6fb; padding: 10px 14px 26px; box-shadow: 0 -10px 40px rgba(0,0,0,.18); }
+.grab { width: 40px; height: 5px; border-radius: 3px; background: #d8d5e2; margin: 0 auto 14px; }
+.q { text-align: center; } .q .g { width: 68px; height: 68px; margin: 0 auto; } .q .g svg { width: 32px; height: 32px; } .q h2 { font-size: 23px; font-weight: 800; margin-top: 14px; letter-spacing: -.4px; } .q p { font-size: 14px; color: var(--sub); margin-top: 5px; line-height: 1.5; padding: 0 10px; }
+.ch { margin-top: 10px; border-radius: 22px; background: #fff; padding: 13px 14px; box-shadow: 0 1px 3px rgba(80,60,120,.07); } .ch b { font-size: 15.5px; font-weight: 800; display: block; } .ch small { font-size: 12.5px; color: var(--sub); display: block; margin-top: 2px; }
+.ch.on { box-shadow: inset 0 0 0 2px var(--wk), 0 8px 20px rgba(91,75,255,.15); }
+.fx { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; } .fx span { font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 10px; display: flex; align-items: center; gap: 4px; } .fx .p { color: var(--gd); background: #eafaf0; } .fx .m { color: #d9480f; background: #fff1e8; } .fx .n { color: var(--wk); background: #efedff; }
+.cnt { display: flex; gap: 8px; margin-top: 14px; } .cnt span { flex: 1; height: 52px; border-radius: 26px; display: grid; place-items: center; font-size: 16px; font-weight: 800; background: var(--wk); color: #fff; box-shadow: 0 10px 22px rgba(91,75,255,.3); } .cnt span.s { flex: .55; background: #ecebf2; color: var(--ink); box-shadow: none; }
+/* B: רגע במסך מלא */
+.mom { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; padding: 60px 16px 30px; background: radial-gradient(70% 40% at 100% 0%, #9a8fff 0%, transparent 70%), radial-gradient(70% 40% at 0% 60%, #3b2bd0 0%, transparent 70%), linear-gradient(170deg, #4a3bea, #1d1470); color: #fff; }
+.mom .tp { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; opacity: .85; } .mom .tp .x { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.15); display: grid; place-items: center; }
+.mom .av { margin: 22px auto 0; width: 110px; height: 110px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 6px rgba(255,255,255,.15), 0 0 0 14px rgba(255,255,255,.07); }
+.mom h2 { text-align: center; font-size: 26px; font-weight: 800; margin-top: 18px; } .mom p { text-align: center; font-size: 14.5px; opacity: .85; margin-top: 6px; line-height: 1.5; }
+.mom .say { margin: 16px 10px 0; padding: 12px 15px; border-radius: 20px; border-top-right-radius: 6px; background: rgba(255,255,255,.95); color: var(--ink); font-size: 15px; line-height: 1.45; }
+.mom .opts { margin-top: auto; } .mom .ch { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); color: #fff; } .mom .ch small { color: rgba(255,255,255,.75); } .mom .fx .p { background: rgba(120,255,170,.18); color: #b8ffd4; } .mom .fx .m { background: rgba(255,150,100,.18); color: #ffc9a8; } .mom .fx .n { background: rgba(255,255,255,.15); color: #fff; }
+.mom .ch.on { background: #fff; color: var(--ink); } .mom .ch.on small { color: var(--sub); } .mom .ch.on .fx .p { background: #eafaf0; color: var(--gd); } .mom .ch.on .fx .m { background: #fff1e8; color: #d9480f; } .mom .ch.on .fx .n { background: #efedff; color: var(--wk); }
+/* C: שיחה */
+.chat { position: absolute; inset: 0; z-index: 10; background: radial-gradient(70% 30% at 100% 0%, #ddd8ff 0%, transparent 70%), radial-gradient(70% 30% at 0% 60%, #e6e0ff 0%, transparent 70%), #f7f5f9; display: flex; flex-direction: column; }
+.chat .hd2 { text-align: center; padding-top: 58px; } .chat .hd2 img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; margin: 0 auto; } .chat .hd2 b { display: block; font-size: 15px; font-weight: 800; margin-top: 6px; } .chat .hd2 small { font-size: 12px; color: var(--sub); }
+.chat .room { margin: 12px auto 0; font-size: 12px; font-weight: 700; color: var(--wk); background: #efedff; padding: 4px 12px; border-radius: 12px; }
+.chat .th { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 10px 14px; } .bb { max-width: 78%; padding: 10px 14px; border-radius: 20px; font-size: 15px; line-height: 1.4; } .bb.them { align-self: flex-start; background: #fff; border-top-right-radius: 6px; box-shadow: 0 1px 3px rgba(80,60,120,.08); } .bb.me { align-self: flex-end; background: var(--wk); color: #fff; border-top-left-radius: 6px; }
+.chat .dock { margin: 0 10px 28px; border-radius: 28px; padding: 10px; background: rgba(255,255,255,.75); box-shadow: inset 0 1px 1px #fff, 0 10px 30px rgba(80,60,120,.1); } .chat .dock .h { font-size: 12.5px; font-weight: 800; color: var(--sub); padding: 2px 6px 8px; display: flex; justify-content: space-between; } .chat .dock .ch { margin-top: 6px; padding: 11px 13px; }
+
+.mom { padding-top: 58px; } .mom .who { display: flex; align-items: center; gap: 12px; margin-top: 14px; } .mom .who img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px rgba(255,255,255,.15); } .mom .who b { font-size: 17px; font-weight: 800; display: block; } .mom .who small { font-size: 12.5px; opacity: .8; }
+.mom h2.q2 { text-align: right; font-size: 24px; margin-top: 16px; }
+.mom .th { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; } .mom .bb { max-width: 80%; padding: 10px 14px; border-radius: 20px; font-size: 15px; line-height: 1.4; } .mom .bb.them { align-self: flex-start; background: rgba(255,255,255,.95); color: var(--ink); border-top-right-radius: 6px; } .mom .bb.me { align-self: flex-end; background: rgba(255,255,255,.18); border-top-left-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.mom .typ { align-self: flex-start; background: rgba(255,255,255,.95); border-radius: 20px; padding: 12px 15px; display: flex; gap: 5px; } .mom .typ i { width: 8px; height: 8px; border-radius: 50%; background: #a9a6b6; }
+.mom .lab2 { font-size: 12.5px; font-weight: 800; opacity: .75; margin-bottom: 2px; display: flex; justify-content: space-between; }
+.res { margin-top: auto; border-radius: 26px; background: #fff; color: var(--ink); padding: 16px; } .res .hd { display: flex; align-items: center; gap: 12px; } .res .hd b { font-size: 18px; font-weight: 800; display: block; } .res .hd small { font-size: 13px; color: var(--sub); }
+.res .eff { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; } .res .eff div { border-radius: 16px; background: #f5f4fb; padding: 9px 10px; text-align: center; } .res .eff em { font-style: normal; font-size: 11.5px; color: var(--sub); display: block; } .res .eff strong { font-size: 16px; font-weight: 800; direction: ltr; display: block; } .res .eff .p { color: var(--gd); } .res .eff .m { color: #d9480f; }
+.res .go2 { margin-top: 14px; height: 50px; border-radius: 25px; background: var(--wk); color: #fff; font-size: 16px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 10px 22px rgba(91,75,255,.3); }
+.go2 { background: #e0245e !important; box-shadow: 0 10px 22px rgba(224,36,94,.3) !important; } .ch.on { box-shadow: inset 0 0 0 2px #e0245e !important; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+Object.assign(SVG, { key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>', chev: '<path d="m9 5 7 7-7 7"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>' });
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const C = { pinkx: ['#ff8fb0', '#ff3d71'], red: ['#ff8a9a', '#e11d48'], teal: ['#6fe0d2', '#0e9f9a'], gold: ['#ffd36b', '#f0a500'], pink: ['#ff8fb0', '#ff3d71'], purple: ['#9a8fff', '#5b4bff'], green: ['#8fe39b', '#3fb950'], orange: ['#ffae8a', '#ff6a3d'], gray: ['#c2bfcf', '#8e8aa0'], brown: ['#d9b36a', '#9a7428'] };
+const G = (k, c) => `<span class="g" style="background:linear-gradient(150deg,${C[c][0]},${C[c][1]})"><svg viewBox="0 0 24 24">${SVG[k]}</svg></span>`;
+const SB = c => `<div class="isl"></div><div class="sb" style="color:${c || '#111'};position:relative;z-index:12"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const BG = `<div class="nav"><span class="bk">${I('chev')}</span><h1>קריירה</h1></div><div class="job"><div class="co"><i>N</i>נובה · פינטק · תל אביב</div><h2>מנהלת מוצר</h2><p>שנה שלישית בתפקיד · היברידי</p><div class="nums"><div><em>משכורת</em><strong>₪18,240</strong></div><div><em>סיפוק</em><strong>68</strong></div><div><em>לחץ</em><strong>72</strong></div></div></div>`;
+const FX = a => `<div class="fx">${a.map(f => `<span class="${f[1]}">${f[0]}</span>`).join('')}</div>`;
+const CH = (t, s, fx, on) => `<div class="ch ${on ? 'on' : ''}"><b>${t}</b>${s ? `<small>${s}</small>` : ''}${FX(fx)}</div>`;
+const OPTS = [['"הובלתי את ההשקה. מגיע לי 10%"', 'ישיר ובטוח בעצמך', [['סיכוי 62%', 'n'], ['+₪1,820', 'p'], ['אבי −5 אם יסרב', 'm']]], ['"קיבלתי הצעה ממקום אחר"', 'חזק, אבל משחק באש', [['סיכוי 75%', 'n'], ['+₪2,700', 'p'], ['אבי −15', 'm']]], ['לחכות לסוף הרבעון', '', [['בלי סיכון', 'n'], ['לחץ +5', 'm']]]];
+const col = (inner, name, sub, light) => `<div class="col"><div class="ph">${SB(light)}${BG}${inner}<span class="hb" style="z-index:13"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const flow = f => {
+  const TOP = `<div class="tp"><span>${f.cat || 'החלטה · קריירה'}</span><span class="x">${I('x')}</span></div><div class="who"><img src="img/${f.img}.webp"><div><b>${f.who}</b><small>${f.where}</small></div></div>`;
+  const S1 = col(`<div class="mom" style="padding-top:60px${f.bg ? ';background:' + f.bg : ''}"><div class="tp"><span>${f.cat || 'החלטה · קריירה'}</span><span class="x">${I('x')}</span></div><img class="av" src="img/${f.img}.webp"><h2>${f.q}</h2><p>${f.sub}</p>
+    <div class="opts">${f.opts.map((o, i) => CH(o[0], o[1], o[2], i === 0)).join('')}</div></div>`, f.n + ' · 1. המסך המלא', f.l1, '#fff');
+  const S2 = col(`<div class="mom"${f.bg ? ` style="background:${f.bg}"` : ''}>${TOP}<h2 class="q2">${f.q}</h2><div class="th">${f.chat.map(c => `<div class="bb ${c[0]}">${c[1]}</div>`).join('')}<div class="typ"><i></i><i></i><i></i></div></div>
+    <div class="opts" style="text-align:center;font-size:13px;opacity:.75;padding-bottom:16px">${f.who} ${f.thinks}</div></div>`, f.n + ' · 2. השיחה', f.l2, '#fff');
+  const S3 = col(`<div class="mom"${f.bg ? ` style="background:${f.bg}"` : ''}>${TOP}<h2 class="q2">${f.q}</h2><div class="th">${f.end.map(c => `<div class="bb ${c[0]}">${c[1]}</div>`).join('')}</div>
+    <div class="res"><div class="hd">${G(f.ri[0], f.ri[1])}<div><b>${f.rt}</b><small>${f.rs}</small></div></div><div class="eff">${f.fx.map(e => `<div><em>${e[0]}</em><strong class="${e[2]}">${e[1]}</strong></div>`).join('')}</div><div class="go2">להמשיך</div></div></div>`, f.n + ' · 3. התוצאה', f.l3, '#fff');
+  return S1 + S2 + S3;
+};
+const PK = 'radial-gradient(70% 40% at 100% 0%, #ffa3c0 0%, transparent 70%), radial-gradient(70% 40% at 0% 60%, #b8246a 0%, transparent 70%), linear-gradient(170deg, #f0457a, #7d1046)', DK = 'radial-gradient(70% 40% at 100% 0%, #8a5a78 0%, transparent 70%), radial-gradient(70% 40% at 0% 60%, #3a1a33 0%, transparent 70%), linear-gradient(170deg, #5a2a4a, #1e0c1a)';
+const om = { img: 'p_m1', who: 'עומר', cat: 'החלטה · זוגיות', bg: PK };
+const DATE = { ...om, n: 'לצאת לדייט', where: 'בבית · יום חמישי', thinks: 'מקליד...', q: 'לצאת לדייט עם עומר?', sub: 'שבועיים שלא יצאתם רק שניכם. התשוקה קצת ירדה',
+  opts: [['ארוחה במסעדה שאהבתם', 'כמו בדייט הראשון', [['₪450', 'm'], ['תשוקה +10', 'p']]], ['פיקניק בשקיעה בים', 'פשוט ורומנטי', [['₪60', 'm'], ['זמן ביחד +8', 'p']]], ['ערב בבית, בלי טלפונים', 'סרט, יין ושיחה', [['חינם', 'p'], ['אהבה +4', 'p']]]],
+  chat: [['me', 'מה דעתך על ארוחה במקום הקטן ביפו בחמישי? רק אני ואתה'], ['them', 'המקום של הדייט הראשון שלנו? 😍']],
+  end: [['them', 'המקום של הדייט הראשון שלנו? 😍'], ['me', 'בדיוק. הזמנתי שולחן לשמונה'], ['them', 'אני כבר מחכה. אלבש את החולצה שאת אוהבת']],
+  ri: ['wine', 'pink'], rt: 'יש דייט ביום חמישי', rs: 'ערב טוב, כמו פעם', fx: [['תשוקה', '+10', 'p'], ['זמן ביחד', '+8', 'p'], ['כסף', '−₪450', 'm']],
+  l1: 'שלוש דרכים לבלות, כל אחת עם מחיר ומה היא נותנת', l2: 'מזמינים את עומר', l3: 'הטבעות של הזוגיות זזות' };
+const FUT = { ...om, n: 'לדבר על העתיד', where: 'בסלון · שבת בערב', thinks: 'חושב...', q: 'לדבר עם עומר על העתיד?', sub: 'הוא רוצה ילדים בעוד שנתיים. את עוד לא בטוחה',
+  opts: [['"אני רוצה ילדים, אבל לא עכשיו"', 'כנה ופתוח', [['אמון +', 'p'], ['עומר מתאכזב קצת', 'm']]], ['"בוא נתחתן קודם"', 'צעד אחד בכל פעם', [['אהבה +', 'p'], ['לחץ על חתונה', 'n']]], ['"אני לא בטוחה שאני רוצה ילדים"', 'אמת קשה', [['אמון +10', 'p'], ['סיכון לזוגיות', 'm']]]],
+  chat: [['me', 'אני רוצה ילדים איתך. רק לא עכשיו. אני צריכה עוד שנה-שנתיים בקריירה'], ['them', 'אני מבין... אבל כמה זה ״עוד שנה-שנתיים״?']],
+  end: [['them', 'אני מבין... אבל כמה זה ״עוד שנה-שנתיים״?'], ['me', 'בוא נחליט ביחד. נדבר שוב בעוד חצי שנה'], ['them', 'עסקה. אני אוהב שאנחנו מדברים על זה']],
+  ri: ['message-circle', 'purple'], rt: 'אתם באותו עמוד', rs: 'תחזרו לנושא בעוד חצי שנה', fx: [['אמון', '+8', 'p'], ['אהבה', '+4', 'p'], ['עומר רוצה ילדים', '⏳', '']],
+  l1: 'מה להגיד על ילדים, חתונה ועתיד', l2: 'שיחה רצינית בסלון', l3: 'מה השיחה עשתה לזוגיות' };
+const PROP = { ...om, n: 'להציע נישואין', where: 'בגליל · שקיעה', thinks: 'בשוק...', q: 'להציע לעומר נישואין?', sub: '3 שנים ביחד. הוא רמז פעמיים שהוא מחכה',
+  opts: [['בטיול בצפון, בשקיעה', 'טבעת וסופ״ש בצימר', [['₪6,800', 'm'], ['סיכוי שיגיד כן 92%', 'n']]], ['בבית, ארוחה שהכנתי', 'אינטימי ופשוט', [['₪400', 'm'], ['סיכוי 88%', 'n']]], ['לחכות שהוא יציע', 'אולי הוא מתכנן משהו', [['בלי סיכון', 'n'], ['זמן ⏳', 'm']]]],
+  chat: [['me', 'עומר... 3 שנים שאני הכי מאושרת איתך. תתחתן איתי?'], ['them', 'רגע... את רצינית?!']],
+  end: [['them', 'רגע... את רצינית?!'], ['them', 'כן! כן כן כן! אני בדיוק תכננתי לשאול אותך בחודש הבא 😂'], ['me', 'אז הקדמתי אותך 😄']],
+  ri: ['gem', 'gold'], rt: 'עומר אמר כן!', rs: 'אתם מאורסים', fx: [['אהבה', '+15', 'p'], ['אושר', '+20', 'p'], ['כסף', '−₪6,800', 'm']],
+  l1: 'איפה ואיך, ומה הסיכוי שיגיד כן', l2: 'הרגע עצמו, בשקיעה', l3: 'מאורסים! הסולם מתקדם' };
+const BRK = { ...om, n: 'להיפרד', bg: DK, where: 'בבית · יום ראשון', thinks: 'שותק...', q: 'להיפרד מעומר?', sub: 'כבר חודשים שמשהו לא עובד. הזמן ביחד ב-44, והריבים מתרבים',
+  opts: [['לדבר בכנות ולהיפרד', 'כואב, אבל בכבוד', [['אושר −20', 'm'], ['חופש +', 'p']]], ['לבקש הפסקה של חודש', 'לחשוב לבד, ואז להחליט', [['סיכוי לחזור 50%', 'n'], ['לחץ +', 'm']]], ['לשלוח הודעה בוואטסאפ', 'הכי קל, הכי רע', [['עומר −40', 'm'], ['חברים מתאכזבים', 'm']]]],
+  chat: [['me', 'עומר, אני צריכה להגיד לך משהו קשה. אני לא חושבת שזה עובד בינינו'], ['them', '...מה? ממתי את מרגישה ככה?']],
+  end: [['them', '...מה? ממתי את מרגישה ככה?'], ['me', 'כבר כמה חודשים. אני אוהבת אותך, אבל אנחנו רוצים דברים אחרים'], ['them', 'אני לא יודע מה להגיד. אני צריך זמן']],
+  ri: ['heart-crack', 'gray'], rt: 'נפרדתם', rs: 'עומר עובר לגור אצל אחיו', fx: [['אושר', '−20', 'm'], ['חופש', '+25', 'p'], ['שכירות', 'לבד', 'm']],
+  l1: 'שלוש דרכים, ואחת מהן רעה במיוחד', l2: 'השיחה הכי קשה', l3: 'מה משתנה: לבד, ושכירות מלאה' };
+document.getElementById('root').outerHTML = flow(DATE) + flow(FUT) + flow(PROP) + flow(BRK);
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>
