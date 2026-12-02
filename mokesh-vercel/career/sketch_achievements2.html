@@ -85,6 +85,11 @@ img { display: block; }
 @keyframes pop { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.04); } }
 @keyframes twinkle { 0%,100% { transform: scale(.4) rotate(0); opacity: .3; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
 @keyframes fall { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(940px) rotate(540deg); } }
+.mom .bottom { margin-top: auto; } .mom .big { margin-top: 110px !important; width: 150px !important; height: 150px !important; } .mom .big svg { width: 70px !important; height: 70px !important; } .mom .fx-glow { top: 230px !important; }
+.mom .bottom h2 { margin-top: 0; font-size: 34px; text-shadow: 0 3px 14px rgba(90,40,0,.35); } .mom .bottom p { text-shadow: 0 2px 8px rgba(90,40,0,.3); }
+.mom .info { margin-top: 18px; display: flex; border-radius: 22px; background: #fff; color: var(--ink); box-shadow: 0 12px 28px rgba(90,40,0,.25); position: relative; z-index: 3; } .mom .info > div { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 6px; position: relative; } .mom .info > div + div::before { content: ''; position: absolute; right: 0; top: 14px; bottom: 14px; width: 1px; background: rgba(27,23,48,.1); }
+.mom .info em { font-style: normal; font-size: 11px; color: var(--sub); font-weight: 600; display: block; } .mom .info b { font-size: 14px; font-weight: 800; display: block; white-space: nowrap; } .mom .info span { text-align: center; } .mom .info .md { width: 22px; height: 22px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px #fff3c4, 0 0 0 3.5px #e0a50c; }
+.mom .eff { display: none; }
 </style>
 </head>
 <body>
@@ -110,8 +115,9 @@ const PAGE = `${SB()}<div class="nav"><span class="bk">${I('chev')}</span><h1>ה
   <span class="hb"></span>`;
 const CFX = [[30,'#fff3b0',5,0],[80,'#ffffff',7,-2],[130,'#ffd23f',6,-4],[200,'#ff8fb0',8,-1],[260,'#fff3b0',5.5,-3],[320,'#7fd8ff',7.5,-5],[360,'#ffffff',6.5,-2.5],[60,'#ffd23f',9,-6],[300,'#fff3b0',8.5,-7],[170,'#ffffff',7,-3.5]];
 const TW = [[90,60,0],[140,330,.6],[300,40,1.1],[360,340,.3],[520,30,.9],[560,350,1.4]];
-const UNL = `${SB('#fff')}<div class="mom"><span class="fx-rays"></span><span class="fx-glow"></span>${CFX.map(c => `<span class="cf" style="left:${c[0]}px;background:${c[1]};animation-duration:${c[2]}s;animation-delay:${c[3]}s"></span>`).join('')}${TW.map(t => `<span class="tw" style="top:${t[0]}px;left:${t[1]}px;animation-delay:${t[2]}s"></span>`).join('')}<div class="tp"><span>הישג חדש · עולם</span><span class="x">${I('x')}</span></div>${G('plane', 'sky').replace('class="g "', 'class="g big"')}<h2>מטיילת</h2><p>ביקרת ב-5 מדינות שונות.<br>העולם קטן עלייך.</p>
-  <div class="eff"><div><em>דרגה</em><strong>זהב</strong></div><div><em>הישג</em><strong>23/60</strong></div><div><em>שחקנים</em><strong>18%</strong></div></div><div class="go2">להמשיך</div></div><span class="hb" style="background:#fff;z-index:13"></span>`;
+const UNL = `${SB('#fff')}<div class="mom"><span class="fx-rays"></span><span class="fx-glow"></span>${CFX.map(c => `<span class="cf" style="left:${c[0]}px;background:${c[1]};animation-duration:${c[2]}s;animation-delay:${c[3]}s"></span>`).join('')}${TW.map(t => `<span class="tw" style="top:${t[0]}px;left:${t[1]}px;animation-delay:${t[2]}s"></span>`).join('')}<div class="tp"><span>הישג חדש · עולם</span><span class="x">${I('x')}</span></div>${G('plane', 'sky').replace('class="g "', 'class="g big"')}<div class="bottom"><h2>מטיילת</h2><p>ביקרת ב-5 מדינות שונות.<br>העולם קטן עלייך.</p>
+  <div class="info"><div><i class="md" style="background:radial-gradient(circle at 35% 30%,#fff7c8,#f2b400 60%,#b87400)"></i><span><em>דרגה</em><b>זהב</b></span></div><div><span><em>הישג</em><b>23 מתוך 60</b></span></div><div><span><em>הגיעו לזה</em><b>18% מהשחקנים</b></span></div></div></div>
+  <div class="go2" style="margin-top:14px">להמשיך</div></div><span class="hb" style="background:#fff;z-index:13"></span>`;
 document.getElementById('root').outerHTML = `<div class="col"><div class="ph">${PAGE}</div><div class="lbl">העמוד המלא<small>הישגים באותו מבנה של קריירה, מגורים ובריאות, בזהב</small></div></div><div class="col"><div class="ph view">${PAGE}</div><div class="lbl">המסך הראשון<small>מה רואים כשנכנסים</small></div></div><div class="col"><div class="ph view">${UNL}</div><div class="lbl">רגע הפתיחה<small>כמו אירוע במסך מלא, בזהב</small></div></div>`;
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
 </script>
