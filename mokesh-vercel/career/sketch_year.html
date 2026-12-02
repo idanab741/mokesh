@@ -180,7 +180,7 @@ const colS = (inner, name, sub) => `<div class="col"><div class="ph">${inner}</d
 
 const ST = [['f_002', 'שירה'], ['m_011', 'נועם'], ['f_012', 'מאיה'], ['m_034', 'רועי'], ['f_025', 'דנה', 1]];
 const FEED = colS(`${SB()}${HDR}<div class="stories"><div><span class="yr0"><span class="in0">2027</span></span><b style="font-weight:800">השנה שלך</b></div>${ST.map(s => `<div><span class="ring2 ${s[2] ? 'seen' : ''}" style="display:inline-block"><img src="${F(s[0])}"></span><b>${s[1]}</b></div>`).join('')}</div>
-  <div class="tip">הסיכום של 2027 מחכה לך</div>
+
   ${POST({ f: 'f_002', n: 'שירה', loc: 'תל אביב', img: 'rooftop', lk: ['m_011', 'f_012', 'f_025'], lkn: 'נועם', cnt: '64', cap: 'נגמרה עוד שנה. איזו שנה!', cm: 'לצפייה בכל 9 התגובות', rel: '' })}${TABS(0)}`,
   '0. בסוף השנה', 'בפיד מופיע סטורי מיוחד ראשון בשורה: "השנה שלך"');
 
