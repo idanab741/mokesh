@@ -148,6 +148,23 @@ img { display: block; }
 .shr { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 30px; display: flex; gap: 10px; align-items: center; } .shr span { flex: 1; height: 46px; border-radius: 23px; border: 1.5px solid rgba(255,255,255,.75); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 700; } .shr .ic { width: 22px; height: 22px; }
 .shr .go3 { background: #fff; color: #1b1730; border: 0; font-size: 15.5px; font-weight: 800; height: 52px; border-radius: 26px; }
 .nums3 { width: 318px; margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .nums3 div { background: #fff; color: #1b1730; border-radius: 18px; padding: 10px 6px; box-shadow: 0 10px 22px rgba(0,0,0,.25); } .nums3 em { font-style: normal; font-size: 11px; color: #6f6a85; font-weight: 600; display: block; } .nums3 b { font-size: 19px; font-weight: 900; display: block; direction: ltr; }
+
+/* ליטוש */
+.st::after { background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.05) 20%, rgba(0,0,0,.25) 45%, rgba(0,0,0,.55) 75%, rgba(0,0,0,.8)) !important; }
+.st .who2 { gap: 9px !important; } .st .who2 .me3 { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 0 !important; box-shadow: 0 0 0 2px #fff; } .st .who2 .nm { display: flex; flex-direction: column; line-height: 1.15; } .st .who2 .nm b { font-size: 14px; font-weight: 800; direction: ltr; text-align: right; } .st .who2 .nm small { font-size: 12px; opacity: 1 !important; color: rgba(255,255,255,.9); }
+.st .who2 .dots3 { margin-right: auto; font-weight: 900; letter-spacing: 1px; font-size: 16px; } .st .who2 .ic { margin-right: 0 !important; }
+.sk { top: 120px !important; bottom: 100px; justify-content: center; }
+.ch { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.96); color: #1b1730; font-size: 14px; font-weight: 800; padding: 5px 13px 5px 6px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,.25); } .ch .g { width: 26px; height: 26px; box-shadow: none; } .ch .g svg { width: 14px; height: 14px; }
+.hl2 { margin-top: 14px; max-width: 330px; font-size: 36px; font-weight: 900; line-height: 1.32; letter-spacing: -.5px; } .hl2 span { padding: 2px 14px; border-radius: 12px; -webkit-box-decoration-break: clone; box-decoration-break: clone; box-shadow: 0 10px 24px rgba(0,0,0,.2); }
+.cardw { width: 334px; border-radius: 24px; padding: 4px 16px; margin-top: 18px; }
+.cardw b { font-size: 15.5px; } .cardw small { font-size: 12.5px; } .cardw .rw { padding: 11px 0; } .cardw .rw > img { width: 44px; height: 44px; } .cardw .g { width: 40px; height: 40px; } .cardw .g svg { width: 19px; height: 19px; }
+.big0 { font-size: 128px; letter-spacing: -6px; line-height: .95; background: linear-gradient(100deg, #ffe08a 0%, #ffb25c 30%, #ff5c8a 62%, #b06cff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 8px 24px rgba(0,0,0,.45)); }
+.meR img { width: 112px; height: 112px; }
+.sub0 { font-size: 22px; font-weight: 800; margin-top: 8px; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.chips { display: flex; gap: 8px; margin-top: 18px; } .chips span { font-size: 13.5px; font-weight: 800; padding: 7px 13px; border-radius: 14px; background: rgba(255,255,255,.96); color: #1b1730; box-shadow: 0 8px 18px rgba(0,0,0,.25); }
+.nums3 { width: 334px; margin-top: 18px; } .nums3 div { border-radius: 20px; padding: 12px 6px; } .nums3 b { font-size: 21px; }
+.shr span { background: rgba(0,0,0,.25); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); } .shr .go3 { background: #fff !important; }
+.shr .sv2 { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.75); display: grid; place-items: center; } .shr .sv2 .ic { width: 22px; height: 22px; }
 </style>
 </head>
 <body>
@@ -172,37 +189,37 @@ const GD = (k, c) => `<span class="g" style="background:linear-gradient(150deg,$
 const L = n => `img/life/${n}.webp`, ME = 'img/hero/f_30.webp';
 const SBW = SB('#fff').replace('position:relative', 'position:absolute;top:0;left:0;right:0');
 const BARS = n => `<div class="bars">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : i === n ? 'half' : ''}"></i>`).join('')}</div>`;
-const TOP = n => `${BARS(n)}<div class="who2"><span class="yrb">2027</span><b>הסיכום שלך</b><small>פיקסגרם</small>${I('x')}</div>`;
-const SHARE = `<div class="shr"><span>${I('send3')}לשתף בסטורי שלך</span></div>`;
-const STO = (img, n, inner, bottom = SHARE) => `<div class="st"><img src="${L(img)}">${TOP(n)}${inner}${bottom}</div>${SBW}<span class="hb" style="background:#fff;z-index:13"></span>`;
+const TOP = n => `${BARS(n)}<div class="who2"><img class="me3" src="${ME}"><span class="nm"><b>noa.cohen</b><small>סיכום 2027</small></span><span class="dots3">···</span>${I('x')}</div>`;
+const SHARE = `<div class="shr"><span>${I('send3')}לשתף בסטורי שלך</span><span class="sv2">${I('bm')}</span></div>`;
+const STO = (img, n, inner, bottom = SHARE) => `<div class="st"><img src="${L(img)}">${TOP(n)}<div class="sk">${inner}</div>${bottom}</div>${SBW}<span class="hb" style="background:#fff;z-index:13"></span>`;
 const ROW = (left, b, s, d) => `<div class="rw">${left}<div class="t"><b>${b}</b><small>${s}</small></div>${d ? `<span class="dl ${d[0] === '−' ? 'm' : 'p'}">${d}</span>` : ''}</div>`;
+const CH = (ic, c, t) => `<span class="ch">${GD(ic, c)}${t}</span>`;
+const HL = (t, bg, fg = '#fff') => `<div class="hl2"><span style="background:${bg};color:${fg}">${t}</span></div>`;
 const colS = (inner, name, sub) => `<div class="col"><div class="ph">${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
 
 const ST = [['f_002', 'שירה'], ['m_011', 'נועם'], ['f_012', 'מאיה'], ['m_034', 'רועי'], ['f_025', 'דנה', 1]];
 const FEED = colS(`${SB()}${HDR}<div class="stories"><div><span class="yr0"><span class="in0">2027</span></span><b style="font-weight:800">השנה שלך</b></div>${ST.map(s => `<div><span class="ring2 ${s[2] ? 'seen' : ''}" style="display:inline-block"><img src="${F(s[0])}"></span><b>${s[1]}</b></div>`).join('')}</div>
-
   ${POST({ f: 'f_002', n: 'שירה', loc: 'תל אביב', img: 'rooftop', lk: ['m_011', 'f_012', 'f_025'], lkn: 'נועם', cnt: '64', cap: 'נגמרה עוד שנה. איזו שנה!', cm: 'לצפייה בכל 9 התגובות', rel: '' })}${TABS(0)}`,
   '0. בסוף השנה', 'בפיד מופיע סטורי מיוחד ראשון בשורה: "השנה שלך"');
 
-const S1 = colS(STO('love_shared_home', 0, `<div class="sk" style="top:190px"><span class="meR"><img src="${ME}"></span><div class="big0" style="margin-top:18px">2027</div><span class="hd" style="background:#fff;color:#1b1730;transform:rotate(-3deg)">השנה של נועה</span><p class="cap">בת 30. שנה של צעדים גדולים.<br>בואי נראה מה קרה.</p></div>`),
-  '1. פתיחה', 'הדמות בגיל החדש והשנה בגדול');
-const S2 = colS(STO('career_promotion', 1, `<div class="sk" style="top:300px"><span class="tg">מרץ</span><span class="hd" style="background:#5b4bff;color:#fff;transform:rotate(-2deg)">קיבלת קידום</span>
-  <div class="cardw">${ROW(GD('briefcase-business', 'purple'), 'מנהלת מוצר בנובה', 'אחרי שנתיים וחצי בחברה', '+14')}${ROW(GD('banknote', 'gold'), '₪19,500 בחודש', 'עלייה של ₪4,000', '')}</div></div>`),
-  '2. קריירה', 'הרגע הגדול של השנה בתחום, בצבע שלו');
-const S3 = colS(STO('love_move_in', 2, `<div class="sk" style="top:280px"><div class="pairS"><img src="${ME}"><img src="img/p_m1.webp"></div><span class="tg" style="margin-top:14px">יוני</span><span class="hd" style="background:#ff3d71;color:#fff;transform:rotate(2deg)">עברתם לגור ביחד</span>
-  <div class="cardw">${ROW(GD('heart', 'pink'), 'עומר', 'שנתיים וחצי ביחד', '+6')}${ROW(GD('house', 'teal'), 'פלורנטין', 'דירה ראשונה משותפת', '+8')}</div></div>`),
+const S1 = colS(STO('love_shared_home', 0, `<span class="meR"><img src="${ME}"></span><div class="big0" style="margin-top:16px">2027</div><div class="sub0">השנה של נועה</div>
+  <div class="chips"><span>בת 30</span><span>12 רגעים</span><span>23 החלטות</span></div>`),
+  '1. פתיחה', 'הדמות בגיל החדש, והשנה בגדול בצבעי פיקסגרם');
+const S2 = colS(STO('career_promotion', 1, `${CH('briefcase-business', 'purple', 'מרץ · קריירה')}${HL('קיבלת<br>קידום!', '#5b4bff')}
+  <div class="cardw">${ROW(GD('trending-up', 'purple'), 'מנהלת מוצר בנובה', 'אחרי שנתיים וחצי בחברה', '+14')}${ROW(GD('banknote', 'gold'), '₪19,500 בחודש', 'עלייה של ₪4,000', '')}</div>`),
+  '2. קריירה', 'תגית חודש ותחום, כותרת בצבע התחום, וכרטיס עם מה שהשתנה');
+const S3 = colS(STO('love_move_in', 2, `<div class="pairS"><img src="${ME}"><img src="img/p_m1.webp"></div><div style="margin-top:14px">${CH('heart', 'pink', 'יוני · אהבה')}</div>${HL('עברתם לגור<br>ביחד', '#ff3d71')}
+  <div class="cardw">${ROW(GD('heart', 'pink'), 'עומר', 'שנתיים וחצי ביחד', '+6')}${ROW(GD('house', 'teal'), 'פלורנטין', 'הדירה המשותפת הראשונה', '+8')}</div>`),
   '3. אהבה ומגורים', 'שני תחומים שקרו באותו רגע, בסטורי אחד');
-const S4 = colS(STO('home_holiday', 3, `<div class="sk" style="top:230px"><span class="hd" style="background:#fff;color:#1b1730;transform:rotate(-2deg)">האנשים של השנה</span>
-  <div class="cardw">${ROW(`<img src="img/people/a65/m_011.webp">`, 'אבא', 'ארוחות שישי חזרו', '+9')}${ROW(`<img src="img/people/a18/f_040.webp">`, 'טל', 'חזרה לחיים שלך', '+15')}${ROW(`<img src="img/people/a18/f_025.webp">`, 'דנה', 'התרחקתן השנה', '−8')}</div>
-  <div class="mn"><span style="color:#e8590c">משפחה +9</span><span style="color:#16a34a">חברים +3</span></div></div>`),
+const S4 = colS(STO('home_holiday', 3, `${CH('users', 'green', 'משפחה וחברים')}${HL('האנשים<br>של השנה', '#fff', '#1b1730')}
+  <div class="cardw">${ROW(`<img src="img/people/a65/m_011.webp">`, 'אבא', 'ארוחות שישי חזרו', '+9')}${ROW(`<img src="img/people/a18/f_040.webp">`, 'טל', 'חזרה לחיים שלך', '+15')}${ROW(`<img src="img/people/a18/f_025.webp">`, 'דנה', 'התרחקתן השנה', '−8')}</div>`),
   '4. משפחה וחברים', 'מי התקרב ומי התרחק, עם הפנים מבנק הדמויות');
-const S5 = colS(STO('trip_vietnam', 4, `<div class="sk" style="top:200px"><span class="tg">2027 במספרים</span>
-  <div class="nums3"><div><em>חיסכון</em><b style="color:#0f7d36">+₪38K</b></div><div><em>הישגים</em><b>2</b></div><div><em>מדינות</em><b>1</b></div></div>
-  <div class="cardw">${ROW(GD('heart-pulse', 'sky'), 'הבריאות ירדה', 'פחות ספורט, יותר לחץ', '−7')}</div>
-  <span class="hd" style="background:#1b1730;color:#ffd36b;font-size:24px;transform:rotate(-2deg);margin-top:18px">ב-2028 מחכה לך</span>
-  <div class="cardw">${ROW(GD('gem', 'pink'), 'עומר מדבר על חתונה', 'ההחלטה תגיע השנה', '')}${ROW(GD('cake', 'orange'), 'אבא בן 70', 'במאי. הוא מצפה למשהו', '')}</div></div>`,
+const S5 = colS(STO('trip_vietnam', 4, `${CH('sparkles', 'gold', '2027 במספרים')}
+  <div class="nums3"><div><em>חיסכון</em><b style="color:#0f7d36">+₪38K</b></div><div><em>הישגים</em><b>2</b></div><div><em>בריאות</em><b style="color:#c2410c">−7</b></div></div>
+  ${HL('ב-2028<br>מחכה לך', '#1b1730', '#ffd36b')}
+  <div class="cardw">${ROW(GD('gem', 'pink'), 'עומר מדבר על חתונה', 'ההחלטה תגיע השנה', '')}${ROW(GD('cake', 'orange'), 'אבא בן 70', 'במאי. הוא מצפה למשהו', '')}</div>`,
   `<div class="shr"><span class="go3">להתחיל את 2028</span></div>`),
-  '5. סיכום והמשך', 'מספרים, מה לא הלך, ומה מחכה. הכפתור מתחיל את השנה הבאה');
+  '5. סיכום והמשך', 'מספרים, ומה מחכה. הכפתור מתחיל את השנה הבאה');
 document.getElementById('root').outerHTML = [FEED, S1, S2, S3, S4, S5].join('');
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 900));
 </script>
