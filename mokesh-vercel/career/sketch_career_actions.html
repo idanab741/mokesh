@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --wk: #5b4bff; --g2: #16ad4b; --gd: #0f7d36; --or: #e8590c; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(70% 14% at 95% 0%, #ddd8ff 0%, transparent 70%), radial-gradient(60% 12% at 0% 30%, #e2ddff 0%, transparent 70%), radial-gradient(70% 12% at 85% 65%, #ffe0ec 0%, transparent 70%), radial-gradient(70% 10% at 10% 95%, #d4f5e0 0%, transparent 70%), #f8f6f3; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 6; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav { display: flex; align-items: center; gap: 10px; padding: 4px 16px 0; } .bk { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.85); box-shadow: 0 4px 12px rgba(80,60,120,.1); } .bk .ic { width: 20px; height: 20px; } .nav h1 { font-size: 28px; font-weight: 800; letter-spacing: -.6px; }
+.sh { display: flex; align-items: baseline; justify-content: space-between; padding: 0 22px 8px; margin-top: 16px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); } .sh span { font-size: 12px; color: var(--sub); font-weight: 600; }
+.w { margin: 0 12px; border-radius: 26px; background: rgba(255,255,255,.88); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); overflow: hidden; }
+.g { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: 0 0 0 3px rgba(255,255,255,.95), 0 5px 12px rgba(40,30,60,.14), inset 0 1px 2px rgba(255,255,255,.6); }
+.g svg { width: 20px; height: 20px; fill: rgba(255,255,255,.32); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.r { display: flex; align-items: center; gap: 12px; padding: 11px 14px; position: relative; } .r + .r::before { content: ''; position: absolute; top: 0; right: 66px; left: 14px; height: 1px; background: var(--hair); }
+.r .t { flex: 1; min-width: 0; } .r b { font-size: 15px; font-weight: 700; display: block; } .r small { font-size: 12.5px; color: var(--sub); display: block; }
+.go { font-size: 13px; font-weight: 800; color: var(--wk); background: #efedff; padding: 6px 12px; border-radius: 14px; flex: none; }
+.up { color: var(--gd) !important; font-weight: 700; } .dn { color: var(--or) !important; font-weight: 700; }
+
+/* כרטיס תפקיד */
+.job { margin: 12px 12px 0; border-radius: 28px; padding: 18px; color: #fff; position: relative; overflow: hidden; background: radial-gradient(70% 90% at 100% 0%, #9a8fff 0%, transparent 60%), linear-gradient(150deg, #5b4bff, #3423c9 60%, #23188f); box-shadow: 0 16px 34px rgba(91,75,255,.32); }
+.job .co { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; opacity: .9; } .job .co i { width: 26px; height: 26px; border-radius: 8px; background: #fff; color: var(--wk); font-style: normal; font-weight: 900; display: grid; place-items: center; font-size: 13px; }
+.job h2 { font-size: 26px; font-weight: 800; margin-top: 10px; letter-spacing: -.5px; line-height: 1.1; } .job p { font-size: 13.5px; opacity: .85; margin-top: 3px; }
+.job .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; } .job .nums div { background: rgba(255,255,255,.14); border-radius: 16px; padding: 9px 11px; } .job .nums em { font-style: normal; font-size: 11px; opacity: .8; display: block; } .job .nums strong { font-size: 17px; font-weight: 800; direction: ltr; display: block; text-align: right; }
+.job .deco { position: absolute; left: -20px; top: -10px; width: 150px; height: 150px; border-radius: 50%; border: 22px solid rgba(255,255,255,.07); }
+
+/* סולם */
+.lad { padding: 6px 16px 10px; } .st { display: flex; align-items: center; gap: 14px; position: relative; padding: 9px 0; } .st::before { content: ''; position: absolute; right: 13px; top: 0; bottom: 0; width: 2px; background: #e6e3f2; } .st:first-child::before { top: 50%; } .st:last-child::before { bottom: 50%; }
+.st .d { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid #dcd8ec; z-index: 1; flex: none; display: grid; place-items: center; } .st.done .d { background: var(--wk); border-color: var(--wk); } .st.done .d::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.st.now .d { width: 34px; height: 34px; margin-right: -3px; background: var(--wk); border: 4px solid #d9d4ff; box-shadow: 0 4px 12px rgba(91,75,255,.35); }
+.st b { font-size: 15px; font-weight: 700; display: block; } .st small { font-size: 12px; color: var(--sub); } .st.next b { color: var(--sub); } .st .sal { margin-right: auto; font-size: 13px; font-weight: 700; color: var(--sub); direction: ltr; }
+.st.now b { font-size: 16px; font-weight: 800; } .st.now .sal { color: var(--wk); font-weight: 800; }
+.req { margin: 0 16px 14px; padding: 12px 14px; border-radius: 18px; background: #f5f4fb; } .req h4 { font-size: 13px; font-weight: 800; margin-bottom: 8px; display: flex; justify-content: space-between; } .req h4 span { color: var(--wk); }
+.req .q { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px; } .req .q i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: var(--g2); } .req .q.no i { background: #d9d6e2; }
+.req .bar { display: flex; height: 6px; border-radius: 3px; background: #e6e3f2; overflow: hidden; } .req .bar u { display: block; height: 100%; width: 66%; border-radius: 3px; background: linear-gradient(90deg, #9a8fff, #5b4bff); }
+
+/* טבעות */
+.rings { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 6px 12px; } .rg { text-align: center; } .rg .o { width: 78px; height: 78px; margin: 0 auto; position: relative; } .rg svg { width: 78px; height: 78px; } .rg .o b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; font-weight: 800; } .rg span { font-size: 13.5px; font-weight: 700; display: block; margin-top: 6px; } .rg small { font-size: 11.5px; color: var(--sub); }
+.acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 12px; } .acts div { border-radius: 20px; background: rgba(255,255,255,.88); box-shadow: inset 0 1px 1px #fff, 0 8px 20px rgba(80,60,120,.07); padding: 12px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; text-align: center; line-height: 1.2; }
+
+/* קורות חיים */
+.cv { padding: 8px 16px 12px; } .cv .it { display: flex; gap: 12px; position: relative; padding: 8px 0; } .cv .it::before { content: ''; position: absolute; right: 19px; top: 48px; bottom: -8px; width: 2px; background: #ebe8f3; } .cv .it:last-child::before { display: none; }
+.cv .it .t b { font-size: 15px; font-weight: 700; display: block; } .cv .it .t small { font-size: 12.5px; color: var(--sub); } .cv .it time { margin-right: auto; font-size: 12px; font-weight: 700; color: var(--sub); direction: ltr; white-space: nowrap; }
+.cv .it.now .t b { color: var(--wk); font-weight: 800; }
+.boss { display: flex; align-items: center; gap: 12px; padding: 12px 14px; } .boss img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; } .boss .t { flex: 1; } .boss b { font-size: 15px; font-weight: 700; display: block; } .boss small { font-size: 12.5px; color: var(--sub); }
+.job { background: url(img/ui/career_bg.webp) left center/cover !important; min-height: 160px; }
+
+.who { display: flex; align-items: center; gap: 12px; padding: 14px; } .who img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; } .who b { font-size: 16px; font-weight: 800; display: block; } .who small { font-size: 12.5px; color: var(--sub); }
+.pad { padding: 14px; } .lab { font-size: 13px; font-weight: 800; color: var(--sub); margin-bottom: 8px; display: flex; justify-content: space-between; }
+.seg { display: flex; background: #efedf3; border-radius: 13px; padding: 3px; } .seg span { flex: 1; text-align: center; font-size: 14px; font-weight: 700; padding: 8px 0; border-radius: 10px; color: var(--sub); } .seg span.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.chance { display: flex; align-items: center; gap: 14px; padding: 14px; } .chance .o { width: 70px; height: 70px; position: relative; flex: none; } .chance svg { width: 70px; height: 70px; } .chance .o b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 800; } .chance .t b { font-size: 15.5px; font-weight: 800; display: block; } .chance .t small { font-size: 12.5px; color: var(--sub); line-height: 1.4; display: block; margin-top: 2px; }
+.opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #fff; margin: 0 12px 8px; box-shadow: 0 1px 3px rgba(80,60,120,.07); } .opt .t { flex: 1; } .opt b { font-size: 14.5px; font-weight: 700; display: block; } .opt small { font-size: 12px; color: var(--sub); } .opt.on { box-shadow: inset 0 0 0 2px var(--wk); } .opt .ck { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #d9d6e2; flex: none; } .opt.on .ck { border: 7px solid var(--wk); }
+.eff { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 10px; flex: none; } .eff.p { color: var(--gd); background: #eefaf2; } .eff.m { color: var(--or); background: #fff1e8; }
+.cta { position: absolute; left: 12px; right: 12px; bottom: 30px; display: flex; gap: 8px; z-index: 5; } .cta span { flex: 1; height: 54px; border-radius: 27px; display: grid; place-items: center; font-size: 16px; font-weight: 800; background: var(--wk); color: #fff; box-shadow: 0 10px 24px rgba(91,75,255,.35); } .cta span.s { flex: .6; background: rgba(255,255,255,.9); color: var(--ink); box-shadow: 0 6px 16px rgba(80,60,120,.1); } .cta span.red { background: #e11d48; box-shadow: 0 10px 24px rgba(225,29,72,.3); }
+.srch { margin: 12px 12px 0; height: 44px; border-radius: 22px; background: rgba(255,255,255,.9); display: flex; align-items: center; gap: 8px; padding: 0 16px; color: var(--sub); font-size: 15px; box-shadow: inset 0 0 0 1px rgba(27,23,48,.05); } .srch .ic { width: 18px; height: 18px; }
+.chips { display: flex; gap: 6px; padding: 10px 12px 0; } .chips span { height: 32px; padding: 0 12px; border-radius: 16px; font-size: 13px; font-weight: 700; display: flex; align-items: center; background: rgba(255,255,255,.85); color: #4a4560; white-space: nowrap; } .chips span.on { background: var(--wk); color: #fff; }
+.jc { margin: 10px 12px 0; border-radius: 24px; background: rgba(255,255,255,.9); box-shadow: inset 0 1px 1px #fff, 0 10px 24px rgba(80,60,120,.08); padding: 14px; } .jc .hd { display: flex; align-items: center; gap: 12px; } .jc .lg { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 18px; flex: none; } .jc .t { flex: 1; } .jc b { font-size: 15.5px; font-weight: 800; display: block; } .jc small { font-size: 12.5px; color: var(--sub); }
+.jc .m { font-size: 12.5px; font-weight: 800; color: var(--gd); background: #eefaf2; padding: 4px 9px; border-radius: 10px; flex: none; } .jc .tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; } .jc .tags span { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 9px; background: #f3f1f8; color: #4a4560; } .jc .tags span.s { background: #efedff; color: var(--wk); }
+.cmp { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px; text-align: center; } .cmp em { font-style: normal; font-size: 12px; color: var(--sub); display: block; } .cmp strong { font-size: 20px; font-weight: 800; direction: ltr; display: block; } .cmp .ar { width: 30px; height: 30px; color: var(--sub); } .cmp .new strong { color: var(--gd); }
+.pc { display: grid; grid-template-columns: 1fr 1fr; gap: 0; } .pc > div { padding: 12px 14px; } .pc > div + div { border-right: 1px solid var(--hair); } .pc h5 { font-size: 13px; font-weight: 800; margin-bottom: 6px; } .pc p { font-size: 13px; line-height: 1.6; color: #4a4560; } .pc .p h5 { color: var(--gd); } .pc .m h5 { color: var(--or); }
+.steps { display: flex; padding: 14px 10px; } .steps div { flex: 1; text-align: center; font-size: 12px; font-weight: 700; color: var(--sub); position: relative; } .steps div i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 6px; background: #ece9f4; font-style: normal; font-weight: 800; color: var(--sub); position: relative; z-index: 1; } .steps div.on i { background: var(--wk); color: #fff; } .steps div.on { color: var(--ink); } .steps div + div::before { content: ''; position: absolute; top: 13px; left: 50%; right: -50%; height: 2px; background: #ece9f4; }
+.hero2 { text-align: center; padding: 16px 20px 6px; } .hero2 .g { width: 72px; height: 72px; margin: 0 auto; } .hero2 .g svg { width: 34px; height: 34px; } .hero2 h2 { font-size: 22px; font-weight: 800; margin-top: 14px; } .hero2 p { font-size: 14px; color: var(--sub); margin-top: 6px; line-height: 1.5; }
+.ln { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; font-size: 14.5px; position: relative; } .ln + .ln::before { content: ''; position: absolute; top: 0; right: 14px; left: 14px; height: 1px; background: var(--hair); } .ln span { color: #4a4560; } .ln b { font-weight: 800; direction: ltr; }
+.crs .r { align-items: flex-start; } .crs .meta { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; } .crs .meta span { font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: #f3f1f8; color: #4a4560; }
+.bal { margin: 10px 12px 0; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.8); display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); } .bal b { color: var(--ink); direction: ltr; } .bal img { width: 24px; height: 24px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+Object.assign(SVG, { chev: '<path d="m9 5 7 7-7 7"/>', award: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', larrow: '<path d="M19 12H5M11 6l-6 6 6 6"/>' });
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const C = { purple: ['#9a8fff', '#5b4bff'], green: ['#8fe39b', '#3fb950'], orange: ['#ffae8a', '#ff6a3d'], pink: ['#ff8fb0', '#ff3d71'], blue: ['#7fb4ff', '#2f7bff'], teal: ['#6fe0c8', '#12a58a'], gold: ['#ffd36b', '#f0a500'], brown: ['#d9b36a', '#9a7428'], gray: ['#c2bfcf', '#8e8aa0'], red: ['#ff8a9a', '#e11d48'] };
+const G = (k, c) => `<span class="g" style="background:linear-gradient(150deg,${C[c][0]},${C[c][1]})"><svg viewBox="0 0 24 24">${SVG[k]}</svg></span>`;
+const SB = '<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>';
+const NAV = t => `<div class="nav"><span class="bk">${I('chev')}</span><h1>${t}</h1></div>`;
+const col = (title, inner, name, sub) => `<div class="col"><div class="ph">${SB}${NAV(title)}${inner}<span class="hb"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const ring = (v, c) => { const R = 29, L = 2 * Math.PI * R; return `<svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="${R}" fill="none" stroke="${c}" stroke-opacity=".15" stroke-width="7"/><circle cx="35" cy="35" r="${R}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - v / 100)}" transform="rotate(-90 35 35)"/></svg>`; };
+const OPT = (t, s, e, on) => `<div class="opt ${on ? 'on' : ''}"><span class="ck"></span><div class="t"><b>${t}</b><small>${s}</small></div>${e}</div>`;
+
+// 1. לבקש העלאה
+const S1 = col('לבקש העלאה', `<div class="w who" style="margin-top:12px"><img src="img/boss_m.webp"><div><b>שיחה עם אבי</b><small>ראש תחום · מרוצה ממך חלקית (55)</small></div></div>
+  <div class="w pad" style="margin-top:10px"><div class="lab"><span>כמה לבקש</span><span style="color:var(--wk)">+₪1,820 בחודש</span></div><div class="seg"><span>5%</span><span class="on">10%</span><span>20%</span></div></div>
+  <div class="sh"><h3>מה להגיד לו</h3></div>
+  ${OPT('"הובלתי את ההשקה של החודש"', 'הכי חזק אם זה נכון', '<span class="eff p">+15%</span>', 1)}${OPT('"יש לי הצעה ממקום אחר"', 'עובד, אבל מסוכן אם הוא יגיד "לכי"', '<span class="eff m">סיכון</span>')}${OPT('"אני פשוט מרגישה שמגיע לי"', 'הכי חלש', '<span class="eff m">−10%</span>')}
+  <div class="w chance" style="margin-top:4px"><div class="o">${ring(62, '#5b4bff')}<b>62%</b></div><div class="t"><b>סיכוי שיסכים</b><small>אם יסרב, היחסים איתו ירדו מעט. אפשר לנסות שוב בעוד חצי שנה</small></div></div>
+  <div class="cta"><span>לבקש מאבי</span></div>`, '1. לבקש העלאה', 'בוחרים כמה לבקש ומה להגיד, ורואים את הסיכוי');
+
+// 2. לחפש עבודה
+const JOBS = [['פ', '#5b4bff', 'מנהלת מוצר בכירה', 'פייקס · פינטק · הרצליה', '92%', ['₪26,000', 'היברידי', 'קידום']], ['ל', '#12a58a', 'מנהלת מוצר', 'לאומי־טק · בנקאות · תל אביב', '78%', ['₪21,500', 'יציב', 'פחות לחץ']], ['ס', '#ff6a3d', 'ראש צוות מוצר', 'סטארטאפ בגיוס · 30 עובדים', '64%', ['₪24,000', 'אופציות', 'סיכון']]];
+const S2 = col('לחפש עבודה', `<div class="srch">${I('search')}תפקיד, חברה או תחום</div><div class="chips"><span class="on">מתאים לי</span><span>שכר גבוה</span><span>היברידי</span><span>פחות לחץ</span></div>
+  ${JOBS.map(j => `<div class="jc"><div class="hd"><span class="lg" style="background:${j[1]}">${j[0]}</span><div class="t"><b>${j[2]}</b><small>${j[3]}</small></div><span class="m">מתאים ${j[4]}</span></div><div class="tags">${j[5].map((t, i) => `<span class="${i ? '' : 's'}">${t}</span>`).join('')}</div></div>`).join('')}`,
+  '2. לחפש עבודה', 'משרות שמתאימות לך, עם שכר, תגיות ואחוז התאמה');
+
+// 3. משרה
+const S3 = col('', `<div class="jc" style="margin-top:6px"><div class="hd"><span class="lg" style="background:#5b4bff">פ</span><div class="t"><b style="font-size:19px">מנהלת מוצר בכירה</b><small>פייקס · פינטק · הרצליה · היברידי</small></div></div></div>
+  <div class="sh"><h3>השכר</h3></div><div class="w cmp"><div><em>עכשיו בנובה</em><strong>₪18,240</strong></div><span class="ar">${I('larrow')}</span><div class="new"><em>בפייקס</em><strong>₪26,000</strong></div></div>
+  <div class="sh"><h3>מה זה ישנה</h3></div><div class="w pc"><div class="p"><h5>יותר</h5><p>+₪7,760 בחודש<br>צעד בסולם<br>צוות חדש</p></div><div class="m"><h5>פחות</h5><p>נסיעה של 40 דק׳<br>להתחיל מאפס<br>לחץ בהתחלה</p></div></div>
+  <div class="sh"><h3>התהליך</h3><span>שבועיים בערך</span></div><div class="w steps"><div class="on"><i>1</i>קורות חיים</div><div><i>2</i>ראיון</div><div><i>3</i>משימת בית</div><div><i>4</i>הצעה</div></div>
+  <div class="cta"><span class="s">לשמור</span><span>להגיש מועמדות</span></div>`, '3. משרה', 'השוואת שכר, מה ישתנה, ושלבי התהליך');
+
+// 4. ללמוד קורס
+const CRS = [['sparkles', 'purple', 'ניהול מוצר מתקדם', 'מקרב לקידום', ['₪4,200', '3 חודשים', 'ערב בשבוע'], '+20 לקידום'], ['brain', 'teal', 'דאטה ו-SQL', 'פותח משרות בדאטה', ['₪2,800', '6 שבועות', 'אונליין'], '+2 משרות'], ['graduation-cap', 'brown', 'תואר שני · MBA', 'שכר גבוה יותר בעתיד', ['₪68,000', 'שנתיים', 'קשה עם עבודה'], '+15% שכר']];
+const S4 = col('ללמוד קורס', `<div class="bal"><img src="img/ui/ic_bank.webp">בחשבון: <b>₪12,480</b></div>
+  <div class="sh"><h3>מומלץ בשבילך</h3></div><div class="w crs">${CRS.map(c => `<div class="r">${G(c[0], c[1])}<div class="t"><b>${c[2]}</b><small>${c[3]}</small><div class="meta">${c[4].map(m => `<span>${m}</span>`).join('')}</div></div><span class="eff p">${c[5]}</span></div>`).join('')}</div>
+  <div class="w chance" style="margin-top:12px">${G('clock', 'orange')}<div class="t"><b>זה ייקח זמן</b><small>בזמן הקורס יהיה פחות זמן לחברים ולעומר. הלחץ יעלה מעט</small></div></div>`,
+  '4. ללמוד קורס', 'קורסים עם מחיר, זמן ומה הם נותנים. רואים גם כמה כסף יש');
+
+// 5. להתפטר
+const S5 = col('להתפטר', `<div class="hero2">${G('door-open', 'gray')}<h2>לעזוב את נובה?</h2><p>החלטה גדולה. כדאי לראות מה זה אומר לפני שמחליטים</p></div>
+  <div class="sh"><h3>מה קורה אחרי</h3></div><div class="w"><div class="ln"><span>משכורת</span><b style="color:var(--or)">₪0</b></div><div class="ln"><span>החסכונות יספיקו ל</span><b>4 חודשים</b></div><div class="ln"><span>לחץ</span><b style="color:var(--gd)">72 → 40</b></div><div class="ln"><span>אבי</span><b>יתאכזב</b></div></div>
+  <div class="sh"><h3>אפשר גם</h3></div><div class="w">${'<div class="r">' + G('search', 'blue') + '<div class="t"><b>לחפש עבודה קודם</b><small>ולהתפטר רק כשיש הצעה</small></div></div>'}${'<div class="r">' + G('coffee', 'teal') + '<div class="t"><b>לקחת חופשה</b><small>שבוע בלי עבודה, הלחץ יורד</small></div></div>'}</div>
+  <div class="cta"><span class="s">לא עכשיו</span><span class="red">להתפטר</span></div>`, '5. להתפטר', 'מה קורה לכסף וללחץ, ואפשרויות אחרות לפני שקופצים');
+
+document.getElementById('root').outerHTML = [S1, S2, S3, S4, S5].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>
