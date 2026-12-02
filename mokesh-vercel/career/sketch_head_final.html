@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.ph { width: 402px; height: 560px; border-radius: 44px 44px 0 0; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55;
+  background: radial-gradient(60% 40% at 92% 4%, #ffd2c2 0%, transparent 70%), radial-gradient(60% 40% at 0% 50%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 40% at 85% 100%, #c9f1e4 0%, transparent 70%), #f8f5f2; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 9; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+
+/* ציר הזמן: היום תמיד באמצע, הימים גוללים */
+.wkh { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 22px 8px; } .wkh b { font-size: 17px; font-weight: 800; } .wkh span { font-size: 12.5px; color: var(--sub); font-weight: 600; transition: opacity .3s; }
+.strip { position: relative; height: 70px; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
+.pill { position: absolute; left: 50%; top: 2px; width: 46px; height: 66px; margin-left: -23px; border-radius: 23px; background: var(--ink); box-shadow: 0 10px 22px rgba(27,23,48,.28); z-index: 1; }
+.rail { position: absolute; top: 2px; left: 50%; height: 66px; transition: transform .7s cubic-bezier(.5,.05,.2,1); z-index: 2; }
+.d { position: absolute; top: 0; width: 46px; height: 66px; margin-left: -23px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11.5px; font-weight: 600; color: var(--sub); transition: color .5s, opacity .5s; }
+.d b { font-size: 18px; font-weight: 700; color: var(--ink); transition: color .5s; }
+.d.past { opacity: .4; } .d.on { color: rgba(255,255,255,.7); } .d.on b { color: #fff; }
+.d i { position: absolute; bottom: 7px; width: 5px; height: 5px; border-radius: 50%; }
+.d.on i { box-shadow: 0 0 0 2px var(--ink); }
+
+/* הדמות */
+.me { display: flex; flex-direction: column; align-items: center; padding-top: 22px; }
+.av { width: 92px; height: 92px; } .av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 18%; box-shadow: 0 0 0 4px #fff, 0 12px 26px rgba(80,60,120,.22); }
+.me b { font-size: 26px; font-weight: 800; letter-spacing: -.6px; margin-top: 12px; }
+.ch { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 14px; }
+.ch span { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 16px; border-radius: 20px; background: rgba(255,255,255,.82); box-shadow: 0 4px 14px rgba(80,60,120,.08); font-size: 14.5px; font-weight: 500; }
+.ch span img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; } .ch span b { font-weight: 800; }
+.ch span::after { content: '‹'; color: rgba(27,23,48,.3); font-size: 18px; margin-right: 2px; }
+
+/* מתג להדגמה */
+.go { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); height: 40px; padding: 0 18px; border-radius: 20px; border: 0; background: var(--ink); color: #fff; font: 700 14px 'Heebo'; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="ph" id="ph"><div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>
+  <div class="wkh"><b id="mon">מאי 2035</b><span id="wn">השבוע ה-20 · 3 אירועים</span></div>
+  <div class="strip"><span class="pill"></span><div class="rail" id="rail"></div></div>
+  <div class="me"><span class="av"><img src="img/ui/noa_photo.webp"></span><b>נועה כהן, 29</b></div>
+  <div class="ch"><span><img src="img/w_tech.webp"><em style="font-style:normal">מפתחת בכירה ב<b>נובה</b></em></span><span><img src="img/m_apartment.webp"><em style="font-style:normal">גרה ב<b>פלורנטין</b></em></span><span><img src="img/p_m1.webp"><em style="font-style:normal">בזוגיות עם <b>עומר</b></em></span></div>
+  <button class="go" id="go">להתקדם יום ←</button>
+</div>
+<script>
+const W = 52, START = new Date(2035, 4, 1), DN = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'], MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי'];
+const EV = { 15: '#5b4bff', 17: '#ff9500', 19: '#ff3d71', 22: '#ff3d71', 34: '#2f9bff' };
+let today = 13; // 14 במאי (אינדקס מ-1 במאי)
+const rail = document.getElementById('rail');
+rail.innerHTML = Array.from({ length: 60 }, (_, i) => { const d = new Date(START.getTime() + i * 864e5); return `<div class="d" data-i="${i}" style="left:${-i * W}px">${DN[d.getDay()]}<b>${d.getDate()}</b>${EV[i + 1] ? `<i style="background:${EV[i + 1]}"></i>` : ''}</div>`; }).join('');
+function draw() {
+  rail.style.transform = `translateX(${today * W}px)`;
+  rail.querySelectorAll('.d').forEach(el => { const i = +el.dataset.i; el.classList.toggle('on', i === today); el.classList.toggle('past', i < today); });
+  const d = new Date(START.getTime() + today * 864e5), wk = Math.ceil(((d - new Date(2035, 0, 1)) / 864e5 + 1) / 7);
+  document.getElementById('mon').textContent = `${MON[d.getMonth()]} 2035`;
+  const left = Object.keys(EV).filter(k => k - 1 >= today && k - 1 < today + 7).length;
+  document.getElementById('wn').textContent = `השבוע ה-${wk} · ${left ? left + ' אירועים קרובים' : 'שבוע שקט'}`;
+}
+document.getElementById('go').onclick = () => { today++; draw(); };
+window.step = () => { today++; draw(); };
+draw();
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 600));
+</script>
+</body>
+</html>
