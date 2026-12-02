@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --g2: #16ad4b; --gd: #0f7d36; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25); padding-bottom: 120px;
+  background: radial-gradient(60% 12% at 92% 1%, #c9f1d8 0%, transparent 70%), radial-gradient(60% 10% at 0% 20%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 12% at 85% 60%, #ffe0ec 0%, transparent 70%), radial-gradient(70% 10% at 10% 90%, #dbe6ff 0%, transparent 70%), #f8f5f2; }
+.ph.view { height: 874px; padding-bottom: 0; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 4px 20px 0; } .top h1 { font-size: 32px; font-weight: 800; letter-spacing: -.8px; } .top small { font-size: 13px; color: var(--gd); font-weight: 800; }
+.cb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.85); box-shadow: 0 4px 12px rgba(80,60,120,.1); } .cb .ic { width: 19px; height: 19px; }
+.srch { margin: 12px 16px 0; height: 42px; border-radius: 21px; background: rgba(255,255,255,.85); display: flex; align-items: center; gap: 8px; padding: 0 16px; color: var(--sub); font-size: 15px; box-shadow: inset 0 0 0 1px rgba(27,23,48,.05); } .srch .ic { width: 17px; height: 17px; }
+.sh { display: flex; justify-content: space-between; align-items: baseline; padding: 0 22px 8px; margin-top: 18px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); } .sh span { font-size: 12.5px; font-weight: 700; color: var(--sub); }
+.list { margin: 0 12px; border-radius: 26px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); overflow: hidden; }
+.r { display: flex; gap: 12px; align-items: center; padding: 12px 14px; position: relative; } .r + .r::before { content: ''; position: absolute; top: 0; right: 78px; left: 14px; height: 1px; background: var(--hair); }
+.av { width: 52px; height: 52px; flex: none; position: relative; } .av img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+.av .grp { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; } .av .grp svg { width: 26px; height: 26px; }
+.av .on { position: absolute; bottom: 1px; left: 1px; width: 13px; height: 13px; border-radius: 50%; background: var(--g2); border: 2.5px solid #fff; }
+.t { flex: 1; min-width: 0; } .t .h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .t b { font-size: 16px; font-weight: 800; } .t time { font-size: 12px; color: var(--sub); flex: none; } .t time.n { color: var(--gd); font-weight: 800; }
+.t .m { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; } .t p { font-size: 14px; color: #4a4560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .t p.typ { color: var(--gd); font-weight: 700; } .t p .me { color: var(--sub); }
+.t p.rel { color: var(--sub); font-size: 13px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; margin-left: 4px; display: inline-block; vertical-align: 2px; }
+.un { font-style: normal; min-width: 20px; height: 20px; border-radius: 10px; background: var(--g2); color: #fff; font-size: 11.5px; font-weight: 800; display: grid; place-items: center; padding: 0 6px; flex: none; }
+.lock { width: 14px; height: 14px; color: var(--sub); display: inline-flex; margin-left: 4px; vertical-align: -2px; }
+.say { flex: none; height: 32px; padding: 0 12px; border-radius: 16px; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--gd); background: #eefaf2; box-shadow: inset 0 0 0 1px rgba(22,173,75,.2); } .say .ic { width: 14px; height: 14px; }
+.r.quiet .av img { filter: saturate(.85); }
+.tabs { position: absolute; left: 14px; right: 14px; bottom: 24px; height: 76px; border-radius: 34px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 0 6px; background: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.14); z-index: 5; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); position: relative; } .tab img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 5px 12px rgba(40,30,60,.18); } .tab.on { color: var(--ink); } .tab:not(.on) img { opacity: .55; filter: saturate(.6); }
+.tab.on::after { content: ''; position: absolute; bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+.fade { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(180deg, rgba(240,238,248,0), rgba(240,238,248,.96) 55%); z-index: 4; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 6; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const SB = `<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const GRP = '<path fill="#fff" d="M4 38c0-6.5 4.6-11 11-11 2 0 3.8.5 5.3 1.3A12 12 0 0 1 24 27.5c1.3 0 2.5.2 3.7.6A10.9 10.9 0 0 1 33 27c6.4 0 11 4.5 11 11 0 1-.8 1.8-1.8 1.8H5.8C4.8 39.8 4 39 4 38z"/><circle cx="15" cy="17" r="6" fill="#fff"/><circle cx="33" cy="17" r="6" fill="#fff"/><circle cx="24" cy="14" r="7" fill="#fff"/>';
+const K = { love: '#ff3d71', family: '#ff6a3d', friends: '#3fb950', work: '#5b4bff', secret: '#9a96aa', past: '#9a96aa' };
+// שיחות פעילות: [img, name, last, time, unread, cat, online, typing, group, secret, mine]
+const ACT = [
+  ['p_m1', 'עומר', '', '18:44', 3, 'love', 1, 1],
+  ['mom', 'אמא', 'הבאתי לך אוכל לשבוע, זה במקרר', '17:02', 1, 'family'],
+  ['', "החבר'ה מהשכונה", 'נועם: מי בא לבירה בחמישי?', '16:30', 2, 'friends', 0, 0, 1],
+  ['friend_f', 'שירה', 'חייבת לספר לך משהו', 'אתמול', 0, 'friends', 1],
+  ['boss_m', 'אבי', 'מחר 9:30 אצלי', 'אתמול', 0, 'work'],
+  ['sib_f', 'נועה', 'בטח, נדבר', 'שני', 0, 'family', 0, 0, 0, 0, 1],
+  ['p_m3', 'דניאל', 'היה כיף אתמול...', 'שני', 0, 'secret', 0, 0, 0, 1],
+];
+// כל שאר האנשים בחיים: [img, name, who, cat, last-contact]
+const ALL = [
+  ['dad', 'אבא', 'משפחה', 'family', 'דיברתם לפני חודש'],
+  ['sib_m', 'יונתן', 'אח קטן · בצבא', 'family', 'לפני שבועיים'],
+  ['friend_m', 'נועם', 'חבר מהשכונה · מגיל 6', 'friends', 'לפני 3 ימים'],
+  ['p_f2', 'מאיה', 'עובדת איתך בנובה', 'work', 'לפני שבוע'],
+  ['co_m', 'רועי', 'ראש צוות בנובה', 'work', 'לפני שבוע'],
+  ['p_f3', 'טל', 'חברה מהצבא', 'friends', 'לפני 4 חודשים'],
+  ['p_m2', 'יואב', 'אקס · <span dir="ltr">2029–2031</span>', 'past', 'לפני 3 שנים'],
+  ['p_f4', 'דנה', 'שכנה מהקומה השנייה', 'friends', 'לפני חודש'],
+  ['p_m4', 'איתי', 'חבר מהטיול בפרו', 'friends', 'לפני שנה'],
+];
+const av = (img, grp, on, cat) => `<span class="av">${grp ? `<span class="grp" style="background:linear-gradient(150deg,#8fe39b,#3fb950)"><svg viewBox="0 0 48 48">${GRP}</svg></span>` : `<img src="img/${img}.webp">`}${on ? '<span class="on"></span>' : ''}</span>`;
+const actRow = r => `<div class="r">${av(r[0], r[8], r[6])}<div class="t"><div class="h"><b>${r[9] ? `<span class="lock">${I('lock')}</span>` : ''}<span class="dot" style="background:${K[r[5]]}"></span>${r[1]}</b><time class="${r[4] ? 'n' : ''}">${r[3]}</time></div><div class="m"><p class="${r[7] ? 'typ' : ''}">${r[7] ? 'מקליד...' : (r[10] ? '<span class="me">את: </span>' : '') + r[2]}</p>${r[4] ? `<em class="un">${r[4]}</em>` : ''}</div></div></div>`;
+const allRow = r => `<div class="r quiet">${av(r[0])}<div class="t"><div class="h"><b><span class="dot" style="background:${K[r[3]]}"></span>${r[1]}</b></div><div class="m"><p class="rel">${r[2]} · ${r[4]}</p></div></div><span class="say">${I('message-circle')}לכתוב</span></div>`;
+const PAGE = `${SB}<div class="top"><div><h1>צ'אטים</h1><small>6 הודעות חדשות</small></div><span class="cb">${I('pen-line')}</span></div><div class="srch">${I('search')}חיפוש</div>
+  <div class="sh"><h3>שיחות אחרונות</h3></div><div class="list">${ACT.map(actRow).join('')}</div>
+  <div class="sh"><h3>כל האנשים בחיים שלך</h3><span>${ALL.length + ACT.length - 1} אנשים</span></div><div class="list">${ALL.map(allRow).join('')}</div>
+  <div class="fade"></div><div class="tabs">${[["צ'אטים", 'wa', 1], ['אנשי קשר', 'ppl'], ['אפליקציות', 'apps'], ['הגדרות', 'set']].map(t => `<span class="tab ${t[2] ? 'on' : ''}"><img src="img/ui/ic_${t[1]}.webp">${t[0]}</span>`).join('')}</div><span class="hb"></span>`;
+document.getElementById('root').outerHTML = `<div class="col"><div class="ph" id="full">${PAGE}</div><div class="lbl">העמוד המלא<small>שיחות אחרונות למעלה, ומתחת כל האנשים עם כפתור "לכתוב"</small></div></div>
+  <div class="col"><div class="ph view" id="view">${PAGE}</div><div class="lbl">המסך הראשון<small>מה רואים כשנכנסים</small></div></div>`;
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 600));
+</script>
+</body>
+</html>
