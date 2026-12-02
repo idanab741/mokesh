@@ -74,6 +74,12 @@ img { display: block; }
 .c .sug { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; } .c .sug span { padding: 11px 15px; border-radius: 20px; font-size: 15px; font-weight: 500; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); display: flex; justify-content: space-between; align-items: center; } .c .sug span em { font-style: normal; font-size: 12px; font-weight: 700; }
 .c .bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 4px 12px 36px; } .c .bar span { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); color: #fff; } .c .bar span .ic { width: 20px; height: 20px; } .c .bar .in { flex: 1; height: 42px; border-radius: 21px; background: rgba(255,255,255,.08); display: flex; align-items: center; padding: 0 16px; color: #8a879a; font-size: 15px; width: auto; }
 .c .hb { background: #fff; }
+.a .hdr { height: 92px !important; align-items: center !important; padding-top: 0 !important; }
+.a .hdr .mid { top: 2px !important; } .a .hdr .mid b { margin-top: 4px !important; line-height: 1.1; } .a .hdr .mid small { display: block; line-height: 1.2; }
+.a .dock { flex: none; margin: 0 10px 30px; border-radius: 26px; padding: 10px; background: #f6f6f9; }
+.a .dock .h { font-size: 12.5px; font-weight: 700; color: #8e8b99; padding: 2px 6px 8px; }
+.a .dock .o { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 16px; background: #fff; font-size: 15px; font-weight: 600; margin-bottom: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.05); color: #111; } .a .dock .o i { width: 8px; height: 8px; border-radius: 50%; flex: none; } .a .dock .o .ic { width: 18px; height: 18px; color: #b5b2c0; margin-right: auto; }
+.a .dock .tl { display: flex; gap: 8px; margin-top: 2px; } .a .dock .tl span { height: 42px; border-radius: 21px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: #3a3748; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05); } .a .dock .tl span.w { flex: 1; } .a .dock .tl span.s { width: 42px; } .a .dock .tl .ic { width: 19px; height: 19px; }
 </style>
 </head>
 <body>
@@ -90,8 +96,7 @@ const OPT = [['#ff3d71', 'מה אתה לובש עכשיו? 😏'], ['#f0a500', '
 document.getElementById('root').outerHTML = [
   col('a', `${SB('#111')}<div class="hdr"><span class="bk">${I('chev')}</span><div class="mid"><img src="img/p_m1.webp"><b>עומר ›</b><small>מחובר</small></div><span class="rt">${I('video')}${I('phone')}</span></div>
     <div class="thread"><span class="day"><b>היום</b> 18:42</span>${thread('<div class="typing"><i></i><i></i><i></i></div>')}</div>
-    <div class="sug">${OPT.map(o => `<span><i style="background:${o[0]}"></i>${o[1]}</span>`).join('')}</div>
-    <div class="bar"><span class="pl">${I('plus')}</span><span class="in">הודעה</span><span class="mic">${I('mic')}</span></div>`, 'א. נקי ומוכר', 'כמו הודעות באייפון: לבן, בועות פשוטות, הצעות בשורה ושדה כתיבה אמיתי'),
+    <div class="dock"><div class="h">תשובה לעומר</div>${OPT.map(o => `<div class="o"><i style="background:${o[0]}"></i>${o[1]}${I('chev')}</div>`).join('')}<div class="tl"><span class="s">${I('camera')}</span><span class="s">${I('mic')}</span><span class="w">${I('pen-line')}משהו אחר</span></div></div>`, 'א׳ עם התשובות של ב׳', 'נקי ומוכר, כותרת מסודרת, ובחירת תשובה בכרטיס בתחתית'),
   col('bb', `${SB('#1b1730')}<div class="hdr"><span class="bk">${I('chev')}</span><img src="img/p_m1.webp"><div><b>עומר</b><small>מחובר</small></div><span class="rt"><span>${I('phone')}</span><span>${I('video')}</span></span></div>
     <div class="thread"><span class="day">היום</span>${thread('<div class="typing"><i></i><i></i><i></i></div>')}</div>
     <div class="dock"><div class="h"><span>תשובה לעומר</span></div>${OPT.map(o => `<div class="o"><i style="background:${o[0]}"></i>${o[1]}${I('chev')}</div>`).join('')}<div class="tl"><span class="s">${I('camera')}</span><span class="s">${I('mic')}</span><span class="w">${I('pen-line')}משהו אחר</span></div></div>`, 'ב. הרך שלנו', 'אותה שפה של עמוד הבית: גרדיאנט עדין, זכוכית, ירוק'),
@@ -99,7 +104,7 @@ document.getElementById('root').outerHTML = [
     <div class="thread"><span class="day">היום</span>${thread('<div class="typing"><i></i><i></i><i></i></div>')}</div>
     <div class="sug">${OPT.map(o => `<span>${o[1]}<em style="color:${o[0]}">●</em></span>`).join('')}</div>
     <div class="bar"><span>${I('camera')}</span><span class="in">משהו אחר...</span><span>${I('mic')}</span></div>`, 'ג. לילה', 'כהה ואינטימי, בועות ירוקות זוהרות'),
-].join('');
+].slice(0,1).join('');
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
 </script>
 </body>
