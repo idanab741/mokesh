@@ -6,7 +6,7 @@
 <style>
 :root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --nr: #d40000; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: grid; grid-template-columns: repeat(3, 402px); gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
 .col { display: flex; flex-direction: column; align-items: center; }
 .lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
 .ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25); background: radial-gradient(70% 14% at 95% 0%, #ffd9d9 0%, transparent 70%), radial-gradient(60% 12% at 0% 35%, #ffe9e0 0%, transparent 70%), #f8f6f4; }
@@ -41,6 +41,7 @@ img { display: block; }
 .good { background: linear-gradient(150deg, #20b866, #0b6b3a); box-shadow: 0 12px 26px rgba(15,154,82,.3); }
 .ev { display: flex; gap: 10px; align-items: center; padding: 11px 14px; position: relative; } .ev + .ev::before { content: ''; position: absolute; top: 0; right: 14px; left: 14px; height: 1px; background: var(--hair); } .ev .d { width: 10px; height: 10px; border-radius: 50%; flex: none; } .ev .t { flex: 1; } .ev b { font-size: 14px; font-weight: 700; display: block; } .ev small { font-size: 12px; color: var(--sub); }
 .ev .fx2 { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; } .ev .fx2 span { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 8px; } .p2 { color: #0f7d36; background: #e5f7ee; } .m2 { color: #c2410c; background: #fff1e8; }
+.it .nimg { width: 70px; height: 70px; } .it .fx2 { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; } .it .fx2 span { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -59,22 +60,17 @@ const N1 = col('', `${SB()}<div class="bar"><span class="logo4">חדשות<i>|</
   '1. חדשות', 'הלוגו והפס שעיצבת. מתחת לכתבות שקשורות לחיים שלך: מה זה אומר עלייך');
 
 const EV = (c, t, s2, fx) => `<div class="ev"><span class="d" style="background:${c}"></span><div class="t"><b>${t}</b><small>${s2}</small><div class="fx2">${fx.map(f => `<span class="${f[1]}">${f[0]}</span>`).join('')}</div></div></div>`;
+const NI = (img, tm, cat, txt, fx, tone) => `<div class="it"><time>${tm}</time><div class="t"><em style="color:${tone === 'g' ? '#0f9a52' : tone === 'r' ? '#d40000' : '#6f6a85'}">${cat}</em><b>${txt}</b><div class="fx2">${fx.map(f => `<span class="${f[1]}">${f[0]}</span>`).join('')}</div></div><img src="${img}" class="nimg"></div>`;
+const PH = t => `img/news/${t}.webp`;
 const N2 = col('', `${SB()}<div class="bar"><span class="logo4">חדשות<i>|</i>24</span><span class="live"><i></i>מבזק</span></div>
-  <div class="alert"><em>מבזק · ביטחון</em><b>מבצע צבאי בצפון. פיקוד העורף מעדכן הנחיות</b><p>לפני 3 דקות</p><div class="fx"><span>לחץ +15</span><span>אחיך הקטן גויס למילואים</span><span>הטיסה לסנטוריני בסיכון</span></div></div>
-  <div class="sh"><h3>מה קורה במדינה</h3><span>השנה</span></div>
-  <div class="w">${EV('#e11d48', 'מיתון: האבטלה עלתה ל-6%', 'כלכלה · השבוע', [['פיטורים בנובה אפשריים', 'm2'], ['ג׳ובאין: פחות משרות', 'm2']])}
-    ${EV('#f0a500', 'משבר פוליטי: הפגנות בכל הארץ', 'פוליטיקה · בכל מוצ״ש', [['שירה מזמינה להפגנה', 'm2']])}
-    ${EV('#5b4bff', 'בנק ישראל העלה את הריבית ב-0.5%', 'כלכלה', [['משכנתא +₪380', 'm2'], ['חיסכון +₪45', 'p2']])}
-    ${EV('#0f9a52', 'ראש השנה בעוד שבוע', 'חגים · 3 ימי חופש', [['ארוחת חג אצל ההורים', 'p2'], ['מחירי טיסות קופצים', 'm2']])}</div>`,
-  '2. מה קורה במדינה', 'אירועים לאומיים שמשפיעים על הדמות: מלחמה, מיתון, משבר פוליטי, ריבית, חגים');
-const N3 = col('', `${SB()}<div class="bar"><span class="logo4">חדשות<i>|</i>24</span><span class="live"><i></i>מבזק</span></div>
-  <div class="alert good"><em>חדשות טובות</em><b>ישראל במונדיאל! כל המדינה חוגגת</b><p>לפני שעה</p><div class="fx"><span>אושר +10</span><span>נועם מזמין לצפות במשחק</span></div></div>
-  <div class="sh"><h3>עוד חדשות טובות</h3></div>
-  <div class="w">${EV('#0f9a52', 'זוכה מתל אביב לקח 28 מיליון בלוטו', 'לוטו · אמש', [['ההגרלה הבאה: 5 מיליון', 'p2']])}
-    ${EV('#0f9a52', 'יום העצמאות: מופעים וזיקוקים בכל העיר', 'חגים · מחר', [['על האש עם החברים', 'p2']])}
-    ${EV('#0f9a52', 'הסכם שלום היסטורי נחתם', 'מדיני', [['טיסות חדשות ליעדים קרובים', 'p2'], ['אופטימיות +', 'p2']])}
-    ${EV('#0f9a52', 'הבורסה בשיא של כל הזמנים', 'כלכלה', [['החיסכון שלך +4%', 'p2']])}</div>`,
-  '3. חדשות טובות', 'גם אירועים משמחים: הישג לאומי, זכייה בלוטו, חגים, שלום, שגשוג');
+  <div class="lead"><img src="${LF('army_base_night')}"><div class="t"><em>מבזק · ביטחון</em><b>מבצע צבאי בצפון. פיקוד העורף מעדכן הנחיות</b><small>לפני 3 דקות · לחץ +15 · אחיך גויס למילואים</small></div></div>
+  <div class="sh"><h3>עוד חדשות</h3></div>
+  <div class="w">${NI(FD('stadium'), '20:10', 'ספורט', 'ישראל במונדיאל! כל המדינה חוגגת', [['אושר +10', 'p2'], ['נועם מזמין לצפות', 'p2']], 'g')}
+    ${NI(LF('career_fired_box'), '18:45', 'כלכלה', 'מיתון: האבטלה עלתה ל-6%', [['פיטורים בנובה אפשריים', 'm2']], 'r')}
+    ${NI(FD('jerusalem'), '17:30', 'פוליטיקה', 'משבר פוליטי: הפגנות בכל הארץ', [['שירה מזמינה להפגנה', 'm2']], '')}
+    ${NI(LF('money_lottery_win'), '16:05', 'לוטו', 'זוכה מתל אביב לקח 28 מיליון', [['ההגרלה הבאה: 5 מיליון', 'p2']], 'g')}
+    ${NI(LF('home_holiday'), '14:20', 'חגים', 'ראש השנה בעוד שבוע', [['ארוחת חג אצל ההורים', 'p2'], ['טיסות מתייקרות', 'm2']], 'g')}</div>`,
+  '2. חדשות מעורבות', 'טוב ורע באותו פיד, כמו בחיים. הצבע של הקטגוריה מסמן: אדום, ירוק או רגיל');
 const W1 = col('wx lt', `${SB('#fff')}<div class="now"><small>תל אביב</small><img class="bi" src="${WX('sunny')}"><b>27°</b><p>שמשי</p><span>גבוה 29° · נמוך 21°</span></div>
   <div class="gl"><h4>שמיים בהירים עד 15:00, אחר כך סופות רעמים</h4><div class="hrs">${[['עכשיו', 'sunny', 27], ['13', 'sunny', 28], ['14', 'partly', 28], ['15', 'storm', 24], ['16', 'rain', 22], ['17', 'cloudy', 21]].map(h => `<div>${h[0]}<img src="${WX(h[1])}">${h[2]}°</div>`).join('')}</div></div>
   <div class="gl"><h4>10 הימים הקרובים</h4>${[['היום', 'sunny', 21, 29, 30, 80], ['שישי', 'partly', 20, 27, 25, 70], ['שבת', 'rain', 17, 22, 10, 45], ['ראשון', 'storm', 16, 20, 5, 35], ['שני', 'cloudy', 18, 24, 15, 55]].map(d => `<div class="dy"><span>${d[0]}</span><img src="${WX(d[1])}"><span class="lo">${d[2]}°</span><span class="rg"><u style="right:${d[4]}%;left:${100 - d[5]}%"></u></span><span class="hi">${d[3]}°</span></div>`).join('')}</div>`,
@@ -86,7 +82,7 @@ const W2 = col('wx wx2 lt', `${SB('#fff')}<div class="now"><small>תל אביב<
   <div class="tip"><img src="${WX('sunny')}"><div><b>שבת שמשית בחוף</b><small>מושלם למדורה של נועם בערב</small></div></div>`,
   '4. בלילה, עם השפעה על החיים', 'מזג האוויר מתחבר ליומן: גשם יכול לבטל אירוע, שמש מזמינה לצאת');
 
-document.getElementById('root').outerHTML = [N1, N2, N3, W1, W2].join('');
+document.getElementById('root').outerHTML = [N1, N2, W1, W2].join('');
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 800));
 </script>
 </body>
