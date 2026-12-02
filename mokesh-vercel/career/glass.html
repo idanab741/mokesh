@@ -183,7 +183,7 @@ button:focus-visible, [data-app]:focus-visible { outline: 2px solid var(--blue);
 .qr em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--pink); flex: none; margin-right: 8px; } .qr button.hot { box-shadow: inset 0 0 0 1.5px rgba(255,45,85,.65), inset 0 1px 1px #fff, 0 6px 18px rgba(255,45,85,.15); }
 
 /* ---------- בנק ---------- */
-.card { margin: 0 16px; height: 200px; border-radius: 28px; padding: 18px 20px; color: #fff; position: relative; overflow: hidden; background: linear-gradient(135deg, #3ad16a 0%, #1a9d4a 55%, #0f7a37 100%); box-shadow: 0 16px 30px rgba(26,157,74,.3), inset 0 1px 1px rgba(255,255,255,.5); display: flex; flex-direction: column; }
+.card { margin: 0 16px; height: 200px; border-radius: 28px; padding: 18px 20px; color: #fff; position: relative; overflow: hidden; background: #0b5e3f url(img/ui/bank_bg.webp) left center/cover; box-shadow: 0 16px 30px rgba(26,157,74,.3), inset 0 1px 1px rgba(255,255,255,.5); display: flex; flex-direction: column; }
 .card::before { content: ''; position: absolute; width: 280px; height: 280px; border-radius: 50%; left: -90px; top: -140px; background: radial-gradient(circle, rgba(255,255,255,.25), rgba(255,255,255,0) 70%); }
 .card small { font-size: 13px; font-weight: 600; opacity: .92; position: relative; } .card .n { font-size: 42px; font-weight: 800; letter-spacing: -1px; margin-top: 2px; position: relative; font-variant-numeric: tabular-nums; } .card .up { font-size: 13.5px; font-weight: 700; position: relative; }
 .card svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 78px; } .card .ln { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 1.6s var(--ease) .25s forwards; } .card .ar { opacity: 0; animation: fade .8s .7s forwards; }
@@ -359,8 +359,8 @@ function renderHome() {
     </div>
     <div class="page">
       <div class="wrow">
-        <div><div class="wd cal2 lg dk press" data-open="cal" style="color:#fff"><span class="dn">יום שלישי</span><span class="d">14</span><div class="ev"><div>21:00 ארוחה עם עומר<span>מסעדת "האחים"</span></div><div>מחר 09:30<span>פגישה עם אבי</span></div></div></div><div class="cap">יומן</div></div>
-        <div><div class="wd mon lg press" data-open="bank" style="color:#fff"><small>בחשבון</small><span class="n">${nis(S.money)}</span><span class="up">▲ 12% השנה</span><svg viewBox="0 0 140 46"><path d="M0 40 L20 34 L40 36 L60 26 L80 28 L100 16 L120 18 L140 6" fill="none" stroke="#30d158" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="6" r="3.5" fill="#30d158"/></svg></div><div class="cap">כסף</div></div>
+        <div><div class="wd cal2 lg dk press" data-open="cal" style="color:#fff"><span class="dn">יום שלישי</span><span class="d">14</span><div class="ev"><div>21:00 ארוחה עם עומר<span>מסעדת "האחים"</span></div><div>מחר 09:30 · אבי</div></div></div><div class="cap">יומן</div></div>
+        <div><div class="wd mon press" data-open="bank" style="color:#fff;background:#0b5e3f url(img/ui/bank_bg.webp) 30% center/cover;box-shadow:inset 0 1px 1px rgba(255,255,255,.4), 0 10px 26px rgba(0,60,30,.35)"><small>בחשבון</small><span class="n">${nis(S.money)}</span><span class="up">▲ 12% השנה</span><svg viewBox="0 0 140 46"><path d="M0 40 L20 34 L40 36 L60 26 L80 28 L100 16 L120 18 L140 6" fill="none" stroke="#30d158" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="6" r="3.5" fill="#30d158"/></svg></div><div class="cap">כסף</div></div>
       </div>
       <div class="grid">${['cal', 'pics', 'ppl', 'trophy', 'health', 'news', 'weather', 'set'].map(k => icon(k)).join('')}</div>
       <div class="chapw" style="margin-top:22px"><div class="wd chap lg press" data-open="pics" style="height:168px"><img src="img/m_kinneret.webp" alt=""><span class="sh"></span><div class="ov"><div><small>✨ לפני 4 שנים</small><b>קמפינג בכנרת</b></div></div></div><div class="cap">זיכרונות</div></div>
