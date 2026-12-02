@@ -451,6 +451,35 @@ html, body { overscroll-behavior: none; }
 .pg2 { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; color: #636366; font-weight: 600; } .pg2 i { height: 6px; border-radius: 3px; background: #eeeef3; overflow: hidden; } .pg2 i b { display: block; height: 100%; border-radius: 3px; } .pg2 em { font-style: normal; font-weight: 700; color: #1c1c1e; }
 .fd { -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 44px, #000 70px, #000 calc(100% - 30px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, transparent 44px, #000 70px, #000 calc(100% - 30px), transparent 100%); bottom: 4px !important; padding-bottom: 40px !important; }
 .feedp .fd { bottom: 0; }
+
+/* ===== מה קורה, גרסה חיה ===== */
+.fdh h2 { font-size: 36px !important; font-weight: 900 !important; }
+.stz { display: flex; gap: 12px; padding: 6px 4px 14px; overflow-x: auto; scrollbar-width: none; } .stz::-webkit-scrollbar { display: none; }
+.stz > div { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #1c1c1e; flex: none; cursor: pointer; }
+.stz .rg { width: 64px; height: 64px; border-radius: 50%; padding: 3px; } .stz .rg img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #f5f5f8; }
+.big { position: relative; height: 250px; border-radius: 28px; overflow: hidden; color: #fff; cursor: pointer; margin-bottom: 10px; box-shadow: 0 12px 30px rgba(30,30,60,.18); transition: transform .3s var(--spring); } .big:active, .tile:active, .drama:active, .row3:active { transform: scale(.97); }
+.big > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .big .shd2 { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,.2) 55%, rgba(0,0,0,.78) 100%); }
+.big .top2 { position: absolute; top: 12px; right: 14px; left: 14px; display: flex; align-items: center; gap: 8px; } .big .top2 img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; } .big .top2 b { font-size: 15px; } .big .top2 time { margin-right: auto; font-size: 12.5px; opacity: .85; }
+.big .msg { position: absolute; right: 16px; left: 16px; bottom: 58px; font-size: 21px; font-weight: 800; line-height: 1.25; letter-spacing: -.3px; text-shadow: 0 2px 10px rgba(0,0,0,.3); }
+.big .qr2 { position: absolute; right: 14px; left: 14px; bottom: 14px; margin: 0; } .big .qr2 span { background: rgba(255,255,255,.25); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; box-shadow: inset 0 1px 1px rgba(255,255,255,.4); }
+.big .likes { position: absolute; right: 16px; bottom: 16px; font-size: 13.5px; font-weight: 700; }
+.big.hot { box-shadow: 0 0 0 3px #ff2d55, 0 16px 36px rgba(255,45,85,.3); animation: hotp 2.4s ease-in-out infinite; }
+@keyframes hotp { 50% { box-shadow: 0 0 0 3px #ff2d55, 0 0 0 9px rgba(255,45,85,.15), 0 16px 36px rgba(255,45,85,.3); } }
+.duo2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.tile { position: relative; border-radius: 26px; padding: 14px; color: #fff; min-height: 178px; display: flex; flex-direction: column; cursor: pointer; overflow: hidden; box-shadow: 0 10px 24px rgba(30,30,60,.16), inset 0 1px 1px rgba(255,255,255,.35); transition: transform .3s var(--spring); }
+.tile::before { content: ''; position: absolute; width: 160px; height: 160px; border-radius: 50%; left: -50px; top: -70px; background: radial-gradient(circle, rgba(255,255,255,.28), transparent 70%); }
+.tile .ai { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,.2); position: relative; } .tile small { font-size: 12px; font-weight: 700; opacity: .85; margin-top: 8px; position: relative; }
+.tile b { font-size: 16px; font-weight: 800; line-height: 1.25; margin-top: 3px; position: relative; } .tile b.num { font-size: 30px; letter-spacing: -.8px; direction: ltr; text-align: right; }
+.tile span { font-size: 13px; font-weight: 600; opacity: .92; margin-top: 3px; position: relative; } .tile em { margin-top: auto; font-style: normal; font-size: 12px; font-weight: 800; background: rgba(0,0,0,.18); align-self: flex-start; padding: 4px 9px; border-radius: 99px; position: relative; }
+.bar3 { height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); margin-top: 10px; overflow: hidden; position: relative; } .bar3 i { display: block; height: 100%; border-radius: 3px; background: #fff; }
+.tile .faces { display: flex; margin-top: 8px; position: relative; } .tile .faces img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; } .tile .faces img + img { margin-right: -10px; }
+.drama { display: flex; gap: 12px; align-items: center; border-radius: 26px; padding: 14px; margin-bottom: 10px; cursor: pointer; background: #1c1c1e; color: #fff; box-shadow: 0 10px 24px rgba(0,0,0,.18); transition: transform .3s var(--spring); }
+.drama .em { font-size: 40px; animation: wob 1.8s ease-in-out infinite; } @keyframes wob { 50% { transform: rotate(-12deg) scale(1.1); } }
+.drama small { font-size: 12px; opacity: .6; font-weight: 600; } .drama b { display: block; font-size: 17px; font-weight: 800; margin: 2px 0; line-height: 1.25; } .drama span { font-size: 12.5px; color: #ff6482; font-weight: 700; }
+.row3 { display: flex; gap: 12px; align-items: center; background: #fff; border-radius: 20px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; color: #1c1c1e; box-shadow: 0 4px 14px rgba(30,30,60,.06); transition: transform .3s var(--spring); }
+.row3 img, .row3 .av2 { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; } .row3 .av2 { display: grid; place-items: center; font-size: 22px; background: #fff1d6; }
+.row3 div { flex: 1; min-width: 0; } .row3 b { font-size: 15px; display: block; } .row3 span { font-size: 13.5px; color: #636366; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .row3 time { font-size: 12px; color: #86868b; flex: none; }
+#home[data-white='1'] .rs { background: #1c1c1e !important; color: #fff; } #home[data-white='1'] .rs span { color: rgba(255,255,255,.7); }
 </style>
 </head>
 <body>
@@ -846,18 +875,35 @@ const isl = $('#isl');
 
 // ---------- עמוד "מה קורה": כל ההתראות במקום אחד ----------
 function feed() {
-  const N = (app, open, title, text, time, extra = '', cls = '') => `<div class="nf ${cls}" data-open="${open}"><img class="ai" src="img/ui/ic_${app}.webp" alt=""><div class="tx"><div class="t1"><b>${title}</b><time>${time}</time></div><p>${text}</p>${extra}</div></div>`;
-  const qr = a => `<div class="qr2">${a.map(x => `<span>${x}</span>`).join('')}</div>`;
-  const prog = (l, v, c) => `<div class="pg2"><span>${l}</span><i><b style="width:${v}%;background:${c}"></b></i><em>${v}%</em></div>`;
-  const sec = (t, inner, more = '') => `<section><h3>${t}${more ? `<small>${more}</small>` : ''}</h3>${inner}</section>`;
+  const ST = [['p_m1', 'עומר', 'linear-gradient(135deg,#ff2d55,#ff9500)', 1], ['friend_f', 'שירה', 'linear-gradient(135deg,#af52de,#ff2d55)', 1], ['mom', 'אמא', 'linear-gradient(135deg,#34c759,#30b0c7)', 1], ['boss_m', 'אבי', 'linear-gradient(135deg,#5856d6,#0a84ff)', 1], ['friend_m', 'נועם', 'linear-gradient(135deg,#ff9500,#ffcc00)', 0], ['sib_f', 'נועה', 'linear-gradient(135deg,#ff2d55,#af52de)', 0]];
   return `<div class="page feedp"><div class="fd">
-    <div class="fdh"><small>יום שלישי, 14 במאי · 21:14</small><h2>מה קורה</h2></div>
-    ${sec('עכשיו', N('wa', 'omer', 'עומר ❤️', 'אז מה את אומרת? 🙈 הזמנתי לנו מקום לשבע וחצי', 'עכשיו', qr(['😍 בדרך!', '😏 מה התוכנית?', '❤️']), 'hot'))}
-    ${sec("צ'אטים", N('wa', 'wa', 'אמא', 'הבאתי לך אוכל לשבוע, זה במקרר 😘', '17:02') + N('wa', 'wa', "החבר'ה מהשכונה", 'נועם: מי בא לבירה בחמישי? 🍻', '16:30') + N('wa', 'wa', 'שירה', 'חייבת לספר לך משהו. תתקשרי כשאת יכולה', 'אתמול'), '3 חדשות')}
-    ${sec('קריירה', N('job', 'job', 'אבי (הבוס)', 'מחר 9:30 אצלי בבקשה. יש לי משהו גדול בשבילך', '15:40', prog('עד קידום לראש צוות', 72, '#5856d6')) + N('job', 'job', 'הצעת עבודה', 'וויקס רוצים אותך שוב. ₪34,000 ברוטו', 'אתמול'))}
-    ${sec('כסף', N('bank', 'bank', 'משכורת נכנסה', '+₪18,240 · נובה', '09:02') + N('luck', 'luck', 'הגרלת הלוטו', 'הערב 22:00 · פרס ראשון 32 מיליון', '08:00'))}
-    ${sec('אהבה וחברים', N('match', 'match', 'ניצוץ', '2 התאמות חדשות. דניאל, 31, אהב את הפרופיל שלך', 'שעה') + N('meet', 'meet', 'מפגשים', 'ריצת בוקר בטיילת, שישי 07:00 · 8 נרשמו', '2 שע׳'))}
-    ${sec('חדשות', N('news', 'news', 'כלכלה', 'נובה מגייסת 200 מיליון דולר. העובדים הוותיקים יקבלו אופציות', '3 שע׳'))}
+    <div class="fdh"><small>יום שלישי, 14 במאי</small><h2>מה קורה 🔥</h2></div>
+    <div class="stz">${ST.map(x => `<div data-open="${x[0] === 'p_m1' ? 'omer' : 'wa'}"><span class="rg" style="background:${x[3] ? x[2] : '#d1d1d6'}"><img src="img/${x[0]}.webp" alt=""></span>${x[1]}</div>`).join('')}</div>
+
+    <div class="big hot" data-open="omer"><img src="img/m_date.webp" alt=""><span class="shd2"></span>
+      <div class="top2"><img src="img/p_m1.webp" alt=""><b>עומר ❤️</b><time>עכשיו</time></div>
+      <div class="msg">אז מה את אומרת? 🙈<br>הזמנתי לנו מקום לשבע וחצי</div>
+      <div class="qr2">${['😍 בדרך!', '😏 מה התוכנית?', '🔥'].map(x => `<span>${x}</span>`).join('')}</div></div>
+
+    <div class="duo2">
+      <div class="tile" data-open="job" style="background:linear-gradient(150deg,#7d7aff,#4a2fd6)"><img class="ai" src="img/ui/ic_job.webp" alt=""><small>קריירה · 15:40</small><b>"מחר 9:30 אצלי. יש לי משהו גדול"</b><span>אבי, הבוס</span><div class="bar3"><i style="width:72%"></i></div><em>72% לקידום</em></div>
+      <div class="tile" data-open="bank" style="background:linear-gradient(150deg,#3ad16a,#0f8a3e)"><img class="ai" src="img/ui/ic_bank.webp" alt=""><small>בנק · 09:02</small><b class="num">+₪18,240</b><span>המשכורת נכנסה 💸</span><em>יתרה ₪182,400</em></div>
+    </div>
+
+    <div class="drama" data-open="wa"><span class="em">😳</span><div><small>שירה · לפני 10 דק'</small><b>"חייבת לספר לך משהו. זה על עומר."</b><span>3 הודעות שלא נקראו</span></div></div>
+
+    <div class="big" data-open="ig" style="height:210px"><img src="img/m_greece.webp" alt=""><span class="shd2"></span>
+      <div class="top2"><img src="img/friend_f.webp" alt=""><b>שירה העלתה תמונה</b><time>שעה</time></div>
+      <div class="msg" style="font-size:17px">סוף סוף חופש 🌊 מי מצטרף בשנה הבאה?</div><div class="likes">❤️ 247 · 💬 18</div></div>
+
+    <div class="duo2">
+      <div class="tile" data-open="match" style="background:linear-gradient(150deg,#ff7d96,#e0154a)"><img class="ai" src="img/ui/ic_match.webp" alt=""><small>ניצוץ</small><b>2 התאמות חדשות</b><div class="faces"><img src="img/p_m3.webp"><img src="img/p_m2.webp"></div><span>דניאל, 31, אהב אותך 👀</span></div>
+      <div class="tile" data-open="luck" style="background:linear-gradient(150deg,#ffd65a,#ff8a00)"><img class="ai" src="img/ui/ic_luck.webp" alt=""><small>מזל · הערב 22:00</small><b class="num">32M</b><span>פרס ראשון בלוטו 🍀</span><em>יש לך כרטיס?</em></div>
+    </div>
+
+    <div class="row3" data-open="wa"><img src="img/mom.webp" alt=""><div><b>אמא</b><span>הבאתי לך אוכל לשבוע, זה במקרר 😘</span></div><time>17:02</time></div>
+    <div class="row3" data-open="wa"><span class="av2">🍻</span><div><b>החבר'ה מהשכונה</b><span>נועם: מי בא לבירה בחמישי?</span></div><time>16:30</time></div>
+    <div class="row3" data-open="news"><img src="img/m_startup.webp" alt=""><div><b>חדשות · כלכלה</b><span>נובה מגייסת 200 מיליון דולר. אופציות לוותיקים</span></div><time>3 שע׳</time></div>
     <div style="height:60px"></div></div></div>`;
 }
 SCREENS.omer = () => chat();
