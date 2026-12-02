@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Suez+One&display=swap" rel="stylesheet">
 <style>
 :root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --wk: #5b4bff; --g2: #16ad4b; --gd: #0f7d36; --or: #e8590c; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -91,49 +92,67 @@ img { display: block; }
 .mom .info em { font-style: normal; font-size: 11px; color: var(--sub); font-weight: 600; display: block; } .mom .info b { font-size: 14px; font-weight: 800; display: block; white-space: nowrap; } .mom .info span { text-align: center; } .mom .info .md { width: 22px; height: 22px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px #fff3c4, 0 0 0 3.5px #e0a50c; }
 .mom .eff { display: none; }
 
-.ph.tall { height: auto; padding-bottom: 30px; }
-.ph { background: radial-gradient(70% 14% at 95% 0%, #ffe6c7 0%, transparent 70%), radial-gradient(60% 12% at 0% 28%, #ffeedd 0%, transparent 70%), radial-gradient(70% 12% at 90% 62%, #fff0dc 0%, transparent 70%), radial-gradient(70% 10% at 10% 96%, #ffe9cf 0%, transparent 70%), #fbf8f4 !important; }
-.job { background: linear-gradient(90deg, rgba(40,22,10,.1) 0%, rgba(40,22,10,.45) 45%, rgba(40,22,10,.78) 100%), url(img/life/old_bench.webp) center 55%/cover !important; box-shadow: 0 16px 34px rgba(150,90,30,.25) !important; min-height: 168px; padding: 18px !important; display: flex; align-items: center; gap: 14px; }
-.job .me { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff, 0 10px 22px rgba(0,0,0,.25); flex: none; }
-.job h2, .job p { max-width: none !important; text-shadow: 0 2px 10px rgba(0,0,0,.45); } .job h2 { margin-top: 0 !important; font-size: 26px !important; white-space: nowrap; } .job p { font-size: 14px !important; opacity: .92 !important; line-height: 1.4; max-width: none !important; }
-.nums4 { display: grid; grid-template-columns: repeat(3, 1fr); margin: 12px 12px 0; border-radius: 24px; background: rgba(255,255,255,.9); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(120,80,40,.08); } .nums4 div { text-align: center; padding: 13px 4px; } .nums4 div + div { border-right: 1px solid var(--hair); } .nums4 b { font-size: 22px; font-weight: 900; display: block; } .nums4 small { font-size: 12px; color: var(--sub); font-weight: 600; }
-.ach .st2 { font-size: 13px; font-weight: 700; color: var(--sub); flex: none; text-align: left; }
-.mom4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 12px; } .mom4 div { border-radius: 20px; overflow: hidden; position: relative; height: 132px; box-shadow: 0 8px 20px rgba(80,50,20,.12); } .mom4 img { width: 100%; height: 100%; object-fit: cover; } .mom4 span { position: absolute; inset: auto 0 0 0; padding: 24px 12px 10px; color: #fff; background: linear-gradient(0deg, rgba(0,0,0,.62), transparent); } .mom4 b { font-size: 14px; font-weight: 800; display: block; } .mom4 em { font-style: normal; font-size: 11.5px; opacity: .85; }
-.ppl { display: grid; grid-template-columns: repeat(4, 1fr); padding: 14px 6px; text-align: center; } .ppl img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; margin: 0 auto; box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(80,50,20,.15); } .ppl b { font-size: 13.5px; font-weight: 800; display: block; margin-top: 7px; } .ppl small { font-size: 11.5px; color: var(--sub); display: block; }
-.cta { margin: 20px 12px 0; height: 56px; border-radius: 28px; background: linear-gradient(150deg, #f5b800, #e08a00 55%, #b86a00); color: #fff; font-size: 16.5px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 12px 26px rgba(224,138,0,.3); } .cta2 { margin: 10px 12px 0; height: 50px; border-radius: 25px; background: rgba(255,255,255,.9); color: var(--ink); font-size: 15px; font-weight: 800; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--hair); }
-/* הרגע */
-.end { position: absolute; inset: 0; color: #fff; text-align: center; display: flex; flex-direction: column; padding: 64px 22px 30px; background: linear-gradient(180deg, rgba(30,18,10,.35) 0%, rgba(30,18,10,.1) 30%, rgba(30,18,10,.65) 60%, rgba(30,18,10,.92) 100%), url(img/life/old_bench.webp) center/cover; }
-.end .me { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; margin: 150px auto 0; box-shadow: 0 0 0 5px rgba(255,255,255,.95), 0 0 0 16px rgba(255,255,255,.2), 0 20px 50px rgba(0,0,0,.4); }
-.end .kk { font-size: 14px; font-weight: 800; letter-spacing: .5px; opacity: .85; margin-top: 30px; } .end h2 { font-size: 34px; font-weight: 900; margin-top: 6px; line-height: 1.15; text-shadow: 0 3px 16px rgba(0,0,0,.4); }
-.end p { font-size: 16px; line-height: 1.6; opacity: .92; margin-top: 12px; }
-.end .go2 { margin-top: auto; height: 54px; border-radius: 27px; background: #fff; color: #9a5a00; font-size: 16px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.2); }
+.ph { background: radial-gradient(70% 14% at 95% 0%, #ffe6c7 0%, transparent 70%), radial-gradient(60% 12% at 0% 26%, #efe6ff 0%, transparent 70%), radial-gradient(70% 12% at 90% 60%, #ffe3ec 0%, transparent 70%), radial-gradient(70% 10% at 10% 96%, #dff3ff 0%, transparent 70%), #faf8f5 !important; }
+.ph.tall { height: auto; padding-bottom: 30px; } .ph.view { height: 874px; padding-bottom: 0; }
+.top { display: flex; align-items: center; gap: 12px; padding: 4px 18px 0; } .top .av { width: 46px; height: 46px; border-radius: 50%; padding: 2.5px; background: conic-gradient(from 200deg, #ffd36b, #ff6a3d, #ff3d71, #9a8fff, #7fd8ff, #ffd36b); } .top .av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2.5px solid #fff; display: block; }
+.top b { font-size: 22px; font-weight: 900; display: block; letter-spacing: -.3px; } .top small { font-size: 13px; color: var(--sub); font-weight: 600; } .top .x { margin-right: auto; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.85); display: grid; place-items: center; box-shadow: 0 4px 12px rgba(80,60,120,.1); } .top .x .ic { width: 18px; height: 18px; }
+/* במה */
+.stage { margin: 14px 12px 0; border-radius: 30px; position: relative; overflow: hidden; background: radial-gradient(60% 55% at 50% 30%, #fff6dc 0%, rgba(255,246,220,0) 70%), linear-gradient(180deg, #ffffff, #fbf7ff); box-shadow: inset 0 1px 1px #fff, 0 14px 34px rgba(80,60,120,.1); }
+.stage .rays { position: absolute; left: 50%; top: -150px; width: 560px; height: 560px; margin-left: -280px; background: repeating-conic-gradient(from 0deg, rgba(255,200,90,.13) 0 5deg, transparent 5deg 15deg); -webkit-mask: radial-gradient(circle, #000 15%, transparent 62%); mask: radial-gradient(circle, #000 15%, transparent 62%); }
+.stage .hd { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 0; } .stage .hd span { font-size: 13px; font-weight: 800; color: var(--sub); } .stage .hd .sc { display: flex; align-items: baseline; gap: 6px; } .stage .hd .sc b { font: 900 30px/1 'Heebo'; letter-spacing: -1px; background: linear-gradient(150deg, #f5b800, #e0247a); -webkit-background-clip: text; background-clip: text; color: transparent; } .stage .hd .sc small { font-size: 12px; font-weight: 800; color: var(--sub); }
+.pod { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 14px 14px 0; }
+.pod > div { width: 106px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.pod .hero { position: relative; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 4px #fff, 0 10px 22px var(--sh); } .pod .hero svg { width: 28px; height: 28px; fill: rgba(255,255,255,.3); stroke: #fff; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.pod .first .hero { width: 80px; height: 80px; } .pod .first .hero svg { width: 36px; height: 36px; }
+.pod .md { position: absolute; bottom: -6px; left: -6px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 900 14px/1 'Heebo'; color: #5a3a00; box-shadow: 0 0 0 2.5px #fff, 0 3px 8px rgba(0,0,0,.18); }
+.pod .crown { width: 30px; height: 20px; margin-bottom: 4px; } .pod .crown svg { width: 30px; height: 20px; }
+.pod b { font-size: 15px; font-weight: 900; display: block; margin-top: 12px; } .pod .v { font: 400 24px/1 'Suez One'; margin-top: 3px; }
+.pod .blk { width: 100%; margin-top: 10px; border-radius: 16px 16px 0 0; position: relative; overflow: hidden; } .pod .blk::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 14px; background: rgba(255,255,255,.35); } .pod .blk::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: linear-gradient(90deg, rgba(0,0,0,.08), transparent); }
+.pod .blk i { position: absolute; top: 20px; left: 0; right: 0; font: 900 34px/1 'Heebo'; letter-spacing: -1px; font-style: normal; color: rgba(255,255,255,.95); text-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.rest { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 12px; background: rgba(245,242,250,.9); border-top: 1px solid var(--hair); }
+.rest div { background: #fff; border-radius: 16px; padding: 9px 6px 8px; text-align: center; box-shadow: 0 4px 10px rgba(80,60,120,.05); } .rest .g { width: 30px; height: 30px; margin: 0 auto; box-shadow: none; } .rest .g svg { width: 15px; height: 15px; } .rest b { font: 900 19px/1 'Heebo'; display: block; margin-top: 6px; } .rest small { font-size: 11px; font-weight: 700; color: var(--sub); } .rest .low { box-shadow: inset 0 0 0 1.5px #7fd8ff, 0 4px 10px rgba(8,145,201,.12); } .rest .low small { color: #0a6fa8; }
+.weak { margin: 10px 12px 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 22px; background: linear-gradient(150deg, #eaf8ff, #f3fbff); box-shadow: inset 0 0 0 1px rgba(8,145,201,.12); } .weak .t { flex: 1; } .weak b { font-size: 14.5px; font-weight: 800; display: block; } .weak small { font-size: 12.5px; color: #3f6a85; line-height: 1.4; display: block; }
+/* רגעים */
+.tl { padding: 6px 14px 6px; } .tl .it { display: flex; gap: 12px; align-items: center; padding: 8px 0; position: relative; } .tl .it::before { content: ''; position: absolute; right: 19px; top: 46px; bottom: -10px; width: 2px; background: linear-gradient(180deg, #ebe8f3, #f3f1f8); } .tl .it:last-child::before { display: none; }
+.tl .t { flex: 1; } .tl b { font-size: 15px; font-weight: 800; display: block; } .tl small { font-size: 12.5px; color: var(--sub); display: block; }
+.age { font: 900 17px/1 'Heebo'; color: var(--ink); text-align: center; flex: none; width: 40px; } .age small { font: 700 10px 'Heebo'; color: var(--sub); display: block; margin-top: 2px; }
+/* החלטות */
+.dc { margin: 0 12px; display: flex; flex-direction: column; gap: 8px; } .dc > div { background: rgba(255,255,255,.92); border-radius: 22px; padding: 12px 14px; box-shadow: inset 0 1px 1px #fff, 0 8px 20px rgba(80,60,120,.07); }
+.dc .r { display: flex; align-items: center; gap: 10px; } .dc .q { font-size: 11.5px; font-weight: 800; color: var(--sub); } .dc .a { font-size: 15.5px; font-weight: 800; margin-top: 2px; } .dc .t { flex: 1; }
+.dc .res { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e6e2ee; font-size: 13px; font-weight: 700; color: #4a4560; } .dc .res svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; color: #b3adc4; }
+.fx { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 10px; flex: none; margin-right: auto; } .fx.p { color: #0f7d36; background: #e5f7ee; } .fx.m { color: #c2410c; background: #fff1e8; }
+.dc .num { font: 900 24px/1 'Heebo'; color: #d8d2e6; width: 22px; text-align: center; flex: none; }
+.cta { margin: 22px 12px 0; height: 56px; border-radius: 28px; color: #fff; font-size: 16.5px; font-weight: 800; display: grid; place-items: center; background: linear-gradient(150deg, #ff7a59, #ff3d71 50%, #7a5cff); box-shadow: 0 14px 30px rgba(255,61,113,.3); } .cta2 { margin: 10px 12px 0; height: 50px; border-radius: 25px; background: rgba(255,255,255,.9); font-size: 15px; font-weight: 800; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--hair); }
+.sh h3 { font-size: 14px !important; color: var(--ink) !important; }
 </style>
 </head>
 <body>
 <div id="root" style="display:contents"></div>
 <script type="module">
 import { SVG } from './js/icons.js';
-Object.assign(SVG, { chev: '<path d="m9 5 7 7-7 7"/>' });
+Object.assign(SVG, { x: '<path d="M18 6 6 18M6 6l12 12"/>' });
 const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
-const C = { purple: ['#9a8fff', '#5b4bff'], pink: ['#ff8fb0', '#ff3d71'], orange: ['#ffae8a', '#ff6a3d'], sky: ['#7fd8ff', '#0891c9'], teal: ['#6fe0d2', '#0e9f9a'], gold: ['#ffd36b', '#f0a500'], green: ['#8fe39b', '#3fb950'] };
+const C = { purple: ['#9a8fff', '#5b4bff'], pink: ['#ff8fb0', '#ff3d71'], orange: ['#ffae8a', '#ff6a3d'], sky: ['#7fd8ff', '#0891c9'], teal: ['#6fe0d2', '#0e9f9a'], gold: ['#ffd36b', '#f0a500'], green: ['#8fe39b', '#3fb950'], money: ['#ffe08a', '#d9a400'] };
 const G = (k, c) => `<span class="g" style="background:linear-gradient(150deg,${C[c][0]},${C[c][1]})"><svg viewBox="0 0 24 24">${SVG[k] || ''}</svg></span>`;
-const SB = c => `<div class="isl"></div><div class="sb" style="color:${c || '#111'};position:relative;z-index:12"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
-const ME = 'img/hero/f_78.webp', P = (g, n) => `img/people/${g}/${n}.webp`, L = n => `img/life/${n}.webp`;
-const DOM = [['briefcase-business', 'purple', 'קריירה', 'בעלת סטודיו לעיצוב'], ['house', 'teal', 'מגורים', 'בית עם גינה בפרדס חנה'], ['heart', 'pink', 'אהבה', 'כל החיים עם עומר'], ['hand-heart', 'orange', 'משפחה', '2 ילדים ו-5 נכדים'], ['users', 'green', 'חברים', 'טל, מגיל 16 ועד הסוף'], ['heart-pulse', 'sky', 'בריאות', 'חיים ארוכים, 86 שנים'], ['trophy', 'gold', 'הישגים', '41 מתוך 60']];
-const MOM = [['trip_machu_picchu', 'דרום אמריקה', 'בת 22, עם טל'], ['love_chuppah', 'החתונה', 'בת 31, עם עומר'], ['kids_baby_shoes', 'יעל נולדה', 'בת 34'], ['career_own_shop', 'הסטודיו', 'בת 48']];
-const PPL = [[P('a80', 'm_005'), 'עומר', 'בן הזוג'], [P('a45', 'f_014'), 'יעל', 'הבת'], [P('a45', 'm_020'), 'איתי', 'הבן'], [P('a80', 'f_040'), 'טל', 'החברה']];
-const PAGE = `${SB()}<div class="nav"><span class="bk">${I('chev')}</span><h1>סיכום החיים</h1></div>
-  <div class="job"><img class="me" src="${ME}"><div><h2>החיים של נועה</h2><p>אמא, סבתא, וחברה<br>שתמיד חזרה</p></div></div>
-  <div class="nums4"><div><b>86</b><small>שנים</small></div><div><b>14</b><small>אנשים שאהבה</small></div><div><b>23</b><small>מדינות</small></div></div>
-  <div class="sh"><h3>בכל תחום</h3></div><div class="w">${DOM.map(d => `<div class="ach">${G(d[0], d[1])}<div class="t"><b>${d[2]}</b><small>${d[3]}</small></div></div>`).join('')}</div>
-  <div class="sh"><h3>הרגעים הגדולים</h3></div><div class="mom4">${MOM.map(m => `<div><img src="${L(m[0])}"><span><b>${m[1]}</b><em>${m[2]}</em></span></div>`).join('')}</div>
-  <div class="sh"><h3>האנשים שלה</h3></div><div class="w ppl">${PPL.map(p => `<div><img src="${p[0]}"><b>${p[1]}</b><small>${p[2]}</small></div>`).join('')}</div>
-  <div class="cta">לחיות חיים חדשים</div><div class="cta2">לשמור את הסיכום</div><span class="hb"></span>`;
-const END = `<div class="end">${SB('#fff').replace('position:relative;', 'position:absolute;top:0;left:0;right:0;')}<img class="me" src="${ME}"><div class="kk">המסלול הושלם</div><h2>החיים של נועה</h2>
-  <p>86 שנים מלאות.<br>עומר, יעל ואיתי היו שם עד הסוף.</p><div class="go2">לסיכום החיים</div></div><span class="hb" style="background:#fff;z-index:13"></span>`;
-const col = (cls, inner, n, s) => `<div class="col"><div class="ph ${cls}">${inner}</div><div class="lbl">${n}<small>${s}</small></div></div>`;
-document.getElementById('root').outerHTML = col('view', END, '1. המסלול הושלם', 'בלי תאריכים ובלי "נפטרה". רגע שקט ומכבד') + col('view', PAGE, '2. המסך הראשון', 'מה רואים כשנכנסים') + col('tall', PAGE, '3. סיכום החיים', 'עמוד אחד מהודק: מי היא הייתה, כל תחום, הרגעים והאנשים');
-document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 900));
+const SB = () => `<div class="isl"></div><div class="sb" style="position:relative;z-index:12"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const D = { love: ['heart', 'pink', 'אהבה', 92], fam: ['hand-heart', 'orange', 'משפחה', 88], car: ['briefcase-business', 'purple', 'קריירה', 80], fr: ['users', 'green', 'חברים', 76], home: ['house', 'teal', 'מגורים', 72], money: ['piggy-bank', 'money', 'כסף', 70], hl: ['heart-pulse', 'sky', 'בריאות', 64] };
+const MEDAL = { 1: 'radial-gradient(circle at 35% 30%,#fff7c8,#f2b400 60%,#b87400)', 2: 'radial-gradient(circle at 35% 30%,#ffffff,#c9ced8 60%,#8a93a3)', 3: 'radial-gradient(circle at 35% 30%,#ffe2c4,#d88a4a 60%,#9a5520)' };
+const CROWN = '<svg viewBox="0 0 30 20"><path d="M2 17 4 5l7 6 4-9 4 9 7-6 2 12z" fill="#f2b400" stroke="#c98a00" stroke-width="1.2" stroke-linejoin="round"/><circle cx="4" cy="5" r="2" fill="#ffd36b"/><circle cx="15" cy="2" r="2" fill="#ffd36b"/><circle cx="26" cy="5" r="2" fill="#ffd36b"/></svg>';
+const POD = (d, rank, h) => `<div class="${rank === 1 ? 'first' : ''}">${rank === 1 ? `<span class="crown">${CROWN}</span>` : ''}<span class="hero" style="background:linear-gradient(150deg,${C[d[1]][0]},${C[d[1]][1]});--sh:${C[d[1]][1]}55"><svg viewBox="0 0 24 24">${SVG[d[0]]}</svg><span class="md" style="background:${MEDAL[rank]}">${rank}</span></span><b>${d[2]}</b><div class="blk" style="height:${h}px;background:linear-gradient(180deg,${C[d[1]][0]},${C[d[1]][1]})"><i>${d[3]}</i></div></div>`;
+const MOM = [['plane', 'sky', 'דרום אמריקה עם טל', 'חצי שנה, שש מדינות', 22], ['heart', 'pink', 'החתונה עם עומר', '180 אורחים בקיסריה', 31], ['baby', 'orange', 'יעל נולדה', 'הילדה הראשונה', 34], ['store', 'purple', 'הסטודיו נפתח', 'עסק משלה, אחרי 20 שנה בנובה', 48], ['cake', 'orange', 'הנכד הראשון', 'נועם, הבן של יעל', 62]];
+const DEC = [['לכתוב לטל ראשונה', 29, 'חברות שנמשכה כל החיים', 'חברים +22', 'p'], ['לא לוותר על עומר במשבר', 41, 'עוד 45 שנה ביחד', 'אהבה +30', 'p'], ['לעזוב את נובה', 48, 'הסטודיו, והקריירה הכי טובה שלה', 'קריירה +18', 'p'], ['לדחות את הבדיקות', 55, 'ניתוח בגיל 58', 'בריאות −15', 'm']];
+const ARW = '<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const PAGE = `${SB()}<div class="top"><span class="av"><img src="img/hero/f_78.webp"></span><div><b>סיכום החיים</b><small>נועה · 86 שנים</small></div><span class="x">${I('x')}</span></div>
+  <div class="stage"><span class="rays"></span><div class="hd"><span>איפה הצלחת הכי הרבה</span><span class="sc"><small>ציון החיים</small><b>82</b></span></div>
+    <div class="pod">${POD(D.fam, 2, 112)}${POD(D.love, 1, 146)}${POD(D.car, 3, 86)}</div>
+    <div class="rest">${[D.fr, D.home, D.money, D.hl].map((d, i) => `<div class="${i === 3 ? 'low' : ''}">${G(d[0], d[1])}<b>${d[3]}</b><small>${d[2]}</small></div>`).join('')}</div></div>
+  <div class="weak">${G('heart-pulse', 'sky')}<div class="t"><b>איפה היה קשה: בריאות</b><small>הבדיקות שנדחו בגיל 55 הובילו לניתוח, והגוף לא חזר לגמרי</small></div></div>
+  <div class="sh"><h3>הרגעים הגדולים</h3><span>5</span></div><div class="w tl">${MOM.map(m => `<div class="it">${G(m[0], m[1])}<div class="t"><b>${m[2]}</b><small>${m[3]}</small></div><span class="age">${m[4]}<small>גיל</small></span></div>`).join('')}</div>
+  <div class="sh"><h3>ההחלטות שעשו את החיים</h3><span>4</span></div><div class="dc">${DEC.map((d, i) => `<div><div class="r"><span class="num">${i + 1}</span><div class="t"><div class="q">בגיל ${d[1]} בחרת</div><div class="a">${d[0]}</div></div><span class="fx ${d[4]}">${d[3]}</span></div><div class="res">${ARW}${d[2]}</div></div>`).join('')}</div>
+  <div class="cta">לחיות חיים חדשים</div><div class="cta2">לשתף את הסיכום</div><span class="hb"></span>`;
+const col = (cls, n, s) => `<div class="col"><div class="ph ${cls}">${PAGE}</div><div class="lbl">${n}<small>${s}</small></div></div>`;
+document.getElementById('root').outerHTML = col('view', 'המסך הראשון', 'הפודיום על במה עם קרני אור, הציון בפינה, ושאר התחומים מתחת') + col('tall', 'סיכום החיים המלא', 'פודיום, איפה היה קשה, הרגעים הגדולים וההחלטות');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 1200));
 </script>
 </body>
 </html>
