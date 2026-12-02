@@ -43,6 +43,18 @@ img { display: block; }
 .stat { margin: 18px 12px 0; } .stat .r { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-size: 14px; position: relative; } .stat .r + .r::before { content: ''; position: absolute; top: 0; right: 16px; left: 16px; height: 1px; background: rgba(27,23,48,.07); } .stat .r b { font-weight: 800; direction: ltr; } .stat .r b.m { color: var(--rd); }
 .warn { margin: 12px 12px 0; padding: 12px 14px; border-radius: 18px; background: #fff3e6; color: #9a4a0a; font-size: 13px; line-height: 1.45; font-weight: 600; }
 .fx strong, .stat .r b, .res .sum, .hdr .bal b { unicode-bidi: isolate; direction: ltr; }
+
+.stage { margin: 12px 12px 0; border-radius: 30px; padding: 16px 14px 18px; color: #fff; text-align: center; background: linear-gradient(180deg, rgba(90,0,30,.25), rgba(60,0,20,.55)), url(img/ui/lotto_bg.webp) center/cover; box-shadow: 0 16px 34px rgba(200,16,46,.3); }
+.stage .top3 { display: flex; align-items: center; justify-content: space-between; } .stage .top3 .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; background: rgba(0,0,0,.28); padding: 5px 11px; border-radius: 12px; } .stage .top3 .tag i { width: 7px; height: 7px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 0 3px rgba(255,59,59,.35); } .stage .top3 .jk { font-size: 12.5px; font-weight: 800; color: #ffe08a; }
+.stage h2 { font-size: 22px; font-weight: 900; margin-top: 8px; text-shadow: 0 2px 8px rgba(0,0,0,.3); } .stage p { font-size: 13px; opacity: .9; }
+.stage .drum { width: 220px; height: 220px; margin-top: 14px; }
+.stage .drawn { margin-top: 16px; } .stage .drawn .ball.e { background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 2px rgba(255,255,255,.3); color: rgba(255,255,255,.55); }
+.mine2 { margin: 12px 12px 0; border-radius: 22px; background: rgba(255,255,255,.92); padding: 12px 14px; box-shadow: inset 0 1px 1px #fff, 0 10px 26px rgba(120,40,30,.07); } .mine2 h4 { font-size: 13px; font-weight: 800; color: var(--sub); display: flex; justify-content: space-between; } .mine2 h4 span:last-child { color: var(--rd); } .mine2 .row { display: flex; gap: 6px; margin-top: 10px; direction: ltr; justify-content: center; } .mine2 .row span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; background: #f6f1ec; color: #6b5a50; } .mine2 .row span.hit { color: #fff; background: radial-gradient(circle at 35% 30%, #ff7a8a, var(--rd) 70%); box-shadow: 0 3px 8px rgba(200,16,46,.35); } .mine2 .row span.st { background: linear-gradient(180deg, #ffe680, var(--gd)); color: var(--rdd); }
+.win { margin: 12px 12px 0; border-radius: 30px; padding: 26px 16px 22px; color: #fff; text-align: center; background: linear-gradient(180deg, rgba(90,0,30,.15), rgba(60,0,20,.5)), url(img/ui/lotto_bg.webp) center/cover; box-shadow: 0 16px 34px rgba(200,16,46,.3); }
+.win .big { font-size: 13.5px; font-weight: 800; color: #ffe08a; } .win h2 { font-size: 34px; font-weight: 900; margin-top: 4px; text-shadow: 0 3px 10px rgba(0,0,0,.3); } .win .sum { font-size: 54px; font-weight: 900; margin-top: 8px; line-height: 1; background: linear-gradient(180deg, #fff6c2, #ffd23f 50%, #f0a000); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 var(--rdd)) drop-shadow(0 8px 18px rgba(0,0,0,.3)); direction: ltr; unicode-bidi: isolate; }
+.win .sel { padding: 16px 0 0; }
+.fx2 { display: flex; gap: 8px; margin: 12px 12px 0; } .fx2 div { flex: 1; border-radius: 18px; background: rgba(255,255,255,.92); padding: 10px 12px; text-align: center; box-shadow: inset 0 1px 1px #fff, 0 8px 20px rgba(120,40,30,.06); } .fx2 em { font-style: normal; font-size: 12px; color: var(--sub); display: block; } .fx2 strong { font-size: 18px; font-weight: 800; color: #0f7d36; direction: ltr; unicode-bidi: isolate; display: block; }
+.note2 { margin: 12px 12px 0; font-size: 14px; line-height: 1.5; color: #4a4560; text-align: center; }
 </style>
 </head>
 <body>
@@ -61,19 +73,18 @@ const S1 = col('', `${SB()}${HDR}<div class="jack"><small>ההגרלה הערב 
   <div class="cta"><span class="a">3 טפסים</span><span class="b">לשלוח טופס · ₪6</span></div>`,
   '1. מילוי טופס', 'בוחרים 6 מספרים ומספר חזק, או מילוי אוטומטי. אפשר לשלוח כמה טפסים');
 
-const DRUM = [[30, 40, 2], [150, 30, 11], [90, 80, 19], [180, 110, 25], [40, 150, 30], [120, 170, 9], [190, 190, 16], [70, 200, 34], [140, 120, 3]];
-const S2 = col('dark', `${SB('#fff')}<div class="live"><span class="tag"><i></i>שידור חי</span><h2>ההגרלה מתחילה</h2><p>הכדור הרביעי בדרך...</p></div>
+const DRUM = [[22, 30, 2], [130, 22, 11], [78, 70, 19], [160, 96, 25], [34, 132, 30], [104, 150, 9], [166, 166, 16], [60, 176, 34], [122, 104, 3]];
+const S2 = col('', `${SB()}${HDR}<div class="stage"><div class="top3"><span class="tag"><i></i>שידור חי</span><span class="jk">פרס גדול: 28 מיליון ₪</span></div><h2>ההגרלה מתחילה</h2><p>הכדור הרביעי בדרך...</p>
   <div class="drum">${DRUM.map((d, i) => `<span class="ball" style="--c:${COL[i % 6]};left:${d[0]}px;top:${d[1]}px">${d[2]}</span>`).join('')}</div>
-  <div class="drawn">${B(13, 1, 'hit')}${B(5, 2)}${B(28, 3, 'hit')}<span class="ball e">?</span><span class="ball e">?</span><span class="ball e">?</span><span class="ball g e">?</span></div>
-  <div class="mine"><h4><span>הטופס שלך</span><span>2 פגיעות</span></h4><div class="row">${MINE.map(n => `<span class="${[13, 28].includes(n) ? 'hit' : ''}">${n}</span>`).join('')}<span style="background:rgba(255,214,0,.3)">${ST}</span></div></div>`,
-  '2. ההגרלה', 'הכדורים יוצאים אחד אחד, והמספרים שלך נדלקים כשיש פגיעה');
-
-const S3 = col('dark', `${SB('#fff')}<div class="res"><div class="big">4 מספרים והמספר החזק</div><h2>זכית!</h2><div class="sum">₪18,420</div><p>לא המיליונים, אבל חופשה ביוון<br>יכולה להיות על חשבון הלוטו</p>
-  <div class="fx"><div><em>בחשבון</em><strong>+₪18,420</strong></div><div><em>אושר</em><strong>+8</strong></div></div></div>
-  <div class="cta"><span class="a" style="background:rgba(255,255,255,.16);color:#fff;box-shadow:none">לשתף</span><span class="b" style="background:#fff;color:var(--rd)">להעביר לחשבון</span></div>`,
-  '3א. זכייה', 'הסכום בזהב, ומה הוא משנה');
-
-const S4 = col('', `${SB()}<div class="lose"><div class="sel" style="padding:0">${[3, 13, 19, 24, 28, 35].map((n, i) => B(n, i)).join('')}${B(2, 0, 'g')}</div><h2>הפעם לא</h2><p>פגעת ב-2 מספרים. צריך לפחות 3 כדי לזכות</p></div>
+  <div class="drawn">${B(13, 1)}${B(5, 2)}${B(28, 3)}<span class="ball e">?</span><span class="ball e">?</span><span class="ball e">?</span><span class="ball g e">?</span></div></div>
+  <div class="mine2"><h4><span>הטופס שלך</span><span>2 פגיעות</span></h4><div class="row">${MINE.map(n => `<span class="${[13, 28].includes(n) ? 'hit' : ''}">${n}</span>`).join('')}<span class="st">${ST}</span></div></div>`,
+  '2. ההגרלה', 'תוף הזכוכית בתוך הכרזה של הלוטו, והטופס שלך מתחת. המספרים שפגעו נדלקים');
+const S3 = col('', `${SB()}${HDR}<div class="win"><div class="big">4 מספרים והמספר החזק</div><h2>זכית!</h2><div class="sum">₪18,420</div><div class="sel">${[13, 5, 28, 33, 36, 19].map((n, i) => B(n, i)).join('')}${B(4, 0, 'g')}</div></div>
+  <div class="fx2"><div><em>נכנס לחשבון</em><strong>+₪18,420</strong></div><div><em>אושר</em><strong>+8</strong></div></div>
+  <p class="note2">לא המיליונים, אבל חופשה ביוון<br>יכולה להיות על חשבון הלוטו</p>
+  <div class="cta"><span class="a">לשתף</span><span class="b">להעביר לחשבון</span></div>`,
+  '3א. זכייה', 'הסכום בזהב על הכרזה של הלוטו, ומה הוא משנה');
+const S4 = col('', `${SB()}${HDR}<div class="lose"><div class="sel" style="padding:0">${[3, 13, 19, 24, 28, 35].map((n, i) => B(n, i)).join('')}${B(2, 0, 'g')}</div><h2>הפעם לא</h2><p>פגעת ב-2 מספרים. צריך לפחות 3 כדי לזכות</p></div>
   <div class="w stat"><div class="r"><span>הוצאת על לוטו החודש</span><b class="m">−₪72</b></div><div class="r"><span>מתחילת השנה</span><b class="m">−₪864</b></div><div class="r"><span>זכית מתחילת השנה</span><b>₪30</b></div></div>
   <div class="warn">שמנו לב שאת ממלאת יותר טפסים מהרגיל. הלוטו הוא בשביל הכיף, לא תוכנית חיסכון.</div>
   <div class="cta"><span class="a">להפסיק לחודש</span><span class="b">טופס חדש · ₪6</span></div>`,
