@@ -131,15 +131,15 @@ const ring = (v, c) => { const C = 2 * Math.PI * 23; return `<svg viewBox="0 0 5
 const FLY = `<div class="gw sq fl"><small><img src="img/ui/ic_fly.webp">טיסות</small><b>12</b><p>ימים לכרתים</p><span>עם עומר · 14.6</span></div>`;
 const HEALTH = `<div class="gw sq hl"><small><img src="img/ui/ic_health.webp">בריאות</small><div class="rg"><div>${ring(72, '#ff5a7a')}שינה</div><div>${ring(45, '#7dffa8')}כושר</div></div></div>`;
 const PIX = `<div class="gw sq pix"><img src="img/m_greece.webp"><img class="s" src="img/ui/ic_ig.webp"><p>שירה ביוון<span>"מתי את מצטרפת?"</span></p></div>`;
-const JOB = `<div class="gw sq jb"><small><img src="img/ui/ic_job.webp">קריירה</small><b>מנהלת מוצר בכירה</b><p>פינטק · תל אביב</p><span>מתאים לך 92%</span></div>`;
+const JOB = `<div class="gw sq jb"><small><img src="img/ui/ic_jobin.webp">קריירה</small><b>מנהלת מוצר בכירה</b><p>פינטק · תל אביב</p><span>מתאים לך 92%</span></div>`;
 
 N.job = "ג'ובאין";
 const pie = p => { const R = 14, L = 2 * Math.PI * R; return `<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="rgba(0,0,0,.35)"/><circle cx="17" cy="17" r="${R / 2}" fill="none" stroke="#fff" stroke-width="${R}" stroke-dasharray="${(L / 2) * p / 100} ${L}" stroke-dashoffset="0" transform="rotate(-90 17 17)" opacity=".9"/></svg>`; };
 const PAGE2 = ['meet', 'cal', 'pics', 'bank', 'luck', 'maps', 'weather', 'health', 'news', 'trophy'];
-const DL = (p, lab) => `<div class="app dl"><img src="img/ui/ic_job.webp"><span class="pr">${pie(p)}</span><b>${lab}</b></div>`;
-const NEW = `<div class="app"><img src="img/ui/ic_job.webp"><b><span class="nd"></span>ג'ובאין</b></div>`;
+const DL = (p, lab) => `<div class="app dl"><img src="img/ui/ic_jobin.webp"><span class="pr">${pie(p)}</span><b>${lab}</b></div>`;
+const NEW = `<div class="app"><img src="img/ui/ic_jobin.webp"><b><span class="nd"></span>ג'ובאין</b></div>`;
 const PG = on => `<div class="pg"><i></i><i class="on"></i></div>`;
-const TOAST = (p, t) => `<div class="toast"><img src="img/ui/ic_job.webp"><div><b>ג'ובאין</b><small>${t}</small></div><span class="bar"><u style="width:${p}%"></u></span></div>`;
+const TOAST = (p, t) => `<div class="toast"><img src="img/ui/ic_jobin.webp"><div><b>ג'ובאין</b><small>${t}</small></div><span class="bar"><u style="width:${p}%"></u></span></div>`;
 const scr = (last, toast) => `<div class="grid">${PAGE2.map(APP).join('')}${last}</div>${PG()}${toast}`;
 const S1 = col(scr(DL(20, 'טוען...'), TOAST(20, 'מורידה · 20%')), '1. לחצת "לחפש עבודה"', 'עוברים לאפליקציות, והאפליקציה מתחילה לרדת', 'night');
 const S2 = col(scr(DL(75, 'מתקין...'), TOAST(75, 'מתקינה · 75%')), '2. כמעט מוכן', 'העיגול מתמלא, והאייקון עדיין כהה', 'night');
