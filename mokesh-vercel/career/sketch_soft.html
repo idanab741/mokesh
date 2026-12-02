@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --joy: #ffb000; --hap: #ff3d71; --car: #5b4bff; --fun: #12b39a; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 50px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 21px 'Heebo'; color: #2a251f; text-align: center; margin-top: 16px; } .lbl small { display: block; font: 400 14px 'Heebo'; color: #77706a; margin-top: 2px; }
+.ph { width: 402px; border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(20,20,40,.3);
+  background: radial-gradient(60% 22% at 92% 2%, #ffd2c2 0%, transparent 70%), radial-gradient(60% 20% at 0% 22%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 22% at 85% 48%, #c9f1e4 0%, transparent 70%), radial-gradient(60% 20% at 5% 72%, #ffe0ec 0%, transparent 70%), radial-gradient(70% 20% at 80% 98%, #dbe6ff 0%, transparent 70%), #f8f5f2; }
+.ph.view { height: 874px; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 9; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.w { background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); border-radius: 30px; box-shadow: inset 0 1px 1px #fff, 0 12px 32px rgba(80,60,120,.08); margin: 12px 14px 0; position: relative; }
+.st { display: flex; justify-content: space-between; align-items: baseline; padding: 0 22px; margin: 22px 0 -2px; } .st h3 { font-size: 13px; font-weight: 800; color: var(--sub); letter-spacing: .02em; } .st a { font-size: 12.5px; color: var(--sub); font-weight: 600; }
+
+/* 1. הדמות: כרטיס גדול עם תמונה */
+.hero { margin: 6px 14px 0; height: 228px; border-radius: 32px; overflow: hidden; position: relative; box-shadow: 0 14px 34px rgba(80,60,120,.16); }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(27,23,48,.0) 25%, rgba(27,23,48,.0) 40%, rgba(27,23,48,.55) 100%), linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.45)); }
+.hero .tx { position: absolute; z-index: 2; left: 18px; bottom: 16px; color: #fff; text-align: left; direction: rtl; }
+.hero .age { position: absolute; z-index: 2; left: 18px; top: 14px; color: #fff; text-align: center; line-height: .9; } .hero .age b { font-size: 54px; font-weight: 200; letter-spacing: -2px; display: block; } .hero .age small { font-size: 12px; font-weight: 600; opacity: .9; }
+.hero .nm { position: absolute; z-index: 2; right: 16px; bottom: 14px; color: #fff; } .hero .nm b { font-size: 28px; font-weight: 800; letter-spacing: -.6px; display: block; line-height: 1.05; } .hero .nm span { font-size: 13.5px; opacity: .9; }
+.hero .pill { position: absolute; z-index: 2; right: 14px; top: 14px; font-size: 12.5px; font-weight: 700; color: #fff; padding: 5px 11px; border-radius: 99px; background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 1px 1px rgba(255,255,255,.45); }
+
+/* 2. רגשות: טבעות עם מרכז */
+.rings { display: grid; grid-template-columns: 168px 1fr; align-items: center; gap: 12px; padding: 16px 16px 16px 18px; }
+.rw { position: relative; width: 168px; height: 168px; } .rw svg { width: 168px; height: 168px; } .rw .c { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; line-height: 1; } .rw .c b { font-size: 26px; font-weight: 800; display: block; } .rw .c small { font-size: 10.5px; font-weight: 700; color: var(--sub); }
+.rings .lg div { display: grid; grid-template-columns: 10px 1fr auto auto; gap: 8px; align-items: center; padding: 7px 0; } .rings .lg div + div { border-top: 1px solid var(--hair); }
+.rings .lg i { width: 10px; height: 10px; border-radius: 50%; } .rings .lg span { font-size: 14px; font-weight: 600; } .rings .lg b { font-size: 19px; font-weight: 800; } .rings .lg em { font-style: normal; font-size: 11.5px; font-weight: 700; direction: ltr; min-width: 26px; text-align: left; }
+
+/* 3. קורות חיים: ציר זמן */
+.cv { padding: 16px 12px 14px; } .cv .ln { position: relative; display: flex; justify-content: space-between; }
+.cv .ln::before { content: ''; position: absolute; top: 34px; right: 26px; left: 26px; height: 2px; background: linear-gradient(90deg, var(--car), var(--hap), var(--joy), var(--fun)); opacity: .35; border-radius: 2px; }
+.cv .p { width: 66px; text-align: center; position: relative; } .cv .p small { font-size: 11px; font-weight: 700; color: var(--sub); display: block; }
+.cv .p i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; margin: 5px auto 6px; background: #fff; box-shadow: 0 3px 10px rgba(80,60,120,.12); font-style: normal; font-size: 14px; }
+.cv .p b { font-size: 12.5px; font-weight: 700; display: block; line-height: 1.2; } .cv .p span { font-size: 10.5px; color: var(--sub); display: block; line-height: 1.25; }
+.cv .p.now i { background: var(--ink); color: #fff; box-shadow: 0 0 0 5px rgba(27,23,48,.1); } .cv .p.now small { color: var(--ink); }
+
+/* 4. פוש: ערימה */
+.pst { position: relative; margin: 12px 14px 0; padding-bottom: 18px; }
+.pst::before, .pst::after { content: ''; position: absolute; left: 14px; right: 14px; height: 30px; border-radius: 0 0 24px 24px; bottom: 8px; background: rgba(25,181,79,.35); z-index: 0; } .pst::after { left: 26px; right: 26px; bottom: 0; background: rgba(25,181,79,.18); }
+.pn { position: relative; z-index: 2; display: flex; gap: 11px; align-items: flex-start; padding: 13px 14px; border-radius: 26px; background: linear-gradient(160deg, #3ee27a, #16ad4b); color: #fff; box-shadow: 0 12px 28px rgba(22,173,75,.3), inset 0 1px 1px rgba(255,255,255,.4); }
+.pn .ai { width: 40px; height: 40px; border-radius: 11px; flex: none; position: relative; } .pn .ai img { width: 100%; height: 100%; border-radius: inherit; } .pn .ai .fc { position: absolute; bottom: -4px; left: -4px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+.pn .t { flex: 1; min-width: 0; } .pn .t div { display: flex; justify-content: space-between; } .pn .t small { font-size: 12px; font-weight: 700; opacity: .85; } .pn b { font-size: 15.5px; display: block; } .pn p { font-size: 14.5px; line-height: 1.35; }
+.pn .rp { display: flex; gap: 6px; margin-top: 9px; } .pn .rp span { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.22); box-shadow: inset 0 1px 1px rgba(255,255,255,.35); }
+.more { text-align: center; font-size: 12.5px; font-weight: 700; color: #13823d; margin-top: 4px; }
+
+/* 5. בנק */
+.bankw { margin: 12px 14px 0; position: relative; height: 150px; border-radius: 30px; overflow: hidden; color: #fff; padding: 16px 18px; background: #0b5e3f url(img/ui/bank_bg.webp) left center/cover; display: flex; justify-content: space-between; box-shadow: 0 14px 30px rgba(11,94,63,.22), inset 0 1px 1px rgba(255,255,255,.35); }
+.bankw small { font-size: 12.5px; opacity: .85; font-weight: 600; } .bankw .n { font-size: 32px; font-weight: 800; letter-spacing: -1px; } .bankw .u { font-size: 12.5px; font-weight: 700; }
+.bankw .tx { width: 47%; display: flex; flex-direction: column; gap: 6px; } .bankw .tx div { display: flex; justify-content: space-between; font-size: 12px; background: rgba(0,0,0,.22); border-radius: 12px; padding: 7px 9px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); } .bankw .tx b { font-weight: 800; }
+.bankw svg { position: absolute; left: 0; right: 0; bottom: 8px; width: 100%; height: 30px; }
+
+/* 6. אירועים */
+.ev { padding: 6px 16px; } .ev .r { display: flex; gap: 12px; align-items: center; padding: 10px 0; } .ev .r + .r { border-top: 1px solid var(--hair); }
+.ev .d { width: 48px; height: 50px; border-radius: 17px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; line-height: 1.05; flex: none; box-shadow: 0 6px 14px rgba(0,0,0,.1), inset 0 1px 1px rgba(255,255,255,.4); } .ev .d small { font-size: 10.5px; font-weight: 700; opacity: .9; } .ev .d b { font-size: 19px; font-weight: 800; }
+.ev .r b.t { font-size: 15px; display: block; } .ev .r span small { font-size: 12.5px; color: var(--sub); }
+.ev .r em { margin-right: auto; font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--car); background: rgba(91,75,255,.1); padding: 3px 9px; border-radius: 99px; }
+
+/* דוק */
+.dock { margin: 16px 14px 0; height: 84px; border-radius: 32px; display: flex; justify-content: space-around; align-items: center; background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.1); }
+.dock .ap { position: relative; } .dock img { width: 56px; height: 56px; border-radius: 15px; box-shadow: 0 5px 12px rgba(80,60,120,.18); } .dock em { position: absolute; top: -5px; left: -5px; min-width: 20px; height: 20px; border-radius: 10px; background: #ff3b30; color: #fff; font-style: normal; font-size: 11px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; }
+.hb { height: 5px; width: 140px; border-radius: 3px; background: var(--ink); margin: 14px auto 10px; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script>
+const SB = `<div class="isl"></div><div class="sb"><span>21:14</span><span style="display:flex;gap:7px;align-items:center"><svg width="18" height="12" viewBox="0 0 18 12" fill="#1b1730"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="13" viewBox="0 0 26 13"><rect x=".7" y=".7" width="22" height="11.6" rx="3.5" fill="none" stroke="#1b1730" stroke-opacity=".45" stroke-width="1.4"/><rect x="2.5" y="2.5" width="15" height="8" rx="2" fill="#1b1730"/></svg></span></div>`;
+const LV = [['אושר', 86, '#ff3d71', '+11'], ['שמחה', 78, '#ffb000', '+4'], ['קריירה', 64, '#5b4bff', '+7'], ['הנאה', 52, '#12b39a', '−6']];
+const rings = () => { const R = [74, 58, 42, 26]; return `<svg viewBox="0 0 168 168">${LV.map((l, i) => { const r = R[i], C = 2 * Math.PI * r; return `<circle cx="84" cy="84" r="${r}" fill="none" stroke="${l[2]}" stroke-opacity=".14" stroke-width="12"/><circle cx="84" cy="84" r="${r}" fill="none" stroke="${l[2]}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - l[1] / 100)}" transform="rotate(-90 84 84)"/>`; }).join('')}</svg>`; };
+const CV = [['עכשיו', '💼', 'נובה', 'מפתחת בכירה', 1], ['2032', '♥', 'עומר', 'הכרות'], ['2030', '🎓', 'תואר', 'מדמ"ח'], ['2027', '✈', 'הטיול', 'דרום אמריקה'], ['2024', '★', 'צבא', 'קצינה']];
+const EV = [['מחר', '15', 'פגישה עם אבי', '09:30 · "יש לי משהו גדול"', 'linear-gradient(160deg,#8f86ff,#5b4bff)', 'חשוב'], ['חמישי', '16', "בירה עם החבר'ה", '21:00 · הפטריוט', 'linear-gradient(160deg,#ffc24d,#ff9500)'], ['מאי', '22', 'יום הולדת 60 לאמא', 'צריך מתנה', 'linear-gradient(160deg,#ff7aa0,#ff3d71)'], ['יוני', '3', 'טיסה לכרתים', '6 לילות עם עומר', 'linear-gradient(160deg,#4fe0c4,#12b39a)']];
+const PAGE = `${SB}
+  <div class="hero"><img src="img/ui/noa_photo.webp"><span class="pill">♥ עם עומר · 3 שנים</span><div class="age"><b>29</b><small>שנים</small></div><div class="nm"><b>נועה כהן</b><span>מפתחת בכירה · תל אביב</span></div></div>
+
+  <div class="st"><h3>איך את מרגישה</h3><a>השנה</a></div>
+  <div class="w rings"><div class="rw">${rings()}<div class="c"><div><b>70</b><small>סיפוק</small></div></div></div>
+    <div class="lg">${LV.map(l => `<div><i style="background:${l[2]}"></i><span>${l[0]}</span><b>${l[1]}</b><em style="color:${l[3][0] === '+' ? '#16a34a' : '#e11d48'}">${l[3]}</em></div>`).join('')}</div></div>
+
+  <div class="st"><h3>קורות חיים</h3><a>הכל</a></div>
+  <div class="w cv"><div class="ln">${CV.map(c => `<div class="p ${c[4] ? 'now' : ''}"><small>${c[0]}</small><i>${c[1]}</i><b>${c[2]}</b><span>${c[3]}</span></div>`).join('')}</div></div>
+
+  <div class="st"><h3>הודעות</h3><a style="color:#13823d">3 חדשות</a></div>
+  <div class="pst"><div class="pn"><span class="ai"><img src="img/ui/ic_wa.webp"><img class="fc" src="img/p_m1.webp"></span><div class="t"><div><small>צ'אטים · עומר</small><small>עכשיו</small></div><p>אז מה את אומרת? 🙈 הזמנתי לנו מקום לשבע וחצי</p><div class="rp"><span>בדרך 😍</span><span>מה התוכנית?</span><span>❤️</span></div></div></div></div>
+  <div class="more">+ אמא והחבר'ה מהשכונה</div>
+
+  <div class="bankw"><div><small>יתרה בעו"ש</small><div class="n">₪182,400</div><span class="u">▲ 12% השנה</span></div><div class="tx"><div><span>משכורת</span><b>+₪18,240</b></div><div><span>טבעת</span><b>−₪9,800</b></div></div><svg viewBox="0 0 360 30" preserveAspectRatio="none"><path d="M0 27 L45 23 L90 24 L135 17 L180 19 L225 11 L270 13 L315 6 L360 3" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+
+  <div class="st"><h3>בקרוב</h3><a>יומן</a></div>
+  <div class="w ev">${EV.map(e => `<div class="r"><span class="d" style="background:${e[4]}"><small>${e[0]}</small><b>${e[1]}</b></span><span><b class="t">${e[2]}</b><small>${e[3]}</small></span>${e[5] ? `<em>${e[5]}</em>` : ''}</div>`).join('')}</div>
+
+  <div class="dock">${[['phone'], ['wa', 3], ['match', 2], ['ig', 1], ['fly']].map(a => `<span class="ap"><img src="img/ui/ic_${a[0]}.webp">${a[1] ? `<em>${a[1]}</em>` : ''}</span>`).join('')}</div><div class="hb"></div>`;
+document.getElementById('root').outerHTML = `<div class="col"><div class="ph" id="full">${PAGE}</div><div class="lbl">5 משופר · העמוד המלא<small>נגלל מלמעלה למטה</small></div></div>
+  <div class="col"><div class="ph view" id="view">${PAGE}</div><div class="lbl">המסך הראשון<small>מה רואים כשנכנסים</small></div></div>`;
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 800));
+</script>
+</body>
+</html>
