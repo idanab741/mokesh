@@ -39,7 +39,7 @@ img { display: block; }
 </head>
 <body>
 <div class="ph" id="ph"><div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>
-  <div class="wkh"><b id="mon">מאי 2035</b><span id="wn">השבוע ה-20 · 3 אירועים</span></div>
+  <div class="wkh"><b id="mon">מאי 2035</b><span id="wn">3 אירועים השבוע</span></div>
   <div class="strip"><span class="pill"></span><div class="rail" id="rail"></div></div>
   <div class="me"><span class="av"><img src="img/ui/noa_photo.webp"></span><b>נועה כהן, 29</b></div>
   <div class="ch"><span><img src="img/w_tech.webp"><em style="font-style:normal">מפתחת בכירה ב<b>נובה</b></em></span><span><img src="img/m_apartment.webp"><em style="font-style:normal">גרה ב<b>פלורנטין</b></em></span><span><img src="img/p_m1.webp"><em style="font-style:normal">בזוגיות עם <b>עומר</b></em></span></div>
@@ -71,7 +71,7 @@ function header(t) {
   const d = new Date(START.getTime() + t * 864e5), wk = Math.ceil(((d - new Date(2035, 0, 1)) / 864e5 + 1) / 7);
   document.getElementById('mon').textContent = `${MON[d.getMonth()]} 2035`;
   const left = Object.keys(EV).filter(k => k - 1 >= t && k - 1 < t + 7).length;
-  document.getElementById('wn').textContent = `השבוע ה-${wk} · ${left ? left + ' אירועים קרובים' : 'שבוע שקט'}`;
+  document.getElementById('wn').textContent = left ? `${left} אירועים השבוע` : 'שבוע שקט';
 }
 // תנועה פיזיקלית: קפיץ רך, בלי קפיצות, גם כשלוחצים כמה פעמים ברצף
 let v = 0, last = 0, running = false;
