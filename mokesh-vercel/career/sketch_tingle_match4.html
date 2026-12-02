@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&family=Norican&family=Lilita+One&family=Kaushan+Script&family=Bebas+Neue&family=Pacifico&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&family=Damion&family=Norican&family=Lilita+One&family=Kaushan+Script&family=Bebas+Neue&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 :root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --wk: #5b4bff; --g2: #16ad4b; --gd: #0f7d36; --or: #e8590c; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -111,7 +111,9 @@ img { display: block; }
 .t3 { position: relative; } .t3 .a { display: block; font: 400 30px/1 'Bebas Neue'; letter-spacing: 12px; color: #fff; opacity: .9; } .t3 .b { display: block; font: 400 84px/1 'Pacifico'; color: #fff; margin-top: -2px; text-shadow: 0 6px 0 #c8105a, 0 14px 30px rgba(80,0,30,.4); transform: rotate(-5deg); } .t3 .st { position: absolute; top: 34px; left: -4px; width: 46px; height: 46px; border-radius: 50%; background: #ffe066; color: #9c1450; font: 900 13px/46px 'Heebo'; transform: rotate(14deg); box-shadow: 0 4px 10px rgba(0,0,0,.2); }
 .mfull .duo { width: 280px; height: 180px; margin-top: 40px; } .mfull .duo img { width: 160px; height: 160px; top: 10px; } .mfull .duo img.a { right: 10px; transform: rotate(5deg); z-index: 1; } .mfull .duo img.b { left: 10px; transform: rotate(-5deg); }
 .tt.ph2 { width: 300px; height: 120px; border: 2px dashed rgba(255,255,255,.6); border-radius: 22px; display: grid; place-items: center; font: 700 14px 'Heebo'; color: rgba(255,255,255,.85); background: rgba(255,255,255,.08); }
-.tn { font: 400 64px/1.1 'Norican'; color: #fff; white-space: nowrap; text-shadow: 0 4px 18px rgba(120,0,40,.35); }
+.tn { font: 400 66px/1.1 'Damion'; color: #fff; white-space: nowrap; text-shadow: 0 4px 18px rgba(120,0,40,.35); }
+.pct { display: flex; align-items: baseline; gap: 6px; margin-top: 14px; } .pct b { font: 800 34px/1 'Heebo'; letter-spacing: -1px; } .pct span { font-size: 15px; font-weight: 700; opacity: .9; }
+.hob { display: flex; gap: 22px; margin-top: 14px; } .hob div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; } .hob .gc { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.2); box-shadow: inset 0 1px 2px rgba(255,255,255,.5), 0 0 0 1px rgba(255,255,255,.25); } .hob .gc svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 </head>
 <body>
@@ -131,7 +133,7 @@ const col = (inner, name, sub) => `<div class="col"><div class="ph">${inner}</di
 const MK = (title, name, sub) => col(`${SB('#fff').replace('class="sb"', 'class="sb" style="position:relative;z-index:12;color:#fff"')}<div class="mfull">${[[30, 60, 8], [80, 330, 5], [140, 40, 6], [60, 200, 4], [220, 350, 7], [300, 20, 5]].map(p => `<span class="spk" style="top:${p[0]}px;left:${p[1]}px;width:${p[2]}px;height:${p[2]}px"></span>`).join('')}
   <div class="duo"><img class="a" src="img/ui/noa_photo.webp"><img class="b" src="img/p_m3.webp"></div>
   <div class="tt">${title}</div><p class="s" style="margin-top:18px">את ודניאל עשיתם לייק אחד לשני</p>
-  <div class="cmp"><span class="o">${ring(87, '#fff').replace('viewBox="0 0 26 26"', 'viewBox="0 0 26 26" style="width:50px;height:50px"')}<b>87%</b></span><div class="t"><b>יש לכם הרבה במשותף</b><span>ים</span><span>בישול</span><span>ספרים</span></div></div>
+  <div class="pct"><b>87%</b><span>התאמה</span></div><div class="hob">${[['waves', 'ים'], ['utensils', 'בישול'], ['book-open', 'ספרים']].map(h => `<div><span class="gc"><svg viewBox="0 0 24 24">${SVG[h[0]] || ''}</svg></span>${h[1]}</div>`).join('')}</div>
   <div class="first"><div class="h">הודעה ראשונה</div>${['"מה את קוראת עכשיו?" 📚', '"ים בבוקר? אני בפנים"'].map(o => `<div class="o"><span>${o}</span><i><svg viewBox="0 0 24 24">${SVG.send2}</svg></i></div>`).join('')}<div class="later" style="text-align:center">להמשיך לגלות</div></div></div><span class="hb" style="background:#fff;z-index:13"></span>`, name, sub);
 const A1 = MK(`<div class="tn">It's a Match!</div>`, "It's a Match", 'כתב יד כמו בדוגמה, לבן על הוורוד, בלי סמל');
 document.getElementById('root').outerHTML = [A1].join('');
