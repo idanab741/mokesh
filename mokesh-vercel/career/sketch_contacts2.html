@@ -20,7 +20,7 @@ img { display: block; }
 .srch { margin: 12px 16px 0; height: 42px; border-radius: 21px; background: rgba(255,255,255,.85); display: flex; align-items: center; gap: 8px; padding: 0 16px; color: var(--sub); font-size: 15px; box-shadow: inset 0 0 0 1px rgba(27,23,48,.05); } .srch .ic { width: 17px; height: 17px; }
 .sh { display: flex; justify-content: space-between; align-items: center; padding: 0 22px 8px; margin-top: 18px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); display: flex; align-items: center; gap: 7px; } .sh span { font-size: 12.5px; font-weight: 700; color: var(--sub); } .sh.warn h3 { color: var(--or); }
 .list, .w { margin: 0 12px; border-radius: 26px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); overflow: hidden; }
-.r { display: flex; gap: 12px; align-items: center; padding: 12px 14px; position: relative; } .r + .r::before { content: ''; position: absolute; top: 0; right: 78px; left: 14px; height: 1px; background: var(--hair); }
+.r { display: flex; gap: 12px; align-items: center; padding: 12px 14px; position: relative; } .r + .r::before, .lt + .r::before { content: ''; position: absolute; top: 0; right: 78px; left: 14px; height: 1px; background: var(--hair); }
 .av { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: none; }
 .t { flex: 1; min-width: 0; } .t b { font-size: 16px; font-weight: 800; white-space: nowrap; } .t p { font-size: 13px; color: var(--sub); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .t p em { font-style: normal; font-weight: 700; color: #4a4560; } .t p em.o { color: var(--or); }
 .rl { font-size: 12.5px; font-weight: 600; color: var(--sub); margin-right: 6px; } .rl::before { content: '· '; }
@@ -54,6 +54,11 @@ img { display: block; }
 .ev { display: flex; align-items: center; gap: 12px; padding: 10px 16px; position: relative; } .ev + .ev::before { content: ''; position: absolute; top: 0; right: 72px; left: 16px; height: 1px; background: var(--hair); }
 .g { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: 0 0 0 3px rgba(255,255,255,.95), 0 5px 12px rgba(40,30,60,.12), inset 0 1px 2px rgba(255,255,255,.6); } .g svg { width: 21px; height: 21px; fill: rgba(255,255,255,.32); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .ev b { font-size: 15px; font-weight: 700; display: block; } .ev small { font-size: 12.5px; color: var(--sub); } .ev time { margin-right: auto; font-size: 12.5px; color: var(--sub); font-weight: 600; }
+
+.rec { display: flex; gap: 6px; padding: 14px 8px 12px; margin-top: 0; }
+.rc { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; } .rc img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2.5px #fff, 0 6px 14px rgba(80,60,120,.14); } .rc b { font-size: 13.5px; font-weight: 800; margin-top: 7px; } .rc small { font-size: 11px; color: var(--sub); font-weight: 600; white-space: nowrap; }
+.lt { padding: 8px 22px 4px; font-size: 13px; font-weight: 800; color: var(--sub); }
+.az { position: absolute; left: 4px; top: 330px; display: flex; flex-direction: column; gap: 2px; font-size: 10px; font-weight: 800; color: var(--gd); z-index: 3; text-align: center; }
 </style>
 </head>
 <body>
@@ -95,20 +100,14 @@ const TABS = `<div class="fade"></div><div class="tabs">${[["צ'אטים", 'wa']
 const TOP = `<div class="top"><div><h1>אנשי קשר</h1><small>24 אנשים בחיים שלך</small></div><span class="cb">${I('user-plus')}</span></div><div class="srch">${I('search')}חיפוש</div>`;
 const col = (inner, name, sub) => `<div class="col"><div class="ph">${SB}${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
 
-// א: לפי מצב הקשר + עיגולי הבית
-const PPL = [['love', 88], ['family', 66], ['friends', 58]];
-const A = col(`${TOP}
-  <div class="w ppl">${PPL.map(p => `<div class="pp"><div class="pr"><svg viewBox="0 0 72 72">${arc(36, 33, 5, p[1], CAT[p[0]][1])}</svg><div class="in" style="background:linear-gradient(150deg,${CAT[p[0]][2]},${CAT[p[0]][1]})"><svg viewBox="0 0 48 48">${PG[p[0]]}</svg></div></div><b>${p[1]}</b><span>${CAT[p[0]][0]}</span></div>`).join('')}</div>
-  <div class="sh warn"><h3>כדאי לדבר</h3><span>2</span></div><div class="list">${ROW('dad', 1)}${ROW('tal', 1)}</div>
-  <div class="sh"><h3>הכי קרובים</h3><span>5</span></div><div class="list">${['omer', 'mom', 'shira'].map(k => ROW(k, 1)).join('')}</div>${TABS}`,
-  'א. לפי מצב הקשר', 'למעלה העיגולים מעמוד הבית. מתחת: מי צריך תשומת לב, ומי הכי קרוב');
-
-// ב: לפי מעגלים, נקי
-const B = col(`${TOP}
-  <div class="sh"><h3>${SG('love')}אהבה</h3></div><div class="list">${ROW('omer')}</div>
-  <div class="sh"><h3>${SG('family')}משפחה</h3><span>4</span></div><div class="list">${['mom', 'dad', 'sis', 'yoni'].map(k => ROW(k)).join('')}</div>
-  <div class="sh"><h3>${SG('friends')}חברים</h3><span>8</span></div><div class="list">${['shira', 'noam'].map(k => ROW(k)).join('')}</div>${TABS}`,
-  'ב. לפי מעגלים', 'רשימה נקייה לפי אהבה, משפחה, חברים, עבודה ומהעבר. מצב הקשר כתוב מתחת לשם');
+// רשימה: לאחרונה + כולם לפי א-ב
+const REC = [['omer', '18:44'], ['mom', '17:02'], ['shira', 'אתמול'], ['avi', 'אתמול'], ['sis', 'שני']];
+const ABC = {}; Object.keys(P).sort((x, y) => P[x][1].localeCompare(P[y][1], 'he')).forEach(k => (ABC[P[k][1][0]] ||= []).push(k));
+const LST = `${TOP}
+  <div class="sh"><h3>לאחרונה</h3></div><div class="w rec">${REC.map(([k, t]) => `<div class="rc"><img src="img/${P[k][0]}.webp"><b>${P[k][1]}</b><small>${t}</small></div>`).join('')}</div>
+  <div class="sh"><h3>כל האנשים</h3><span>24</span></div><div class="list">${Object.entries(ABC).map(([l, ks]) => `<div class="lt">${l}</div>${ks.map(k => ROW(k)).join('')}`).join('')}</div>
+${TABS}`;
+const A = col(LST, 'אנשי קשר', 'למעלה מי שדיברת איתם לאחרונה, ומתחת כל האנשים לפי א-ב');
 
 // פרופיל
 const trend = (t, c) => { const mx = Math.max(...t) + 4, mn = Math.min(...t) - 4, X = i => 356 - i * (352 / (t.length - 1)), Y = v => 46 - (v - mn) / (mx - mn) * 40, p = t.map((v, i) => `${X(i)} ${Y(v)}`).join(' L'); return `<svg class="tr" viewBox="0 0 360 50" preserveAspectRatio="none"><path d="M${p} L4 50 L356 50Z" fill="${c}" fill-opacity=".12"/><path d="M${p}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(t.length - 1)}" cy="${Y(t.at(-1))}" r="4" fill="${c}" stroke="#fff" stroke-width="2"/></svg>`; };
@@ -123,9 +122,9 @@ const C = col(`<div class="nav"><span class="cb">${I('chev')}</span><span class=
   <div class="w">
     <div class="ev">${g('graduation-cap', '#d9b36a', '#9a7428')}<div><b>הגיע לטקס הסיום</b><small>בכה בקהל</small></div><time>2023</time></div>
     <div class="ev">${g('house', '#ffae8a', '#ff6a3d')}<div><b>עזר לך לעבור דירה</b><small>פלורנטין</small></div><time>2027</time></div>
-  </div>`, 'ג. פרופיל של אדם', 'לוחצים על שם ברשימה: פעולות מהירות, מצב הקשר והסיפור שלכם');
+  </div>`, 'פרופיל של אדם', 'לוחצים על שם ברשימה: פעולות מהירות, מצב הקשר והסיפור שלכם');
 
-document.getElementById('root').outerHTML = [A, B, C].join('');
+document.getElementById('root').outerHTML = [A, C].join('');
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
 </script>
 </body>
