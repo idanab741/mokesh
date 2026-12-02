@@ -74,6 +74,7 @@ img { display: block; }
 .risk { margin-top: 14px; border-radius: 18px; background: #fff; padding: 12px 14px; } .risk div { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; } .risk i { display: block; height: 7px; border-radius: 4px; background: #f1eef3; margin-top: 7px; overflow: hidden; } .risk u { display: block; height: 100%; width: 40%; border-radius: 4px; background: linear-gradient(90deg, #ffb347, #ff3d71); }
 .risk .ln { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); font-weight: 600; margin-top: 8px; }
 .cnt2 { display: flex; gap: 8px; margin-top: 14px; } .cnt2 span { flex: 1; height: 52px; border-radius: 26px; display: grid; place-items: center; font-size: 15.5px; font-weight: 800; background: #ecebf2; } .cnt2 span.p { background: linear-gradient(150deg, #ff7aa0, #e0245e); color: #fff; box-shadow: 0 10px 22px rgba(224,36,94,.3); }
+.job { background: url(img/ui/love_bg.webp) left center/cover !important; min-height: 168px; } .job .pair, .job h2, .job p { max-width: 58%; } .job .since { max-width: none; }
 </style>
 </head>
 <body>
@@ -101,7 +102,7 @@ const COUPLE = `${NAV('זוגיות')}<div class="job"><div class="pair"><img sr
 const A = col('tall', COUPLE, '1. בזוגיות', 'בן הזוג, שלוש טבעות, הסיפור שלכם, ילדים ופעולות');
 
 // 2. רווקה
-const B = col('', `${NAV('זוגיות')}<div class="job" style="background:radial-gradient(70% 90% at 100% 0%, #ffb3cc 0%, transparent 60%), linear-gradient(150deg, #ff7aa0, #f0457a 55%, #b8246a) !important"><div class="pair"><img src="img/ui/noa_photo.webp"></div><h2>רווקה</h2><p>חצי שנה מאז הפרידה מיואב · פתוחה להכיר</p></div>
+const B = col('', `${NAV('זוגיות')}<div class="job"><div class="pair"><img src="img/ui/noa_photo.webp"></div><h2>רווקה</h2><p>חצי שנה מאז הפרידה מיואב · פתוחה להכיר</p></div>
   ${RINGS([[30, '#ff3d71', 'בדידות', 'בערבים בעיקר'], [64, '#5b4bff', 'חופש', 'נהנית מזה'], [52, '#ff6a3d', 'פתיחות', 'מוכנה לדייט'], ])}
   <div class="sh"><h3>בטינגל</h3><span>3 התאמות חדשות</span></div><div class="tng"><div class="faces">${[['p_m3', 'דניאל, 31', 'עורך דין'], ['p_m4', 'איתי, 29', 'מטייל'], ['co_m', 'רועי, 33', 'מתכנת']].map(f => `<div><img src="img/${f[0]}.webp"><b>${f[1]}</b><small>${f[2]}</small></div>`).join('')}</div></div>
   <div class="sh"><h3>מה אפשר לעשות</h3></div>${ACTS([['flame', 'pink', 'לפתוח את טינגל'], ['users', 'purple', 'לצאת עם חברים'], ['sparkles', 'gold', 'להירשם לחוג'], ['message-circle', 'gray', 'לכתוב לאקס']])}`,
