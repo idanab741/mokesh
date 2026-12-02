@@ -266,6 +266,30 @@ button:focus-visible, [data-app]:focus-visible { outline: 2px solid var(--blue);
 .walls img { width: 74px; height: 130px; border-radius: 16px; object-fit: cover; transition: box-shadow .3s; } .walls button.on img { box-shadow: 0 0 0 3px var(--blue); }
 .gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; } .gal img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 .ach { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 16px; } .ach div { background: #fff; border-radius: 24px; padding: 14px 8px; text-align: center; font-size: 12.5px; font-weight: 600; } .ach div span { display: block; font-size: 34px; margin-bottom: 6px; } .ach div.off { opacity: .35; filter: grayscale(1); }
+
+/* ווידג'ט מזג אוויר */
+.wx { position: relative; background: linear-gradient(180deg, #5ab8ff, #1e7bea); color: #fff; box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 10px 26px rgba(10,90,200,.3); }
+.wx > img { position: absolute; width: 104px; height: 104px; left: -8px; top: -8px; -webkit-mask: radial-gradient(circle at 50% 50%, #000 52%, transparent 70%); mask: radial-gradient(circle at 50% 50%, #000 52%, transparent 70%); }
+.wx .wt { position: relative; } .wx .wt small { font-size: 12.5px; font-weight: 700; display: block; } .wx .wt .n { font-size: 46px; font-weight: 300; line-height: 1; letter-spacing: -1.5px; }
+.wx .wb { margin-top: auto; position: relative; } .wx .wb b { font-size: 13px; font-weight: 700; display: block; } .wx .wb span { font-size: 12px; opacity: .9; }
+/* עמוד הדמות */
+.mepg { background: #000; color: #fff; }
+.mehero { display: flex; flex-direction: column; align-items: center; padding: 104px 20px 10px; text-align: center; }
+.mehero .av { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #000, 0 0 0 5px rgba(255,255,255,.25); }
+.mehero h2 { font-size: 30px; font-weight: 800; letter-spacing: -.6px; margin-top: 10px; } .mehero p { color: rgba(255,255,255,.6); font-size: 15px; }
+.bigr { position: relative; width: 250px; height: 250px; margin: 18px auto 6px; } .bigr svg { width: 100%; height: 100%; } .bigr circle.v { transition: stroke-dashoffset 1.6s var(--ease); }
+.bigr .ctr { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; } .bigr .ctr b { font-size: 44px; font-weight: 800; letter-spacing: -1px; display: block; line-height: 1; } .bigr .ctr small { font-size: 13px; color: rgba(255,255,255,.6); font-weight: 600; }
+.mstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 16px 0; } .mstats div { border-radius: 22px; padding: 14px 12px; background: #1c1c1e; } .mstats b { font-size: 26px; font-weight: 800; display: block; letter-spacing: -.5px; } .mstats small { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.6); }
+.mepg .grp { background: #1c1c1e; } .mepg .row b { color: #fff; } .mepg .row + .row::before { background: rgba(255,255,255,.1); } .mepg .shd { color: rgba(255,255,255,.5); }
+.mepg .pb { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); margin-top: 7px; overflow: hidden; } .mepg .pb i { display: block; height: 100%; border-radius: 3px; width: 0; transition: width 1.2s var(--ease); }
+/* מסך מזג אוויר */
+.wxs { background: linear-gradient(180deg, #4aa8f8 0%, #2a7fe6 55%, #1a5fc4 100%); color: #fff; }
+.wxs .top { text-align: center; padding: 104px 20px 6px; } .wxs .top small { font-size: 15px; font-weight: 600; opacity: .9; } .wxs .top b { display: block; font-size: 96px; font-weight: 200; line-height: 1; letter-spacing: -4px; margin-right: -20px; } .wxs .top p { font-size: 17px; font-weight: 600; }
+.wxs .card2 { margin: 14px 16px 0; border-radius: 26px; padding: 12px 14px; }
+.wxs .hours { display: flex; justify-content: space-between; } .wxs .hours div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; } .wxs .hours span { font-size: 24px; }
+.wxs .days div { display: grid; grid-template-columns: 70px 32px 1fr 64px; align-items: center; gap: 8px; padding: 9px 2px; font-size: 16px; font-weight: 600; } .wxs .days div + div { border-top: .5px solid rgba(255,255,255,.2); }
+.wxs .bar2 { height: 5px; border-radius: 3px; background: rgba(0,0,0,.18); position: relative; } .wxs .bar2 i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #ffd60a, #ff9f0a); }
+.wxs .lbl { font-size: 12.5px; font-weight: 700; opacity: .8; margin-bottom: 8px; display: block; }
 </style>
 </head>
 <body>
@@ -314,7 +338,7 @@ const APPS = {
   match: ['ניצוץ', G('#ff7d96', '#ff2d55'), '#ff375f', '#ff2d55'], meet: ['מפגשים', G('#da93ff', '#a24ff2'), '#bf5af2', '#a24ff2'], fly: ['טיסות', G('#66c0ff', '#0a6cff'), '#409cff', '#0a6cff'],
   luck: ['מזל', G('#ffd65a', '#ff9500'), '#ffb340', '#ff9500'], bank: ['בנק', G('#56df84', '#199c49'), '#30d158', '#199c49'], job: ['קריירה', G('#8a89ff', '#4a48e0'), '#7d7aff', '#4a48e0'],
   phone: ['טלפון', G('#65f293', '#1ec04b'), '#30d158', '#1ec04b'], set: ['הגדרות', G('#b4b4b9', '#6d6d72'), '#aeaeb2', '#6d6d72'],
-  cal: ['יומן', G('#ffffff', '#f1f1f3'), '#ff453a', '#ff3b30'], pics: ['גלריה', G('#ffffff', '#f1f1f3'), '#ff9f0a', '#ff9f0a'], ppl: ['אנשי קשר', G('#c9c9ce', '#8e8e93'), '#aeaeb2', '#636366'], trophy: ['הישגים', G('#ffe066', '#f2a900'), '#ffd60a', '#b77800'], health: ['בריאות', G('#5de0d8', '#0aa5a0'), '#5de0d8', '#0aa5a0'], news: ['חדשות', G('#ff6b6b', '#c4161c'), '#ff6b6b', '#c4161c'],
+  cal: ['יומן', G('#ffffff', '#f1f1f3'), '#ff453a', '#ff3b30'], pics: ['גלריה', G('#ffffff', '#f1f1f3'), '#ff9f0a', '#ff9f0a'], ppl: ['אנשי קשר', G('#c9c9ce', '#8e8e93'), '#aeaeb2', '#636366'], trophy: ['הישגים', G('#ffe066', '#f2a900'), '#ffd60a', '#b77800'], weather: ['מזג אוויר', '', '', ''], health: ['בריאות', G('#5de0d8', '#0aa5a0'), '#5de0d8', '#0aa5a0'], news: ['חדשות', G('#ff6b6b', '#c4161c'), '#ff6b6b', '#c4161c'],
 };
 const icon = (k, label = true) => { const a = APPS[k]; return `<div class="app" data-app="${k}" tabindex="0" role="button" aria-label="${a[0]}"><span class="ico"><img src="img/ui/ic_${k}.webp" alt="" draggable="false">${S.badges[k] ? `<span class="bdg">${S.badges[k]}</span>` : ''}</span>${label ? a[0] : ''}</div>`; };
 const ring = (r, c, k) => { const C = 2 * Math.PI * r; return `<circle cx="40" cy="40" r="${r}" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="9"/><circle class="v" data-k="${k}" data-c="${C}" cx="40" cy="40" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 40 40)"/>`; };
@@ -327,8 +351,8 @@ function renderHome() {
   <div class="pages" id="pages">
     <div class="page">
       <div class="wrow">
-        <div><div class="wd life lg press" data-open="trophy" style="color:#fff"><small><span>תל אביב</span><span>2035</span></small><div class="n">29</div><div class="st">☀️ שנה טובה<span>סיפוק 74 · השיא שלך 81</span></div></div><div class="cap">החיים</div></div>
-        <div><div class="wd rings lg dk press" data-open="trophy"><svg viewBox="0 0 80 80">${ring(35, '#ff375f', 'love')}${ring(24, '#0a84ff', 'career')}${ring(13, '#30d158', 'health')}</svg><div class="lg2"><div style="color:#ff6482"><b data-v="love">${S.love}</b><small>אהבה</small></div><div style="color:#409cff"><b data-v="career">${S.career}</b><small>קריירה</small></div><div style="color:#30d158"><b data-v="health">${S.health}</b><small>בריאות</small></div></div></div><div class="cap">טבעות</div></div>
+        <div><div class="wd wx press" data-open="weather"><img src="img/ui/wx_partly.webp" alt=""><div class="wt"><small>תל אביב ➤</small><span class="n">24°</span></div><div class="wb"><b>שמש חלקית</b><span>מקס' 27° · מינ' 19°</span></div></div><div class="cap">מזג אוויר</div></div>
+        <div><div class="wd rings lg dk press" data-open="me"><svg viewBox="0 0 80 80">${ring(35, '#ff375f', 'love')}${ring(24, '#0a84ff', 'career')}${ring(13, '#30d158', 'health')}</svg><div class="lg2"><div style="color:#ff6482"><b data-v="love">${S.love}</b><small>אהבה</small></div><div style="color:#409cff"><b data-v="career">${S.career}</b><small>קריירה</small></div><div style="color:#30d158"><b data-v="health">${S.health}</b><small>בריאות</small></div></div></div><div class="cap">אני · נועה</div></div>
       </div>
       <div class="grid">${['wa', 'ig', 'match', 'meet', 'fly', 'luck', 'bank', 'job'].map(k => icon(k)).join('')}</div>
       <div class="chapw"><div class="wd chap lg press" data-open="chap"><img src="${c.img}" alt=""><span class="sh"></span><span class="tag lg" style="color:#fff">פרק ${c.n}</span><div class="ov"><div><small><i></i>${c.k}</small><b>${c.t}</b></div><span class="go lg">לפתוח</span></div></div><div class="cap">הפרק הבא</div></div>
@@ -338,7 +362,7 @@ function renderHome() {
         <div><div class="wd cal2 lg dk press" data-open="cal" style="color:#fff"><span class="dn">יום שלישי</span><span class="d">14</span><div class="ev"><div>21:00 ארוחה עם עומר<span>מסעדת "האחים"</span></div><div>מחר 09:30<span>פגישה עם אבי</span></div></div></div><div class="cap">יומן</div></div>
         <div><div class="wd mon lg press" data-open="bank" style="color:#fff"><small>בחשבון</small><span class="n">${nis(S.money)}</span><span class="up">▲ 12% השנה</span><svg viewBox="0 0 140 46"><path d="M0 40 L20 34 L40 36 L60 26 L80 28 L100 16 L120 18 L140 6" fill="none" stroke="#30d158" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="6" r="3.5" fill="#30d158"/></svg></div><div class="cap">כסף</div></div>
       </div>
-      <div class="grid">${['cal', 'pics', 'ppl', 'trophy', 'health', 'news', 'set'].map(k => icon(k)).join('')}</div>
+      <div class="grid">${['cal', 'pics', 'ppl', 'trophy', 'health', 'news', 'weather', 'set'].map(k => icon(k)).join('')}</div>
       <div class="chapw" style="margin-top:22px"><div class="wd chap lg press" data-open="pics" style="height:168px"><img src="img/m_kinneret.webp" alt=""><span class="sh"></span><div class="ov"><div><small>✨ לפני 4 שנים</small><b>קמפינג בכנרת</b></div></div></div><div class="cap">זיכרונות</div></div>
     </div>
   </div>
@@ -352,7 +376,7 @@ function updRings() { $$('#home circle.v').forEach(c => c.style.strokeDashoffset
 
 // ---------- פתיחה וסגירה ----------
 let from = null, cur = null; const win = $('#win');
-const LIGHT_SB = ['chap', 'luck'];
+const LIGHT_SB = ['chap', 'luck', 'me', 'weather'];
 function open(k, el) {
   if (cur || !SCREENS[k]) return;
   cur = k; const r = (el || $('#home')).getBoundingClientRect(), s = $('#scr').getBoundingClientRect();
@@ -522,6 +546,24 @@ const SCREENS = {
   },
   ppl() {
     view(`${nav(nb('plus'))}<div class="scroll"><div class="lt">אנשי קשר</div><div class="grp">${[['עומר ❤️', 'בן זוג · 3 שנים', 'p_m1'], ['אמא', 'משפחה', 'mom'], ['אבא', 'משפחה', 'dad'], ['נועה', 'אחות', 'sib_f'], ['שירה', 'חברה הכי טובה · מהתיכון', 'friend_f'], ['נועם', 'חבר מהשכונה', 'friend_m'], ['אבי', 'הבוס', 'boss_m'], ['מאיה', 'עובדת איתך', 'co_f']].map(r => `<div class="row"><img src="img/${r[2]}.webp" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover"><span><b>${r[0]}</b><small>${r[1]}</small></span></div>`).join('')}</div><div style="height:40px"></div></div>`);
+  },
+  me() {
+    const C = (r, c, k) => { const L = 2 * Math.PI * r; return `<circle cx="125" cy="125" r="${r}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-width="22"/><circle class="v" data-p="${S[k]}" data-c="${L}" cx="125" cy="125" r="${r}" fill="none" stroke="${c}" stroke-width="22" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" transform="rotate(-90 125 125)"/>`; };
+    const sat = Math.round((S.love + S.career + S.health) / 3);
+    const v = view(`${nav('', true)}<div class="scroll" style="padding-bottom:40px"><div class="mehero"><img class="av" src="img/me_f.webp" alt=""><h2>נועה כהן</h2><p>29 · תל אביב · מפתחת בכירה בנובה</p></div>
+      <div class="bigr"><svg viewBox="0 0 250 250">${C(112, '#ff375f', 'love')}${C(86, '#0a84ff', 'career')}${C(60, '#30d158', 'health')}</svg><div class="ctr"><div><b>${sat}</b><small>סיפוק מהחיים</small></div></div></div>
+      <div class="mstats"><div><b style="color:#ff6482">${S.love}</b><small>אהבה</small></div><div><b style="color:#409cff">${S.career}</b><small>קריירה</small></div><div><b style="color:#30d158">${S.health}</b><small>בריאות</small></div></div>
+      <div class="shd">מה מזיז את הטבעות השנה</div><div class="grp">${[['❤️', 'עומר', 'מאורסים? הפרק הבא יחליט', S.love, '#ff375f'], ['💼', 'נובה', '72% עד קידום לראש צוות', S.career, '#0a84ff'], ['🏃', 'הגוף', 'ישנה 6 שעות. צריך לנוח', S.health, '#30d158'], ['👨‍👩‍👧', 'משפחה', 'ארוחת שישי אצל ההורים', 70, '#ff9f0a'], ['🍻', 'חברים', 'שירה ונועם, קבוצת השכונה', 61, '#bf5af2']].map(r => `<div class="row"><span style="font-size:24px;width:38px;text-align:center">${r[0]}</span><span style="flex:1"><b>${r[1]}</b><small>${r[2]}</small><div class="pb"><i data-w="${r[3]}" style="background:${r[4]}"></i></div></span></div>`).join('')}</div>
+      <div class="shd">הישגים</div><div class="grp"><div class="row tap" data-go="trophy"><span style="font-size:24px;width:38px;text-align:center">🏆</span><span><b>9 מתוך 30</b><small>האחרון: 100K בחשבון</small></span><em style="color:rgba(255,255,255,.4)">‹</em></div></div></div>`, 'mepg');
+    requestAnimationFrame(() => requestAnimationFrame(() => { $$('.bigr circle.v', v).forEach(c => c.style.strokeDashoffset = c.dataset.c * (1 - c.dataset.p / 100)); $$('.pb i', v).forEach(x => x.style.width = x.dataset.w + '%'); }));
+    $('[data-go]', v).onclick = () => SCREENS.trophy();
+  },
+  weather() {
+    const H = [['עכשיו', '⛅', 24], ['22', '🌙', 22], ['23', '🌙', 21], ['00', '🌙', 20], ['01', '☁️', 20], ['02', '☁️', 19]];
+    const D = [['היום', '⛅', 19, 27], ['רביעי', '☀️', 20, 29], ['חמישי', '🔥', 24, 35], ['שישי', '☀️', 21, 30], ['שבת', '🌦️', 18, 25], ['ראשון', '☁️', 18, 24]];
+    view(`${nav('', true)}<div class="scroll" style="padding-bottom:40px"><div class="top"><small>תל אביב</small><b>24°</b><p>שמש חלקית</p><small>מקס' 27° · מינ' 19°</small></div>
+      <div class="card2 lg"><span class="lbl">ערב נעים. רוח קלה מהים, מושלם לארוחה עם עומר 🍷</span><div class="hours">${H.map(h => `<div>${h[0]}<span>${h[1]}</span>${h[2]}°</div>`).join('')}</div></div>
+      <div class="card2 lg"><span class="lbl">תחזית ל-6 ימים · שרב בחמישי</span><div class="days">${D.map(d => `<div><span>${d[0]}</span><span style="font-size:22px">${d[1]}</span><span class="bar2"><i style="right:${(d[2] - 16) * 4.5}%;left:${100 - (d[3] - 16) * 4.5}%"></i></span><span style="text-align:left;direction:ltr">${d[2]}°–${d[3]}°</span></div>`).join('')}</div></div></div>`, 'wxs');
   },
   trophy() {
     view(`${nav()}<div class="scroll"><div class="lt">הישגים</div><div class="sub">9 מתוך 30</div><div class="ach">${[['🎓', 'תואר ראשון'], ['🪖', 'שחרור'], ['💼', 'עבודה ראשונה'], ['✈️', 'טיול גדול'], ['🏠', 'דירה ראשונה'], ['❤️', '3 שנים ביחד'], ['🐕', 'כלב'], ['💸', '100K בחשבון'], ['🎤', 'קריוקי בגרמניה'], ['💍', 'חתונה', 1], ['👶', 'ילד ראשון', 1], ['🚀', 'אקזיט', 1]].map(a => `<div class="${a[2] ? 'off' : ''}"><span>${a[0]}</span>${a[1]}</div>`).join('')}</div><div style="height:40px"></div></div>`);
