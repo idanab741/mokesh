@@ -7,6 +7,8 @@ import { LIFE } from './life.js';
 import { MOMENTS } from './moments.js';
 import { DRAMA } from './drama.js';
 import { ARCS } from './arcs.js';
+import { CORPS, unitName } from './army.js';
+import { ABROAD, moveAbroad } from './abroad.js';
 import { STAGES } from './stages.js';
 import { LOVE2 } from './love2.js';
 import { REWRITES } from './rewrites.js';
@@ -140,10 +142,12 @@ function crossroads(S, release) {
 
 // ---------- האירועים ----------
 const CORE = [
-  { id: 'service', forced: true, e: '🪖', tone: 'life', title: 'איפה {שירתת|שירתת}?', text: 'המסלול בצבא קובע עם מה {יוצא|יוצאת} לחיים: מיומנויות, קשרים וכסף.',
-    // שש אפשרויות: חמש נפוצות ועוד אחת מיוחדת שמשתנה מחיים לחיים
-    init: () => ({ opts: ['combat', 'intel', 'tech', 'medic', pick(['pilot', 'media', 'maint', 'admin', 'edu']), 'national'] }),
-    choices: (S, d) => (d && d.opts ? d.opts : Object.keys(ARMY_TRACKS)).map(k => { const t = ARMY_TRACKS[k]; return { e: t.e, t: t.t, hint: TRACK_HINT[k], stay: true, do: S => { applyTrack(S, k); S.queue.unshift('dream', 'release'); return ''; } }; }) },
+  { id: 'service', forced: true, e: '🪖', tone: 'life', title: 'איפה {שירתת|שירתת}?', text: 'קודם החיל, אחר כך היחידה. המקום שבו {שירתת|שירתת} קובע עם מה {יוצא|יוצאת} לחיים: חברים, מיומנויות וקשרים.',
+    choices: CORPS.map(c => ({ e: c.e, t: c.n, hint: c.units.map(u => u[0].split('/')[0]).join(' · '), stay: true, do: S => { S._corps = c.id; S.queue.unshift('service_unit'); return ''; } })) },
+  { id: 'service_unit', forced: true, e: '🎖️', tone: 'life', title: S => `${(CORPS.find(c => c.id === S._corps) || CORPS[0]).n}: באיזו יחידה?`, text: 'היחידה היא החברים, הסיפורים והקשרים שילוו אותך הרבה אחרי השחרור.',
+    init: S => ({ corps: S._corps || 'inf' }),
+    choices: (S, d) => (CORPS.find(c => c.id === d.corps) || CORPS[0]).units.map(u => ({ e: (CORPS.find(c => c.id === d.corps) || CORPS[0]).e, t: unitName(u[0], S.gender), hint: unitName(u[2], S.gender), stay: true,
+      do: S2 => { applyTrack(S2, u[1]); S2.unit = unitName(u[0], S2.gender); if (u[3]) { S2.tags.push('elite'); S2.network = clamp(S2.network + 8); S2.reputation += 5; } S2.queue.unshift('dream', 'release'); return ''; } })) },
   { id: 'release', forced: true, e: '📄', tone: 'life', title: 'יום השחרור', text: S => `החזרת את הנשק והחוגר. בחשבון ${kshekel(S.money)}, כולל מענק השחרור. מה עכשיו?`, choices: S => crossroads(S, true) },
   { id: 'crossroads', forced: true, e: '🧭', tone: 'life', title: '{חזרת|חזרת} מהטיול', text: S => `חצי שנה אחרי, שוב בבית. בחשבון ${kshekel(S.money)}. מה הלאה?`, choices: S => crossroads(S, false) },
   { id: 'end_temp', forced: true, e: '💰', tone: 'life', title: 'יש חסכונות', if: { employed: true }, text: 'מה עכשיו?',
@@ -381,7 +385,7 @@ const CORE = [
   { id: 'relocation', e: '🌍', tone: 'career', title: 'רילוקיישן', w: 1.4, once: true,
     if: { employed: true, notSector: ['abroad', 'army', 'pub'], skillJob: 45, age: [26, 48] }, text: 'כמה שנים בחו"ל, שכר גבוה.',
     choices: [
-      { e: '🧳', t: 'לארוז', mem: 'רילוקיישן', me: '🌍', do: S => { const c = pick(['לונדון', 'ניו יורק', 'ברלין', 'טורונטו', 'אמסטרדם']); S.job.sector = 'abroad'; S.job.company = S.job.company.split(' · ')[0] + ' · ' + c; S.abroad = c; if (S.people.partner) S.people.partner.loc = 'abroad:' + c; S.job.salary = Math.round(S.job.salary * 1.45); S.tags.push('abroad_ok'); S.network = clamp(S.network - 8); return `שלום ${c}!`; } },
+      { e: '🧳', t: 'לארוז', mem: 'רילוקיישן', me: '🌍', do: S => { const c = pick(['לונדון', 'ניו יורק', 'ברלין', 'טורונטו', 'אמסטרדם']); S.job.sector = 'abroad'; S.job.company = S.job.company.split(' · ')[0] + ' · ' + c; S.job.salary = Math.round(S.job.salary * 1.45); moveAbroad(S, c, 'job'); (S.later ||= []).push('ab_land'); return `${S.people.partner ? 'ארזתם את כל הבית, ' + (S.kids ? 'הילדים, ' : '') + 'והכלב אצל ההורים. ' : 'מזוודה אחת, לפטופ, ופרידה בנתב"ג. '}שלום ${c}! המשכורת קפצה ב-45%, והחיים התחילו מאפס.`; } },
       { e: '🇮🇱', t: 'להישאר', text: 'הבית חשוב.' },
     ] },
   { id: 'return_home', recall: S => (S.abroad ? `${agoText(yearsAgo(S, 'relocation'))} ארזתם ל${S.abroad}.` : ''), e: '🏠', tone: 'life', title: 'לחזור?', w: 3, cool: 3, if: { sector: ['abroad'], jobYears: 3 },
@@ -555,14 +559,15 @@ const GUARDS = {
 const CAPS = { car: 2, alarm: 2, vacation: 2, kid_sick: 2, teacher: 2, health_check: 2, nature: 2, friend_night: 2, coworker_beer: 2, boss_praise: 2, mom_calls: 2, shabbat: 2, seder: 2, tlv_night: 2, hobby_peak: 2, big_project: 2, rent_hike: 2, traffic: 2, partner_care: 2, sleepless: 2, teen: 2, family_group: 2, couples: 2, move_region2: 1, memorial: 3, neighbor: 1, proposal: 2, friend_trip: 2, move_in: 2, friend_down: 1, sib_loan: 2, parents_help: 2, money_fight: 2 };
 const cold = (S, r) => { const p = S.people[r]; return !!p && ((p.blocked != null && S.age - p.blocked < 4) || (p.rejects != null && !p.reconciled)); };
 const WARM = new Set(['shabbat', 'mom_calls', 'seder', 'family_group', 'anniversary', 'friend_trip', 'friend_night', 'friend_crypto', 'friend_wedding', 'coworker_beer', 'hm_trip', 'unit_reunion', 'unit_trip', 'gp_help']);
+const IL_ONLY = new Set(['shabbat', 'seder', 'alarm', 'traffic', 'rent_hike', 'buy_home', 'move_region2', 'kibbutz', 'tlv_night', 'jlm_gov', 'haifa_bay', 'negev_cyber', 'zimmer', 'nature', 'nb_hello', 'nb_favor', 'nb_vaad', 'sm_ask', 'sm_stay', 'gp_help', 'gp_move', 'miluim', 'leave_home', 'neighbor', 'local_politics', 'pub_knesset', 'hm_trip', 'friend_trip', 'unit_reunion', 'car', 'mom_calls', 'family_group', 'flip', 'roommate', 'return_home', 'relocation', 'jlm_gov']);
 function guard(e) {
   const g0 = GUARDS[e.id], o = { ...e };
-  const g = S => (!g0 || g0(S)) && !(typeof e.who === 'string' && cold(S, e.who) && (WARM.has(e.id) || !/^(fd_|reconcile)/.test(e.id)) && !['affair_caught', 'parent_ill', 'parent_loss', 'mom_loss', 'dad_lost', 'dad_forget', 'reconcile'].includes(e.id));
+  const g = S => !(S.abroad && IL_ONLY.has(e.id)) && (!g0 || g0(S)) && !(typeof e.who === 'string' && cold(S, e.who) && (WARM.has(e.id) || !/^(fd_|reconcile)/.test(e.id)) && !['affair_caught', 'parent_ill', 'parent_loss', 'mom_loss', 'dad_lost', 'dad_forget', 'reconcile'].includes(e.id));
   if (CAPS[e.id] != null) o.max = CAPS[e.id];
   if (g) { const t = e.if && e.if.test; o.if = { ...(e.if || {}), test: S => (!t || t(S)) && g(S) }; }
   return o;
 }
-export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES, ...LOVE2].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
+export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES, ...LOVE2, ...ABROAD].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
 
 // תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
 const IMG = {

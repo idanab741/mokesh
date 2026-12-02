@@ -578,6 +578,13 @@ export function startYear(S) {
   if (S.age >= END_AGE) endGame(S, 'retire');
 }
 
+// פותח אירוע מתוך אפליקציה (למשל "לעבור לחו"ל" מאפליקציית הטיסות)
+export function openEvent(S, id) {
+  const e = storyById(id);
+  if (!e || !condOk(S, e.if) || S.seen[id] != null) return -1;
+  const at = S.inbox.findIndex(i => i.id === id); if (at >= 0) return at;
+  pushItem(S, e); return S.inbox.findIndex(i => i.id === id);
+}
 // Match: פותח את אפליקציית ההיכרויות פעם בשנה, מתי שרוצים
 export function openDating(S) {
   const e = storyById('dating');
@@ -1258,7 +1265,7 @@ export function endYear(S) {
   writeRecap(S, ys, b, net, P);
   // דיכאון: שנתיים רצופות של אושר נמוך
   // חזרה מחו"ל: המשפחה חוזרת איתך
-  if (S.abroad && (!S.job || S.job.sector !== 'abroad')) { feed(S, '🏠', 'חזרתם הביתה', `אחרי ${S.abroad}, ${REGIONS[S.region].n} נראה אחרת.`); S.abroad = null; if (S.people.partner) S.people.partner.loc = S.region; }
+  if (S.abroad && S.abroadWhy === 'job' && (!S.job || S.job.sector !== 'abroad')) { feed(S, '🏠', 'חזרתם הביתה', `אחרי ${S.abroad}, ${REGIONS[S.region].n} נראה אחרת.`); S.abroad = null; if (S.people.partner) S.people.partner.loc = S.region; }
   if (S.loanYears > 0) { S.money -= S.loanPerYear; S.loanYears--; if (!S.loanYears) { S.loanOwed = 0; feed(S, '🏦', 'סגרת את הלוואת הסטודנט', 'התשלום האחרון ירד. נקי.'); } }
   S.lowYears = S.happiness < 25 ? (S.lowYears || 0) + 1 : 0;
   if (S.lowYears >= 2 && !S.tags.includes('depressed')) { S.tags.push('depressed'); S.queue.unshift('depression'); }

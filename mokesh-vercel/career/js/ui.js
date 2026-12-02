@@ -191,7 +191,7 @@ function home() {
   const warn = warnings();
   return `<div class="screen home" style="--wall:url('${IMG(R.img)}')">${statusbar(true)}
     <div class="homescroll">
-      <div class="clock"><b class="num">${S.age}</b><span>${R.e} ${esc(R.n)} · ${S.year}</span>${S.track ? (() => { const pr = E.yearProgress(S); return `<div class="yprog"><i>${Array.from({ length: pr.total }, (_, k) => `<u class="${k < pr.done ? 'on' : ''}"></u>`).join('')}</i><small>${pr.total - pr.done ? `עוד ${pr.total - pr.done} ${pr.total - pr.done === 1 ? 'דבר' : 'דברים'} עד סוף השנה` : 'השנה נגמרת'}</small></div>`; })() : ''}</div>
+      <div class="clock"><b class="num">${S.age}</b><span>${S.abroad ? `✈️ ${esc(S.abroad)}` : `${R.e} ${esc(R.n)}`} · ${S.year}</span>${S.track ? (() => { const pr = E.yearProgress(S); return `<div class="yprog"><i>${Array.from({ length: pr.total }, (_, k) => `<u class="${k < pr.done ? 'on' : ''}"></u>`).join('')}</i><small>${pr.total - pr.done ? `עוד ${pr.total - pr.done} ${pr.total - pr.done === 1 ? 'דבר' : 'דברים'} עד סוף השנה` : 'השנה נגמרת'}</small></div>`; })() : ''}</div>
       ${(S.goals || []).length ? `<div class="goalsnow">${S.goals.map(id => { const Gl = E.GOALS.find(x => x.id === id); return Gl ? `<span>${Gl.e} ${esc(Gl.t)}</span>` : ''; }).join('')}</div>` : ''}
       <div class="meters2">
         <div class="satw" style="--v:${sat}"><b class="num">${sat}</b><small>סיפוק מהחיים</small></div>
@@ -241,7 +241,7 @@ function storyCard() {
   const love = p ? `${p.name} · ${yrs(S.age - (p.since ?? S.age))}${S.married ? ' · נשואים' : p.livesWith ? ' · גרים יחד' : ''}` : P.ex ? `לבד, אחרי ${P.ex.name}` : 'לבד';
   const j = S.job;
   const work = j ? `${j.spec} · ${j.company} · שנה ${j.years + 1}` : S.study ? `סטודנט${S.gender === 'f' ? 'ית' : ''} · ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : 'מחפש' + (S.gender === 'f' ? 'ת' : '') + ' עבודה';
-  const home = `${{ parents: 'אצל ההורים', shared: 'דירת שותפים', rent: 'דירה שכורה', own: 'דירה משלך' }[S.home] || ''} · ${REGIONS[S.region].n}`;
+  const home = S.abroad ? `גרים ב${S.abroad} · כבר ${S.age - (S.abroadSince ?? S.age) || 'פחות משנה'}${S.age - (S.abroadSince ?? S.age) ? ' שנים' : ''}` : `${{ parents: 'אצל ההורים', shared: 'דירת שותפים', rent: 'דירה שכורה', own: 'דירה משלך' }[S.home] || ''} · ${REGIONS[S.region].n}`;
   const par = [P.mom, P.dad].filter(Boolean), alive = par.filter(x => x.alive !== false).length;
   const fam = (S.kids ? `${S.kids === 1 ? 'ילד אחד' : S.kids + ' ילדים'}${S.children.length ? ' (' + S.children.map(k => k.name).join(', ') + ')' : ''} · ` : '') + (alive === 2 ? 'ההורים בסדר' : alive === 1 ? `רק ${P.mom && P.mom.alive !== false ? 'אמא' : 'אבא'} איתך` : 'ההורים כבר לא');
   const rows = [['love', love], ['career', work], ['home', home], ['family', fam]];
@@ -425,7 +425,8 @@ function flightsView() {
   }
   return `<div class="screen flights">${statusbar()}${bar('✈️ טיסות', 'fl', 'home', `<small class="cnt">${left ? `עוד ${left} טיולים השנה` : 'מספיק טיולים להשנה'}</small>`)}<div class="scroll">
     <div class="dgrid">${AP.DESTS.map(x => `<button class="dcard" data-fd="${x.id}" style="--bg:url('${IMG(x.img)}')"><span class="fl">${x.flag}</span><b>${esc(x.n)}</b><small>${x.days} ימים · ${K(Math.round(x.cost * E.LIFESTYLE[(S.plan || E.DEFAULT_PLAN).life].mult / 100) * 100)} לאדם</small></button>`).join('')}</div>
-    <p class="sub">המחירים כוללים טיסה, מלון, אוכל ובילויים, לפי רמת החיים שבחרת.</p></div></div>`;
+    <p class="sub">המחירים כוללים טיסה, מלון, אוכל ובילויים, לפי רמת החיים שבחרת.</p>
+    ${!S.abroad && S.seen.ab_dream == null && S.age >= 24 ? '<button class="ghost" data-abroad="1">🌍 לעזוב הכול ולעבור לגור בחו"ל</button>' : ''}</div></div>`;
 }
 
 // ---------- הימורים ----------
@@ -520,7 +521,7 @@ function statusLine() {
   return `<div class="nowline"><span>${esc(w)}</span>${p ? `<span>${esc(p)}</span>` : ''}<span class="num ${S.money < 0 ? 'neg' : ''}">💳 ${K(S.money)}</span></div>`;
 }
 // בחירות פתיחה (צבא, חלום, שחרור): אריחים קטנים, והפרטים רק של מה שנבחר
-const TILES = ['service', 'dream', 'release', 'crossroads', 'end_temp'];
+const TILES = ['service', 'service_unit', 'dream', 'release', 'crossroads', 'end_temp'];
 function tilesView(v) {
   const c = sel != null ? v.choices[sel] : null;
   return `<div class="ctiles">${v.choices.map((x, i) => `<button class="ctile ${sel === i ? 'sel' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}><span class="te">${x.e || '•'}</span><b>${esc(x.t)}</b>${x.off ? `<em>${esc(x.need)}</em>` : ''}</button>`).join('')}</div>
@@ -539,8 +540,8 @@ function sheetView() {
     if (v.who && !v.who.group) ctx.push(`${av(v.who, 'xs')} ${esc(v.who.name)}`);
     if (BANK_IDS.includes(v.id) || v.choices.some(c => c.cost)) ctx.push(S.track ? `מסגרת אשראי ${K(E.creditLimit(S))}` : `💳 ${K(S.money)} · מסגרת ${K(E.creditLimit(S))}`);
     const th = E.threadOf(v.id), TL = S.track && (S.threads || {})[th] && S.threads[th].last;
-    const prev = TL && !['service', 'dream', 'release'].includes(v.id) ? `<div class="prev"><span>${E.THREADS[th].e} בפרק הקודם ב${E.THREADS[th].n} · ${TL.age < S.age ? E.agoText(S.age - TL.age) : 'השנה'}</span><b>${esc(TL.e)} ${esc(TL.title)}</b><small>${esc(short((TL.chose ? G('בחרת', 'בחרת') + ': ' + TL.chose + '. ' : '') + (TL.text || ''), 90))}</small></div>` : '';
-    body = `${prev}<h2>${esc(v.title)}</h2>${S.track && !['service', 'dream', 'release'].includes(v.id) ? statusLine() : ''}${v.recall ? `<div class="recall">💭 ${esc(v.recall)}</div>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
+    const prev = TL && !['service', 'service_unit', 'dream', 'release'].includes(v.id) ? `<div class="prev"><span>${E.THREADS[th].e} בפרק הקודם ב${E.THREADS[th].n} · ${TL.age < S.age ? E.agoText(S.age - TL.age) : 'השנה'}</span><b>${esc(TL.e)} ${esc(TL.title)}</b><small>${esc(short((TL.chose ? G('בחרת', 'בחרת') + ': ' + TL.chose + '. ' : '') + (TL.text || ''), 90))}</small></div>` : '';
+    body = `${prev}<h2>${esc(v.title)}</h2>${S.track && !['service', 'service_unit', 'dream', 'release'].includes(v.id) ? statusLine() : ''}${v.recall ? `<div class="recall">💭 ${esc(v.recall)}</div>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
       ${TILES.includes(v.id) ? tilesView(v) : `<div class="opts ${v.grid ? 'grid' : ''}">${v.choices.map((c, i) => `<button class="opt ${sel === i ? 'sel' : ''}" data-sel="${i}" ${c.off ? 'disabled' : ''}>
         <span class="oh"><span class="ce">${c.e || '•'}</span><span class="ct">${esc(c.t)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</span>${c.off ? `<em class="pill">${esc(c.need)}</em>` : c.p != null ? `<em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? `<em class="pill">${K(c.cost)}</em>` : ''}</span>
         ${sel === i && !v.grid ? forecast(c, v.data) : ''}</button>`).join('')}</div>`}
@@ -548,7 +549,7 @@ function sheetView() {
   } else body = `<h2 class="muted">${esc(v ? v.title : '')}</h2><div class="result"><span class="re">${sc.e || '✨'}</span><p>${esc(sc.text)}</p></div><div class="dls">${deltas(sc.before)}</div>${memToast()}${achToast()}<button class="cta" data-next="1">המשך ←</button>`;
   const head = V.app === 'insta' ? `<div class="igtag">📸 Instagram</div>` : '';
   const pr = E.yearProgress(S);
-  const pre = v && ['service', 'dream', 'release'].includes(v.id);
+  const pre = v && ['service', 'service_unit', 'dream', 'release'].includes(v.id);
   const thc = v ? E.threadOf(v.id) : 'career', thn = ((S.threads || {})[thc] || { n: 0 }).n + 1;
   const chap = V.chapter && sc.kind === 'story' ? `<div class="chapter">${pre ? `ההתחלה · גיל ${S.age}` : `${E.THREADS[thc].e} ${E.THREADS[thc].n} · פרק ${thn} · גיל ${S.age}`}</div>` : '';
   return `<div class="screen scene t-${v ? v.tone : ''} ${fail ? 'fail' : ''}">${statusbar(true)}${top}<div class="sheet">${V.chapter ? '' : '<button class="back light" data-go="home">→</button>'}${chap}${head}${body}</div></div>`;
@@ -597,7 +598,7 @@ function recapView() {
     const rows = [
       ['💼', 'עבודה', j ? `${j.spec} ב${j.company}` : S.study ? `סטודנט${f ? 'ית' : ''} · ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : `${f ? 'מחפשת' : 'מחפש'} עבודה`, j ? `${K(pay)} נטו לחודש${salPct ? ` · ${salPct > 0 ? '+' : ''}${salPct}%` : ''}` : ''],
       ['❤️', 'זוגיות', P ? `${P.name}${S.married ? (P.g === 'f' ? ' · אשתך' : ' · בעלך') : P.livesWith ? ' · גרים ביחד' : ''}` : (S.people.ex && R.ys.partner ? `לבד, אחרי ${S.people.ex.name}` : 'לבד'), S.affair ? `🤫 ויש גם את ${S.affair.name}` : ''],
-      ['🏠', 'בית', `${{ parents: 'אצל ההורים', shared: 'דירת שותפים', rent: 'דירה שכורה', own: 'דירה משלך' }[S.home] || ''} · ${REGIONS[S.region].n}`, S.kids ? (S.kids === 1 ? 'ילד אחד' : `${S.kids} ילדים`) : ''],
+      ['🏠', 'בית', S.abroad ? `✈️ ${S.abroad}` : `${{ parents: 'אצל ההורים', shared: 'דירת שותפים', rent: 'דירה שכורה', own: 'דירה משלך' }[S.home] || ''} · ${REGIONS[S.region].n}`, S.kids ? (S.kids === 1 ? 'ילד אחד' : `${S.kids} ילדים`) : ''],
       ['💰', 'כסף', `${K(E.netWorth(S))} שווי`, `${saved >= 0 ? '+' : ''}${K(saved)} השנה`, saved < 0],
     ];
     const now = rows.map(([i, n, t, sub, bad]) => `<div class="ys-row"><span class="ys-i">${i}</span><span class="ys-n">${n}</span><div><b>${esc(t)}</b>${sub ? `<small class="${bad ? 'neg' : ''}">${esc(sub)}</small>` : ''}</div></div>`).join('');
@@ -1005,6 +1006,7 @@ function bind() {
     mc.onpointerup = () => { if (x0 == null) return; x0 = null; mc.style.transition = ''; if (Math.abs(dx) > 90) doSwipe(dx > 0 ? 1 : 0); else { mc.style.transform = ''; mc.classList.remove('yes', 'no'); } };
   }
   // טיסות
+  on('[data-abroad]', () => { const i = E.openEvent(S, 'ab_dream'); if (i >= 0) openItem(i, false); });
   on('[data-fd]', b => { V.fd = b.dataset.fd || null; V.fa = []; render(); });
   on('[data-tact]', b => { const i = +b.dataset.tact; V.fa = (V.fa || []).includes(i) ? V.fa.filter(x => x !== i) : [...(V.fa || []), i].slice(-2); render(); });
   on('[data-tw]', b => { V.fw = b.dataset.tw; render(); });
