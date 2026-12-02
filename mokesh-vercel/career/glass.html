@@ -310,8 +310,8 @@ const GL = {
 };
 // שם, רקע, צבע גוון, צבע פרט
 const APPS = {
-  wa: ['וואטסאפ', G('#65f293', '#1ec04b'), '#30d158', '#1ec04b'], ig: ['אינסטגרם', 'radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)', '#ff5fa2', '#d6249f'],
-  match: ['Match', G('#ff7d96', '#ff2d55'), '#ff375f', '#ff2d55'], meet: ['מפגשים', G('#da93ff', '#a24ff2'), '#bf5af2', '#a24ff2'], fly: ['טיסות', G('#66c0ff', '#0a6cff'), '#409cff', '#0a6cff'],
+  wa: ['צ\'אטים', G('#65f293', '#1ec04b'), '#30d158', '#1ec04b'], ig: ['פיקס', 'radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)', '#ff5fa2', '#d6249f'],
+  match: ['ניצוץ', G('#ff7d96', '#ff2d55'), '#ff375f', '#ff2d55'], meet: ['מפגשים', G('#da93ff', '#a24ff2'), '#bf5af2', '#a24ff2'], fly: ['טיסות', G('#66c0ff', '#0a6cff'), '#409cff', '#0a6cff'],
   luck: ['מזל', G('#ffd65a', '#ff9500'), '#ffb340', '#ff9500'], bank: ['בנק', G('#56df84', '#199c49'), '#30d158', '#199c49'], job: ['קריירה', G('#8a89ff', '#4a48e0'), '#7d7aff', '#4a48e0'],
   phone: ['טלפון', G('#65f293', '#1ec04b'), '#30d158', '#1ec04b'], set: ['הגדרות', G('#b4b4b9', '#6d6d72'), '#aeaeb2', '#6d6d72'],
   cal: ['יומן', G('#ffffff', '#f1f1f3'), '#ff453a', '#ff3b30'], pics: ['גלריה', G('#ffffff', '#f1f1f3'), '#ff9f0a', '#ff9f0a'], ppl: ['אנשי קשר', G('#c9c9ce', '#8e8e93'), '#aeaeb2', '#636366'], trophy: ['הישגים', G('#ffe066', '#f2a900'), '#ffd60a', '#b77800'], health: ['בריאות', G('#5de0d8', '#0aa5a0'), '#5de0d8', '#0aa5a0'], news: ['חדשות', G('#ff6b6b', '#c4161c'), '#ff6b6b', '#c4161c'],
@@ -427,7 +427,7 @@ const SCREENS = {
     $$('.seg button', v).forEach(x => x.onclick = () => show(+x.dataset.t)); show(0);
   },
   match() {
-    const v = view(`${nav(nb('sliders-horizontal') + nb('message-circle'))}<span class="brand">match</span><div class="deck" id="deck"></div>
+    const v = view(`${nav(nb('sliders-horizontal') + nb('message-circle'))}<span class="brand">ניצוץ</span><div class="deck" id="deck"></div>
       <div class="mbtns"><button class="lg lgl press" data-s="-1" style="color:#ff3b30" aria-label="לא">✕</button><button class="s lg lgl press" style="color:#0a84ff" aria-label="סופר לייק" data-s="1">★</button><button class="lg lgl press" data-s="1" style="color:#34c759" aria-label="כן">♥</button></div>`, 'mt');
     const P = [['דניאל', 31, 'p_m3', 'רופא בשיבא, מבשל מצוין, מחפש מישהי שתצחק מהבדיחות הגרועות שלו', ['🏄 גלישה', '🍳 בישול', '📍 3 ק"מ']], ['יואב', 29, 'p_m2', 'מוזיקאי. מנגן בפלורנטין בימי חמישי. הכלב שלי כבר אוהב אותך', ['🎸 מוזיקה', '🐕 כלבים', '📍 2 ק"מ']], ['איתי', 33, 'p_m4', 'יזם, רץ מרתונים, בסופ"ש בורח לצפון', ['🏃 ריצה', '⛰️ צפון', '📍 5 ק"מ']]];
     let i = 0, busy = false; const deck = $('#deck');
@@ -438,11 +438,11 @@ const SCREENS = {
       c.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; c.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; $('.y', c).style.opacity = Math.max(0, dx / 90); $('.n', c).style.opacity = Math.max(0, -dx / 90); };
       c.onpointerup = c.onpointercancel = () => { if (x0 === null) return; x0 = null; if (Math.abs(dx) > 100) go(Math.sign(dx)); else { c.style.transition = 'transform .5s var(--spring)'; c.style.transform = ''; $$('.st', c).forEach(s => s.style.opacity = 0); } }; };
     $$('[data-s]', v).forEach(b => b.onclick = () => go(+b.dataset.s));
-    const matched = p => { const o = document.createElement('div'); o.className = 'its'; o.innerHTML = `<h2>It's a Match!</h2><div class="pp"><img src="img/me_f.webp" alt=""><img src="img/${p[2]}.webp" alt=""></div><p style="font-size:16.5px;line-height:1.5">את ו${p[0]} אהבתם אחד את השנייה.<br><b>רק שימי לב: את בזוגיות עם עומר.</b></p><button class="btn lg press" style="color:#fff">לשלוח הודעה</button><button class="gh">להמשיך לגלול</button>`; v.appendChild(o); $$('button', o).forEach(b => b.onclick = () => { o.remove(); if (b.classList.contains('btn')) toast(`🤫 נפתח צ'אט סודי עם ${p[0]}`); }); };
+    const matched = p => { const o = document.createElement('div'); o.className = 'its'; o.innerHTML = `<h2>יש ניצוץ! ✨</h2><div class="pp"><img src="img/me_f.webp" alt=""><img src="img/${p[2]}.webp" alt=""></div><p style="font-size:16.5px;line-height:1.5">את ו${p[0]} אהבתם אחד את השנייה.<br><b>רק שימי לב: את בזוגיות עם עומר.</b></p><button class="btn lg press" style="color:#fff">לשלוח הודעה</button><button class="gh">להמשיך לגלול</button>`; v.appendChild(o); $$('button', o).forEach(b => b.onclick = () => { o.remove(); if (b.classList.contains('btn')) toast(`🤫 נפתח צ'אט סודי עם ${p[0]}`); }); };
     draw();
   },
   ig() {
-    const v = view(`${nav(nb('heart') + nb('send'))}<span class="brand">Instagram</span><div class="scroll">
+    const v = view(`${nav(nb('heart') + nb('send'))}<span class="brand">פיקס</span><div class="scroll">
       <div class="stories">${[['me_f', 'הסטורי שלך', 1], ['p_m1', 'omer.k'], ['friend_f', 'shira_b'], ['sib_f', 'noa'], ['friend_m', 'noam.s'], ['co_f', 'maya.dev']].map(s => `<div><span class="rg ${s[2] ? 'seen' : ''}"><img src="img/${s[0]}.webp" alt=""></span>${s[1]}</div>`).join('')}</div>
       <div class="post"><div class="ph2"><img src="img/friend_f.webp" alt=""><div><b>shira_b</b><small>מיקונוס, יוון</small></div></div><div class="im" id="pim"><img src="img/m_greece.webp" alt=""><span class="hb">❤️</span></div>
       <div class="acts"><span class="lk ${S.liked ? 'on' : ''}" id="lk" role="button" aria-label="לייק">${I('heart')}</span>${I('message-circle')}${I('send')}</div>
