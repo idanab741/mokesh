@@ -122,6 +122,8 @@ button { font: inherit; border: 0; background: none; color: inherit; cursor: poi
 .when { margin-right: auto; text-align: center; line-height: 1.05; min-width: 52px; padding: 6px 8px; border-radius: 14px; background: #f6f5f9; } .when b { font-size: 16px !important; font-weight: 800; } .when small { font-size: 10.5px !important; font-weight: 700; display: block; }
 
 /* שורה תחתונה */
+.tab .ti { width: 44px; height: 44px; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 12px rgba(40,30,60,.18); } .tab .ti img { width: 100%; height: 100%; display: block; }
+.tab .ti.mini { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 4px; background: rgba(255,255,255,.9); box-shadow: inset 0 0 0 1px rgba(27,23,48,.06), 0 5px 12px rgba(40,30,60,.14); } .tab .ti.mini img { border-radius: 4px; }
 #dev::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; z-index: 19; pointer-events: none; background: linear-gradient(180deg, rgba(240,238,248,0), rgba(240,238,248,.95) 55%); }
 .dock { position: absolute; left: 14px; right: 14px; bottom: 24px; height: 76px; border-radius: 34px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; z-index: 20; padding: 0 6px; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.14); }
 .tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); position: relative; transition: transform .3s var(--spring); } .tab:active { transform: scale(.9); }
@@ -211,9 +213,9 @@ $('#sc').innerHTML = `
       <span class="cd"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="#5b4bff" stroke-opacity=".15" stroke-width="5"/><circle cx="29" cy="29" r="25" fill="none" stroke="#5b4bff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${Cd}" stroke-dashoffset="${Cd * .14}" transform="rotate(-90 29 29)"/></svg><span class="in"><b>1</b><small>יום</small></span></span></div>
     <div class="eacts"><button class="p" data-t="להתכונן לפגישה">להתכונן</button><button data-t="הפגישה נדחתה">לדחות</button></div>
     <div class="tl">${EVS.map(e => `<div class="r">${gi(e[2], e[3])}<span><b>${e[0]}</b><small>${e[1]}</small></span><span class="when"><small>בעוד</small><b>${e[4]}</b><small>ימים</small></span></div>`).join('')}</div></div>`;
-const TABS = [['צ\'אטים', 'message-circle', '#8fe39b', '#16ad4b', 3], ['אנשי קשר', 'users-round', '#ffae8a', '#ff6a3d'], ['אפליקציות', 'grid', '#a59dff', '#5b4bff'], ['הגדרות', 'settings', '#c4c1cf', '#6f6a85']];
-SVG.grid = '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>';
-$('#dock').innerHTML = TABS.map(t => `<button class="tab" data-t="${t[0]}"><span class="tg" style="background:linear-gradient(150deg,${t[2]},${t[3]})"><svg viewBox="0 0 24 24">${SVG[t[1]]}</svg></span>${t[0]}${t[4] ? `<em>${t[4]}</em>` : ''}</button>`).join('');
+const TABS = [['צ\'אטים', 'wa', 3], ['אנשי קשר', 'ppl'], ['אפליקציות', 'apps'], ['הגדרות', 'set']];
+const tabIc = k => k === 'apps' ? `<span class="ti mini">${['bank', 'fly', 'match', 'luck'].map(x => `<img src="img/ui/ic_${x}.webp" alt="">`).join('')}</span>` : `<span class="ti"><img src="img/ui/ic_${k}.webp" alt=""></span>`;
+$('#dock').innerHTML = TABS.map(t => `<button class="tab" data-t="${t[0]}">${tabIc(t[1])}${t[0]}${t[2] ? `<em>${t[2]}</em>` : ''}</button>`).join('');
 
 /* ---------- ציר זמן: תנועת קפיץ ---------- */
 const W = 52, rail = $('#rail');
