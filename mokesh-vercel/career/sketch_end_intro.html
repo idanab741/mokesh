@@ -168,6 +168,17 @@ img { display: block; }
 .rp .pill { background: rgba(255,255,255,.1) !important; color: #f3d9a4 !important; box-shadow: inset 0 0 0 1px rgba(243,217,164,.25) !important; }
 .rp .n b { background: linear-gradient(160deg, #fff3c4, #f0b429 50%, #c98a00) !important; -webkit-background-clip: text !important; background-clip: text !important; }
 .rp .cta { background: linear-gradient(150deg, #fff3c4, #f0b429 55%, #c98a00) !important; color: #3b1d5e !important; box-shadow: 0 14px 30px rgba(240,180,41,.3) !important; }
+
+/* כהים */
+.ph.k1, .ph.k2, .ph.k3 { color: #fff; } .k1 .sb, .k2 .sb, .k3 .sb { color: #fff !important; } .k1 .hb, .k2 .hb, .k3 .hb { background: #fff !important; } .k1 .n span, .k2 .n span, .k3 .n span { color: #fff !important; }
+.k1 .pill, .k2 .pill, .k3 .pill { background: rgba(255,255,255,.07) !important; color: #e8cf9a !important; box-shadow: inset 0 0 0 1px rgba(232,207,154,.2) !important; }
+.k1 .n b, .k2 .n b, .k3 .n b { background: linear-gradient(160deg, #fff3c4, #e8b84a 50%, #b88420) !important; -webkit-background-clip: text !important; background-clip: text !important; filter: drop-shadow(0 0 26px rgba(232,184,74,.25)) !important; }
+.k1 .cta, .k2 .cta, .k3 .cta { background: linear-gradient(150deg, #fff3c4, #e8b84a 55%, #b88420) !important; color: #1a1208 !important; box-shadow: 0 14px 34px rgba(232,184,74,.22) !important; }
+.k1 .bloom, .k2 .bloom, .k3 .bloom { background: radial-gradient(circle, rgba(255,225,170,.28) 0%, rgba(255,200,120,.08) 40%, transparent 70%) !important; }
+.k1 .av, .k2 .av, .k3 .av { box-shadow: 0 0 70px rgba(255,200,120,.25), 0 0 0 10px rgba(255,255,255,.04) !important; }
+.ph.k1 { background: radial-gradient(70% 30% at 50% 32%, rgba(120,80,200,.22) 0%, transparent 65%), radial-gradient(90% 30% at 50% 108%, rgba(232,184,74,.18) 0%, transparent 60%), linear-gradient(180deg, #160c26 0%, #0e0819 55%, #08050f 100%) !important; } .k1 .av img { border-color: #110a1e !important; }
+.ph.k2 { background: radial-gradient(70% 30% at 50% 32%, rgba(60,90,180,.22) 0%, transparent 65%), radial-gradient(90% 30% at 50% 108%, rgba(232,184,74,.16) 0%, transparent 60%), linear-gradient(180deg, #0c1224 0%, #080c18 55%, #05070e 100%) !important; } .k2 .av img { border-color: #0a0f1d !important; }
+.ph.k3 { background: radial-gradient(70% 30% at 50% 32%, rgba(255,160,90,.14) 0%, transparent 65%), radial-gradient(90% 30% at 50% 108%, rgba(232,140,60,.18) 0%, transparent 60%), linear-gradient(180deg, #17120f 0%, #0f0c0a 55%, #080706 100%) !important; } .k3 .av img { border-color: #13100d !important; }
 </style>
 </head>
 <body>
@@ -185,7 +196,7 @@ const SCR = `${SB()}<span class="bloom"></span><div class="hl"><svg viewBox="0 0
   <div class="txt"><span class="pill"><i></i>המסלול של נועה הושלם</span><div class="n"><b>86</b><span>שנים</span></div></div>
   <div class="cta">לסיכום החיים</div>`;
 const V = (cls, n, d) => `<div class="col"><div class="ph view hc ${cls}">${SCR}<span class="hb"></span></div><div class="lbl">${n}<small>${d}</small></div></div>`;
-document.getElementById('root').outerHTML = V('gd', 'א׳ · זהב', 'שמפניה וזהב, כמו טקס. מכובד וחגיגי, ומתחבר להישגים') + V('ss', 'ב׳ · שעת זהב', 'צבעי השקיעה של האיורים שלנו: אפרסק, ורוד ולבנדר') + V('rp', 'ג׳ · סגול וזהב', 'סגול מלכותי עמוק עם זהב. כבד ויוקרתי, בלי להיות עצוב');
+document.getElementById('root').outerHTML = V('k1', 'א׳ · סגול לילה', 'כמעט שחור, עם נגיעה סגולה מאחורי נועה וזהב למטה') + V('k2', 'ב׳ · כחול לילה', 'כחול כהה מאוד כמו שמיים בלילה, וזהב') + V('k3', 'ג׳ · גחלים', 'שחור חם, כמו אש שנגמרת. זהב־כתום');
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 1200));
 </script>
 </body>
