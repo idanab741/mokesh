@@ -425,6 +425,32 @@ html, body { overscroll-behavior: none; }
 #lock .lb { bottom: 40px !important; left: 44px !important; right: 44px !important; } #lock .lb span { width: 50px !important; height: 50px !important; }
 #lock .hint { bottom: 22px !important; font-size: 13px !important; }
 #lock.light .lg { background: rgba(255,255,255,.55) !important; }
+
+/* ===== iOS צבעוני על רקע לבן ===== */
+#home[data-white='1'] .wall { background: #f5f5f8; }
+#home[data-white='1'] .lg { background: #fff !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(30,30,60,.07) !important; }
+#home[data-white='1'] .lg::after { display: none; }
+#home[data-white='1'] .wxs2, #home[data-white='1'] .bankw { box-shadow: 0 8px 22px rgba(30,30,60,.12) !important; }
+#home[data-white='1'] .wxs2::after, #home[data-white='1'] .bankw::after { display: none; }
+#home[data-white='1'] .chap .tag, #home[data-white='1'] .chap .go { background: rgba(255,255,255,.25) !important; box-shadow: inset 0 1px 1px rgba(255,255,255,.5) !important; }
+#home[data-white='1'] .pdots { background: #fff !important; box-shadow: 0 2px 8px rgba(0,0,0,.08) !important; } #home[data-white='1'] .pdots i { background: #1c1c1e; }
+#home[data-white='1'] .dock { background: rgba(255,255,255,.85) !important; box-shadow: 0 10px 30px rgba(30,30,60,.1), inset 0 0 0 .5px rgba(0,0,0,.04) !important; }
+#home[data-white='1'] .ico { box-shadow: 0 4px 12px rgba(30,30,60,.14) !important; }
+/* עמוד מה קורה */
+.feedp { touch-action: pan-y; }
+.fd { position: absolute; inset: 0; overflow-y: auto; padding: 64px 16px 0; scrollbar-width: none; touch-action: pan-y; } .fd::-webkit-scrollbar { display: none; }
+.fdh { padding: 0 6px 8px; color: #1c1c1e; } .fdh small { font-size: 14px; font-weight: 600; color: #86868b; } .fdh h2 { font-size: 34px; font-weight: 800; letter-spacing: -.8px; }
+.fd section { margin-top: 12px; } .fd h3 { font-size: 15px; font-weight: 700; color: #1c1c1e; padding: 0 6px 7px; display: flex; justify-content: space-between; align-items: baseline; } .fd h3 small { font-size: 13px; color: #ff3b30; font-weight: 700; }
+.nf { background: #fff; border-radius: 22px; padding: 12px 13px; display: flex; gap: 11px; align-items: flex-start; color: #1c1c1e; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px rgba(30,30,60,.06); cursor: pointer; transition: transform .3s var(--spring); }
+.nf + .nf { margin-top: 8px; } .nf:active { transform: scale(.97); }
+.nf .ai { width: 40px; height: 40px; border-radius: 10px; flex: none; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.nf .tx { flex: 1; min-width: 0; } .nf .t1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .nf .t1 b { font-size: 15.5px; font-weight: 700; } .nf time { font-size: 12.5px; color: #86868b; flex: none; }
+.nf p { font-size: 14.5px; color: #3c3c43; line-height: 1.35; margin-top: 1px; }
+.nf.hot { box-shadow: inset 0 0 0 2px rgba(255,45,85,.5), 0 8px 22px rgba(255,45,85,.12); }
+.qr2 { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; } .qr2 span { font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 99px; background: #f2f2f7; }
+.pg2 { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; color: #636366; font-weight: 600; } .pg2 i { height: 6px; border-radius: 3px; background: #eeeef3; overflow: hidden; } .pg2 i b { display: block; height: 100%; border-radius: 3px; } .pg2 em { font-style: normal; font-weight: 700; color: #1c1c1e; }
+.fd { -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 44px, #000 70px, #000 calc(100% - 30px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, transparent 44px, #000 70px, #000 calc(100% - 30px), transparent 100%); bottom: 4px !important; padding-bottom: 40px !important; }
+.feedp .fd { bottom: 0; }
 </style>
 </head>
 <body>
@@ -446,9 +472,9 @@ const nis = n => (n < 0 ? '−' : '') + '₪' + Math.abs(Math.round(n)).toLocale
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // ---------- מצב ----------
-const S = { money: 182400, money0: 162800, love: 82, career: 64, health: 55, msgs: 12, chap: 0, badges: { wa: 3, ig: 1, match: 2, job: 1, cal: 1 }, joined: {}, sent: [], liked: false, look: 'color', wall: 'ui/wall_pastel', page: 0, tx: [] };
-try { const L = JSON.parse(localStorage.getItem('maslul-look3') || '{}'); if (L.look) S.look = L.look; if (L.wall) S.wall = L.wall; } catch (e) {}
-const saveLook = () => { try { localStorage.setItem('maslul-look3', JSON.stringify({ look: S.look, wall: S.wall })); } catch (e) {} };
+const S = { money: 182400, money0: 162800, love: 82, career: 64, health: 55, msgs: 12, chap: 0, badges: { wa: 3, ig: 1, match: 2, job: 1, cal: 1 }, joined: {}, sent: [], liked: false, look: 'color', wall: 'white', page: 0, tx: [] };
+try { const L = JSON.parse(localStorage.getItem('maslul-look4') || '{}'); if (L.look) S.look = L.look; if (L.wall) S.wall = L.wall; } catch (e) {}
+const saveLook = () => { try { localStorage.setItem('maslul-look4', JSON.stringify({ look: S.look, wall: S.wall })); } catch (e) {} };
 
 // ---------- גליפים מלאים: --g גוף, --a פרט ----------
 const GL = {
@@ -518,13 +544,16 @@ function renderHome() {
   const CAL = W('s', 'יומן', `<div class="wd cal2 lg dk press" data-open="cal" style="color:#fff"><span class="dn">יום שלישי</span><span class="d">14</span><div class="ev"><div>21:00 ארוחה עם עומר</div><div>מחר 09:30 · אבי</div></div></div>`);
   const RS = W('s', 'הישגים', `<div class="wd rs lg press" data-open="me"><svg viewBox="0 0 80 80">${ring(35, '#ff375f', 'love')}${ring(24, '#0a84ff', 'career')}${ring(13, '#30d158', 'health')}<text x="40" y="46" text-anchor="middle" font-size="17" font-weight="800" font-family="Heebo" fill="currentColor" data-v="sat">${sat}</text></svg><span>סיפוק · 9/30 הישגים</span></div>`);
   const WS = W('s', 'מזג אוויר', `<div class="wd wxs2 press" data-open="weather"><img src="img/ui/wx_partly.webp" alt=""><small>תל אביב ➤</small><span class="t">24°</span><span class="bt">שמש חלקית<br>מקס' 27° · מינ' 19°</span></div>`);
+  const grid = p => `<div class="page"><div class="sbd">${p.join('')}</div></div>`;
   const PAGES = [
-    [WS, RS, BANK, ...['ig', 'fly', 'job', 'meet'].map(A), CHAP],
-    [...['luck', 'maps', 'cal', 'news', 'health', 'weather', 'ppl', 'set'].map(A), MEM, CAL, ...['pics', 'trophy'].map(A)],
+    grid([WS, RS, BANK, ...['ig', 'fly', 'job', 'meet'].map(A), CHAP]),
+    feed(),
+    grid([...['luck', 'maps', 'cal', 'news', 'health', 'weather', 'ppl', 'set'].map(A), MEM, CAL, ...['pics', 'trophy'].map(A)]),
   ];
-  h.dataset.tone = S.wall === 'ui/wall_pastel' ? 'light' : 'dark';
-  h.innerHTML = `<div class="wall"><img src="img/${S.wall}.webp" alt=""></div>
-  <div class="pages" id="pages">${PAGES.map(p => `<div class="page"><div class="sbd">${p.join('')}</div></div>`).join('')}</div>
+  h.dataset.tone = S.wall === 'white' || S.wall === 'ui/wall_pastel' ? 'light' : 'dark';
+  h.dataset.white = S.wall === 'white' ? '1' : '';
+  h.innerHTML = `<div class="wall">${S.wall === 'white' ? '' : `<img src="img/${S.wall}.webp" alt="">`}</div>
+  <div class="pages" id="pages">${PAGES.join('')}</div>
   <div class="hfoot" id="hf"><span class="spill lg">${I('search')}חיפוש</span><div class="pdots lg dk" id="pd">${PAGES.map((_, i) => `<i class="${S.page === i ? 'on' : ''}"></i>`).join('')}</div></div>
   <div class="dock lg">${['phone', 'wa', 'match', 'bank'].map(k => icon(k, false)).join('')}</div>`;
   pager();
@@ -754,12 +783,12 @@ const SCREENS = {
       <div class="grp">${[['m_startup', 'כלכלה', 'נובה מגייסת 200 מיליון דולר. העובדים הוותיקים יקבלו אופציות'], ['m_lottery', 'מזל', 'פרס ראשון בלוטו: 32 מיליון. הזוכה מחולון לא הגיע לאסוף'], ['m_berlin', 'תיירות', 'שיא בטיסות לברלין: ישראלים מגלים מחדש את העיר']].map(n => `<div class="row tap"><img src="img/${n[0]}.webp" alt="" style="width:76px;height:76px;border-radius:16px;object-fit:cover"><span><small style="color:#c4161c;font-weight:700">${n[1]}</small><b style="font-size:15px;line-height:1.3">${n[2]}</b></span></div>`).join('')}</div></div>`);
   },
   set() {
-    const L = [['color', 'צבעוני'], ['clear', 'שקוף'], ['dark', 'כהה']], W = [['ui/wall_pastel', 'פסטל'], ['ui/wall_glass', 'שקיעה'], ['r_center', 'תל אביב'], ['r_haifa', 'חיפה'], ['r_north', 'גליל'], ['r_jlm', 'ירושלים'], ['r_south', 'דרום']];
+    const L = [['color', 'צבעוני'], ['clear', 'שקוף'], ['dark', 'כהה']], wimg = w => w === 'white' ? 'ui/ic_set' : w, W = [['white', 'לבן'], ['ui/wall_pastel', 'פסטל'], ['ui/wall_glass', 'שקיעה'], ['r_center', 'תל אביב'], ['r_haifa', 'חיפה'], ['r_north', 'גליל'], ['r_jlm', 'ירושלים'], ['r_south', 'דרום']];
     const v = view(`${nav()}<div class="scroll" style="padding-bottom:40px"><div class="lt">מסך הבית</div><div class="sub">איך האייקונים נראים</div>
-      <div class="grp"><div class="looks">${L.map(l => `<button data-l="${l[0]}" class="${S.look === l[0] ? 'on' : ''}"><span class="pv" style="background-image:url(img/${S.wall}.webp)">${['wa', 'match', 'fly', 'bank'].map(k => `<i style="background:url(img/ui/ic_${k}.webp) center/cover;${l[0] === 'clear' ? 'filter:saturate(0) brightness(1.3);opacity:.7' : l[0] === 'dark' ? 'filter:brightness(.6) saturate(1.2)' : ''}"></i>`).join('')}</span>${l[1]}</button>`).join('')}</div></div>
-      <div class="shd">טפט</div><div class="grp"><div class="walls">${W.map(w => `<button data-w="${w[0]}" class="${S.wall === w[0] ? 'on' : ''}"><img src="img/${w[0]}.webp" alt="">${w[1]}</button>`).join('')}</div></div></div>`);
+      <div class="grp"><div class="looks">${L.map(l => `<button data-l="${l[0]}" class="${S.look === l[0] ? 'on' : ''}"><span class="pv" style="background-image:url(img/${wimg(S.wall)}.webp)">${['wa', 'match', 'fly', 'bank'].map(k => `<i style="background:url(img/ui/ic_${k}.webp) center/cover;${l[0] === 'clear' ? 'filter:saturate(0) brightness(1.3);opacity:.7' : l[0] === 'dark' ? 'filter:brightness(.6) saturate(1.2)' : ''}"></i>`).join('')}</span>${l[1]}</button>`).join('')}</div></div>
+      <div class="shd">טפט</div><div class="grp"><div class="walls">${W.map(w => `<button data-w="${w[0]}" class="${S.wall === w[0] ? 'on' : ''}">${w[0] === 'white' ? '<span style="display:block;width:74px;height:130px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #e5e5ea"></span>' : `<img src="img/${w[0]}.webp" alt="">`}${w[1]}</button>`).join('')}</div></div></div>`);
     $$('[data-l]', v).forEach(b => b.onclick = () => { S.look = b.dataset.l; saveLook(); $$('[data-l]', v).forEach(x => x.classList.toggle('on', x === b)); toast('המראה עודכן. חזרי למסך הבית'); });
-    $$('[data-w]', v).forEach(b => b.onclick = () => { S.wall = b.dataset.w; saveLook(); $$('[data-w]', v).forEach(x => x.classList.toggle('on', x === b)); $$('.pv', v).forEach(p => p.style.backgroundImage = `url(img/${S.wall}.webp)`); });
+    $$('[data-w]', v).forEach(b => b.onclick = () => { S.wall = b.dataset.w; saveLook(); $$('[data-w]', v).forEach(x => x.classList.toggle('on', x === b)); $$('.pv', v).forEach(p => p.style.backgroundImage = `url(img/${wimg(S.wall)}.webp)`); });
   },
 };
 
@@ -813,6 +842,25 @@ function result(i) {
 
 // ---------- התראה מעומר באי הדינמי ----------
 const isl = $('#isl');
+
+
+// ---------- עמוד "מה קורה": כל ההתראות במקום אחד ----------
+function feed() {
+  const N = (app, open, title, text, time, extra = '', cls = '') => `<div class="nf ${cls}" data-open="${open}"><img class="ai" src="img/ui/ic_${app}.webp" alt=""><div class="tx"><div class="t1"><b>${title}</b><time>${time}</time></div><p>${text}</p>${extra}</div></div>`;
+  const qr = a => `<div class="qr2">${a.map(x => `<span>${x}</span>`).join('')}</div>`;
+  const prog = (l, v, c) => `<div class="pg2"><span>${l}</span><i><b style="width:${v}%;background:${c}"></b></i><em>${v}%</em></div>`;
+  const sec = (t, inner, more = '') => `<section><h3>${t}${more ? `<small>${more}</small>` : ''}</h3>${inner}</section>`;
+  return `<div class="page feedp"><div class="fd">
+    <div class="fdh"><small>יום שלישי, 14 במאי · 21:14</small><h2>מה קורה</h2></div>
+    ${sec('עכשיו', N('wa', 'omer', 'עומר ❤️', 'אז מה את אומרת? 🙈 הזמנתי לנו מקום לשבע וחצי', 'עכשיו', qr(['😍 בדרך!', '😏 מה התוכנית?', '❤️']), 'hot'))}
+    ${sec("צ'אטים", N('wa', 'wa', 'אמא', 'הבאתי לך אוכל לשבוע, זה במקרר 😘', '17:02') + N('wa', 'wa', "החבר'ה מהשכונה", 'נועם: מי בא לבירה בחמישי? 🍻', '16:30') + N('wa', 'wa', 'שירה', 'חייבת לספר לך משהו. תתקשרי כשאת יכולה', 'אתמול'), '3 חדשות')}
+    ${sec('קריירה', N('job', 'job', 'אבי (הבוס)', 'מחר 9:30 אצלי בבקשה. יש לי משהו גדול בשבילך', '15:40', prog('עד קידום לראש צוות', 72, '#5856d6')) + N('job', 'job', 'הצעת עבודה', 'וויקס רוצים אותך שוב. ₪34,000 ברוטו', 'אתמול'))}
+    ${sec('כסף', N('bank', 'bank', 'משכורת נכנסה', '+₪18,240 · נובה', '09:02') + N('luck', 'luck', 'הגרלת הלוטו', 'הערב 22:00 · פרס ראשון 32 מיליון', '08:00'))}
+    ${sec('אהבה וחברים', N('match', 'match', 'ניצוץ', '2 התאמות חדשות. דניאל, 31, אהב את הפרופיל שלך', 'שעה') + N('meet', 'meet', 'מפגשים', 'ריצת בוקר בטיילת, שישי 07:00 · 8 נרשמו', '2 שע׳'))}
+    ${sec('חדשות', N('news', 'news', 'כלכלה', 'נובה מגייסת 200 מיליון דולר. העובדים הוותיקים יקבלו אופציות', '3 שע׳'))}
+    <div style="height:60px"></div></div></div>`;
+}
+SCREENS.omer = () => chat();
 
 // ---------- דפדוף בין עמודי הבית ----------
 let dragged = false;
@@ -884,8 +932,8 @@ function lockScreen() {
 }
 isl.onclick = () => { if (!isl.classList.contains('big')) return; isl.classList.remove('big'); if (!cur) open('wa', isl); chat(); };
 renderHome();
-lockScreen();
 tone();
+setTimeout(() => { if (cur) return; isl.classList.add('big'); setTimeout(() => isl.classList.remove('big'), 4000); }, 2600);
 </script>
 </body>
 </html>
