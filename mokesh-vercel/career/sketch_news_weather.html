@@ -6,7 +6,7 @@
 <style>
 :root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --nr: #d40000; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: grid; grid-template-columns: repeat(3, 402px); gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
 .col { display: flex; flex-direction: column; align-items: center; }
 .lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
 .ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25); background: radial-gradient(70% 14% at 95% 0%, #ffd9d9 0%, transparent 70%), radial-gradient(60% 12% at 0% 35%, #ffe9e0 0%, transparent 70%), #f8f6f4; }
@@ -29,12 +29,18 @@ img { display: block; }
 .you { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 9px; } .you.p { color: #0f7d36; background: #e5f7ee; } .you.m { color: #d9480f; background: #fff1e8; } .you.n { color: #5b4bff; background: #efedff; }
 /* מזג אוויר */
 .wx { background: url(img/ui/wx_bg_day.webp) center top/cover !important; color: #fff; }
-.wx .now { text-align: center; padding-top: 18px; text-shadow: 0 2px 10px rgba(0,60,140,.35); } .wx .now small { font-size: 22px; font-weight: 600; display: block; } .wx .now b { font-size: 96px; font-weight: 200; line-height: 1; display: block; } .wx .now p { font-size: 17px; font-weight: 600; } .wx .now span { font-size: 15px; font-weight: 600; opacity: .9; }
+.wx .now { text-align: center; padding-top: 18px; text-shadow: 0 2px 10px rgba(0,60,140,.35); } .wx .now small { font-size: 22px; font-weight: 600; display: block; } .wx .now .bi { width: 110px; height: 88px; object-fit: contain; margin: 2px auto -4px; filter: drop-shadow(0 8px 16px rgba(0,40,100,.25)); } .wx .now b { font-size: 80px; font-weight: 200; line-height: 1; display: block; } .wx .now p { font-size: 17px; font-weight: 600; } .wx .now span { font-size: 15px; font-weight: 600; opacity: .9; }
 .gl { margin: 14px 12px 0; border-radius: 24px; background: rgba(255,255,255,.18); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 1px 1px rgba(255,255,255,.35); padding: 12px 14px; } .gl h4 { font-size: 12.5px; font-weight: 700; opacity: .85; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.2); margin-bottom: 10px; }
-.hrs { display: flex; justify-content: space-between; direction: rtl; } .hrs div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; } .hrs img { width: 30px; height: 24px; object-fit: contain; }
-.dy { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 15px; font-weight: 700; } .dy span:first-child { width: 48px; } .dy img { width: 30px; height: 22px; object-fit: contain; } .dy .lo { opacity: .7; width: 32px; text-align: left; } .dy .hi { width: 32px; } .dy .rg { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.25); position: relative; } .dy .rg { direction: ltr; } .dy .rg u { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #ffd23f, #ff8a3d); }
-.tip { margin: 12px 12px 0; border-radius: 20px; background: rgba(255,255,255,.92); color: var(--ink); padding: 12px 14px; display: flex; gap: 12px; align-items: center; } .tip img { width: 40px; height: 32px; object-fit: contain; } .tip b { font-size: 14px; font-weight: 800; display: block; } .tip small { font-size: 12.5px; color: var(--sub); }
+.hrs { display: flex; justify-content: space-between; direction: rtl; } .hrs div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; } .hrs img { width: 46px; height: 38px; object-fit: contain; }
+.dy { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 15px; font-weight: 700; } .dy span:first-child { width: 48px; } .dy img { width: 40px; height: 32px; object-fit: contain; } .dy .lo { opacity: .7; width: 32px; text-align: left; } .dy .hi { width: 32px; } .dy .rg { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.25); position: relative; } .dy .rg { direction: ltr; } .dy .rg { direction: ltr; } .dy .rg u { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #ffd23f, #ff8a3d); }
+.tip { margin: 12px 12px 0; border-radius: 20px; background: rgba(255,255,255,.92); color: var(--ink); padding: 12px 14px; display: flex; gap: 12px; align-items: center; } .tip img { width: 56px; height: 46px; object-fit: contain; } .tip b { font-size: 14px; font-weight: 800; display: block; } .tip small { font-size: 12.5px; color: var(--sub); }
 .wx2 { background: url(img/ui/wx_bg_night.webp) center top/cover !important; }
+
+.alert { margin: 12px 12px 0; border-radius: 22px; padding: 14px; color: #fff; background: linear-gradient(150deg, #e2263f, #7a0020); box-shadow: 0 12px 26px rgba(200,16,46,.3); } .alert em { font-style: normal; font-size: 11.5px; font-weight: 800; background: rgba(255,255,255,.2); padding: 3px 9px; border-radius: 8px; } .alert b { display: block; font-size: 19px; font-weight: 800; margin-top: 8px; line-height: 1.3; } .alert p { font-size: 13px; opacity: .9; margin-top: 4px; }
+.alert .fx { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; } .alert .fx span { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 10px; background: rgba(255,255,255,.18); }
+.good { background: linear-gradient(150deg, #20b866, #0b6b3a); box-shadow: 0 12px 26px rgba(15,154,82,.3); }
+.ev { display: flex; gap: 10px; align-items: center; padding: 11px 14px; position: relative; } .ev + .ev::before { content: ''; position: absolute; top: 0; right: 14px; left: 14px; height: 1px; background: var(--hair); } .ev .d { width: 10px; height: 10px; border-radius: 50%; flex: none; } .ev .t { flex: 1; } .ev b { font-size: 14px; font-weight: 700; display: block; } .ev small { font-size: 12px; color: var(--sub); }
+.ev .fx2 { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; } .ev .fx2 span { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 8px; } .p2 { color: #0f7d36; background: #e5f7ee; } .m2 { color: #c2410c; background: #fff1e8; }
 </style>
 </head>
 <body>
@@ -52,26 +58,35 @@ const N1 = col('', `${SB()}<div class="bar"><span class="logo4">חדשות<i>|</
   <div class="w">${IT('20:41', 'נדל״ן', 'מחירי השכירות במרכז קפצו ב-6% השנה', ['השכירות שלך עלולה לעלות בחידוש החוזה', 'm'], FD('bauhaus'))}${IT('19:55', 'תחבורה', 'הרכבת הקלה תפעל גם בשבת', '', FD('train'))}${IT('18:20', 'בריאות', 'מחקר: שינה של 7 שעות מורידה לחץ ב-20%', ['השינה שלך ב-52', 'n'], LF('health_gym_bag'))}</div>`,
   '1. חדשות', 'הלוגו והפס שעיצבת. מתחת לכתבות שקשורות לחיים שלך: מה זה אומר עלייך');
 
+const EV = (c, t, s2, fx) => `<div class="ev"><span class="d" style="background:${c}"></span><div class="t"><b>${t}</b><small>${s2}</small><div class="fx2">${fx.map(f => `<span class="${f[1]}">${f[0]}</span>`).join('')}</div></div></div>`;
 const N2 = col('', `${SB()}<div class="bar"><span class="logo4">חדשות<i>|</i>24</span><span class="live"><i></i>מבזק</span></div>
-  <div class="lead" style="height:280px"><img src="${LF('money_bills')}"><div class="t"><em>מבזק · כלכלה</em><b>בנק ישראל העלה את הריבית ב-0.5%</b><small>לפני 3 דקות</small></div></div>
-  <div class="w" style="margin-top:12px;padding:14px"><b style="font-size:16px;font-weight:800;display:block">מה זה אומר בשבילך</b>
-    <div class="it" style="padding:10px 0 0"><div class="t"><b>המשכנתא העתידית תהיה יקרה יותר</b><span class="you m">החזר חודשי +₪380</span></div></div>
-    <div class="it" style="padding:10px 0 0"><div class="t"><b>החיסכון שלך ירוויח קצת יותר</b><span class="you p">+₪45 בחודש</span></div></div></div>
-  <div class="sh"><h3>עוד במבזקים</h3></div><div class="w">${IT('21:02', 'קריירה', 'חברות ההייטק מקפיאות גיוסים לרבעון הקרוב', ['ג׳ובאין: פחות משרות', 'm'])}</div>`,
-  '2. מבזק שמשנה את החיים', 'חדשות שמשפיעות על המשחק: ריבית, גיוסים, מחירים, ומה זה אומר לך');
-
-const W1 = col('wx lt', `${SB('#fff')}<div class="now"><small>תל אביב</small><b>27°</b><p>שמשי</p><span>גבוה 29° · נמוך 21°</span></div>
+  <div class="alert"><em>מבזק · ביטחון</em><b>מבצע צבאי בצפון. פיקוד העורף מעדכן הנחיות</b><p>לפני 3 דקות</p><div class="fx"><span>לחץ +15</span><span>אחיך הקטן גויס למילואים</span><span>הטיסה לסנטוריני בסיכון</span></div></div>
+  <div class="sh"><h3>מה קורה במדינה</h3><span>השנה</span></div>
+  <div class="w">${EV('#e11d48', 'מיתון: האבטלה עלתה ל-6%', 'כלכלה · השבוע', [['פיטורים בנובה אפשריים', 'm2'], ['ג׳ובאין: פחות משרות', 'm2']])}
+    ${EV('#f0a500', 'משבר פוליטי: הפגנות בכל הארץ', 'פוליטיקה · בכל מוצ״ש', [['שירה מזמינה להפגנה', 'm2']])}
+    ${EV('#5b4bff', 'בנק ישראל העלה את הריבית ב-0.5%', 'כלכלה', [['משכנתא +₪380', 'm2'], ['חיסכון +₪45', 'p2']])}
+    ${EV('#0f9a52', 'ראש השנה בעוד שבוע', 'חגים · 3 ימי חופש', [['ארוחת חג אצל ההורים', 'p2'], ['מחירי טיסות קופצים', 'm2']])}</div>`,
+  '2. מה קורה במדינה', 'אירועים לאומיים שמשפיעים על הדמות: מלחמה, מיתון, משבר פוליטי, ריבית, חגים');
+const N3 = col('', `${SB()}<div class="bar"><span class="logo4">חדשות<i>|</i>24</span><span class="live"><i></i>מבזק</span></div>
+  <div class="alert good"><em>חדשות טובות</em><b>ישראל במונדיאל! כל המדינה חוגגת</b><p>לפני שעה</p><div class="fx"><span>אושר +10</span><span>נועם מזמין לצפות במשחק</span></div></div>
+  <div class="sh"><h3>עוד חדשות טובות</h3></div>
+  <div class="w">${EV('#0f9a52', 'זוכה מתל אביב לקח 28 מיליון בלוטו', 'לוטו · אמש', [['ההגרלה הבאה: 5 מיליון', 'p2']])}
+    ${EV('#0f9a52', 'יום העצמאות: מופעים וזיקוקים בכל העיר', 'חגים · מחר', [['על האש עם החברים', 'p2']])}
+    ${EV('#0f9a52', 'הסכם שלום היסטורי נחתם', 'מדיני', [['טיסות חדשות ליעדים קרובים', 'p2'], ['אופטימיות +', 'p2']])}
+    ${EV('#0f9a52', 'הבורסה בשיא של כל הזמנים', 'כלכלה', [['החיסכון שלך +4%', 'p2']])}</div>`,
+  '3. חדשות טובות', 'גם אירועים משמחים: הישג לאומי, זכייה בלוטו, חגים, שלום, שגשוג');
+const W1 = col('wx lt', `${SB('#fff')}<div class="now"><small>תל אביב</small><img class="bi" src="${WX('sunny')}"><b>27°</b><p>שמשי</p><span>גבוה 29° · נמוך 21°</span></div>
   <div class="gl"><h4>שמיים בהירים עד 15:00, אחר כך סופות רעמים</h4><div class="hrs">${[['עכשיו', 'sunny', 27], ['13', 'sunny', 28], ['14', 'partly', 28], ['15', 'storm', 24], ['16', 'rain', 22], ['17', 'cloudy', 21]].map(h => `<div>${h[0]}<img src="${WX(h[1])}">${h[2]}°</div>`).join('')}</div></div>
   <div class="gl"><h4>10 הימים הקרובים</h4>${[['היום', 'sunny', 21, 29, 30, 80], ['שישי', 'partly', 20, 27, 25, 70], ['שבת', 'rain', 17, 22, 10, 45], ['ראשון', 'storm', 16, 20, 5, 35], ['שני', 'cloudy', 18, 24, 15, 55]].map(d => `<div class="dy"><span>${d[0]}</span><img src="${WX(d[1])}"><span class="lo">${d[2]}°</span><span class="rg"><u style="right:${d[4]}%;left:${100 - d[5]}%"></u></span><span class="hi">${d[3]}°</span></div>`).join('')}</div>`,
   '3. מזג אוויר ביום', 'האייקונים והשמיים שעיצבת, תחזית לפי שעות ולימים הקרובים');
 
-const W2 = col('wx wx2 lt', `${SB('#fff')}<div class="now"><small>תל אביב</small><b>19°</b><p>מעונן חלקית</p><span>גבוה 24° · נמוך 17°</span></div>
+const W2 = col('wx wx2 lt', `${SB('#fff')}<div class="now"><small>תל אביב</small><img class="bi" src="${WX('night_cloudy')}"><b>19°</b><p>מעונן חלקית</p><span>גבוה 24° · נמוך 17°</span></div>
   <div class="gl"><h4>גשם צפוי אחרי חצות</h4><div class="hrs">${[['עכשיו', 'night_cloudy', 19], ['22', 'night_cloudy', 18], ['23', 'rain', 17], ['00', 'rain', 17], ['01', 'cloudy', 16], ['02', 'night', 16]].map(h => `<div>${h[0]}<img src="${WX(h[1])}">${h[2]}°</div>`).join('')}</div></div>
   <div class="tip"><img src="${WX('rain')}"><div><b>מחר גשם בבוקר</b><small>ריצת הבוקר עם נועם עלולה להתבטל</small></div></div>
   <div class="tip"><img src="${WX('sunny')}"><div><b>שבת שמשית בחוף</b><small>מושלם למדורה של נועם בערב</small></div></div>`,
   '4. בלילה, עם השפעה על החיים', 'מזג האוויר מתחבר ליומן: גשם יכול לבטל אירוע, שמש מזמינה לצאת');
 
-document.getElementById('root').outerHTML = [N1, N2, W1, W2].join('');
+document.getElementById('root').outerHTML = [N1, N2, N3, W1, W2].join('');
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 800));
 </script>
 </body>
