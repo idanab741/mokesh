@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --g2: #16ad4b; --gd: #0f7d36; --or: #e8590c; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(60% 12% at 92% 1%, #c9f1d8 0%, transparent 70%), radial-gradient(60% 10% at 0% 20%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 12% at 85% 60%, #ffe0ec 0%, transparent 70%), radial-gradient(70% 10% at 10% 90%, #dbe6ff 0%, transparent 70%), #f8f5f2; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.top { padding: 4px 20px 0; } .top h1 { font-size: 32px; font-weight: 800; letter-spacing: -.8px; } .top small { font-size: 13px; color: var(--sub); font-weight: 700; }
+.sh { display: flex; justify-content: space-between; align-items: center; padding: 0 22px 8px; margin-top: 18px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); } .sh span { font-size: 12.5px; font-weight: 700; color: var(--sub); }
+.w { margin: 0 12px; border-radius: 26px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); overflow: hidden; }
+.chev { width: 16px; height: 16px; color: #c3c0cc; flex: none; }
+.ai { position: relative; flex: none; } .ai img { border-radius: 23%; box-shadow: 0 5px 12px rgba(40,30,60,.16); }
+.ai em { position: absolute; top: -5px; left: -5px; min-width: 20px; height: 20px; border-radius: 10px; background: #ff3b30; color: #fff; font-style: normal; font-size: 11.5px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; box-shadow: 0 0 0 2px #fff; }
+
+/* A: רשת */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 4px; padding: 16px 8px 14px; }
+.gi { display: flex; flex-direction: column; align-items: center; text-align: center; } .gi .ai img { width: 60px; height: 60px; } .gi b { font-size: 12.5px; font-weight: 700; margin-top: 7px; } .gi small { font-size: 10.5px; color: var(--sub); font-weight: 600; white-space: nowrap; } .gi small.n { color: var(--gd); font-weight: 800; } .gi small.o { color: var(--or); font-weight: 800; }
+
+/* B: רשימה */
+.r { display: flex; gap: 12px; align-items: center; padding: 10px 14px; position: relative; } .r + .r::before { content: ''; position: absolute; top: 0; right: 72px; left: 14px; height: 1px; background: var(--hair); }
+.r .ai img { width: 46px; height: 46px; } .r .t { flex: 1; min-width: 0; } .r b { font-size: 16px; font-weight: 800; display: block; } .r p { font-size: 13px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .r p.n { color: var(--gd); font-weight: 700; } .r p.o { color: var(--or); font-weight: 700; }
+
+/* C: מודעה + עדכונים */
+.ad { margin: 14px 12px 0; border-radius: 28px; padding: 18px 18px 16px; color: #fff; position: relative; overflow: hidden; background: radial-gradient(80% 90% at 100% 0%, #ffd36b 0%, transparent 60%), linear-gradient(140deg, #ff9f1c, #f0a500 40%, #e8590c); box-shadow: 0 14px 30px rgba(232,89,12,.3); }
+.ad .hd { display: flex; align-items: center; gap: 10px; } .ad .hd img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 3px 8px rgba(0,0,0,.15); } .ad .hd span { font-size: 13.5px; font-weight: 700; opacity: .95; }
+.ad .sum { font-size: 44px; font-weight: 900; letter-spacing: -1px; margin-top: 10px; line-height: 1; direction: ltr; text-align: right; } .ad p { font-size: 14px; font-weight: 600; margin-top: 4px; opacity: .95; }
+.ad .row { display: flex; align-items: center; gap: 10px; margin-top: 14px; } .ad .btn { height: 40px; padding: 0 18px; border-radius: 20px; background: #fff; color: #c2410c; font-size: 14.5px; font-weight: 800; display: grid; place-items: center; } .ad .row small { font-size: 12.5px; font-weight: 600; opacity: .9; }
+.ad .balls { position: absolute; left: -14px; top: 18px; display: flex; flex-direction: column; gap: 6px; } .ad .balls i { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 14px; }
+.mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 2px; padding: 14px 6px 12px; } .mini .gi .ai img { width: 52px; height: 52px; } .mini .gi b { font-size: 11.5px; margin-top: 5px; }
+
+.tabs { position: absolute; left: 14px; right: 14px; bottom: 24px; height: 76px; border-radius: 34px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 0 6px; background: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.14); z-index: 5; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); position: relative; } .tab img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 5px 12px rgba(40,30,60,.18); } .tab.on { color: var(--ink); } .tab:not(.on) img { opacity: .55; filter: saturate(.6); }
+.tab.on::after { content: ''; position: absolute; bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+.fade { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(180deg, rgba(240,238,248,0), rgba(240,238,248,.96) 55%); z-index: 4; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 6; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+SVG['chevron-left'] = '<path d="m15 18-6-6 6-6"/>';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const SB = '<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>';
+// [icon, name, status, cls, badge]
+const AP = {
+  match: ['match', 'ניצוץ', '3 התאמות חדשות', 'n', 3],
+  ig: ['ig', 'פיקס', 'שירה העלתה תמונה', '', 1],
+  meet: ['meet', 'מפגשים', 'ערב יין בחמישי', ''],
+  cal: ['cal', 'יומן', 'מחר 9:30 · פגישה עם אבי', ''],
+  pics: ['pics', 'גלריה', '1,204 תמונות', ''],
+  bank: ['bank', 'בנק', '₪12,480 בחשבון', ''],
+  job: ['job', 'קריירה', '2 משרות מתאימות', 'n', 2],
+  luck: ['luck', 'מזל', 'הגרלה הערב · 28 מיליון', 'o'],
+  fly: ['fly', 'טיסות', 'כרתים · עוד 12 יום', ''],
+  maps: ['maps', 'ניווט', '18 דק׳ לעבודה', ''],
+  weather: ['weather', 'מזג אוויר', '24° · מעונן חלקית', ''],
+  health: ['health', 'בריאות', 'בדיקה שנתית ממתינה', 'o', 1],
+  news: ['news', 'חדשות', 'הריבית עלתה שוב', ''],
+  phone: ['phone', 'טלפון', 'שיחה שלא נענתה', 'o', 1],
+  trophy: ['trophy', 'הישגים', '14 מתוך 60', ''],
+};
+const GROUPS = [['החיים שלי', ['match', 'ig', 'meet', 'phone', 'cal', 'pics']], ['כסף ועבודה', ['bank', 'job', 'luck']], ['בחוץ', ['fly', 'maps', 'weather']], ['עדכונים', ['health', 'news', 'trophy']]];
+const AI = (k, s) => `<span class="ai"><img src="img/ui/ic_${AP[k][0]}.webp" style="width:${s}px;height:${s}px">${AP[k][4] ? `<em>${AP[k][4]}</em>` : ''}</span>`;
+const GI = (k, s = 60, st = 1) => `<div class="gi">${AI(k, s)}<b>${AP[k][1]}</b>${st ? `<small class="${AP[k][3]}">${AP[k][2].split(' · ')[0]}</small>` : ''}</div>`;
+const ROW = k => `<div class="r">${AI(k, 46)}<div class="t"><b>${AP[k][1]}</b><p class="${AP[k][3]}">${AP[k][2]}</p></div><i class="ic chev"><svg viewBox="0 0 24 24">${SVG['chevron-left']}</svg></i></div>`;
+const TABS = `<div class="fade"></div><div class="tabs">${[["צ'אטים", 'wa'], ['אנשי קשר', 'ppl'], ['אפליקציות', 'apps', 1], ['הגדרות', 'set']].map(t => `<span class="tab ${t[2] ? 'on' : ''}"><img src="img/ui/ic_${t[1]}.webp">${t[0]}</span>`).join('')}</div><span class="hb"></span>`;
+const TOP = `<div class="top"><h1>אפליקציות</h1><small>8 עדכונים חדשים</small></div>`;
+const col = (inner, name, sub) => `<div class="col"><div class="ph">${SB}${inner}${TABS}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+
+const A = col(`${TOP}${GROUPS.slice(0, 3).map(([h, ks]) => `<div class="sh"><h3>${h}</h3></div><div class="w grid">${ks.map(k => GI(k)).join('')}</div>`).join('')}`,
+  'א. רשת לפי נושא', 'האייקונים שלך, ומתחת לכל אחד מה חדש בו');
+
+const B = col(`${TOP}<div class="sh"><h3>החיים שלי</h3></div><div class="w">${['match', 'ig', 'meet', 'cal'].map(ROW).join('')}</div>
+  <div class="sh"><h3>כסף ועבודה</h3></div><div class="w">${['bank', 'job', 'luck'].map(ROW).join('')}</div>
+  <div class="sh"><h3>בחוץ</h3></div><div class="w">${['fly', 'maps'].map(ROW).join('')}</div>`,
+  'ב. רשימה חיה', 'כל אפליקציה בשורה, עם מה שקורה בה עכשיו');
+
+const C = col(`${TOP}
+  <div class="ad"><div class="hd"><img src="img/ui/ic_luck.webp"><span>מזל · ההגרלה הערב ב-22:00</span></div><div class="sum">₪28,000,000</div><p>הפרס הגדול. אף אחד לא זכה כבר 6 שבועות</p>
+    <div class="row"><span class="btn">לקנות כרטיס · ₪6</span><small>נשארו 48 דקות</small></div></div>
+  <div class="sh"><h3>חדש עכשיו</h3></div><div class="w">${['match', 'job'].map(ROW).join('')}</div>
+  <div class="sh"><h3>כל האפליקציות</h3><span>15</span></div><div class="w mini">${['ig', 'meet', 'phone', 'cal', 'pics', 'bank', 'luck', 'fly', 'maps', 'weather'].map(k => GI(k, 52, 0)).join('')}</div>`,
+  'ג. מה חם עכשיו', 'למעלה מודעה חיה (הלוטו עם הסכום), מתחת מה חדש, ואז כל האפליקציות');
+
+document.getElementById('root').outerHTML = [A, B, C].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>
