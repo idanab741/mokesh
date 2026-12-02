@@ -52,6 +52,7 @@ img { display: block; }
 .cv .it .t b { font-size: 15px; font-weight: 700; display: block; } .cv .it .t small { font-size: 12.5px; color: var(--sub); } .cv .it time { margin-right: auto; font-size: 12px; font-weight: 700; color: var(--sub); direction: ltr; white-space: nowrap; }
 .cv .it.now .t b { color: var(--wk); font-weight: 800; }
 .boss { display: flex; align-items: center; gap: 12px; padding: 12px 14px; } .boss img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; } .boss .t { flex: 1; } .boss b { font-size: 15px; font-weight: 700; display: block; } .boss small { font-size: 12.5px; color: var(--sub); }
+.job { background: url(img/ui/career_bg.webp) left center/cover !important; min-height: 160px; }
 </style>
 </head>
 <body>
@@ -64,7 +65,7 @@ const C = { purple: ['#9a8fff', '#5b4bff'], green: ['#8fe39b', '#3fb950'], orang
 const G = (k, c) => `<span class="g" style="background:linear-gradient(150deg,${C[c][0]},${C[c][1]})"><svg viewBox="0 0 24 24">${SVG[k]}</svg></span>`;
 const SB = '<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>';
 const NAV = `<div class="nav"><span class="bk">${I('chev')}</span><h1>קריירה</h1></div>`;
-const JOB = `<div class="job"><span class="deco"></span><div class="co"><i>N</i>נובה · פינטק · תל אביב</div><h2>מנהלת מוצר</h2><p>שנה שלישית בתפקיד · היברידי</p>
+const JOB = `<div class="job"><div class="co"><i>N</i>נובה · פינטק · תל אביב</div><h2>מנהלת מוצר</h2><p>שנה שלישית בתפקיד · היברידי</p>
   <div class="nums"><div><em>משכורת</em><strong>₪18,240</strong></div><div><em>סיפוק</em><strong>68</strong></div><div><em>לחץ</em><strong>72</strong></div></div></div>`;
 const col = (inner, name, sub) => `<div class="col"><div class="ph">${SB}${NAV}${inner}<span class="hb"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
 const RW = (k, c, t, s, right) => `<div class="r">${G(k, c)}<div class="t"><b>${t}</b><small>${s}</small></div>${right}</div>`;
