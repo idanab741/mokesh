@@ -130,36 +130,36 @@ img { display: block; }
 .tr .kk { font-size: 13px; font-weight: 800; letter-spacing: 1.5px; color: var(--sub); } .tr h2 { font-size: 34px; font-weight: 900; letter-spacing: -.5px; margin-top: 6px; } .tr p { font-size: 16px; line-height: 1.6; color: #4a4560; margin-top: 10px; }
 .tr .cta { margin: auto 0 0; width: 100%; }
 .big { width: 150px; height: 150px; border-radius: 50%; padding: 4px; background: conic-gradient(from 200deg, #ffd36b, #ff6a3d, #ff3d71, #9a8fff, #7fd8ff, #6fe0d2, #8fe39b, #ffd36b); box-shadow: 0 20px 50px rgba(255,61,113,.25); } .big img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 5px solid #fff; display: block; }
-/* A מסלול */
-.orb { position: relative; width: 330px; height: 330px; margin-top: 150px; } .orb .rays { position: absolute; inset: -120px; background: repeating-conic-gradient(from 0deg, rgba(255,200,90,.14) 0 5deg, transparent 5deg 15deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 62%); mask: radial-gradient(circle, #000 20%, transparent 62%); }
-.orb .ring { position: absolute; inset: 22px; border-radius: 50%; border: 2px dashed rgba(120,100,160,.2); } .orb .big { position: absolute; left: 90px; top: 90px; }
-.orb .o { position: absolute; width: 46px; height: 46px; margin: -23px; } .orb .o .g { width: 46px; height: 46px; } .orb .o .g svg { width: 21px; height: 21px; }
-/* B תמונה */
-.tb { background: linear-gradient(180deg, rgba(255,240,220,0) 40%, rgba(250,248,245,.9) 66%, #faf8f5 78%), url(img/life/old_bench.webp) center top/cover; }
-.tb .big { margin-top: 390px; width: 128px; height: 128px; }
-/* C מינימלי */
-.tc .halo { position: relative; width: 300px; height: 300px; margin-top: 170px; display: grid; place-items: center; } .tc .halo span { position: absolute; border-radius: 50%; border: 2px solid; }
-.tc .n { font: 900 84px/1 'Heebo'; letter-spacing: -3px; margin-top: 22px; background: linear-gradient(150deg, #ff7a59, #ff3d71 50%, #7a5cff); -webkit-background-clip: text; background-clip: text; color: transparent; } .tc .nl { font-size: 14px; font-weight: 800; color: var(--sub); margin-top: 2px; }
+
+.ph.hc { background: radial-gradient(90% 45% at 50% 30%, #fff 0%, rgba(255,255,255,0) 60%), radial-gradient(70% 30% at 100% 0%, #ffd9c2 0%, transparent 70%), radial-gradient(70% 30% at 0% 18%, #e9ddff 0%, transparent 70%), radial-gradient(80% 30% at 100% 62%, #ffd6e4 0%, transparent 70%), radial-gradient(80% 30% at 0% 80%, #d8efff 0%, transparent 70%), radial-gradient(70% 20% at 60% 100%, #ffe9c9 0%, transparent 70%), #fbf7f3 !important; }
+.hc .hl { position: absolute; left: 50%; top: 86px; width: 380px; height: 380px; margin-left: -190px; }
+.hc .hl svg { position: absolute; inset: 0; width: 380px; height: 380px; overflow: visible; }
+.hc .bloom { position: absolute; left: 50%; top: 276px; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,240,230,.85) 30%, rgba(255,220,230,0) 70%); }
+.hc .av { position: absolute; left: 50%; top: 276px; width: 148px; height: 148px; margin: -74px 0 0 -74px; border-radius: 50%; padding: 4px; background: conic-gradient(from 210deg, #ffd36b, #ff8a5c, #ff3d71, #b06cff, #7fb4ff, #6fe0d2, #8fe39b, #ffd36b); box-shadow: 0 24px 50px rgba(200,60,120,.28), 0 0 0 10px rgba(255,255,255,.55); } .hc .av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 5px solid #fff; display: block; }
+.hc .tw { position: absolute; width: 12px; height: 12px; } .hc .tw::before, .hc .tw::after { content: ''; position: absolute; left: 50%; top: 50%; border-radius: 2px; transform: translate(-50%, -50%); background: currentColor; } .hc .tw::before { width: 2px; height: 100%; } .hc .tw::after { width: 100%; height: 2px; }
+.hc .txt { position: absolute; left: 22px; right: 22px; top: 498px; text-align: center; }
+.hc .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: #6b5f86; background: rgba(255,255,255,.8); padding: 6px 13px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(120,100,160,.1), 0 6px 14px rgba(120,80,140,.08); } .hc .pill i { width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(150deg, #ffd36b, #ff3d71); }
+.hc .n { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin-top: 16px; } .hc .n b { font: 900 112px/.9 'Heebo'; letter-spacing: -5px; background: linear-gradient(160deg, #ff9a5c 0%, #ff3d71 45%, #8a5cff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 10px 20px rgba(255,61,113,.18)); } .hc .n span { font-size: 30px; font-weight: 900; color: var(--ink); letter-spacing: -.5px; }
+.hc .ln { font-size: 17px; font-weight: 500; line-height: 1.6; color: #4a4560; margin-top: 12px; } .hc .ln b { font-weight: 800; color: var(--ink); }
+.hc .cta { position: absolute; left: 16px; right: 16px; bottom: 30px; margin: 0; height: 58px; border-radius: 29px; font-size: 17px; }
+.hc .cta2 { position: absolute; left: 0; right: 0; bottom: 98px; text-align: center; font-size: 13px; font-weight: 700; color: var(--sub); }
 </style>
 </head>
 <body>
 <div id="root" style="display:contents"></div>
 <script type="module">
-import { SVG } from './js/icons.js';
-const C = { purple: ['#9a8fff', '#5b4bff'], pink: ['#ff8fb0', '#ff3d71'], orange: ['#ffae8a', '#ff6a3d'], sky: ['#7fd8ff', '#0891c9'], teal: ['#6fe0d2', '#0e9f9a'], gold: ['#ffd36b', '#f0a500'], green: ['#8fe39b', '#3fb950'], money: ['#ffe08a', '#d9a400'] };
-const G = (k, c) => `<span class="g" style="background:linear-gradient(150deg,${C[c][0]},${C[c][1]})"><svg viewBox="0 0 24 24">${SVG[k] || ''}</svg></span>`;
 const SB = () => `<div class="isl"></div><div class="sb" style="position:relative;z-index:12"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
-const ME = 'img/hero/f_78.webp';
-const D = [['heart', 'pink'], ['hand-heart', 'orange'], ['briefcase-business', 'purple'], ['users', 'green'], ['house', 'teal'], ['piggy-bank', 'money'], ['heart-pulse', 'sky']];
-const TXT = `<div class="kk">המסלול הושלם</div><h2>החיים של נועה</h2><p>86 שנים מלאות.<br>עומר, יעל ואיתי היו לידה עד הסוף.</p>`;
-const CTA = `<div class="cta">לסיכום החיים</div>`;
-const orb = `<div class="orb"><span class="rays"></span><span class="ring"></span><span class="big"><img src="${ME}"></span>${D.map((d, i) => { const a = (i / 7) * 2 * Math.PI - Math.PI / 2; return `<span class="o" style="left:${165 + 143 * Math.cos(a)}px;top:${165 + 143 * Math.sin(a)}px">${G(d[0], d[1])}</span>`; }).join('')}</div>`;
-const A = `${SB()}<div class="tr" style="padding-top:0">${orb}<div style="margin-top:22px">${TXT}</div>${CTA}</div>`;
-const B = `${SB()}<div class="tr tb"><span class="big"><img src="${ME}"></span><div style="margin-top:22px">${TXT}</div>${CTA}</div>`;
-const halo = `<div class="halo">${D.map((d, i) => `<span style="inset:${i * 12}px;border-color:${C[d[1]][1]};opacity:${.18 + i * .05}"></span>`).join('')}<span class="big" style="position:relative;border:0;width:140px;height:140px"><img src="${ME}"></span></div>`;
-const Cc = `${SB()}<div class="tr tc">${halo}<div class="kk" style="margin-top:20px">המסלול של נועה הושלם</div><div class="n">86 שנים</div><p>של אהבה, משפחה, וחברה שתמיד חזרה.</p>${CTA}</div>`;
-const col = (inner, n, s) => `<div class="col"><div class="ph view">${inner}<span class="hb"></span></div><div class="lbl">${n}<small>${s}</small></div></div>`;
-document.getElementById('root').outerHTML = col(A, 'א׳ · המסלול', 'נועה במרכז, וסביבה שבעת התחומים של החיים. אותה שפה של עמוד הסיכום') + col(B, 'ב׳ · התמונה', 'תמונה מבנק החיים שנעלמת לרקע הבהיר, ונועה מעליה') + col(Cc, 'ג׳ · ההילה', 'הילות בצבעי כל התחומים סביב נועה, ו"86 שנים" בגדול');
+const RC = [['#8fe39b', '#3fb950'], ['#6fe0d2', '#0e9f9a'], ['#7fd8ff', '#0891c9'], ['#c3b8ff', '#5b4bff'], ['#ffb0c8', '#ff3d71'], ['#ffc2a6', '#ff6a3d'], ['#ffe08a', '#f0a500']];
+const cx = 190, cy = 190;
+const rings = RC.map((c, i) => { const r = 182 - i * 15, w = 1.6 + i * .25, a = (i * 51 + 20) * Math.PI / 180, dx = cx + r * Math.cos(a), dy = cy + r * Math.sin(a);
+  return `<defs><linearGradient id="r${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}" stop-opacity=".25"/><stop offset=".5" stop-color="${c[1]}" stop-opacity="${.45 + i * .06}"/><stop offset="1" stop-color="${c[0]}" stop-opacity=".2"/></linearGradient><radialGradient id="d${i}"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[1]}" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="url(#r${i})" stroke-width="${w}"/><circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="11" fill="url(#d${i})" opacity=".55"/><circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4" fill="${c[1]}" stroke="#fff" stroke-width="2"/>`; }).join('');
+const TW = [[96, 40, '#f0a500', 12], [130, 330, '#ff3d71', 10], [420, 30, '#8a5cff', 9], [400, 350, '#0891c9', 12], [70, 250, '#ff6a3d', 8], [455, 205, '#3fb950', 8]];
+const SCR = `${SB()}<span class="bloom"></span><div class="hl"><svg viewBox="0 0 380 380">${rings}</svg></div><span class="av"><img src="img/hero/f_78.webp"></span>
+  ${TW.map(t => `<span class="tw" style="top:${t[0]}px;left:${t[1]}px;color:${t[2]};width:${t[3]}px;height:${t[3]}px;opacity:.7"></span>`).join('')}
+  <div class="txt"><span class="pill"><i></i>המסלול של נועה הושלם</span><div class="n"><b>86</b><span>שנים</span></div><div class="ln">של <b>אהבה</b>, של <b>משפחה</b>,<br>ושל חברה שתמיד חזרה.</div></div>
+  <div class="cta">לסיכום החיים</div>`;
+document.getElementById('root').outerHTML = `<div class="col"><div class="ph view hc">${SCR}<span class="hb"></span></div><div class="lbl">ההילה<small>שבע הילות, אחת לכל תחום, עם נקודת אור על כל אחת. נועה במרכז</small></div></div>`;
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 1200));
 </script>
 </body>
