@@ -87,10 +87,7 @@ const SEGR = (k, c, t, a, i) => `<div class="r">${G(k, c)}<div class="t"><b>${t}
 const SEC = (h, rows, note = '') => `<div class="sh"><h3>${h}</h3>${note ? `<span>${note}</span>` : ''}</div><div class="w">${rows.join('')}</div>`;
 
 const PAGE = `${SB}<div class="top"><h1>הגדרות</h1><small>גרסה 1.0</small></div><div class="srch">${I('search')}חיפוש בהגדרות</div>
-  <div class="pf"><div class="hd"><img src="img/ui/noa_photo.webp"><div><b>נועה כהן</b><small>29 · תל אביב · מנהלת מוצר</small></div><span class="ed">עריכה</span></div>
-    <div class="st"><div><strong>11</strong><em>שנים במשחק</em></div><div><strong>14:20</strong><em>שעות משחק</em></div><div><strong>23/60</strong><em>הישגים</em></div></div></div>
-
-  <div class="sh"><h3>החיים שלי</h3><span>3 שמירות</span></div>
+  <div class="sh" style="margin-top:16px"><h3>החיים שלי</h3><span>2 שמירות</span></div>
   <div class="w"><div class="slots"><div class="slot on"><img src="img/ui/noa_photo.webp"><b>נועה</b><small>29 · היום 21:14</small></div><div class="slot"><img src="img/me_m.webp"><b>דניאל</b><small>41 · לפני שבוע</small></div><div class="slot new"><span>${I('plus')}</span>חיים חדשים</div></div>
     <div class="btns"><span class="p">${I('save')}לשמור עכשיו</span><span>${I('rotate-ccw')}לחזור לשמירה</span></div>
     ${R('trophy', 'gold', 'חיים קודמים', 'נועה הראשונה · נפטרה בגיל 84', V('2'))}</div>
