@@ -480,6 +480,36 @@ html, body { overscroll-behavior: none; }
 .row3 img, .row3 .av2 { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; } .row3 .av2 { display: grid; place-items: center; font-size: 22px; background: #fff1d6; }
 .row3 div { flex: 1; min-width: 0; } .row3 b { font-size: 15px; display: block; } .row3 span { font-size: 13.5px; color: #636366; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .row3 time { font-size: 12px; color: #86868b; flex: none; }
 #home[data-white='1'] .rs { background: #1c1c1e !important; color: #fff; } #home[data-white='1'] .rs span { color: rgba(255,255,255,.7); }
+
+/* ===== מבזק ===== */
+.flash { display: flex; align-items: center; height: 38px; border-radius: 12px; background: #d70015; color: #fff; overflow: hidden; margin-bottom: 12px; cursor: pointer; box-shadow: 0 6px 16px rgba(215,0,21,.3); }
+.flash .lv { flex: none; height: 100%; display: grid; place-items: center; padding: 0 12px; background: #fff; color: #d70015; font-weight: 900; font-size: 14px; letter-spacing: .02em; position: relative; }
+.flash .lv::after { content: ''; position: absolute; left: -6px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #d70015; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.flash .tk { display: flex; white-space: nowrap; font-weight: 700; font-size: 14px; animation: tick 22s linear infinite; } .flash .tk span { padding-right: 20px; }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(50%); } }
+/* ===== מודעת לוטו ===== */
+.lotto { position: relative; overflow: hidden; border-radius: 26px; margin-bottom: 10px; padding: 14px 16px 14px; cursor: pointer; color: #fff;
+  background: radial-gradient(120% 80% at 80% 0%, #ff4d4d 0%, #c8001e 45%, #7a0014 100%); box-shadow: 0 14px 34px rgba(200,0,30,.35), inset 0 0 0 2px rgba(255,215,90,.6); }
+.lotto::before { content: ''; position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(255,220,120,.12) 0 10deg, transparent 10deg 20deg); animation: spin 30s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.lotto > * { position: relative; }
+.lt-top { display: flex; justify-content: space-between; align-items: center; } .lt-top .brand { font-weight: 900; font-size: 17px; background: #ffd23f; color: #7a0014; padding: 3px 12px; border-radius: 99px; box-shadow: 0 3px 0 #b8860b; } .lt-top .sp { font-size: 11px; opacity: .7; font-weight: 600; }
+.lt-mid { text-align: center; margin-top: 8px; } .lt-mid small { font-size: 14px; font-weight: 800; color: #ffe08a; letter-spacing: .03em; }
+.jack { display: flex; justify-content: center; align-items: baseline; gap: 4px; direction: ltr; margin-top: 2px; } .jack b { font-size: 46px; font-weight: 900; letter-spacing: -1.5px; line-height: 1; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #fff6c8, #ffd23f 55%, #f0a500); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #7a0014) drop-shadow(0 0 18px rgba(255,210,60,.5)); } .jack .cur { font-size: 26px; font-weight: 900; color: #ffd23f; }
+.lt-sub { font-size: 12.5px; font-weight: 600; opacity: .9; margin-top: 4px; }
+.balls { display: flex; justify-content: center; gap: 6px; margin-top: 12px; } .balls span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 15px; color: #7a0014; background: radial-gradient(circle at 35% 30%, #fff, #ffe9a8 60%, #f2c14e); box-shadow: 0 3px 6px rgba(0,0,0,.3); animation: bob 2s ease-in-out infinite; }
+.balls .st { background: radial-gradient(circle at 35% 30%, #fff, #b9e3ff 60%, #3a9bff); color: #003a7a; } @keyframes bob { 50% { transform: translateY(-4px); } }
+.lt-bot { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; } .cd small { font-size: 11.5px; opacity: .8; font-weight: 700; display: block; } .cd b { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; direction: ltr; display: block; letter-spacing: 1px; }
+.lt-bot .buy { background: linear-gradient(180deg, #fff6c8, #ffd23f); color: #7a0014; font-weight: 900; font-size: 15px; padding: 11px 16px; border-radius: 99px; box-shadow: 0 4px 0 #b8860b, 0 8px 16px rgba(0,0,0,.25); animation: pulse2 1.4s ease-in-out infinite; } @keyframes pulse2 { 50% { transform: scale(1.05); } }
+.coin { position: absolute; font-style: normal; font-size: 26px; opacity: .9; animation: flt 3s ease-in-out infinite; } .c1 { top: 52px; right: 14px; } .c2 { top: 92px; left: 12px; animation-delay: .8s; } .c3 { bottom: 66px; right: 30px; font-size: 18px; animation-delay: 1.4s; } @keyframes flt { 50% { transform: translateY(-8px) rotate(14deg); } }
+/* ===== דיל טיסה ===== */
+.deal { position: relative; height: 150px; border-radius: 26px; overflow: hidden; margin-bottom: 10px; cursor: pointer; color: #fff; box-shadow: 0 12px 28px rgba(0,80,200,.25); }
+.deal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .deal::after { content: ''; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(0,40,120,.9) 0%, rgba(0,40,120,.6) 50%, rgba(0,40,120,0) 85%); }
+.deal .dl { position: absolute; z-index: 2; top: 0; bottom: 0; right: 0; padding: 14px 16px; display: flex; flex-direction: column; align-items: flex-start; }
+.deal .tg { background: #ffd23f; color: #002a7a; font-weight: 900; font-size: 12.5px; padding: 3px 10px; border-radius: 99px; } .deal b { font-size: 21px; font-weight: 900; margin-top: 6px; }
+.deal .pr { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; } .deal .pr s { opacity: .7; font-size: 14px; } .deal .pr strong { font-size: 34px; font-weight: 900; color: #ffd23f; letter-spacing: -1px; text-shadow: 0 3px 12px rgba(0,0,0,.3); }
+.deal .left { margin-top: auto; font-size: 12.5px; font-weight: 700; } .deal .left::before { content: '● '; color: #ff453a; animation: blink 1s infinite; }
 </style>
 </head>
 <body>
@@ -878,6 +908,7 @@ function feed() {
   const ST = [['p_m1', 'עומר', 'linear-gradient(135deg,#ff2d55,#ff9500)', 1], ['friend_f', 'שירה', 'linear-gradient(135deg,#af52de,#ff2d55)', 1], ['mom', 'אמא', 'linear-gradient(135deg,#34c759,#30b0c7)', 1], ['boss_m', 'אבי', 'linear-gradient(135deg,#5856d6,#0a84ff)', 1], ['friend_m', 'נועם', 'linear-gradient(135deg,#ff9500,#ffcc00)', 0], ['sib_f', 'נועה', 'linear-gradient(135deg,#ff2d55,#af52de)', 0]];
   return `<div class="page feedp"><div class="fd">
     <div class="fdh"><small>יום שלישי, 14 במאי</small><h2>מה קורה 🔥</h2></div>
+    <div class="flash" data-open="news"><span class="lv">מבזק</span><div class="tk"><span>נובה מגייסת 200 מיליון דולר · העובדים הוותיקים יקבלו אופציות · שרב בחמישי: עד 35 מעלות בתל אביב · מחירי הדירות בחולון קפצו ב-8% · </span><span>נובה מגייסת 200 מיליון דולר · העובדים הוותיקים יקבלו אופציות · שרב בחמישי: עד 35 מעלות בתל אביב · מחירי הדירות בחולון קפצו ב-8% · </span></div></div>
     <div class="stz">${ST.map(x => `<div data-open="${x[0] === 'p_m1' ? 'omer' : 'wa'}"><span class="rg" style="background:${x[3] ? x[2] : '#d1d1d6'}"><img src="img/${x[0]}.webp" alt=""></span>${x[1]}</div>`).join('')}</div>
 
     <div class="big hot" data-open="omer"><img src="img/m_date.webp" alt=""><span class="shd2"></span>
@@ -898,8 +929,15 @@ function feed() {
 
     <div class="duo2">
       <div class="tile" data-open="match" style="background:linear-gradient(150deg,#ff7d96,#e0154a)"><img class="ai" src="img/ui/ic_match.webp" alt=""><small>ניצוץ</small><b>2 התאמות חדשות</b><div class="faces"><img src="img/p_m3.webp"><img src="img/p_m2.webp"></div><span>דניאל, 31, אהב אותך 👀</span></div>
-      <div class="tile" data-open="luck" style="background:linear-gradient(150deg,#ffd65a,#ff8a00)"><img class="ai" src="img/ui/ic_luck.webp" alt=""><small>מזל · הערב 22:00</small><b class="num">32M</b><span>פרס ראשון בלוטו 🍀</span><em>יש לך כרטיס?</em></div>
+      <div class="tile" data-open="meet" style="background:linear-gradient(150deg,#d68fff,#7a2fe0)"><img class="ai" src="img/ui/ic_meet.webp" alt=""><small>מפגשים · שישי 07:00</small><b>ריצת בוקר בטיילת</b><span>8 נרשמו, נועם ביניהם 🏃</span><em>להצטרף</em></div>
     </div>
+    <div class="lotto" data-open="luck">
+      <div class="lt-top"><span class="brand">🍀 לוטו</span><span class="sp">ספונסר</span></div>
+      <div class="lt-mid"><small>הפרס הגדול הערב</small><div class="jack"><span class="cur">₪</span><b id="jack">32,000,000</b></div><div class="lt-sub">הפרס הכי גדול השנה · אף אחד לא זכה 6 הגרלות ברצף</div></div>
+      <div class="balls">${[7, 13, 21, 28, 34, 36].map((n, i) => `<span style="animation-delay:${i * .15}s">${n}</span>`).join('')}<span class="st">5</span></div>
+      <div class="lt-bot"><div class="cd"><small>ההגרלה בעוד</small><b id="cd">00:45:59</b></div><span class="buy">למלא טופס · ₪5.80</span></div>
+      <i class="coin c1">🪙</i><i class="coin c2">💰</i><i class="coin c3">🪙</i></div>
+    <div class="deal" data-open="fly"><img src="img/m_greece.webp" alt=""><div class="dl"><span class="tg">⚡ דיל בזק</span><b>אתונה הלוך-חזור</b><div class="pr"><s>₪1,290</s><strong>₪199</strong></div><span class="left">נשארו 2 מקומות · עד חצות</span></div></div>
 
     <div class="row3" data-open="wa"><img src="img/mom.webp" alt=""><div><b>אמא</b><span>הבאתי לך אוכל לשבוע, זה במקרר 😘</span></div><time>17:02</time></div>
     <div class="row3" data-open="wa"><span class="av2">🍻</span><div><b>החבר'ה מהשכונה</b><span>נועם: מי בא לבירה בחמישי?</span></div><time>16:30</time></div>
@@ -907,6 +945,12 @@ function feed() {
     <div style="height:60px"></div></div></div>`;
 }
 SCREENS.omer = () => chat();
+// מודעות חיות: קופה שעולה, שעון שיורד
+setInterval(() => {
+  const j = document.getElementById('jack'); if (j) { S.jack = (S.jack || 32000000) + Math.floor(Math.random() * 900 + 100); j.textContent = S.jack.toLocaleString('en-US'); }
+  const c = document.getElementById('cd'); if (c) { S.cd = (S.cd ?? 2759) - 1; if (S.cd < 0) S.cd = 2759; const m = Math.floor(S.cd / 60), x = S.cd % 60; c.textContent = `00:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`; }
+}, 1000);
+
 
 // ---------- דפדוף בין עמודי הבית ----------
 let dragged = false;
