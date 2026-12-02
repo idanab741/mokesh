@@ -109,6 +109,8 @@ img { display: block; }
 .t1 { font: 400 70px/0.9 'Lilita One'; color: #fff; letter-spacing: 1px; text-shadow: 0 2px 0 #ffd0de, 0 5px 0 #ff7aa0, 0 8px 0 #e0245e, 0 11px 0 #9c1450, 0 18px 26px rgba(80,0,30,.45); transform: rotate(-4deg); } .t1 small { display: block; font-size: 34px; letter-spacing: 3px; margin-bottom: 4px; }
 .t2 { font: 400 66px/1 'Kaushan Script'; color: #fff; transform: rotate(-7deg); text-shadow: 3px 3px 0 #9c1450, 6px 6px 0 rgba(80,0,30,.35); } .t2 i { display: block; width: 210px; height: 6px; margin: 2px auto 0; border-radius: 3px; background: #ffe066; transform: rotate(-2deg); box-shadow: 0 2px 0 #9c1450; }
 .t3 { position: relative; } .t3 .a { display: block; font: 400 30px/1 'Bebas Neue'; letter-spacing: 12px; color: #fff; opacity: .9; } .t3 .b { display: block; font: 400 84px/1 'Pacifico'; color: #fff; margin-top: -2px; text-shadow: 0 6px 0 #c8105a, 0 14px 30px rgba(80,0,30,.4); transform: rotate(-5deg); } .t3 .st { position: absolute; top: 34px; left: -4px; width: 46px; height: 46px; border-radius: 50%; background: #ffe066; color: #9c1450; font: 900 13px/46px 'Heebo'; transform: rotate(14deg); box-shadow: 0 4px 10px rgba(0,0,0,.2); }
+.mfull .duo { width: 280px; height: 180px; margin-top: 40px; } .mfull .duo img { width: 160px; height: 160px; top: 10px; } .mfull .duo img.a { right: 10px; transform: rotate(5deg); z-index: 1; } .mfull .duo img.b { left: 10px; transform: rotate(-5deg); }
+.tt.ph2 { width: 300px; height: 120px; border: 2px dashed rgba(255,255,255,.6); border-radius: 22px; display: grid; place-items: center; font: 700 14px 'Heebo'; color: rgba(255,255,255,.85); background: rgba(255,255,255,.08); }
 </style>
 </head>
 <body>
@@ -126,14 +128,12 @@ const TABS = on => `<div class="tabs">${[['flame', 'pink', 'גילוי'], ['hear
 const col = (inner, name, sub) => `<div class="col"><div class="ph">${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
 
 const MK = (title, name, sub) => col(`${SB('#fff').replace('class="sb"', 'class="sb" style="position:relative;z-index:12;color:#fff"')}<div class="mfull">${[[30, 60, 8], [80, 330, 5], [140, 40, 6], [60, 200, 4], [220, 350, 7], [300, 20, 5]].map(p => `<span class="spk" style="top:${p[0]}px;left:${p[1]}px;width:${p[2]}px;height:${p[2]}px"></span>`).join('')}
-  <div class="duo"><img class="a" src="img/ui/noa_photo.webp"><img class="b" src="img/p_m3.webp"><span class="hrt"><img src="img/ui/ic_match.webp"></span></div>
+  <div class="duo"><img class="a" src="img/ui/noa_photo.webp"><img class="b" src="img/p_m3.webp"></div>
   <div class="tt">${title}</div><p class="s" style="margin-top:18px">את ודניאל עשיתם לייק אחד לשני</p>
   <div class="cmp"><span class="o">${ring(87, '#fff').replace('viewBox="0 0 26 26"', 'viewBox="0 0 26 26" style="width:50px;height:50px"')}<b>87%</b></span><div class="t"><b>יש לכם הרבה במשותף</b><span>ים</span><span>בישול</span><span>ספרים</span></div></div>
   <div class="first"><div class="h">הודעה ראשונה</div>${['"מה את קוראת עכשיו?" 📚', '"ים בבוקר? אני בפנים"'].map(o => `<div class="o"><span>${o}</span><i><svg viewBox="0 0 24 24">${SVG.send2}</svg></i></div>`).join('')}<div class="later" style="text-align:center">להמשיך לגלות</div></div></div><span class="hb" style="background:#fff;z-index:13"></span>`, name, sub);
-const A1 = MK(`<div class="t1"><small>IT'S A</small>MATCH!</div>`, '1. תלת־ממד שמנמן', 'אותיות עבות ועגולות עם שכבות ורודות, כמו מדבקה');
-const A2 = MK(`<div class="t2">It's a Match!<i></i></div>`, '2. מכחול', 'כתב מכחול נוטה, עם קו צהוב מתחת');
-const A3 = MK(`<div class="t3"><span class="a">IT'S A</span><span class="b">Match</span><span class="st">87%</span></div>`, '3. כתב יד עם חותמת', 'Match בכתב יד גדול, וחותמת צהובה עם אחוז ההתאמה');
-document.getElementById('root').outerHTML = [A1, A2, A3].join('');
+const A1 = MK('', 'מקום לכיתוב', 'שתי התמונות בלי לוגו. במקום המסומן ייכנס הכיתוב שתעצב').replace('<div class="tt"></div>', '<div class="tt ph2">It\'s a Match · כיתוב מעוצב</div>');
+document.getElementById('root').outerHTML = [A1].join('');
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 1500));
 </script>
 </body>
