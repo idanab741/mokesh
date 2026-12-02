@@ -2,6 +2,7 @@
 // אפליקציות: וואטסאפ, טלפון, אינסטגרם, GPS, אנשי קשר, גלריה, בנק, קריירה, טיסות, יומן, העדפות, הישגים.
 import * as E from './engine.js';
 import * as SO from './social.js';
+import * as AP from './apps.js';
 import { SVG, EMO } from './icons.js';
 import { countCareers, DOMAINS, QUALS, SECTORS, ROLES, ARMY_RANKS, CLUSTERS, clusterOf, clusterImg, HOBBIES } from './careers.js';
 import { REGIONS } from './events.js';
@@ -55,7 +56,7 @@ function circle() {
   return out;
 }
 const BANK_IDS = ['debt', 'recession', 'recovery', 'buy_home', 'loan_repay', 'inheritance', 'business_year', 'business_crash', 'bankruptcy', 'flip'];
-const REL = { mom: 'אמא', dad: 'אבא', sib: p => (p.g === 'f' ? 'אחות' : 'אח'), friend: p => (p.g === 'f' ? 'חברה מהצבא' : 'חבר מהצבא'), buddy: 'מהצוות בצבא', partner: p => (S.married ? (p.g === 'f' ? 'אשתי' : 'בעלי') : (p.g === 'f' ? 'בת זוג' : 'בן זוג')), boss: p => (p.g === 'f' ? 'המנהלת' : 'המנהל'), coworker: 'מהעבודה', ex: p => (p.g === 'f' ? 'האקסית' : 'האקס'), pet: 'הכלבה', oldfriend: p => (p.g === 'f' ? 'חברה מפעם' : 'חבר מפעם'), fling: '🤫', oldfling: 'מפעם', first: p => (p.g === 'f' ? 'האהבה הראשונה' : 'האהבה הראשונה'), oldcoworker: 'עבדנו ביחד', oldboss: p => (p.g === 'f' ? 'המנהלת הקודמת' : 'המנהל הקודם') };
+const REL = { mom: 'אמא', dad: 'אבא', sib: p => (p.g === 'f' ? 'אחות' : 'אח'), friend: p => (p.g === 'f' ? 'חברה מהצבא' : 'חבר מהצבא'), buddy: 'מהצוות בצבא', partner: p => (S.married ? (p.g === 'f' ? 'אשתי' : 'בעלי') : (p.g === 'f' ? 'בת זוג' : 'בן זוג')), boss: p => (p.g === 'f' ? 'המנהלת' : 'המנהל'), coworker: 'מהעבודה', ex: p => (p.g === 'f' ? 'האקסית' : 'האקס'), pet: 'הכלבה', oldfriend: p => (p.g === 'f' ? 'חברה מפעם' : 'חבר מפעם'), fling: '🤫', oldfling: 'מפעם', first: p => (p.g === 'f' ? 'האהבה הראשונה' : 'האהבה הראשונה'), oldcoworker: 'עבדנו ביחד', oldboss: p => (p.g === 'f' ? 'המנהלת הקודמת' : 'המנהל הקודם'), homie: p => (p.g === 'f' ? 'חברה מהשכונה' : 'חבר מהשכונה'), kidfriend: 'חבר מהילדות', neighbor: p => (p.g === 'f' ? 'השכנה' : 'השכן'), cpa: 'זוג חברים', cpb: 'זוג חברים' };
 const relOf = (p, key) => key && key.startsWith('kid') ? (p.g === 'f' ? 'הבת שלי' : 'הבן שלי') : (typeof REL[p.role] === 'function' ? REL[p.role](p) : REL[p.role] || '');
 const regionName = loc => (!loc ? '' : String(loc).startsWith('abroad') ? '✈️ ' + String(loc).split(':')[1] : REGIONS[loc] ? REGIONS[loc].n : '');
 
@@ -203,7 +204,7 @@ function home() {
       ${items.length || pings.length ? `<div class="pushes">${pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return `<button class="banner" data-ping="${i}">${who.group ? `<span class="bi">👥</span>` : av(who)}<span class="bt"><b>${esc(who.name)}</b><small>${raw(esc(p.x))}</small></span><em>עכשיו</em></button>`; }).join('')}${items.map(({ i, info }) => `<button class="banner ${info.crisis ? 'crisis' : ''} ${info.call ? 'calln' : ''}" data-open="${i}">
         ${info.who ? av(info.who) : `<span class="bi">${info.icon}</span>`}<span class="bt"><b>${esc(info.from || '')}</b><small>${info.chat ? raw(esc(info.text)) : esc(info.text)}</small></span><em>עכשיו</em></button>`).join('')}</div>` : ''}
       ${todoStrip()}
-      <div class="grid4">${[...APPS.slice(0, 3), ['match', '💘', 'Match'], ...APPS.slice(3)].map(([k, i, n]) => { const b = badge(k); return `<button class="appicon" data-app="${k}"><span class="ic ic-${k}">${i}${b ? `<em>${b}</em>` : ''}</span><small>${n}</small></button>`; }).join('')}</div>
+      <div class="grid4">${[...APPS.slice(0, 3), ['match', '💘', 'Match'], ['meet', '🎉', 'מפגשים'], ['lotto', '🍀', 'מזל'], ...APPS.slice(3)].map(([k, i, n]) => { const b = badge(k); return `<button class="appicon" data-app="${k}"><span class="ic ic-${k}">${i}${b ? `<em>${b}</em>` : ''}</span><small>${n}</small></button>`; }).join('')}</div>
     </div>
   </div>`;
 }
@@ -217,7 +218,8 @@ function todoStrip() {
   const ml = SO.msgsLeft(S); if (ml) T.push(['newmsg', '💬', `${ml} הודעות לשלוח`]);
   if (SO.matchOpen(S)) T.push(['match', '💘', 'התאמות חדשות ב-Match']);
   if (E.actionsLeft(S)) T.push(['contacts', '📞', 'להתקשר למישהו']);
-  if (!S.acts.trip) T.push(['flights', '✈️', 'לתכנן טיול']);
+  if (AP.tripsLeft(S)) T.push(['flights', '✈️', 'לתכנן טיול']);
+  if (AP.meetsLeft(S)) T.push(['meet', '🎉', 'לקבוע עם החבר\'ה']);
   if (E.postsLeft(S)) T.push(['insta', '📸', 'להעלות פוסט']);
   if (!S.job && !S.study) T.push(['work', '💼', 'לחפש עבודה']);
   return `<div class="todo"><small>השנה בטלפון</small><div>${T.slice(0, 5).map(([k, i, t, c]) => `<button class="${c || ''}" ${k.startsWith('chat:') ? `data-chat="${k.slice(5)}"` : `data-app="${k}"`}>${i} ${esc(t)}</button>`).join('')}</div></div>`;
@@ -406,18 +408,60 @@ function contactsView() {
 
 // ---------- טיסות ----------
 function flightsView() {
-  draft ||= { trip: 'greece', w: S.people.partner ? 'partner' : 'friends' };
-  const opts = [['alone', 'לבד'], ['partner', S.people.partner ? S.people.partner.name : null], ['friends', 'החבר\'ה מהצבא'], ['family', S.kids || S.people.partner ? 'כל המשפחה' : null], ['parents', E.who(S, 'mom') || E.who(S, 'dad') ? 'עם ההורים' : null]].filter(x => x[1]);
-  if (!opts.find(o => o[0] === draft.w)) draft.w = opts[0][0];
-  const trip = E.TRIPS.find(t => t.id === draft.trip), cost = E.tripCost(S, trip, draft.w), ok = E.canAfford(S, cost);
-  const done = S.acts.trip && E.TRIPS.find(t => t.id === S.acts.trip);
-  return `<div class="screen flights">${statusbar()}${bar('✈️ טיסות', 'fl')}
-    <div class="scroll">${done ? `<div class="hired"><span class="re">${done.e}</span><h2>השנה כבר {טסת|טסת} ל${esc(done.n)}</h2><p>אפשר להזמין שוב בשנה הבאה.</p></div>`.replace('{טסת|טסת}', 'טסת') : `
-      <h3>לאן?</h3><div class="dests">${E.TRIPS.map(t => `<button class="dest ${draft.trip === t.id ? 'on' : ''}" data-trip="${t.id}"><span>${t.e}</span><b>${esc(t.n)}</b><small class="num">מ-${K(t.cost)}</small></button>`).join('')}</div>
-      <h3>עם מי?</h3><div class="ptypes">${opts.map(([k, n]) => `<button class="${draft.w === k ? 'on' : ''}" data-with="${k}">${esc(n)}</button>`).join('')}</div>
-      <div class="bigrow"><span>סה"כ לטיסה ולמלון</span><b class="num">${K(cost)}</b><small>בחשבון: ${K(S.money)}</small></div>
-      <button class="cta" id="book" ${ok ? '' : 'disabled'}>${ok ? 'להזמין' : 'אין מסגרת לטיסה הזו'}</button>
-      <p class="sub">טיול אחד בשנה. מקרב את מי שטס איתך, מוריד לחץ, ונשמר בגלריה.</p>`}</div></div>`;
+  const left = AP.tripsLeft(S);
+  if (V.fres) { const r = V.fres; return `<div class="screen flights">${statusbar()}${bar('✈️ טיסות', 'fl')}<div class="scroll"><div class="tripres" style="--bg:url('${IMG(r.d.img)}')"><div><span class="fl">${r.d.flag}</span><h2>${esc(r.d.n)}</h2><small>${r.d.days} ימים · ${K(r.cost)}</small></div></div><p class="triptext">${esc(r.text)}</p><button class="cta" data-fclose="1">חזרה הביתה ←</button></div></div>`; }
+  const d = V.fd && AP.DESTS.find(x => x.id === V.fd);
+  if (d) {
+    const opts = [['alone', 'לבד'], ['partner', S.people.partner ? S.people.partner.name : null], ['friends', 'עם החבר\'ה'], ['family', S.kids ? 'כל המשפחה' : null], ['parents', E.who(S, 'mom') || E.who(S, 'dad') ? 'עם ההורים' : null]].filter(o => o[1]);
+    if (!V.fw || !opts.find(o => o[0] === V.fw)) V.fw = S.people.partner ? 'partner' : 'alone';
+    const fa = V.fa || [], cost = AP.tripPrice(S, d, V.fw), ok = E.canAfford(S, cost) && left;
+    return `<div class="screen flights">${statusbar()}<div class="bar fl"><button class="back" data-fd="">→</button><b class="ttl">${d.flag} ${esc(d.n)}</b></div><div class="scroll">
+      <div class="triphero" style="--bg:url('${IMG(d.img)}')"><div><b>${esc(d.n)}</b><small>${d.days} ימים · ${esc(E.g(S, d.blurb))}</small></div></div>
+      <h3>מה עושים שם? <small>${G('בחר', 'בחרי')} עד שניים</small></h3>
+      <div class="tacts">${d.acts.map((x, i) => `<button class="${fa.includes(i) ? 'on' : ''}" data-tact="${i}"><span>${x[0]}</span><b>${esc(x[1])}</b></button>`).join('')}</div>
+      <h3>עם מי?</h3><div class="ptypes">${opts.map(([k, n]) => `<button class="${V.fw === k ? 'on' : ''}" data-tw="${k}">${esc(n)}</button>`).join('')}</div>
+      <div class="bigrow"><span>טיסות, מלון, אוכל ובילויים</span><b class="num">${K(cost)}</b><small>בחשבון: ${K(S.money)}</small></div>
+      <button class="cta" id="book2" ${ok && fa.length ? '' : 'disabled'}>${!left ? 'כבר טסת פעמיים השנה' : !fa.length ? G('בחר', 'בחרי') + ' מה עושים שם' : ok ? 'להזמין ולטוס ✈️' : 'אין מסגרת לטיול הזה'}</button></div></div>`;
+  }
+  return `<div class="screen flights">${statusbar()}${bar('✈️ טיסות', 'fl', 'home', `<small class="cnt">${left ? `עוד ${left} טיולים השנה` : 'מספיק טיולים להשנה'}</small>`)}<div class="scroll">
+    <div class="dgrid">${AP.DESTS.map(x => `<button class="dcard" data-fd="${x.id}" style="--bg:url('${IMG(x.img)}')"><span class="fl">${x.flag}</span><b>${esc(x.n)}</b><small>${x.days} ימים · ${K(Math.round(x.cost * E.LIFESTYLE[(S.plan || E.DEFAULT_PLAN).life].mult / 100) * 100)} לאדם</small></button>`).join('')}</div>
+    <p class="sub">המחירים כוללים טיסה, מלון, אוכל ובילויים, לפי רמת החיים שבחרת.</p></div></div>`;
+}
+
+// ---------- הימורים ----------
+function lottoView() {
+  const left = AP.gambleLeft(S), tab = V.lt || 'scratch';
+  const head = `<div class="ltabs"><button class="${tab === 'scratch' ? 'on' : ''}" data-lt="scratch">🎟️ חישגד</button><button class="${tab === 'lotto' ? 'on' : ''}" data-lt="lotto">🎱 לוטו</button></div><div class="lstat"><span>הוצאת השנים: <b class="num">${K(S.gambled || 0)}</b></span><span>זכית: <b class="num">${K(S.won || 0)}</b></span><span>${left ? `עוד ${left} השנה` : 'די להשנה'}</span></div>`;
+  let body = '';
+  if (tab === 'scratch') {
+    const c = V.card;
+    if (c) {
+      const done = c.rev.every(Boolean);
+      body = `<div class="scard"><div class="sgrid">${c.cells.map((x, i) => `<div class="scell ${c.rev[i] ? 'rev' : ''}" data-scr="${i}">${c.rev[i] ? raw(x) : ''}</div>`).join('')}</div>
+        <p class="shint">${done ? (c.prize ? `<b class="win">זכית ב-${K(c.prize)}! 🎉</b>` : 'לא הפעם. שלושה זהים זה זכייה.') : 'לגרד עם האצבע: שלושה זהים זוכים'}</p>
+        ${done ? `<button class="cta" data-card="0">עוד כרטיס</button>` : ''}</div>`;
+    } else body = `<div class="sbuy">${[10, 20, 50].map(p => `<button data-buy="${p}" ${left && E.canAfford(S, p) ? '' : 'disabled'}><span>🎟️</span><b class="num">₪${p}</b><small>עד ${K({ 10: 100000, 20: 500000, 50: 1500000 }[p])}</small></button>`).join('')}</div><p class="sub">חישגד: קונים כרטיס, מגרדים, ומקווים. ממוצע ההחזר כ-60% ממה שמשקיעים.</p>`;
+  } else {
+    const n = V.ln || [], st = V.ls || 0, r = V.lres;
+    if (r) body = `<div class="lres"><small>תוצאות ההגרלה</small><div class="balls">${r.draw.map(x => `<i class="${n.includes(x) ? 'hit' : ''}">${x}</i>`).join('')}<i class="strong ${r.sh ? 'hit' : ''}">${r.ds}</i></div><p>${r.hit} מספרים${r.sh ? ' + החזק' : ''}. ${r.prize ? `<b class="win">זכית ב-${K(r.prize)}!</b>` : 'לא זכית הפעם.'}</p><button class="cta" data-lclr="1">טופס חדש</button></div>`;
+    else body = `<h3>${G('בחר', 'בחרי')} 6 מספרים <small>${n.length}/6</small></h3><div class="lnums">${Array.from({ length: 37 }, (_, i) => i + 1).map(x => `<button class="${n.includes(x) ? 'on' : ''}" data-ln="${x}">${x}</button>`).join('')}</div>
+      <h3>מספר חזק</h3><div class="lnums strong">${Array.from({ length: 7 }, (_, i) => i + 1).map(x => `<button class="${st === x ? 'on' : ''}" data-ls="${x}">${x}</button>`).join('')}</div>
+      <div class="lrow"><button class="ghost" data-lauto="1">🎲 מילוי אוטומטי</button><button class="cta" id="lplay" ${n.length === 6 && st && left ? '' : 'disabled'}>לשלוח טופס · ₪6</button></div>`;
+  }
+  return `<div class="screen lotto">${statusbar()}${bar('🍀 מזל', 'lt')}<div class="scroll">${head}${body}</div></div>`;
+}
+
+// ---------- מפגשים ----------
+function meetView() {
+  const left = AP.meetsLeft(S), cands = AP.meetCands(S), mp = V.mp || [], ma = V.ma;
+  if (V.mres) { const r = V.mres; return `<div class="screen meet">${statusbar()}${bar('🎉 מפגשים', 'mt')}<div class="scroll"><div class="meetres"><span>${r.a ? r.a.e : r.c.e}</span><h2>${esc(r.a ? r.a.n : r.c.n)}</h2>${r.names ? `<small>עם ${esc(r.names.join(', '))}</small>` : ''}<p>${esc(r.text)}</p>${r.gain ? `<div class="dls"><span class="d up">❤️ +${r.gain} קרבה</span></div>` : ''}<button class="cta" data-mclr="1">${G('סגור', 'סגרי')}</button></div></div></div>`; }
+  const sel = ma && AP.MEETS.find(x => x.id === ma);
+  return `<div class="screen meet">${statusbar()}${bar('🎉 מפגשים', 'mt', 'home', `<small class="cnt">${left ? `עוד ${left} השנה` : 'מספיק להשנה'}</small>`)}<div class="scroll">
+    <h3>עם מי? <small>עד 4</small></h3><div class="mppl">${cands.map(r => { const p = S.people[r]; return `<button class="${mp.includes(r) ? 'on' : ''}" data-mp="${r}">${av(p)}<b>${esc(p.name)}</b><small>${esc(relOf(p, r))}</small></button>`; }).join('')}</div>
+    <h3>מה עושים?</h3><div class="macts">${AP.MEETS.map(x => `<button class="${ma === x.id ? 'on' : ''}" data-ma="${x.id}"><span>${x.e}</span><b>${esc(x.n)}</b><small class="num">${K(x.cost)}</small></button>`).join('')}</div>
+    <button class="cta" id="meetgo" ${left && mp.length && sel ? '' : 'disabled'}>${!left ? 'אין זמן לעוד מפגשים השנה' : !mp.length ? G('בחר', 'בחרי') + ' עם מי' : !sel ? G('בחר', 'בחרי') + ' מה עושים' : `לקבוע: ${esc(sel.n)} ←`}</button>
+    <h3>חוגים <small>מקום להכיר אנשים חדשים</small></h3><div class="macts">${AP.CLASSES.map(c => `<button data-cls="${c.id}" ${S.acts.cls ? 'disabled' : ''}><span>${c.e}</span><b>${esc(c.n)}</b><small class="num">${K(c.cost)}</small></button>`).join('')}</div>
+    ${S.acts.cls ? `<p class="sub">השנה ${G('אתה רשום', 'את רשומה')} ל${esc(AP.CLASSES.find(c => c.id === S.acts.cls).n)}.</p>` : ''}</div></div>`;
 }
 
 // ---------- יומן ----------
@@ -902,7 +946,7 @@ function render() {
   else if (sc && (sc.kind === 'story' || sc.kind === 'outcome')) {
     html = V.app === 'chat' ? chatView() : V.app === 'incoming' ? incomingView() : V.app === 'call' ? callView() : V.app === 'dating' ? datingView() : V.app === 'jobs' ? jobsView() : V.app === 'study' ? studyView() : V.app === 'bank' ? bankView() : sheetView();
   } else {
-    html = ({ chat: chatView, newmsg: newMsgView, match: matchView, whatsapp: whatsappList, phone: phoneApp, insta: instaView, gps: gpsView, contacts: contactsView, flights: flightsView, calendar: calendarView, prefs: prefsView, work: jobsView, bank: bankView, gallery: galleryView, trophies: trophiesView }[V.app] || home)();
+    html = ({ chat: chatView, newmsg: newMsgView, match: matchView, lotto: lottoView, meet: meetView, whatsapp: whatsappList, phone: phoneApp, insta: instaView, gps: gpsView, contacts: contactsView, flights: flightsView, calendar: calendarView, prefs: prefsView, work: jobsView, bank: bankView, gallery: galleryView, trophies: trophiesView }[V.app] || home)();
   }
   // לשמור על מיקום הגלילה כשמשנים משהו באותו מסך
   const sig = (V.app || '') + '|' + (sc ? sc.kind + (sc.id || '') : '');
@@ -960,6 +1004,28 @@ function bind() {
     mc.onpointermove = ev => { if (x0 == null) return; dx = ev.clientX - x0; mc.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; mc.classList.toggle('yes', dx > 40); mc.classList.toggle('no', dx < -40); };
     mc.onpointerup = () => { if (x0 == null) return; x0 = null; mc.style.transition = ''; if (Math.abs(dx) > 90) doSwipe(dx > 0 ? 1 : 0); else { mc.style.transform = ''; mc.classList.remove('yes', 'no'); } };
   }
+  // טיסות
+  on('[data-fd]', b => { V.fd = b.dataset.fd || null; V.fa = []; render(); });
+  on('[data-tact]', b => { const i = +b.dataset.tact; V.fa = (V.fa || []).includes(i) ? V.fa.filter(x => x !== i) : [...(V.fa || []), i].slice(-2); render(); });
+  on('[data-tw]', b => { V.fw = b.dataset.tw; render(); });
+  const b2 = $('#book2'); if (b2) b2.onclick = () => { const r = AP.bookTrip2(S, V.fd, V.fw, V.fa); if (r) { V.fres = r; save(); render(); } };
+  on('[data-fclose]', () => { V = { app: 'home' }; save(); render(); });
+  // הימורים
+  on('[data-lt]', b => { V.lt = b.dataset.lt; render(); });
+  on('[data-buy]', b => { const r = AP.scratch(S, +b.dataset.buy); if (r) { V.card = { ...r, rev: r.cells.map(() => false) }; save(); render(); } });
+  on('[data-card]', () => { V.card = null; render(); });
+  app.querySelectorAll('[data-scr]').forEach(el => { const go = () => { const i = +el.dataset.scr; if (V.card && !V.card.rev[i]) { V.card.rev[i] = true; render(); } }; el.onpointerdown = go; el.onpointerenter = ev => { if (ev.buttons) go(); }; });
+  on('[data-ln]', b => { const x = +b.dataset.ln; const n = V.ln || []; V.ln = n.includes(x) ? n.filter(y => y !== x) : n.length < 6 ? [...n, x] : n; render(); });
+  on('[data-ls]', b => { V.ls = +b.dataset.ls; render(); });
+  on('[data-lauto]', () => { const p = Array.from({ length: 37 }, (_, i) => i + 1).sort(() => Math.random() - 0.5); V.ln = p.slice(0, 6); V.ls = 1 + Math.floor(Math.random() * 7); render(); });
+  const lp = $('#lplay'); if (lp) lp.onclick = () => { const r = AP.lotto(S, V.ln, V.ls); if (r) { V.lres = r; save(); render(); } };
+  on('[data-lclr]', () => { V.lres = null; V.ln = []; V.ls = 0; render(); });
+  // מפגשים
+  on('[data-mp]', b => { const r = b.dataset.mp, m = V.mp || []; V.mp = m.includes(r) ? m.filter(x => x !== r) : [...m, r].slice(-4); render(); });
+  on('[data-ma]', b => { V.ma = b.dataset.ma; render(); });
+  const mg = $('#meetgo'); if (mg) mg.onclick = () => { const r = AP.meetup(S, V.ma, V.mp || []); if (r) { V.mres = r; V.mp = []; V.ma = null; save(); render(); } };
+  on('[data-cls]', b => { const r = AP.joinClass(S, b.dataset.cls); if (r) { V.mres = r; save(); render(); } });
+  on('[data-mclr]', () => { V.mres = null; render(); });
   on('[data-wipe]', b => { SO.wipeChat(S, b.dataset.wipe); save(); render(); });
   on('[data-door]', b => { const DR = doorsFor(S), q = +b.dataset.door, d = DR[q]; if (!d || !draft) return; draft.door = q; draft.goals = [d.goal]; Object.assign(draft, WEEKS.find(w => w.id === d.week).p); if (d.life != null) draft.life = d.life; render(); });
   on('[data-week]', b => { const w = WEEKS.find(x => x.id === b.dataset.week); if (w) Object.assign(draft, w.p); render(); });
