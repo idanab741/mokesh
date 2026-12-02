@@ -50,6 +50,8 @@ img { display: block; }
 .pick .t { position: absolute; z-index: 2; right: 14px; left: 14px; bottom: 14px; color: #fff; text-align: center; } .pick .t b { font-size: 26px; font-weight: 900; display: block; } .pick .t small { font-size: 13px; opacity: .9; }
 .pick > div.on { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--pr), 0 18px 34px rgba(91,75,255,.3); } .pick > div:not(.on) { opacity: .7; } .pick .ck { position: absolute; z-index: 3; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; background: var(--pr); color: #fff; display: grid; place-items: center; font-weight: 900; box-shadow: 0 0 0 3px #fff; }
 .hi2 { text-align: center; padding: 0 24px; margin-top: 30px; } .hi2 b { font-size: 30px; font-weight: 900; letter-spacing: -.5px; } .hi2 p { font-size: 14.5px; color: var(--sub); margin-top: 6px; }
+.pick > div { height: auto !important; background: #fff; } .pick > div::after { display: none; } .pick img { height: auto !important; aspect-ratio: 1/1; } .pick .t { position: static !important; color: var(--ink) !important; padding: 12px 8px 14px; } .pick .t small { color: var(--sub); }
+.pick { margin-top: 40px !important; }
 </style>
 </head>
 <body>
