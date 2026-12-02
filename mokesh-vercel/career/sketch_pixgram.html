@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&family=Playpen+Sans+Hebrew:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --wk: #5b4bff; --g2: #16ad4b; --gd: #0f7d36; --or: #e8590c; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -116,6 +116,8 @@ img { display: block; }
 .st .poll { position: absolute; z-index: 2; top: 400px; left: 40px; right: 40px; background: #fff; color: #1b1730; border-radius: 20px; padding: 12px; text-align: center; box-shadow: 0 10px 26px rgba(0,0,0,.3); } .st .poll b { font-size: 15px; font-weight: 800; display: block; margin-bottom: 8px; } .st .poll div { display: flex; gap: 8px; } .st .poll span { flex: 1; height: 40px; border-radius: 12px; background: #f3eef7; display: grid; place-items: center; font-size: 14px; font-weight: 800; }
 .st .rep { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 30px; } .st .rep .q { display: flex; gap: 6px; margin-bottom: 10px; } .st .rep .q span { font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 16px; background: rgba(255,255,255,.18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); white-space: nowrap; }
 .st .rep .in { display: flex; align-items: center; gap: 10px; } .st .rep .in span { flex: 1; height: 44px; border-radius: 22px; border: 1.5px solid rgba(255,255,255,.7); display: flex; align-items: center; padding: 0 16px; font-size: 14px; opacity: .9; } .st .rep .in .ic { width: 26px; height: 26px; }
+.wm { font: 600 30px/1 'Playpen Sans Hebrew' !important; letter-spacing: 0 !important; }
+.prof .top2 .ring2 img { width: 86px; height: 86px; }
 </style>
 </head>
 <body>
@@ -128,33 +130,33 @@ const C = { pink: ['#ff8fb0', '#ff3d71'], orange: ['#ffc27a', '#f58529'], purple
 const G = (k, c) => `<span class="g" style="background:linear-gradient(150deg,${C[c][0]},${C[c][1]})"><svg viewBox="0 0 24 24">${SVG[k]}</svg></span>`;
 const SB = c => `<div class="isl"></div><div class="sb" style="color:${c || '#111'};position:relative;z-index:12"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
 const F = n => `img/people/a18/${n}.webp`, FD = n => `img/feed/${n}.webp`;
-const HDR = `<div class="hdr"><img class="ai" src="img/ui/ic_ig.webp"><h1>פיקסגרם</h1><span class="bell" style="margin-right:auto">${I('heart')}<em></em></span><span class="bell" style="margin-right:0">${I('send3')}</span></div>`;
-const TABS = on => `<div class="fade"></div><div class="tabs">${[['house', 'pink', 'בית'], ['search', 'orange', 'חיפוש'], ['plus2', 'purple', 'פוסט'], ['user', 'blue', 'הפרופיל']].map((t, i) => `<span class="tab ${i === on ? 'on' : ''}">${G(t[0], t[1])}${t[2]}</span>`).join('')}</div><span class="hb"></span>`;
+const HDR = `<div class="hdr"><h1 class="wm">פיקסגרם</h1><span class="bell" style="margin-right:auto">${I('heart')}<em></em></span><span class="bell" style="margin-right:0">${I('send3')}</span></div>`;
+const TABS = on => `<div class="fade"></div><div class="tabs">${[['house', 'pink', 'בית'], ['search', 'orange', 'חיפוש'], ['plus2', 'purple', 'פוסט'], ['user', 'blue', 'פרופיל']].map((t, i) => `<span class="tab ${i === on ? 'on' : ''}">${G(t[0], t[1])}${t[2]}</span>`).join('')}</div><span class="hb"></span>`;
 const col = (inner, name, sub) => `<div class="col"><div class="ph">${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
 const POST = (p) => `<div class="post"><div class="ph4"><span class="ring2"><img src="${F(p.f)}"></span><div><b>${p.n}</b><small>${p.loc}</small></div><span class="dots">···</span></div><img class="im" src="${FD(p.img)}">
   <div class="ac"><span class="lk">${I('heart')}</span>${I('message-circle')}${I('send3')}<span class="sv">${I('bm')}</span></div>
-  <div class="tx"><div class="likes">${p.lk.map(x => `<img src="${F(x)}">`).join('')}<span>אהבו <b>${p.lkn}</b> ועוד ${p.cnt}</span></div><b>${p.n}</b> ${p.cap}<div class="cm">${p.cm}</div>${p.rel ? `<span class="rel" style="background:${p.rel[1]}1a;color:${p.rel[1]}">${p.rel[0]}</span>` : ''}</div></div>`;
+  <div class="tx"><div class="likes">${p.lk.map(x => `<img src="${F(x)}">`).join('')}<span><b>${p.lkn}</b> ועוד ${p.cnt} אהבו את הפוסט</span></div><b>${p.n}</b> ${p.cap}<div class="cm">${p.cm}</div>${p.rel ? `<span class="rel" style="background:${p.rel[1]}1a;color:${p.rel[1]}">${p.rel[0]}</span>` : ''}</div></div>`;
 
 const ST = [['me', 'הסטורי שלך'], ['f_002', 'שירה'], ['m_011', 'נועם'], ['f_012', 'מאיה'], ['m_034', 'רועי'], ['f_025', 'דנה', 1]];
-const S1 = col(`${SB()}${HDR}<div class="stories">${ST.map(s => s[0] === 'me' ? `<div><span class="me2 ring2 seen" style="display:inline-block"><img src="${F('f_006')}" style="width:62px;height:62px;object-fit:cover"><i>+</i></span><b>${s[1]}</b></div>` : `<div><span class="ring2 ${s[2] ? 'seen' : ''}" style="display:inline-block"><img src="${F(s[0])}"></span><b>${s[1]}</b></div>`).join('')}</div>
-  ${POST({ f: 'f_002', n: 'שירה', loc: 'סנטוריני, יוון', img: 'greece', lk: ['m_011', 'f_012', 'f_025'], lkn: 'נועם', cnt: '83', cap: 'השקיעה הכי יפה בעולם. מתי את מצטרפת? 🌅', cm: 'הצגת כל 12 התגובות', rel: ['החברה הכי טובה שלך · לא הגבת עדיין', '#c13584'] })}${TABS(0)}`,
+const S1 = col(`${SB()}${HDR}<div class="stories">${ST.map(s => s[0] === 'me' ? `<div><span class="me2 ring2 seen" style="display:inline-block"><img src="img/hero/f_30.webp" style="width:62px;height:62px;object-fit:cover"><i>+</i></span><b>${s[1]}</b></div>` : `<div><span class="ring2 ${s[2] ? 'seen' : ''}" style="display:inline-block"><img src="${F(s[0])}"></span><b>${s[1]}</b></div>`).join('')}</div>
+  ${POST({ f: 'f_002', n: 'שירה', loc: 'סנטוריני, יוון', img: 'greece', lk: ['m_011', 'f_012', 'f_025'], lkn: 'נועם', cnt: '83', cap: 'השקיעה הכי יפה בעולם. מתי את מצטרפת?', cm: 'לצפייה בכל 12 התגובות', rel: ['החברה הכי טובה שלך · לא הגבת עדיין', '#c13584'] })}${TABS(0)}`,
   '1. פיד', 'סטוריז של האנשים בחיים שלך, ופוסטים מבנק התמונות. תחת כל פוסט: מה זה אומר על הקשר');
 
 const S2 = col(`${SB()}${HDR}${POST({ f: 'm_008', n: 'יואב', loc: 'נמל יפו', img: 'jaffa_port', lk: ['f_002', 'm_011'], lkn: 'שירה', cnt: '41', cap: 'חוזר הביתה אחרי שנה בחו״ל', cm: '<b style="color:#1b1730">יואב</b> עשה לייק לתמונה שלך מלפני 3 שנים', rel: ['האקס שלך · עשה לייק ישן', '#e8590c'] })}
-  ${POST({ f: 'm_011', n: 'נועם', loc: 'הר הכרמל', img: 'hiking', lk: ['f_006'], lkn: 'את', cnt: '22', cap: 'בוקר ראשון של החופש', cm: '', rel: '' }).replace('<div class="post">', '<div class="post" style="max-height:120px">')}${TABS(0)}`,
+  ${POST({ f: 'm_011', n: 'נועם', loc: 'הר הכרמל', img: 'hiking', lk: ['f_002'], lkn: 'שירה', cnt: '22', cap: 'בוקר ראשון של החופש', cm: '', rel: '' }).replace('<div class="post">', '<div class="post" style="max-height:120px">')}${TABS(0)}`,
   '2. רגעים שמשנים קשרים', 'אקס שעושה לייק ישן, חבר שמחכה לתגובה. כל לייק ותגובה משפיעים');
 
 const MY = ['beach', 'cafe', 'birthday', 'wedding', 'concert', 'shakshuka', 'graduation', 'dog', 'galilee', 'rooftop', 'paris', 'picnic'];
 const S3 = col(`${SB()}<div class="hdr"><h1 style="font-size:22px">noa.cohen</h1><span class="bell" style="margin-right:auto">${I('plus2')}</span></div>
-  <div class="prof"><div class="top2"><span class="ring2"><img src="${F('f_006')}"></span><div class="nums"><div><b>148</b><small>פוסטים</small></div><div><b>612</b><small>עוקבים</small></div><div><b>530</b><small>נעקבים</small></div></div></div>
-    <h2>נועה כהן</h2><p>מנהלת מוצר · תל אביב · ים, ספרים וקפה</p><div class="bt2"><span>עריכת פרופיל</span><span>שיתוף</span></div></div>
-  <div class="hl">${[['greece', 'יוון'], ['wedding', 'חתונות'], ['dog', 'בונו'], ['graduation', 'תואר']].map(h => `<div><img src="${FD(h[0])}"><b>${h[1]}</b></div>`).join('')}</div>
+  <div class="prof"><div class="top2"><span class="ring2"><img src="img/hero/f_30.webp"></span><div class="nums"><div><b>148</b><small>פוסטים</small></div><div><b>612</b><small>עוקבים</small></div><div><b>530</b><small>במעקב</small></div></div></div>
+    <h2>נועה כהן</h2><p>מנהלת מוצר · תל אביב<br>ים, ספרים וקפה</p><div class="bt2"><span>עריכת הפרופיל</span><span>שיתוף הפרופיל</span></div></div>
+  <div class="hl">${[['greece', 'יוון'], ['wedding', 'חתונות'], ['dog', 'הכלב'], ['graduation', 'תואר']].map(h => `<div><img src="${FD(h[0])}"><b>${h[1]}</b></div>`).join('')}</div>
   <div class="gridp">${MY.map(m => `<img src="${FD(m)}">`).join('')}</div>${TABS(3)}`,
   '3. הפרופיל שלך', 'כל אירוע בחיים הופך לפוסט. הגריד הוא היומן של החיים שלך');
 
 const S4 = col(`<div class="st"><img src="${FD('bonfire')}"><div class="bars"><i class="on"></i><i class="half"></i><i></i></div><div class="who2"><img src="${F('m_011')}"><b>נועם</b><small>לפני שעה</small></div>
-  <span class="stk">מי בא בשבת? 🔥</span><div class="poll"><b>מדורה בחוף בשבת</b><div><span>אני בא!</span><span>לא יכול</span></div></div>
-  <div class="rep"><div class="q"><span>😍 נשמע מעולה</span><span>שומרים לי מקום?</span><span>🔥🔥</span></div><div class="in"><span>לענות לנועם...</span>${I('heart')}${I('send3')}</div></div></div>${SB('#fff').replace('position:relative', 'position:absolute;top:0;left:0;right:0')}<span class="hb" style="background:#fff;z-index:13"></span>`,
+  <span class="stk">מי בא בשבת?</span><div class="poll"><b>מדורה בחוף בשבת</b><div><span>אני באה!</span><span>לא יכולה</span></div></div>
+  <div class="rep"><div class="q"><span>נשמע מעולה</span><span>תשמרו לי מקום?</span><span>אני בפנים</span></div><div class="in"><span>שליחת הודעה לנועם</span>${I('heart')}${I('send3')}</div></div></div>${SB('#fff').replace('position:relative', 'position:absolute;top:0;left:0;right:0')}<span class="hb" style="background:#fff;z-index:13"></span>`,
   '4. סטורי', 'סטורי עם סקר. תשובה מהירה פותחת שיחה, ומשפיעה על החברות');
 
 document.getElementById('root').outerHTML = [S1, S2, S3, S4].join('');
