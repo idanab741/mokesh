@@ -521,7 +521,7 @@ function statusLine() {
   return `<div class="nowline"><span>${esc(w)}</span>${p ? `<span>${esc(p)}</span>` : ''}<span class="num ${S.money < 0 ? 'neg' : ''}">💳 ${K(S.money)}</span></div>`;
 }
 // בחירות פתיחה (צבא, חלום, שחרור): אריחים קטנים, והפרטים רק של מה שנבחר
-const TILES = ['service', 'service_unit', 'dream', 'release', 'crossroads', 'end_temp'];
+const TILES = ['service', 'service_unit', 'bt_where', 'dream', 'release', 'crossroads', 'end_temp'];
 function tilesView(v) {
   const c = sel != null ? v.choices[sel] : null;
   return `<div class="ctiles">${v.choices.map((x, i) => `<button class="ctile ${sel === i ? 'sel' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}><span class="te">${x.e || '•'}</span><b>${esc(x.t)}</b>${x.off ? `<em>${esc(x.need)}</em>` : ''}</button>`).join('')}</div>
@@ -540,8 +540,8 @@ function sheetView() {
     if (v.who && !v.who.group) ctx.push(`${av(v.who, 'xs')} ${esc(v.who.name)}`);
     if (BANK_IDS.includes(v.id) || v.choices.some(c => c.cost)) ctx.push(S.track ? `מסגרת אשראי ${K(E.creditLimit(S))}` : `💳 ${K(S.money)} · מסגרת ${K(E.creditLimit(S))}`);
     const th = E.threadOf(v.id), TL = S.track && (S.threads || {})[th] && S.threads[th].last;
-    const prev = TL && !['service', 'service_unit', 'dream', 'release'].includes(v.id) ? `<div class="prev"><span>${E.THREADS[th].e} בפרק הקודם ב${E.THREADS[th].n} · ${TL.age < S.age ? E.agoText(S.age - TL.age) : 'השנה'}</span><b>${esc(TL.e)} ${esc(TL.title)}</b><small>${esc(short((TL.chose ? G('בחרת', 'בחרת') + ': ' + TL.chose + '. ' : '') + (TL.text || ''), 90))}</small></div>` : '';
-    body = `${prev}<h2>${esc(v.title)}</h2>${S.track && !['service', 'service_unit', 'dream', 'release'].includes(v.id) ? statusLine() : ''}${v.recall ? `<div class="recall">💭 ${esc(v.recall)}</div>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
+    const prev = TL && !['service', 'service_unit', 'dream', 'release', 'bt_where', 'bt_adv', 'bt_people', 'bt_trouble', 'bt_decide'].includes(v.id) ? `<div class="prev"><span>${E.THREADS[th].e} בפרק הקודם ב${E.THREADS[th].n} · ${TL.age < S.age ? E.agoText(S.age - TL.age) : 'השנה'}</span><b>${esc(TL.e)} ${esc(TL.title)}</b><small>${esc(short((TL.chose ? G('בחרת', 'בחרת') + ': ' + TL.chose + '. ' : '') + (TL.text || ''), 90))}</small></div>` : '';
+    body = `${prev}<h2>${esc(v.title)}</h2>${S.track && !['service', 'service_unit', 'dream', 'release', 'bt_where', 'bt_adv', 'bt_people', 'bt_trouble', 'bt_decide'].includes(v.id) ? statusLine() : ''}${v.recall ? `<div class="recall">💭 ${esc(v.recall)}</div>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
       ${TILES.includes(v.id) ? tilesView(v) : `<div class="opts ${v.grid ? 'grid' : ''}">${v.choices.map((c, i) => `<button class="opt ${sel === i ? 'sel' : ''}" data-sel="${i}" ${c.off ? 'disabled' : ''}>
         <span class="oh"><span class="ce">${c.e || '•'}</span><span class="ct">${esc(c.t)}${c.hint ? `<small>${esc(c.hint)}</small>` : ''}</span>${c.off ? `<em class="pill">${esc(c.need)}</em>` : c.p != null ? `<em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? `<em class="pill">${K(c.cost)}</em>` : ''}</span>
         ${sel === i && !v.grid ? forecast(c, v.data) : ''}</button>`).join('')}</div>`}
@@ -549,7 +549,7 @@ function sheetView() {
   } else body = `<h2 class="muted">${esc(v ? v.title : '')}</h2><div class="result"><span class="re">${sc.e || '✨'}</span><p>${esc(sc.text)}</p></div><div class="dls">${deltas(sc.before)}</div>${memToast()}${achToast()}<button class="cta" data-next="1">המשך ←</button>`;
   const head = V.app === 'insta' ? `<div class="igtag">📸 Instagram</div>` : '';
   const pr = E.yearProgress(S);
-  const pre = v && ['service', 'service_unit', 'dream', 'release'].includes(v.id);
+  const pre = v && ['service', 'service_unit', 'dream', 'release', 'bt_where', 'bt_adv', 'bt_people', 'bt_trouble', 'bt_decide'].includes(v.id);
   const thc = v ? E.threadOf(v.id) : 'career', thn = ((S.threads || {})[thc] || { n: 0 }).n + 1;
   const chap = V.chapter && sc.kind === 'story' ? `<div class="chapter">${pre ? `ההתחלה · גיל ${S.age}` : `${E.THREADS[thc].e} ${E.THREADS[thc].n} · פרק ${thn} · גיל ${S.age}`}</div>` : '';
   return `<div class="screen scene t-${v ? v.tone : ''} ${fail ? 'fail' : ''}">${statusbar(true)}${top}<div class="sheet">${V.chapter ? '' : '<button class="back light" data-go="home">→</button>'}${chap}${head}${body}</div></div>`;
