@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #8e8b99; --g: #16ad4b; --hair: rgba(27,23,48,.07); --spring: cubic-bezier(.34,1.56,.64,1); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', -apple-system, sans-serif; padding: 40px; display: grid; grid-template-columns: repeat(3, 402px); gap: 44px; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(70% 30% at 100% 0%, #d4f5e0 0%, transparent 70%), radial-gradient(70% 30% at 0% 55%, #e6e0ff 0%, transparent 70%), radial-gradient(70% 30% at 90% 100%, #ffe3ee 0%, transparent 70%), #f7f5f2; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: #111; z-index: 40; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.scroll { position: absolute; top: 54px; left: 0; right: 0; bottom: 0; overflow: hidden; padding: 0 16px 120px; }
+
+.top { display: flex; align-items: flex-end; justify-content: space-between; padding: 8px 4px 12px; } .top h1 { font-size: 32px; font-weight: 800; letter-spacing: -.5px; line-height: 1; } .top small { font-size: 13.5px; color: var(--sub); font-weight: 500; display: block; margin-top: 5px; }
+.cb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.8); color: var(--g); box-shadow: inset 0 1px 1px #fff, 0 4px 12px rgba(80,60,120,.1); } .cb .ic { width: 21px; height: 21px; }
+.srch { height: 40px; border-radius: 13px; background: rgba(118,114,140,.1); display: flex; align-items: center; gap: 7px; padding: 0 12px; color: #8e8b99; font-size: 16px; margin-bottom: 12px; } .srch .ic { width: 17px; height: 17px; }
+.chips { display: flex; gap: 6px; margin-bottom: 14px; } .chips span { height: 32px; padding: 0 13px; border-radius: 16px; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; background: rgba(255,255,255,.75); color: #4a4560; box-shadow: 0 1px 3px rgba(80,60,120,.07); } .chips span.on { background: var(--ink); color: #fff; }
+
+.card { border-radius: 24px; background: rgba(255,255,255,.82); box-shadow: inset 0 1px 1px #fff, 0 8px 24px rgba(80,60,120,.08); margin-bottom: 12px; overflow: hidden; }
+.gh { display: flex; align-items: center; gap: 10px; padding: 12px 14px 4px; } .gh b { font-size: 16px; font-weight: 800; } .gh small { margin-right: auto; font-size: 12.5px; color: var(--sub); font-weight: 600; }
+.gl { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: inset 0 1px 2px rgba(255,255,255,.6); } .gl svg { width: 16px; height: 16px; fill: #fff; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.r { display: flex; align-items: center; gap: 12px; padding: 10px 14px; position: relative; } .r + .r::before { content: ''; position: absolute; top: 0; right: 70px; left: 14px; height: 1px; background: var(--hair); }
+.r .av { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; }
+.r .t { flex: 1; min-width: 0; } .r .t b { font-size: 16px; font-weight: 700; } .r .rl { font-size: 13px; color: var(--sub); font-weight: 500; } .r .rl::before { content: ' · '; }
+.r .t p { font-size: 12.5px; color: var(--sub); margin-top: 1px; display: flex; align-items: center; gap: 8px; }
+.bar { width: 64px; height: 4px; border-radius: 2px; background: #ece9f1; overflow: hidden; flex: none; } .bar i { display: block; height: 100%; border-radius: 2px; }
+.warn { color: #d9480f !important; font-weight: 600; }
+.act { display: flex; gap: 6px; } .act span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #eefaf2; color: var(--g); } .act .ic { width: 17px; height: 17px; }
+
+/* B: מעגלי קרבה */
+.orb { position: relative; height: 300px; margin: 0 -16px 6px; }
+.orb .ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%,-50%); border: 1px dashed rgba(27,23,48,.12); }
+.orb .ring.r1 { width: 140px; height: 140px; background: rgba(255,255,255,.35); } .orb .ring.r2 { width: 230px; height: 230px; } .orb .ring.r3 { width: 320px; height: 320px; }
+.orb .me { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; transform: translate(-50%,-50%); border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px #fff, 0 8px 20px rgba(80,60,120,.2); }
+.orb .p { position: absolute; transform: translate(-50%,-50%); text-align: center; } .orb .p img { border-radius: 50%; object-fit: cover; margin: 0 auto; box-shadow: 0 0 0 2.5px #fff, 0 4px 10px rgba(80,60,120,.15); } .orb .p b { display: block; font-size: 11px; font-weight: 700; margin-top: 3px; white-space: nowrap; }
+.orb .p.fade img { opacity: .55; filter: grayscale(.4); } .orb .p.fade b { color: var(--sub); }
+.leg { display: flex; justify-content: center; gap: 14px; font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 12px; }
+.sec-h { font-size: 15px; font-weight: 800; padding: 4px 4px 8px; display: flex; justify-content: space-between; } .sec-h span { font-size: 12.5px; color: var(--sub); font-weight: 600; }
+.pill { height: 32px; padding: 0 12px; border-radius: 16px; background: var(--g); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 5px; flex: none; } .pill .ic { width: 15px; height: 15px; }
+
+/* C: כרטיסים */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.pc { border-radius: 22px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 8px 22px rgba(80,60,120,.08); padding: 14px 12px 12px; text-align: center; position: relative; }
+.pc img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; margin: 0 auto 8px; }
+.pc .gl { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; } .pc .gl svg { width: 13px; height: 13px; }
+.pc b { font-size: 16px; font-weight: 800; display: block; } .pc .rl2 { font-size: 12.5px; color: var(--sub); display: block; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc .bar { display: block; width: auto; margin: 0 14px 6px; } .pc .lc { font-size: 11.5px; color: var(--sub); font-weight: 600; margin-bottom: 10px; display: block; }
+.pc .act { justify-content: center; }
+
+.dock { position: absolute; left: 14px; right: 14px; bottom: 24px; height: 76px; border-radius: 34px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; z-index: 20; padding: 0 6px; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.14); }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); position: relative; } .tab.on { color: var(--ink); }
+.tab .ti { width: 44px; height: 44px; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 12px rgba(40,30,60,.18); } .tab .ti img { width: 100%; height: 100%; }
+.tab:not(.on) .ti { opacity: .55; }
+.tab em { position: absolute; top: -4px; left: calc(50% - 24px); min-width: 19px; height: 19px; border-radius: 10px; background: #ff3b30; color: #fff; font-style: normal; font-size: 11px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; box-shadow: 0 0 0 2px #fff; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+SVG['user-plus'] = SVG['user-plus'] || '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const SB = '<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>';
+// קטגוריות: צבע + גליף לבן
+const CAT = {
+  love: ['אהבה', 'linear-gradient(150deg,#ff8fae,#ff3d71)', '#ff3d71', '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'],
+  family: ['משפחה', 'linear-gradient(150deg,#ffa27e,#ff6a3d)', '#ff6a3d', '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/>'],
+  friends: ['חברים', 'linear-gradient(150deg,#8fe39b,#3fb950)', '#3fb950', '<circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5zM15.5 19c0-2-.6-3.6-1.7-4.7.8-.4 1.7-.6 2.7-.6 2.7 0 4.5 1.9 4.5 4.6V19z"/>'],
+  work: ['עבודה', 'linear-gradient(150deg,#9a8fff,#5b4bff)', '#5b4bff', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" fill="none"/>'],
+  past: ['מהעבר', 'linear-gradient(150deg,#b9b5c8,#7a7690)', '#9a96aa', '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2" stroke="#7a7690" stroke-width="2" fill="none"/>'],
+};
+const GL = c => `<span class="gl" style="background:${CAT[c][1]}"><svg viewBox="0 0 24 24">${CAT[c][3]}</svg></span>`;
+// [img, name, relation, cat, closeness, last, warn]
+const P = [
+  ['p_m1', 'עומר', 'בן זוג', 'love', 82, 'מדברים כל יום'],
+  ['mom', 'אמא', 'אמא', 'family', 90, 'היום'],
+  ['dad', 'אבא', 'אבא', 'family', 48, 'לא דיברתם חודש', 1],
+  ['sib_f', 'נועה', 'אחות', 'family', 70, 'לפני יומיים'],
+  ['sib_m', 'יונתן', 'אח קטן · בצבא', 'family', 64, 'לפני שבועיים'],
+  ['friend_f', 'שירה', 'חברה מהתיכון', 'friends', 85, 'אתמול'],
+  ['friend_m', 'נועם', 'חבר מהשכונה', 'friends', 74, 'לפני 3 ימים'],
+  ['p_f3', 'טל', 'חברה מהצבא', 'friends', 30, 'לא דיברתם 4 חודשים', 1],
+  ['p_f4', 'דנה', 'שכנה', 'friends', 40, 'לפני חודש'],
+  ['boss_m', 'אבי', 'הבוס בנובה', 'work', 55, 'אתמול'],
+  ['p_f2', 'מאיה', 'עובדת איתך', 'work', 62, 'לפני שבוע'],
+  ['p_m2', 'יואב', 'אקס', 'past', 8, 'לפני 3 שנים'],
+];
+const BAR = (v, c) => `<span class="bar"><i style="width:${v}%;background:${c}"></i></span>`;
+const ACT = `<span class="act"><span>${I('message-circle')}</span><span>${I('phone')}</span></span>`;
+const ROW = p => `<div class="r"><img class="av" src="img/${p[0]}.webp"><div class="t"><b>${p[1]}<span class="rl">${p[2]}</span></b><p>${BAR(p[4], CAT[p[3]][2])}<span class="${p[6] ? 'warn' : ''}">${p[5]}</span></p></div>${ACT}</div>`;
+const TABS = [['צ\'אטים', 'wa', 3], ['אנשי קשר', 'ppl', 0, 1], ['אפליקציות', 'apps'], ['הגדרות', 'set']];
+const DOCK = `<div class="dock">${TABS.map(t => `<div class="tab ${t[3] ? 'on' : ''}"><span class="ti"><img src="img/ui/ic_${t[1]}.webp"></span>${t[0]}${t[2] ? `<em>${t[2]}</em>` : ''}</div>`).join('')}</div>`;
+const TOP = sub => `<div class="top"><div><h1>אנשי קשר</h1><small>${sub}</small></div><span class="cb">${I('user-plus')}</span></div>`;
+const col = (inner, name, sub) => `<div class="col"><div class="ph">${SB}<div class="scroll">${inner}</div>${DOCK}<span class="hb"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+
+// A: לפי מעגלים
+const groups = ['love', 'family', 'friends', 'work'];
+const A = col(`${TOP('24 אנשים בחיים שלך')}<div class="srch">${I('search')}חיפוש</div>
+  ${groups.map(g => { const L = P.filter(p => p[3] === g); return `<div class="card"><div class="gh">${GL(g)}<b>${CAT[g][0]}</b><small>${L.length}</small></div>${L.slice(0, 3).map(ROW).join('')}</div>`; }).join('')}`,
+  'א. לפי מעגלים', 'אהבה, משפחה, חברים ועבודה. ליד כל אחד: כמה אתם קרובים ומתי דיברתם');
+
+// B: מפת קרבה
+const pos = [['p_m1', 'עומר', 50, 27, 40], ['mom', 'אמא', 32, 62, 40], ['friend_f', 'שירה', 68, 62, 40], ['sib_f', 'נועה', 14, 40, 34], ['friend_m', 'נועם', 86, 40, 34], ['boss_m', 'אבי', 76, 86, 34], ['sib_m', 'יונתן', 24, 86, 34], ['dad', 'אבא', 50, 4, 30, 1], ['p_f3', 'טל', 6, 74, 30, 1], ['p_f4', 'דנה', 94, 72, 30, 1]];
+const B = col(`${TOP('מי קרוב אלייך עכשיו')}
+  <div class="orb"><span class="ring r3"></span><span class="ring r2"></span><span class="ring r1"></span><img class="me" src="img/ui/noa_photo.webp">
+  ${pos.map(p => `<span class="p ${p[5] ? 'fade' : ''}" style="left:${p[2]}%;top:${p[3]}%"><img src="img/${p[0]}.webp" style="width:${p[4]}px;height:${p[4]}px"><b>${p[1]}</b></span>`).join('')}</div>
+  <div class="sec-h">מתרחקים ממך<span>כדאי לדבר</span></div>
+  <div class="card">${P.filter(p => p[6]).map(p => `<div class="r"><img class="av" src="img/${p[0]}.webp"><div class="t"><b>${p[1]}<span class="rl">${p[2]}</span></b><p><span class="warn">${p[5]}</span></p></div><span class="pill">${I('phone')}להתקשר</span></div>`).join('')}</div>
+  <div class="sec-h">כולם<span>24</span></div><div class="card">${P.slice(0, 2).map(ROW).join('')}</div>`,
+  'ב. מפת קרבה', 'הכי קרובים במרכז. מי שמתרחק יוצא החוצה ומקבל תזכורת');
+
+// C: כרטיסים
+const C = col(`${TOP('24 אנשים בחיים שלך')}<div class="chips"><span class="on">הכל</span><span>אהבה</span><span>משפחה</span><span>חברים</span><span>עבודה</span></div>
+  <div class="grid">${P.slice(0, 6).map(p => `<div class="pc">${GL(p[3])}<img src="img/${p[0]}.webp"><b>${p[1]}</b><span class="rl2">${p[2]}</span>${BAR(p[4], CAT[p[3]][2])}<span class="lc ${p[6] ? 'warn' : ''}">${p[5]}</span>${ACT}</div>`).join('')}</div>`,
+  'ג. כרטיסים', 'כרטיס לכל אדם, סינון לפי מעגל');
+
+document.getElementById('root').outerHTML = [A, B, C].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>
