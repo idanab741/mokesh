@@ -376,6 +376,28 @@ html, body { overscroll-behavior: none; }
 @keyframes hint { 0%, 100% { transform: translateY(0); opacity: .55; } 50% { transform: translateY(-6px); opacity: .95; } }
 #home.pre { transform: scale(1.08); filter: blur(10px) brightness(.8); }
 .wd.bankw, .wd.wxw { position: relative; } .wd.bankw::after, .wd.wxw::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1.3px; background: linear-gradient(140deg, rgba(255,255,255,.9), rgba(255,255,255,.15) 25%, rgba(255,255,255,0) 50%, rgba(255,255,255,.35) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); z-index: 3; }
+
+/* ===== כיוון 1 + ווידג'טים של 4: בהיר ונקי ===== */
+.sbd { grid-auto-rows: 82px !important; row-gap: 12px !important; }
+#home[data-tone=light] .app, #home[data-tone=light] .cap { color: #1c1c1e; text-shadow: none; }
+#home[data-tone=light] .wall::after { display: none; }
+#home[data-tone=light] .lg { background: rgba(255,255,255,.5); box-shadow: inset 0 1px 1px rgba(255,255,255,.95), inset 0 0 18px rgba(255,255,255,.4), 0 10px 30px rgba(90,70,120,.12), 0 1px 2px rgba(0,0,0,.04); }
+#home[data-tone=light] .chap .lg, #home[data-tone=light] .chap .tag { background: rgba(255,255,255,.22); }
+#home[data-tone=light] .pdots { background: rgba(255,255,255,.55); } #home[data-tone=light] .pdots i { background: #1c1c1e; }
+#home[data-tone=light] .ico { box-shadow: 0 8px 18px rgba(80,60,110,.18), 0 2px 4px rgba(0,0,0,.08); }
+#home[data-tone=light] .bdg { box-shadow: 0 0 0 2px rgba(255,255,255,.8); }
+.hfoot .spill { display: none; } .pdots { opacity: 1 !important; }
+.rs { align-items: center; justify-content: center; gap: 8px; color: #1c1c1e; } .rs svg { width: 104px; height: 104px; } .rs span { font-size: 12px; font-weight: 700; color: #6e6e73; }
+#home[data-tone=dark] .rs { color: #fff; } #home[data-tone=dark] .rs span { color: rgba(255,255,255,.7); }
+.wxs2 { position: relative; background: linear-gradient(180deg, #5ab8ff, #1e7bea); color: #fff; box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 10px 26px rgba(10,90,200,.25); }
+.wxs2::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1.3px; background: linear-gradient(140deg, rgba(255,255,255,.9), rgba(255,255,255,.15) 25%, rgba(255,255,255,0) 50%, rgba(255,255,255,.35)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.wxs2 img { position: absolute; width: 78px; height: 78px; left: 0; top: -2px; -webkit-mask: radial-gradient(circle, #000 52%, transparent 70%); mask: radial-gradient(circle, #000 52%, transparent 70%); }
+.wxs2 small { font-size: 12.5px; font-weight: 700; } .wxs2 .t { font-size: 46px; font-weight: 300; letter-spacing: -2px; line-height: 1; } .wxs2 .bt { margin-top: auto; font-size: 12px; font-weight: 600; line-height: 1.35; }
+#lock.light { color: #1c1c1e; } #lock.light .lw::after { display: none; }
+#lock.light .clk { color: rgba(255,255,255,.55); -webkit-text-stroke: 1.4px rgba(40,30,60,.55); text-shadow: 0 10px 30px rgba(90,70,120,.18); }
+#lock.light .lg { background: rgba(255,255,255,.5); box-shadow: inset 0 1px 1px #fff, 0 10px 30px rgba(90,70,120,.12); }
+#lock.light .dt { text-shadow: none; }
+#home[data-tone=light] .cal2 { color: #1c1c1e !important; } #home[data-tone=light] .cal2 .ev span { color: #6e6e73; }
 </style>
 </head>
 <body>
@@ -397,9 +419,9 @@ const nis = n => (n < 0 ? '−' : '') + '₪' + Math.abs(Math.round(n)).toLocale
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // ---------- מצב ----------
-const S = { money: 182400, money0: 162800, love: 82, career: 64, health: 55, msgs: 12, chap: 0, badges: { wa: 3, ig: 1, match: 2, job: 1, cal: 1 }, joined: {}, sent: [], liked: false, look: 'color', wall: 'ui/wall_glass', page: 0, tx: [] };
-try { const L = JSON.parse(localStorage.getItem('maslul-look2') || '{}'); if (L.look) S.look = L.look; if (L.wall) S.wall = L.wall; } catch (e) {}
-const saveLook = () => { try { localStorage.setItem('maslul-look2', JSON.stringify({ look: S.look, wall: S.wall })); } catch (e) {} };
+const S = { money: 182400, money0: 162800, love: 82, career: 64, health: 55, msgs: 12, chap: 0, badges: { wa: 3, ig: 1, match: 2, job: 1, cal: 1 }, joined: {}, sent: [], liked: false, look: 'color', wall: 'ui/wall_pastel', page: 0, tx: [] };
+try { const L = JSON.parse(localStorage.getItem('maslul-look3') || '{}'); if (L.look) S.look = L.look; if (L.wall) S.wall = L.wall; } catch (e) {}
+const saveLook = () => { try { localStorage.setItem('maslul-look3', JSON.stringify({ look: S.look, wall: S.wall })); } catch (e) {} };
 
 // ---------- גליפים מלאים: --g גוף, --a פרט ----------
 const GL = {
@@ -467,11 +489,13 @@ function renderHome() {
       <div class="fc">${FC.map(f => `<div><small>${f[0]}</small><span>${f[1]}</span><b>${f[2]}°</b></div>`).join('')}</div></div>`);
   const MEM = W('m', 'תמונות', `<div class="wd chap lg press" data-open="pics"><img src="img/m_kinneret.webp" alt=""><span class="sh"></span><div class="ov"><div><small>✨ לפני 4 שנים</small><b>קמפינג בכנרת</b></div><span class="go lg">לגלריה</span></div></div>`);
   const CAL = W('s', 'יומן', `<div class="wd cal2 lg dk press" data-open="cal" style="color:#fff"><span class="dn">יום שלישי</span><span class="d">14</span><div class="ev"><div>21:00 ארוחה עם עומר</div><div>מחר 09:30 · אבי</div></div></div>`);
+  const RS = W('s', 'הישגים', `<div class="wd rs lg press" data-open="me"><svg viewBox="0 0 80 80">${ring(35, '#ff375f', 'love')}${ring(24, '#0a84ff', 'career')}${ring(13, '#30d158', 'health')}<text x="40" y="46" text-anchor="middle" font-size="17" font-weight="800" font-family="Heebo" fill="currentColor" data-v="sat">${sat}</text></svg><span>סיפוק · 9/30 הישגים</span></div>`);
+  const WS = W('s', 'מזג אוויר', `<div class="wd wxs2 press" data-open="weather"><img src="img/ui/wx_partly.webp" alt=""><small>תל אביב ➤</small><span class="t">24°</span><span class="bt">שמש חלקית<br>מקס' 27° · מינ' 19°</span></div>`);
   const PAGES = [
-    [RINGS, ...['ig', 'fly', 'job', 'meet', 'luck', 'maps', 'cal', 'weather'].map(A), CHAP],
-    [BANK, ...['health', 'news', 'ppl', 'set'].map(A), WX],
-    [MEM, CAL, ...['pics', 'trophy'].map(A)],
+    [WS, RS, BANK, ...['ig', 'fly', 'job', 'meet'].map(A), CHAP],
+    [...['luck', 'maps', 'cal', 'news', 'health', 'weather', 'ppl', 'set'].map(A), MEM, CAL, ...['pics', 'trophy'].map(A)],
   ];
+  h.dataset.tone = S.wall === 'ui/wall_pastel' ? 'light' : 'dark';
   h.innerHTML = `<div class="wall"><img src="img/${S.wall}.webp" alt=""></div>
   <div class="pages" id="pages">${PAGES.map(p => `<div class="page"><div class="sbd">${p.join('')}</div></div>`).join('')}</div>
   <div class="hfoot" id="hf"><span class="spill lg">${I('search')}חיפוש</span><div class="pdots lg dk" id="pd">${PAGES.map((_, i) => `<i class="${S.page === i ? 'on' : ''}"></i>`).join('')}</div></div>
@@ -479,6 +503,7 @@ function renderHome() {
   pager();
   requestAnimationFrame(() => requestAnimationFrame(updRings));
 }
+function tone() { const l = $('#home').dataset.tone === 'light' && !cur; $('#sb').classList.toggle('dk', l); $('#hi').classList.toggle('dk', l); }
 function updRings() { $$('#home circle.v').forEach(c => c.style.strokeDashoffset = c.dataset.c * (1 - S[c.dataset.k] / 100)); $$('#home [data-v]').forEach(b => b.textContent = b.dataset.v === 'sat' ? Math.round((S.love + S.career + S.health) / 3) : S[b.dataset.v]); }
 
 // ---------- פתיחה וסגירה ----------
@@ -496,7 +521,7 @@ function open(k, el) {
 async function close() {
   if (!cur) return;
   const s = $('#scr').getBoundingClientRect(); cur = null;
-  $('#home').classList.remove('away'); renderHome(); $('#sb').classList.remove('dk'); $('#hi').classList.remove('dk');
+  $('#home').classList.remove('away'); renderHome(); tone();
   await win.animate([{ transform: 'none', opacity: 1, borderRadius: '58px' }, { transform: `translate(${from.x}px,${from.y}px) scale(${from.w / s.width},${from.h / s.height})`, borderRadius: '70px', opacity: 0 }], { duration: 440, easing: 'cubic-bezier(.32,.72,0,1)' }).finished;
   win.className = ''; win.innerHTML = '';
 }
@@ -702,7 +727,7 @@ const SCREENS = {
       <div class="grp">${[['m_startup', 'כלכלה', 'נובה מגייסת 200 מיליון דולר. העובדים הוותיקים יקבלו אופציות'], ['m_lottery', 'מזל', 'פרס ראשון בלוטו: 32 מיליון. הזוכה מחולון לא הגיע לאסוף'], ['m_berlin', 'תיירות', 'שיא בטיסות לברלין: ישראלים מגלים מחדש את העיר']].map(n => `<div class="row tap"><img src="img/${n[0]}.webp" alt="" style="width:76px;height:76px;border-radius:16px;object-fit:cover"><span><small style="color:#c4161c;font-weight:700">${n[1]}</small><b style="font-size:15px;line-height:1.3">${n[2]}</b></span></div>`).join('')}</div></div>`);
   },
   set() {
-    const L = [['color', 'צבעוני'], ['clear', 'שקוף'], ['dark', 'כהה']], W = [['ui/wall_glass', 'שקיעה'], ['r_center', 'תל אביב'], ['r_haifa', 'חיפה'], ['r_north', 'גליל'], ['r_jlm', 'ירושלים'], ['r_south', 'דרום']];
+    const L = [['color', 'צבעוני'], ['clear', 'שקוף'], ['dark', 'כהה']], W = [['ui/wall_pastel', 'פסטל'], ['ui/wall_glass', 'שקיעה'], ['r_center', 'תל אביב'], ['r_haifa', 'חיפה'], ['r_north', 'גליל'], ['r_jlm', 'ירושלים'], ['r_south', 'דרום']];
     const v = view(`${nav()}<div class="scroll" style="padding-bottom:40px"><div class="lt">מסך הבית</div><div class="sub">איך האייקונים נראים</div>
       <div class="grp"><div class="looks">${L.map(l => `<button data-l="${l[0]}" class="${S.look === l[0] ? 'on' : ''}"><span class="pv" style="background-image:url(img/${S.wall}.webp)">${['wa', 'match', 'fly', 'bank'].map(k => `<i style="background:url(img/ui/ic_${k}.webp) center/cover;${l[0] === 'clear' ? 'filter:saturate(0) brightness(1.3);opacity:.7' : l[0] === 'dark' ? 'filter:brightness(.6) saturate(1.2)' : ''}"></i>`).join('')}</span>${l[1]}</button>`).join('')}</div></div>
       <div class="shd">טפט</div><div class="grp"><div class="walls">${W.map(w => `<button data-w="${w[0]}" class="${S.wall === w[0] ? 'on' : ''}"><img src="img/${w[0]}.webp" alt="">${w[1]}</button>`).join('')}</div></div></div>`);
@@ -814,7 +839,7 @@ function lockScreen() {
     <div class="lb"><span class="lg">${I('zap')}</span><span class="lg">${I('camera')}</span></div>
     <div class="hint">החליקי למעלה כדי לפתוח</div>`;
   $('#scr').insertBefore(L, $('#win'));
-  $('#home').classList.add('pre');
+  $('#home').classList.add('pre'); if ($('#home').dataset.tone === 'light') L.classList.add('light');
   let y0 = null;
   const unlock = then => { L.classList.add('off'); $('#home').classList.remove('pre'); setTimeout(() => { L.remove(); then && then(); }, 650); setTimeout(() => { if (cur) return; isl.classList.add('big'); setTimeout(() => isl.classList.remove('big'), 4000); }, 2600); };
   L.onpointerdown = e => { y0 = e.clientY; };
@@ -826,6 +851,7 @@ function lockScreen() {
 isl.onclick = () => { if (!isl.classList.contains('big')) return; isl.classList.remove('big'); if (!cur) open('wa', isl); chat(); };
 renderHome();
 lockScreen();
+tone();
 </script>
 </body>
 </html>
