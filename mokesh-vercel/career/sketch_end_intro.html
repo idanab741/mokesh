@@ -137,7 +137,7 @@ img { display: block; }
 .hc .bloom { position: absolute; left: 50%; top: 276px; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,240,230,.85) 30%, rgba(255,220,230,0) 70%); }
 .hc .av { position: absolute; left: 50%; top: 276px; width: 148px; height: 148px; margin: -74px 0 0 -74px; border-radius: 50%; padding: 4px; background: conic-gradient(from 210deg, #ffd36b, #ff8a5c, #ff3d71, #b06cff, #7fb4ff, #6fe0d2, #8fe39b, #ffd36b); box-shadow: 0 24px 50px rgba(200,60,120,.28), 0 0 0 10px rgba(255,255,255,.55); } .hc .av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 5px solid #fff; display: block; }
 .hc .tw { position: absolute; width: 12px; height: 12px; } .hc .tw::before, .hc .tw::after { content: ''; position: absolute; left: 50%; top: 50%; border-radius: 2px; transform: translate(-50%, -50%); background: currentColor; } .hc .tw::before { width: 2px; height: 100%; } .hc .tw::after { width: 100%; height: 2px; }
-.hc .txt { position: absolute; left: 22px; right: 22px; top: 498px; text-align: center; }
+.hc .txt { position: absolute; left: 22px; right: 22px; top: 530px; text-align: center; }
 .hc .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: #6b5f86; background: rgba(255,255,255,.8); padding: 6px 13px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(120,100,160,.1), 0 6px 14px rgba(120,80,140,.08); } .hc .pill i { width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(150deg, #ffd36b, #ff3d71); }
 .hc .n { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin-top: 16px; } .hc .n b { font: 900 112px/.9 'Heebo'; letter-spacing: -5px; background: linear-gradient(160deg, #ff9a5c 0%, #ff3d71 45%, #8a5cff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 10px 20px rgba(255,61,113,.18)); } .hc .n span { font-size: 30px; font-weight: 900; color: var(--ink); letter-spacing: -.5px; }
 .hc .ln { font-size: 17px; font-weight: 500; line-height: 1.6; color: #4a4560; margin-top: 12px; } .hc .ln b { font-weight: 800; color: var(--ink); }
@@ -157,7 +157,7 @@ const rings = RC.map((c, i) => { const r = 182 - i * 15, w = 1.6 + i * .25, a = 
 const TW = [[96, 40, '#f0a500', 12], [130, 330, '#ff3d71', 10], [420, 30, '#8a5cff', 9], [400, 350, '#0891c9', 12], [70, 250, '#ff6a3d', 8], [455, 205, '#3fb950', 8]];
 const SCR = `${SB()}<span class="bloom"></span><div class="hl"><svg viewBox="0 0 380 380">${rings}</svg></div><span class="av"><img src="img/hero/f_78.webp"></span>
   ${TW.map(t => `<span class="tw" style="top:${t[0]}px;left:${t[1]}px;color:${t[2]};width:${t[3]}px;height:${t[3]}px;opacity:.7"></span>`).join('')}
-  <div class="txt"><span class="pill"><i></i>המסלול של נועה הושלם</span><div class="n"><b>86</b><span>שנים</span></div><div class="ln">של <b>אהבה</b>, של <b>משפחה</b>,<br>ושל חברה שתמיד חזרה.</div></div>
+  <div class="txt"><span class="pill"><i></i>המסלול של נועה הושלם</span><div class="n"><b>86</b><span>שנים</span></div></div>
   <div class="cta">לסיכום החיים</div>`;
 document.getElementById('root').outerHTML = `<div class="col"><div class="ph view hc">${SCR}<span class="hb"></span></div><div class="lbl">ההילה<small>שבע הילות, אחת לכל תחום, עם נקודת אור על כל אחת. נועה במרכז</small></div></div>`;
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 1200));
