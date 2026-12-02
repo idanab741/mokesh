@@ -11,6 +11,7 @@ import { CORPS, unitName } from './army.js';
 import { ABROAD, moveAbroad } from './abroad.js';
 import { SURPRISES } from './surprises.js';
 import { TRIP, DESTS as TRIP_DESTS } from './trip.js';
+import { PLOTS } from './plots.js';
 import { STAGES } from './stages.js';
 import { LOVE2 } from './love2.js';
 import { REWRITES } from './rewrites.js';
@@ -572,7 +573,7 @@ function guard(e) {
   if (g) { const t = e.if && e.if.test; o.if = { ...(e.if || {}), test: S => (!t || t(S)) && g(S) }; }
   return o;
 }
-export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES, ...LOVE2, ...ABROAD, ...SURPRISES, ...TRIP].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
+export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES, ...LOVE2, ...ABROAD, ...SURPRISES, ...TRIP, ...PLOTS].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
 
 // תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
 const IMG = {

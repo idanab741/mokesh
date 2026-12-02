@@ -73,7 +73,7 @@ export const ARCS = [
 
   // ================= האהבה מהתיכון =================
   { id: 'fl_hello', thread: 'love', once: true, w: ARC_W * 0.6, e: '📸', tone: 'life', img: 'm_date',
-    if: { age: [24, 34], test: S => rolled(S, 'fl', 0.6) },
+    if: { age: [24, 34], test: S => rolled(S, 'fl', 0.7) },
     init: S => { const gg = loveG(S); return { p: newPerson(S, 'first', gg, { close: 40, age: S.age }) }; },
     title: 'בקשת חברות',
     text: (S, d) => `באינסטגרם: ${d.p.name}. האהבה הראשונה שלך, מכיתה י'. הנשיקה בטיול השנתי, והפרידה בטלפון בקיץ שלפני הצבא.`,
@@ -107,7 +107,7 @@ export const ARCS = [
 
   // ================= האח/ות והעסק =================
   { id: 'sib_biz', thread: 'family', once: true, w: ARC_W * 0.7, e: '🏪', tone: 'life', who: 'sib', img: 'm_startup',
-    if: { who: ['sib'], age: [25, 40], test: S => rolled(S, 'sb', 0.6) },
+    if: { who: ['sib'], age: [25, 40], test: S => rolled(S, 'sb', 0.7) },
     title: '@sib [sib:פותח|פותחת] עסק',
     text: '"חומוסיה. במרכז העיר. חסרים לי ₪25K כדי לסגור את המקום. {אתה|את} הראשון שאני שואל[sib:|ת]."'.replace('הראשון', '{הראשון|הראשונה}'),
     recall: S => (chose(S, 'sib_loan', /לסרב/) ? 'פעם כבר סירבת להלוואה. @sib לא שכח[sib:|ה].' : ''),

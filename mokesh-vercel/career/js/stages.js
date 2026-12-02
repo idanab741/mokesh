@@ -22,7 +22,7 @@ const sell = (S, i) => (SELL[S.hobby] || ['שירות קטן', 'לקוחות', '
 export const STAGES = [
   // ================= השכנים: היכרות, טובה, ועד בית =================
   { id: 'nb_hello', thread: 'home', once: true, w: W, e: '📦', tone: 'life', img: 'm_apartment',
-    if: { home: ['rent', 'own'], age: [24, 60], test: S => rolled(S, 'nb', 0.7) },
+    if: { home: ['rent', 'own'], age: [24, 60], test: S => rolled(S, 'nb', 0.8) },
     init: S => { const p = newPerson(S, 'neighbor', null, { close: 45 }); p.img = avatarFor('friend', p.g); return { p }; },
     title: 'שכנים חדשים בקומה',
     text: (S, d) => `ארגזים בחדר המדרגות, ילדה קטנה על קורקינט ו${d.p.name} ${d.p.g === 'f' ? 'שמחייכת' : 'שמחייך'} אלייך {מבויש|מבוישת}: "נראה לי שאנחנו הולכים לשמוע אחד את השני הרבה."`,
@@ -55,7 +55,7 @@ export const STAGES = [
 
   // ================= הבוס החדש =================
   { id: 'bs_new', thread: 'career', once: true, w: W, e: '🧊', tone: 'career', who: 'boss',
-    if: { employed: true, who: ['boss'], notSector: ['army'], age: [25, 58], jobYears: 1, test: S => rolled(S, 'bs', 0.5) },
+    if: { employed: true, who: ['boss'], notSector: ['army'], age: [25, 58], jobYears: 1, test: S => rolled(S, 'bs', 0.65) },
     init: S => ({ old: S.people.boss.name }),
     title: 'מנהל חדש בצוות',
     text: (S, d) => `${d.old} עובר תפקיד. במקומו מגיע מישהו מבחוץ, ובישיבה הראשונה הוא אומר: "אני לא מאמין בעבודה מהבית ולא באנשים שהולכים בחמש."`.replace('עובר', S.people.boss.g === 'f' ? 'עוברת' : 'עובר').replace('במקומו', S.people.boss.g === 'f' ? 'במקומה' : 'במקומו'),
@@ -77,7 +77,7 @@ export const STAGES = [
 
   // ================= זוג חברים =================
   { id: 'cp_meet', thread: 'love', once: true, w: W, e: '🍷', tone: 'life', img: 'm_shabbat',
-    if: { who: ['partner'], age: [25, 55], test: S => S.people.partner.livesWith && S.age - (S.people.partner.since ?? S.age) >= 1 && rolled(S, 'cp', 0.65) },
+    if: { who: ['partner'], age: [25, 55], test: S => S.people.partner.livesWith && S.age - (S.people.partner.since ?? S.age) >= 1 && rolled(S, 'cp', 0.75) },
     init: S => { const a = newPerson(S, 'cpa', 'm'), b = newPerson(S, 'cpb', 'f', {}); a.img = avatarFor('friend', 'm'); b.img = avatarFor('friend', 'f'); return { a, b }; },
     title: 'ארוחת ערב אצל זוג חדש',
     text: (S, d) => `${d.a.name} ו${d.b.name}, זוג מהגן של הכלב (או מהעבודה של @partner, אף אחד לא זוכר), הזמינו אתכם לארוחת שישי. היין טוב, הבדיחות טובות יותר, ובסוף ${d.b.name} אומרת: "חייבים לעשות את זה קבוע."`,
@@ -107,7 +107,7 @@ export const STAGES = [
 
   // ================= התחביב שהפך לעסק =================
   { id: 'hb_ask', thread: 'self', once: true, w: W, e: '💡', tone: 'life', img: 'm_startup',
-    if: { age: [22, 60], test: S => { if (!S.hobby) return false; if (A(S).hbSince == null) A(S).hbSince = S.age; return S.age - A(S).hbSince >= 1 && rolled(S, 'hb', 0.6); } },
+    if: { age: [22, 60], test: S => { if (!S.hobby) return false; if (A(S).hbSince == null) A(S).hbSince = S.age; return S.age - A(S).hbSince >= 1 && rolled(S, 'hb', 0.7); } },
     title: S => `${hob(S)}: מישהו רוצה לשלם`,
     text: S => `חבר של חבר ראה פוסט שלך ושאל אם את[ה|] {עושה|עושה} ${sell(S, 0)}. "אני משלם, ברור." ככה מתחילים עסקים. או טעויות.`.replace('את[ה|]', '{אתה|את}'),
     choices: S => [
@@ -170,7 +170,7 @@ export const STAGES = [
 
   // ================= החבר שמסתבך בחובות =================
   { id: 'fd_ask', thread: 'self', once: true, w: W, e: '💸', tone: 'life', who: 'friend',
-    if: { who: ['friend'], age: [26, 55], test: S => S.people.friend.close >= 50 && S.money > 20000 && rolled(S, 'fd', 0.45) },
+    if: { who: ['friend'], age: [26, 55], test: S => S.people.friend.close >= 50 && S.money > 20000 && rolled(S, 'fd', 0.55) },
     title: '@friend [friend:צריך|צריכה] ₪30K',
     text: '@friend [friend:מבקש|מבקשת] להיפגש בקפה, ולא [friend:מסתכל|מסתכלת] לך בעיניים: "אני בבלגן. הלוואה מהשוק האפור, והריבית רצה. ₪30K ואני יוצא[friend:|ת] מזה. אני נשבע[friend:|ת] שאחזיר."',
     choices: [
@@ -232,7 +232,7 @@ export const STAGES = [
 
   // ================= האח/ות שעובר/ת לגור אצלך =================
   { id: 'sm_ask', thread: 'home', once: true, w: W, e: '🧳', tone: 'life', who: 'sib',
-    if: { who: ['sib'], home: ['rent', 'own'], age: [27, 55], test: S => rolled(S, 'sm', 0.45) },
+    if: { who: ['sib'], home: ['rent', 'own'], age: [27, 55], test: S => rolled(S, 'sm', 0.55) },
     title: '@sib [sib:צריך|צריכה] מקום לישון',
     text: S => ((S.people.sib || {}).divorced ? '"זה נגמר עם [sib:האישה|הבעל]. אני לא [sib:יכול|יכולה] לחזור להורים, {אתה מבין|את מבינה}. רק כמה שבועות, עד שאמצא משהו."' : (S.people.sib || {}).ownsHome ? '"התחלתי שיפוץ בדירה, והקבלן נעלם עם חצי מהכסף. אין מטבח, אין מקלחת. אני לא [sib:יכול|יכולה] לחזור להורים, {אתה מבין|את מבינה}. רק כמה שבועות."' : '"בעל הבית מכר את הדירה, ונתן לי חודש. אני לא [sib:יכול|יכולה] לחזור להורים, {אתה מבין|את מבינה}. רק כמה שבועות, עד שאמצא משהו."'),
     choices: S => [
@@ -252,7 +252,7 @@ export const STAGES = [
 
   // ================= חבר ילדות מוצא אותך =================
   { id: 'ch_find', thread: 'self', once: true, w: W, e: '👋', tone: 'life', img: 'm_bday',
-    if: { age: [30, 60], test: S => rolled(S, 'ch', 0.5) },
+    if: { age: [30, 60], test: S => rolled(S, 'ch', 0.65) },
     init: S => { const p = newPerson(S, 'kidfriend', S.gender); p.img = avatarFor('friend', p.g); return { p }; },
     title: (S, d) => `הודעה מ${d.p.name}`,
     text: (S, d) => `"וואו, זה באמת את[ה]? ${d.p.name} מהשכונה! ישבנו ביחד בכיתה ד', בנינו מחנה בוואדי. ${S.age - 9} שנה. בוא[|י] ניפגש?"`.replace('את[ה]', S.gender === 'f' ? 'את' : 'אתה').replace('בוא[|י]', S.gender === 'f' ? 'בואי' : 'בוא'),

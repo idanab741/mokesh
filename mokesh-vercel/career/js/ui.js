@@ -305,7 +305,7 @@ function chatView() {
   // הודעה יזומה: מה אפשר לכתוב לאדם הזה השנה
   if (!foot && !live && !p.group && !typing) {
     const opts = SO.composeFor(S, key), left = SO.msgsLeft(S), done = SO.sentTo(S, key);
-    if (V.sent) foot = `<div class="replies"><div class="sentnote">${V.sent.note ? `<b>${esc(V.sent.note)}</b>` : ''}${sentChips(V.sent)}</div></div>`;
+    if (V.sent) foot = `<div class="replies"><div class="sentnote">${V.sent.note ? `<b>${esc(V.sent.note)}</b>` : ''}${sentChips(V.sent)}</div>${(V.sent.fu || []).map((f, i) => `<button class="reply" data-fu="${i}">💬 ${esc(f.t)}</button>`).join('')}${!(V.sent.fu || []).length && !done && left ? '<button class="reply ghosty" data-more="1">✏️ לכתוב עוד משהו</button>' : ''}</div>`;
     else if (opts.length && done) foot = `<div class="replies"><p class="cmpnote">כבר ${G('כתבת', 'כתבת')} ל${esc(p.name)} השנה</p></div>`;
     else if (opts.length && !left) foot = `<div class="replies"><p class="cmpnote">נגמרו ההודעות לשנה הזאת</p></div>`;
     else if (opts.length) foot = `<div class="replies compose"><small class="cmph">✏️ מה לכתוב ל${esc(p.name)}? · נשארו ${left} הודעות השנה</small>${opts.map((o, i) => `<button class="reply" data-cm="${i}">${o.e} ${esc(cmpText(o.t, p))}${o.cost ? ` <em class="pill">${K(o.cost)}</em>` : o.chance != null ? ` <em class="pill ${o.chance >= 0.6 ? 'good' : o.chance >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(o.chance * 100)}%</em>` : ''}${o.flirt ? ' <em class="pill bad">סיכון</em>' : ''}</button>`).join('')}</div>`;
@@ -1028,6 +1028,8 @@ function bind() {
   const mg = $('#meetgo'); if (mg) mg.onclick = () => { const r = AP.meetup(S, V.ma, V.mp || []); if (r) { V.mres = r; V.mp = []; V.ma = null; save(); render(); } };
   on('[data-cls]', b => { const r = AP.joinClass(S, b.dataset.cls); if (r) { V.mres = r; save(); render(); } });
   on('[data-mclr]', () => { V.mres = null; render(); });
+  on('[data-fu]', b => { const f = V.sent && V.sent.fu[+b.dataset.fu]; if (!f) return; SO.followUp(S, V.key, f); V.sent = { ...V.sent, fu: [], note: '' , eff: {} }; typing = true; save(); render(); setTimeout(() => { typing = false; render(); }, 800); });
+  on('[data-more]', () => { V.sent = null; render(); });
   on('[data-wipe]', b => { SO.wipeChat(S, b.dataset.wipe); save(); render(); });
   on('[data-door]', b => { const DR = doorsFor(S), q = +b.dataset.door, d = DR[q]; if (!d || !draft) return; draft.door = q; draft.goals = [d.goal]; Object.assign(draft, WEEKS.find(w => w.id === d.week).p); if (d.life != null) draft.life = d.life; render(); });
   on('[data-week]', b => { const w = WEEKS.find(x => x.id === b.dataset.week); if (w) Object.assign(draft, w.p); render(); });

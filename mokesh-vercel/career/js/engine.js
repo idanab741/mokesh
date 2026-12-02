@@ -582,6 +582,15 @@ export function startYear(S) {
   // לפעמים שנה עמוסה: פרק שני בקו הראשי
   if (S.inbox.filter(isMain).length <= 1 && rnd() < 0.85) { const used = new Set(S.inbox.map(i => threadOf(i.id))); const r = threadPick(S, used); if (r) pushItem(S, r.e); }
   if (S.inbox.filter(isMain).length <= 2 && rnd() < 0.45) { const used = new Set(S.inbox.map(i => threadOf(i.id))); const r = threadPick(S, used); if (r) pushItem(S, r.e); }
+  // שנה מלאה: 3-4 דברים משמעותיים, מחוטים שונים של החיים
+  const want = 3 + (rnd() < 0.5 ? 1 : 0);
+  for (let t = 0; t < 8 && S.inbox.filter(isMain).length < want; t++) {
+    const used = new Set(S.inbox.map(i => threadOf(i.id)));
+    let r = threadPick(S, used);
+    if (!r) r = threadPick(S);
+    if (!r) { const e = wpick(pool(S, e => !e.m && !e.msg && !e.via && !S.inbox.some(i => i.id === e.id) && kindOf(S, e, initData(S, e)) === 'fork'), e => W_(S, e)); if (e) r = { e }; }
+    if (r && !S.inbox.some(i => i.id === r.e.id)) pushItem(S, r.e); else break;
+  }
   // לכל שנה יש לפחות פרק אחד בקו הראשי
   if (!S.inbox.some(isMain)) { const r = threadPick(S); if (r) pushItem(S, r.e); }
   if (!S.inbox.some(isMain)) pushItem(S, storyById('quiet_year'));

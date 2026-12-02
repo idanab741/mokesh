@@ -5,12 +5,14 @@ import { breakUp, makePartner } from './life.js';
 
 const T = (S, p, s) => g(S, (s || '').replace(/\[p:([^|\]]*)\|([^\]]*)\]/g, (_, a, b) => (p && p.g === 'f' ? b : a)).replace(/@p\b/g, p ? p.name : ''));
 const personOf = (S, key) => (key.startsWith('kid') ? (S.children || [])[+key.slice(3)] : S.people[key]);
-const roleOf = (S, key) => { if (key.startsWith('kid')) return 'kid'; const p = S.people[key]; if (!p) return null; if (S.affair && S.affair.key === key) return 'lover'; return ['buddy', 'buddy2', 'buddy3', 'oldfriend'].includes(p.role) || ['buddy2', 'buddy3', 'oldfriend'].includes(key) ? 'friend' : p.role; };
+const roleOf = (S, key) => { if (key.startsWith('kid')) return 'kid'; const p = S.people[key]; if (!p) return null; if (S.affair && S.affair.key === key) return 'lover'; return ['buddy', 'buddy2', 'buddy3', 'oldfriend', 'homie', 'tripbuddy', 'local', 'kidfriend'].includes(p.role) || ['buddy2', 'buddy3', 'oldfriend'].includes(key) ? 'friend' : p.role; };
 const queueOnce = (S, id) => { if (storyById(id) && S.seen[id] == null && !S.queue.includes(id)) S.queue.push(id); };
 
 // ---------- כמה הודעות אפשר לשלוח השנה ----------
-export const msgsLeft = S => { const P = S.plan || DEFAULT_PLAN; return Math.max(0, 3 + Math.round((P.love + P.friends) / 25) - ((S.acts && S.acts.msgs) || []).length); };
-export const sentTo = (S, key) => ((S.acts && S.acts.msgs) || []).includes(key);
+export const msgsLeft = S => { const P = S.plan || DEFAULT_PLAN; return Math.max(0, 10 + Math.round((P.love + P.friends) / 10) - ((S.acts && S.acts.msgs) || []).length); };
+export const sentN = (S, key) => ((S.acts && S.acts.msgs) || []).filter(k => k === key).length;
+export const sentTo = (S, key) => sentN(S, key) >= 3;
+const usedIds = (S, key) => ((S.acts && S.acts.used) || {})[key] || [];
 // אנשים שאפשר לכתוב להם
 export function contacts(S) {
   const out = [];
@@ -76,7 +78,40 @@ export function composeFor(S, key) {
     add({ e: '❤️', t: 'רק רציתי להגיד שאני גא{ה|ה} בך', eff: { close: 6 }, re: ['די 😳 אבל תודה', '❤️ גם אני בך'] });
     add({ e: '🍕', t: 'פיצה הערב? רק שנינו', cost: 150, eff: { close: 9, happiness: 3 }, re: ['כןןן! עם תוספת זיתים', 'אפשר להביא חבר?'] });
   }
-  return O;
+  // סולם רומנטי: עם כל מי שהדמות נמשכת אליו (חברים, קולגות, מקומיים, אקסים)
+  if (ROMANCE.includes(key) && !key.startsWith('kid') && S.people[key] && p.g === loveG(S) && !(S.affair && S.affair.key === key) && P !== p) romance(S, key, p, add);
+  if (r === 'partner') partnerSpice(S, p, add);
+  return O.filter(o => !usedIds(S, key).includes(o.id || o.t));
+}
+const ROMANCE = ['homie', 'friend', 'coworker', 'local', 'tripbuddy', 'kidfriend', 'neighbor', 'ex', 'buddy2', 'buddy3', 'oldfriend'];
+function romance(S, key, p, add) {
+  const h = p.heat || 0, P = S.people.partner, she = p.g === 'f';
+  if (h === 0) add({ id: 'r0', e: '😏', t: pick(['את[p:ה|] יודע[p:|ת] שאת[p:ה|] נראה[p:|ית] טוב היום? סתם, אומר{|ת}', 'חלמתי עלייך הלילה. לא אגיד מה 🙈', 'למה כל פעם שאני רואה אותך אני מחייך{|ת} כמו מטומטם{|ת}?']).replace(/את\[p:ה\|\]/g, she ? 'את' : 'אתה').replace('עלייך', she ? 'עלייך' : 'עליך'), flirt: !!P, chance: clamp(0.45 + p.close / 300, 0.3, 0.8),
+    win: { do: S2 => { p.heat = 1; }, eff: { happiness: 3 }, re: [`חחח מאיפה זה בא עכשיו? 😳 ...אבל אני לא מתלונ[p:ן|נת]`, 'אוקיי, עכשיו אני מסמיק[p:|ה] באמצע הישיבה. תודה רבה 😅❤️', 'רציתי להגיד לך את זה כבר מזמן, בעצם 🙈'], note: '[p:הוא|היא] לא נבהל[p:|ה]. משהו נפתח',
+      fu: [{ t: 'אז אולי תגיד{|י} לי מה חלמת? 😉'.replace('תגיד{|י}', she ? 'תגידי' : 'תגיד'), re: 'לא בוואטסאפ 😏 אולי בבירה' }, { t: 'סתם, צחקתי 😅', re: 'ברור שצחקת 😂', eff: { close: -2 } }] },
+    lose: { eff: { close: -3 }, re: ['חחח מה קרה לך היום? 😂 שתית?', 'אה... תודה? 😅', 'אני אעשה כאילו לא ראיתי את זה'], note: 'לא הפעם. אולי זה לא הכיוון' } });
+  else if (h === 1) add({ id: 'r1', e: '🍷', t: 'דרינק השבוע? רק שנינו, בלי כל החבר\'ה', flirt: !!P, chance: clamp(0.5 + p.close / 300, 0.35, 0.85),
+    win: { do: S2 => { p.heat = 2; }, eff: { happiness: 4, money: -250 }, re: ['כן. חמישי בתשע, הבר הקטן בלבונטין. ותלבש{|י} משהו יפה 😉', 'חיכיתי שתשאל{|י} 🙈 כן!'], note: 'דייט. או לפחות משהו שנראה כמו דייט',
+      fu: [{ t: 'מה זה משהו יפה? 😏', re: 'תפתיע[p:|י] אותי 🔥' }, { t: 'מבטיח{|ה} לא לאחר', re: 'כבר מאחר{|ת} בחלום שלי 😂' }] },
+    lose: { eff: { close: -4 }, re: ['אני... לא בטוח[p:|ה] שזה רעיון טוב. בוא{|י} נשאר חברים, טוב?', 'השבוע עמוס, נדבר 🙏'], note: '[p:הוא|היא] עוצר[p:|ת] את זה' } });
+  else if (h === 2) add({ id: 'r2', e: '💋', t: 'לנסות לנשק', act: 'נפגשתם בבר. בסוף הערב, ליד הדלת, ניסית לנשק', flirt: !!P, chance: clamp(0.5 + p.close / 400, 0.4, 0.85), hint: 'אחרי הבר, ליד הדלת',
+    win: { do: S2 => { p.heat = 3; if (P) { S2.affair ||= null; } }, eff: { happiness: 7, stress: P ? 6 : 0 }, re: ['...אני עדיין מרגיש[p:|ה] את זה על השפתיים 🔥', 'למה לקח לנו כל כך הרבה זמן?? 😍'], note: S2 => `עמדתם ליד הדלת דקה ארוכה מדי. ${she ? 'היא' : 'הוא'} הסתכל${she ? 'ה' : ''} לך בעיניים, ואז הנשיקה. ארוכה, איטית, והידיים כבר לא ידעו איפה לעצור.${P ? ' בדרך הביתה כיבית את הטלפון.' : ''}`,
+      fu: [{ t: 'אני רוצה עוד 😏', re: 'אז אל תיתן[p:|י] לי ללכת בפעם הבאה 🔥' }, { t: 'זה היה טעות?', re: 'אם זה טעות, אני רוצה לטעות עוד הרבה 🙈' }] },
+    lose: { do: S2 => { p.heat = 1; }, eff: { close: -8, stress: 4 }, re: ['רגע... לא. סליחה. אני לא יכול[p:|ה]', 'וואו. אוקיי. בוא{|י} נשכח שזה קרה'], note: 'רגע מביך ליד הדלת. מחר יהיה מוזר' } });
+  else if (h === 3) add({ id: 'r3', e: '🔥', t: 'להזמין אליי הלילה', flirt: !!P, chance: 0.7, hint: P ? 'מכאן זו כבר בגידה' : 'אין דרך חזרה לחברות של פעם',
+    win: { do: S2 => { p.heat = 4; if (P && !S2.affair) setAffair(S2, key); }, eff: { happiness: 9, stress: P ? 10 : -4 }, re: ['עדיין לא ישנתי 😍 אתה בטוח שזה אמיתי?'.replace('אתה בטוח', '{אתה בטוח|את בטוחה}'), 'הלילה הזה 🔥🔥🔥 אני לא מסוגל[p:|ת] להתרכז בעבודה'],
+      note: S2 => `${she ? 'היא' : 'הוא'} הגיע${she ? 'ה' : ''} בעשר עם בקבוק יין שלא נפתח. הבגדים נשארו במסדרון, השמיכה על הרצפה, והשכנים כנראה שמעו. בבוקר שתיתם קפה במיטה וצחקתם על כל השנים שבזבזתם.${P ? ' בשבע הטלפון הראה שלוש שיחות שלא נענו מ' + P.name + '.' : ''}` },
+    lose: { eff: { close: -5 }, re: ['לא הלילה. אני צריך[p:|ה] רגע לחשוב על כל זה', 'אני רוצה. אבל לא ככה. לא עדיין'], note: '[p:הוא|היא] עוד לא שם' } });
+  else if (h >= 4 && !P) {
+    add({ id: 'r4', e: '💞', t: 'אז מה אנחנו? בוא{|י} נעשה את זה רשמי', chance: 0.7, win: { do: S2 => { const d = { ...p, met: 'החברות שהפכה לאהבה' }; S2.people[key] = null; makePartner(S2, d); if (S2.chats) { S2.chats.partner = [...(S2.chats[key] || []), ...(S2.chats.partner || [])]; S2.chats[key] = []; } }, eff: { happiness: 12 }, re: ['חשבתי שלא תשאל{|י} אף פעם 😭❤️ כן!!', 'כן. כן. כן. ועכשיו כולם יגידו "ידענו"'], note: 'מחברים לזוג. מכאן זה סיפור חדש' },
+      lose: { eff: { close: -6, happiness: -4 }, re: ['אני... לא בטוח[p:|ה] שאני רוצה זוגיות עכשיו. זה היה מדהים, אבל', 'בוא{|י} לא נהרוס חברות טובה'], note: 'הלב רצה יותר ממה [p:שהוא|שהיא] [p:מוכן|מוכנה] לתת' } });
+    add({ id: 'r5', e: '🌙', t: 'להשאיר את זה ככה, בלי הגדרות 😏', eff: { happiness: 5, close: 3 }, re: ['בלי הגדרות, עם הרבה לילות 🔥', 'עשינו עסק 😏 חמישי אצלך?'], note: 'חברים, עם הטבות' });
+  }
+}
+function partnerSpice(S, p, add) {
+  add({ id: 'ps1', e: '😏', t: 'מה {אתה עושה|את עושה}... כלומר, מה את[p:ה|] לובש[p:|ת] עכשיו?'.replace('{אתה עושה|את עושה}... כלומר, ', ''), eff: { close: 4, happiness: 3 },
+    re: ['מה פתאום אתה שואל באמצע היום 😳 ...שום דבר מיוחד. בינתיים 😏'.replace('אתה שואל', '{אתה שואל|את שואלת}'), 'תבוא{|י} הביתה ותראה{|י} בעצמך 🔥'], fu: [{ t: 'אני כבר בדרך 🏃', re: 'הדלת פתוחה 😏' }, { t: 'תשמר[p:|י] לי את זה להערב', re: 'מבטיח[p:|ה]. ואני גם קונה יין 🍷' }] });
+  add({ id: 'ps2', e: '🎁', t: 'תחזור[p:|י] מוקדם היום. יש לי הפתעה בשבילך', eff: { close: 7, happiness: 4, money: -200 }, re: ['מה?? תגיד{|י} לפחות רמז 😍', 'אני עוזב[p:|ת] עכשיו. ברצינות.'], note: 'נרות, ארוחה שהזמנת מהמסעדה האהובה, ומוזיקה מהשנה שהכרתם. הקינוח כבר לא היה במטבח', fu: [{ t: 'רמז: הקינוח זה אני 😏', re: '...אני כבר באוטו 🔥🔥' }] });
 }
 
 // ---------- שליחה ----------
@@ -84,6 +119,7 @@ export function sendMsg(S, key, i) {
   const p = personOf(S, key), o = composeFor(S, key)[i];
   if (!p || !o || msgsLeft(S) <= 0 || sentTo(S, key)) return null;
   (S.acts.msgs ||= []).push(key);
+  ((S.acts.used ||= {})[key] ||= []).push(o.id || o.t);
   const me = T(S, p, o.t);
   let br = o, won = null;
   if (o.chance != null) { won = rnd() < o.chance; br = won ? o.win : o.lose; }
@@ -99,10 +135,20 @@ export function sendMsg(S, key, i) {
   if (br.do) br.do(S);
   if (S.affair && S.affair.key === key) S.affair.trace = (S.affair.trace || 0) + 2;
   const k2 = !key.startsWith('kid') && !S.people[key] && S.people.partner && S.people.partner.name === p.name ? 'partner' : key;
-  (S.chats[k2] ||= []).push({ f: 'm', x: me, a: S.age });
+  (S.chats[k2] ||= []).push(o.act ? { f: 'n', x: '💋 ' + T(S, p, o.act), a: S.age } : { f: 'm', x: me, a: S.age });
   if (reText) S.chats[k2].push({ f: 't', x: reText, a: S.age });
   feed(S, o.e || '💬', `הודעה ל${p.name}`, `"${me}"`);
-  return { me, re: reText, won, note: (br.note || o.note) || '', cost: o.cost || 0, eff };
+  const note = br.note || o.note || ''; const noteT = T(S, p, typeof note === 'function' ? note(S) : note);
+  return { me, re: reText, won, note: noteT, cost: o.cost || 0, eff, fu: (br.fu || o.fu || []).map(f => ({ ...f, t: T(S, p, f.t), re: T(S, p, f.re) })), key: k2 };
+}
+// המשך שיחה: עוד סבב, בלי לבזבז הודעה
+export function followUp(S, key, f) {
+  const p = personOf(S, key); if (!p || !f) return null;
+  (S.chats[key] ||= []).push({ f: 'm', x: f.t, a: S.age });
+  if (f.re) S.chats[key].push({ f: 't', x: f.re, a: S.age });
+  for (const [k, v] of Object.entries(f.eff || {})) { if (k === 'close') p.close = clamp(p.close + v); else if (S[k] != null) S[k] = clamp(S[k] + v); }
+  if (S.affair && S.affair.key === key) S.affair.trace = (S.affair.trace || 0) + 1;
+  return f;
 }
 
 // ---------- רומן ----------
