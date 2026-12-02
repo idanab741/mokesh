@@ -39,6 +39,12 @@ body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; dis
 .c2 .g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
 .c2 .m div { display: flex; justify-content: space-between; align-items: baseline; } .c2 .m span { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; } .c2 .m span i { width: 8px; height: 8px; border-radius: 50%; } .c2 .m b { font-size: 17px; font-weight: 800; } .c2 .m b em { font-style: normal; font-size: 11px; font-weight: 700; margin-right: 4px; direction: ltr; display: inline-block; }
 .c2 .m .bar { height: 5px; border-radius: 3px; background: rgba(27,23,48,.06); margin-top: 5px; overflow: hidden; } .c2 .m .bar i { display: block; height: 100%; border-radius: 3px; }
+.a .w { grid-template-columns: 124px 1fr !important; padding: 0 18px 16px !important; }
+.a .hap { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: 14px 0 12px; border-bottom: 1px solid var(--hair); margin-bottom: 2px; }
+.a .hap small { font-size: 12.5px; font-weight: 700; color: var(--sub); display: block; } .a .hap b { font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1; } .a .hap b span { font-size: 14px; font-weight: 600; color: var(--sub); letter-spacing: 0; margin-right: 3px; }
+.a .hap em { font-style: normal; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: rgba(22,163,74,.1); }
+.a .rw, .a .rw svg { width: 124px !important; height: 124px !important; }
+.a .ph, .ph.a { height: 380px; }
 </style>
 </head>
 <body>
@@ -50,7 +56,7 @@ const cls = d => d[0] === '+' ? 'up' : 'dn';
 const arc = (cx, r, sw, v, c) => { const C = 2 * Math.PI * r; return `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${c}" stroke-opacity=".14" stroke-width="${sw}"/><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - v / 100)}" transform="rotate(-90 ${cx} ${cx})"/>`; };
 const col = (k, inner, name, sub) => `<div class="col"><div class="ph ${k}"><div class="st"><h3>איך את מרגישה</h3><a>השנה</a></div>${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
 document.getElementById('root').outerHTML = [
-  col('a', `<div class="w"><div class="rw"><svg viewBox="0 0 136 136">${LV.map((l, i) => arc(68, 63 - i * 11, 8.5, l[1], l[2])).join('')}</svg><div class="c"><div><b>${avg}</b><small>אושר</small></div></div></div>
+  col('a', `<div class="w"><div class="hap"><div><small>אושר כללי</small><b>${avg}<span>/100</span></b></div><em class="up">▲ 4 מתחילת השנה</em></div><div class="rw"><svg viewBox="0 0 136 136">${LV.map((l, i) => arc(68, 63 - i * 11, 8.5, l[1], l[2])).join('')}</svg></div>
     <div class="lg">${LV.map(l => `<div><i style="background:${l[2]}"></i><span>${l[0]}</span><b>${l[1]}</b><em class="${cls(l[3])}">${l[3]}</em></div>`).join('')}</div></div>`, 'א. טבעות אחת בתוך השנייה', 'מה שאישרנו, מלוטש'),
   col('b', `<div class="w"><div class="top"><div><small>אושר כללי</small><b>${avg}</b></div><span>העבודה מתקדמת, אבל הלחץ אוכל לך את השקט</span></div>
     <div class="row">${LV.map(l => `<div class="r"><span class="ring"><svg viewBox="0 0 62 62">${arc(31, 26, 7, l[1], l[2])}</svg><b>${l[1]}</b></span><span>${l[0]}</span><em class="${cls(l[3])}">${l[3]}</em></div>`).join('')}</div></div>`, 'ב. ארבע טבעות בשורה', 'ציון כללי ומשפט שמסביר, וטבעת לכל רגש'),
