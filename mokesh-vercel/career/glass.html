@@ -290,6 +290,17 @@ button:focus-visible, [data-app]:focus-visible { outline: 2px solid var(--blue);
 .wxs .days div { display: grid; grid-template-columns: 70px 32px 1fr 64px; align-items: center; gap: 8px; padding: 9px 2px; font-size: 16px; font-weight: 600; } .wxs .days div + div { border-top: .5px solid rgba(255,255,255,.2); }
 .wxs .bar2 { height: 5px; border-radius: 3px; background: rgba(0,0,0,.18); position: relative; } .wxs .bar2 i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #ffd60a, #ff9f0a); }
 .wxs .lbl { font-size: 12.5px; font-weight: 700; opacity: .8; margin-bottom: 8px; display: block; }
+
+/* ניווט */
+.mapv { position: absolute; inset: 0 0 auto; height: 470px; background: #e8efe4; overflow: hidden; }
+.mapv svg { width: 100%; height: 100%; }
+.mapv .me2 { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #0a84ff; border: 4px solid #fff; box-shadow: 0 0 0 10px rgba(10,132,255,.2), 0 3px 8px rgba(0,0,0,.25); left: 62%; top: 66%; }
+.mapv .pin { position: absolute; left: 24%; top: 22%; font-size: 34px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+.navcard { position: absolute; left: 10px; right: 10px; bottom: 34px; border-radius: 34px; padding: 16px 16px 14px; z-index: 5; }
+.navcard .eta { display: flex; align-items: baseline; gap: 10px; } .navcard .eta b { font-size: 30px; font-weight: 800; color: #1fa855; letter-spacing: -.5px; } .navcard .eta span { font-size: 15px; color: #3c3c43; font-weight: 600; }
+.navcard p { font-size: 14px; color: #636366; margin: 2px 0 12px; }
+.dests { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; } .dests button { display: flex; align-items: center; gap: 12px; padding: 9px 6px; border-radius: 16px; text-align: right; } .dests button.on { background: rgba(10,132,255,.1); }
+.dests .di { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; background: rgba(0,0,0,.05); flex: none; } .dests b { font-size: 15.5px; display: block; } .dests small { font-size: 12.5px; color: #86868b; } .dests em { margin-right: auto; font-style: normal; font-weight: 700; font-size: 14px; color: #3c3c43; }
 </style>
 </head>
 <body>
@@ -338,7 +349,7 @@ const APPS = {
   match: ['ניצוץ', G('#ff7d96', '#ff2d55'), '#ff375f', '#ff2d55'], meet: ['מפגשים', G('#da93ff', '#a24ff2'), '#bf5af2', '#a24ff2'], fly: ['טיסות', G('#66c0ff', '#0a6cff'), '#409cff', '#0a6cff'],
   luck: ['מזל', G('#ffd65a', '#ff9500'), '#ffb340', '#ff9500'], bank: ['בנק', G('#56df84', '#199c49'), '#30d158', '#199c49'], job: ['קריירה', G('#8a89ff', '#4a48e0'), '#7d7aff', '#4a48e0'],
   phone: ['טלפון', G('#65f293', '#1ec04b'), '#30d158', '#1ec04b'], set: ['הגדרות', G('#b4b4b9', '#6d6d72'), '#aeaeb2', '#6d6d72'],
-  cal: ['יומן', G('#ffffff', '#f1f1f3'), '#ff453a', '#ff3b30'], pics: ['גלריה', G('#ffffff', '#f1f1f3'), '#ff9f0a', '#ff9f0a'], ppl: ['אנשי קשר', G('#c9c9ce', '#8e8e93'), '#aeaeb2', '#636366'], trophy: ['הישגים', G('#ffe066', '#f2a900'), '#ffd60a', '#b77800'], weather: ['מזג אוויר', '', '', ''], health: ['בריאות', G('#5de0d8', '#0aa5a0'), '#5de0d8', '#0aa5a0'], news: ['חדשות', G('#ff6b6b', '#c4161c'), '#ff6b6b', '#c4161c'],
+  cal: ['יומן', G('#ffffff', '#f1f1f3'), '#ff453a', '#ff3b30'], pics: ['גלריה', G('#ffffff', '#f1f1f3'), '#ff9f0a', '#ff9f0a'], ppl: ['אנשי קשר', G('#c9c9ce', '#8e8e93'), '#aeaeb2', '#636366'], trophy: ['הישגים', G('#ffe066', '#f2a900'), '#ffd60a', '#b77800'], weather: ['מזג אוויר', '', '', ''], maps: ['ניווט', '', '', ''], health: ['בריאות', G('#5de0d8', '#0aa5a0'), '#5de0d8', '#0aa5a0'], news: ['חדשות', G('#ff6b6b', '#c4161c'), '#ff6b6b', '#c4161c'],
 };
 const icon = (k, label = true) => { const a = APPS[k]; return `<div class="app" data-app="${k}" tabindex="0" role="button" aria-label="${a[0]}"><span class="ico"><img src="img/ui/ic_${k}.webp" alt="" draggable="false">${S.badges[k] ? `<span class="bdg">${S.badges[k]}</span>` : ''}</span>${label ? a[0] : ''}</div>`; };
 const ring = (r, c, k) => { const C = 2 * Math.PI * r; return `<circle cx="40" cy="40" r="${r}" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="9"/><circle class="v" data-k="${k}" data-c="${C}" cx="40" cy="40" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 40 40)"/>`; };
@@ -376,7 +387,7 @@ function renderHome() {
         <div><div class="wd cal2 lg dk press" data-open="cal" style="color:#fff"><span class="dn">יום שלישי</span><span class="d">14</span><div class="ev"><div>21:00 ארוחה עם עומר<span>מסעדת "האחים"</span></div><div>מחר 09:30 · אבי</div></div></div><div class="cap">יומן</div></div>
         <div><div class="wd mon press" data-open="bank" style="color:#fff;background:${B.T.base} url(${B.url}) 30% center/cover;box-shadow:inset 0 1px 1px rgba(255,255,255,.4), 0 10px 26px ${B.T.sh}"><small>בחשבון</small><span class="n">${nis(S.money)}</span><span class="up" style="color:#fff;opacity:.95">${B.arrow} ${B.label}</span><svg viewBox="0 0 140 46"><path d="${B.line(140, 46, 1)}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="${B.end}" r="3.5" fill="#fff"/></svg></div><div class="cap">כסף</div></div>
       </div>
-      <div class="grid">${['cal', 'pics', 'ppl', 'trophy', 'health', 'news', 'weather', 'set'].map(k => icon(k)).join('')}</div>
+      <div class="grid">${['cal', 'pics', 'ppl', 'maps', 'health', 'news', 'weather', 'set'].map(k => icon(k)).join('')}</div>
       <div class="chapw" style="margin-top:22px"><div class="wd chap lg press" data-open="pics" style="height:168px"><img src="img/m_kinneret.webp" alt=""><span class="sh"></span><div class="ov"><div><small>✨ לפני 4 שנים</small><b>קמפינג בכנרת</b></div></div></div><div class="cap">זיכרונות</div></div>
     </div>
   </div>
@@ -571,6 +582,23 @@ const SCREENS = {
       <div class="shd">הישגים</div><div class="grp"><div class="row tap" data-go="trophy"><span style="font-size:24px;width:38px;text-align:center">🏆</span><span><b>9 מתוך 30</b><small>האחרון: 100K בחשבון</small></span><em style="color:rgba(255,255,255,.4)">‹</em></div></div></div>`, 'mepg');
     requestAnimationFrame(() => requestAnimationFrame(() => { $$('.bigr circle.v', v).forEach(c => c.style.strokeDashoffset = c.dataset.c * (1 - c.dataset.p / 100)); $$('.pb i', v).forEach(x => x.style.width = x.dataset.w + '%'); }));
     $('[data-go]', v).onclick = () => SCREENS.trophy();
+  },
+  maps() {
+    const D = [['🏠', 'הביתה', 'פלורנטין · דרך יפו', 18, 'עומס קל בדרך'], ['🍷', 'מסעדת "האחים"', 'אבן גבירול 12', 11, 'עומר כבר שם 😏'], ['💼', 'נובה', 'רוטשילד 45', 14, 'פגישה עם אבי מחר 9:30'], ['👨‍👩‍👧', 'ההורים', 'רמת גן · ביאליק 8', 26, 'פקק באיילון']];
+    const v = view(`<div class="mapv"><svg viewBox="0 0 400 470" preserveAspectRatio="xMidYMid slice">
+        <rect width="400" height="470" fill="#e9efe6"/><path d="M-10 330 C80 300 120 380 220 350 S360 300 420 330 L420 480 L-10 480Z" fill="#a8d8f0"/>
+        <g stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"><path d="M40 -10 L90 480"/><path d="M-10 120 L420 90"/><path d="M200 -10 L250 480"/><path d="M-10 250 L420 220"/><path d="M330 -10 L360 480"/></g>
+        <g stroke="#fde9a8" stroke-width="20" fill="none"><path d="M140 -10 L170 300"/></g>
+        <g fill="#cfe5c4"><rect x="100" y="140" width="80" height="70" rx="12"/><rect x="270" y="120" width="50" height="80" rx="12"/></g>
+        <path id="route" d="M250 310 C240 260 200 240 170 200 S110 120 100 105" fill="none" stroke="#0a84ff" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 0"/>
+      </svg><span class="pin">📍</span><span class="me2"></span></div>
+      ${nav('', false)}
+      <div class="navcard lg lgl"><div class="eta"><b id="eta">11 דק'</b><span id="dist">3.2 ק"מ · 21:25</span></div><p id="note">עומר כבר שם 😏</p>
+        <div class="dests">${D.map((d, i) => `<button class="${i === 1 ? 'on' : ''}" data-d="${i}"><span class="di">${d[0]}</span><span><b>${d[1]}</b><small>${d[2]}</small></span><em>${d[3]} דק'</em></button>`).join('')}</div>
+        <button class="btn lg tint press" id="go">לנסוע</button></div>`);
+    let cur2 = 1;
+    $$('.dests button', v).forEach(b => b.onclick = () => { cur2 = +b.dataset.d; const d = D[cur2]; $$('.dests button', v).forEach(x => x.classList.toggle('on', x === b)); $('#eta').textContent = d[3] + " דק'"; $('#dist').textContent = (d[3] * 0.29).toFixed(1) + ' ק"מ · 21:' + String(14 + d[3]).padStart(2, '0'); $('#note').textContent = d[4]; });
+    $('#go').onclick = () => toast(`🚗 יוצאים: ${D[cur2][1]} · ${D[cur2][3]} דק'`);
   },
   weather() {
     const H = [['עכשיו', '⛅', 24], ['22', '🌙', 22], ['23', '🌙', 21], ['00', '🌙', 20], ['01', '☁️', 20], ['02', '☁️', 19]];
