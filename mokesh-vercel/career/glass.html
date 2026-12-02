@@ -396,8 +396,35 @@ html, body { overscroll-behavior: none; }
 #lock.light { color: #1c1c1e; } #lock.light .lw::after { display: none; }
 #lock.light .clk { color: rgba(255,255,255,.55); -webkit-text-stroke: 1.4px rgba(40,30,60,.55); text-shadow: 0 10px 30px rgba(90,70,120,.18); }
 #lock.light .lg { background: rgba(255,255,255,.5); box-shadow: inset 0 1px 1px #fff, 0 10px 30px rgba(90,70,120,.12); }
-#lock.light .dt { text-shadow: none; }
+#lock.light .dt { text-shadow: none; color: #3a2d5c; }
 #home[data-tone=light] .cal2 { color: #1c1c1e !important; } #home[data-tone=light] .cal2 .ev span { color: #6e6e73; }
+
+/* ===== מסך נעילה, גרסה 2 ===== */
+#lock .lk { padding-top: 64px !important; }
+#lock .dt { font-size: 20px !important; font-weight: 600 !important; letter-spacing: -.2px; }
+#lock .clk { font-family: 'Heebo', sans-serif; font-size: 112px !important; font-weight: 600 !important; letter-spacing: -2px !important; line-height: 1 !important; margin-top: 0 !important;
+  -webkit-text-stroke: 0 !important; color: #fff !important; text-shadow: 0 1px 0 rgba(255,255,255,.4), 0 6px 24px rgba(0,0,0,.18) !important; font-variant-numeric: tabular-nums; }
+#lock.light .clk { color: transparent !important; background: linear-gradient(180deg, #4a3577 0%, #2c2050 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1.5px 0 rgba(255,255,255,.85)) drop-shadow(0 10px 24px rgba(60,40,110,.22)); text-shadow: none !important; }
+#lock .lwid { display: none; }
+#lock .acc { display: flex; justify-content: center; gap: 14px; margin-top: 14px; }
+#lock .cw { width: 64px; height: 64px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
+#lock .cw svg { width: 50px; height: 50px; } #lock .cw b { font-size: 19px; font-weight: 700; } #lock .cw small { font-size: 10.5px; font-weight: 600; opacity: .7; }
+#lock .live { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 278px; height: 84px; border-radius: 28px; display: flex; align-items: center; gap: 12px; padding: 0 12px; animation: rise .6s var(--spring) .1s both; cursor: pointer; }
+#lock .live img { width: 60px; height: 60px; border-radius: 16px; object-fit: cover; flex: none; }
+#lock .live .lt2 { flex: 1; min-width: 0; } #lock .live small { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; opacity: .8; } #lock .live small i { width: 7px; height: 7px; border-radius: 50%; background: #ff375f; animation: pulse 1.6s infinite; }
+#lock .live b { font-size: 17px; font-weight: 800; display: block; margin: 2px 0 7px; letter-spacing: -.3px; }
+#lock .live .bar { height: 4px; border-radius: 2px; background: rgba(0,0,0,.1); overflow: hidden; } #lock .live .bar i { display: block; height: 100%; width: 62%; border-radius: 2px; background: linear-gradient(90deg, #ff375f, #ff7a9a); margin-right: auto; }
+#lock:not(.light) .live .bar { background: rgba(255,255,255,.2); }
+#lock .live .pl { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.06); flex: none; } #lock .live .pl .ic { width: 16px; height: 16px; transform: scaleX(-1); }
+#lock .notes { bottom: 118px !important; gap: 8px !important; }
+#lock .nt { border-radius: 24px !important; padding: 11px 13px !important; }
+#lock .nt img.ai { width: 38px !important; height: 38px !important; border-radius: 10px !important; }
+#lock .nt .tx div { opacity: 1 !important; font-size: 15px !important; align-items: baseline; } #lock .nt .tx div b { font-size: 15px; font-weight: 700; margin: 0; } #lock .nt .tx div span { font-size: 12.5px; opacity: .55; font-weight: 600; }
+#lock .nt p { font-size: 14.5px !important; opacity: .85 !important; margin-top: 1px; }
+#lock .nt.stack { height: 14px !important; margin-top: -50px !important; transform: scale(.9) !important; opacity: .55 !important; }
+#lock .lb { bottom: 40px !important; left: 44px !important; right: 44px !important; } #lock .lb span { width: 50px !important; height: 50px !important; }
+#lock .hint { bottom: 22px !important; font-size: 13px !important; }
+#lock.light .lg { background: rgba(255,255,255,.55) !important; }
 </style>
 </head>
 <body>
@@ -828,13 +855,20 @@ window.addEventListener('resize', () => window.goPage && goPage(S.page));
 function lockScreen() {
   const L = document.createElement('div'); L.id = 'lock';
   const mini = (r, c, p) => { const C = 2 * Math.PI * r; return `<circle cx="22" cy="22" r="${r}" fill="none" stroke="${c}" stroke-opacity=".3" stroke-width="5"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p / 100)}" transform="rotate(-90 22 22)"/>`; };
+  const sat = Math.round((S.love + S.career + S.health) / 3);
   L.innerHTML = `<div class="lw"><img src="img/${S.wall}.webp" alt=""></div>
-    <div class="lk">${I('lock')}<div class="dt">יום שלישי, 14 במאי</div><div class="clk">21:14</div>
-      <div class="lwid"><div class="lg"><svg viewBox="0 0 44 44">${mini(19, '#ff375f', S.love)}${mini(12.5, '#0a84ff', S.career)}${mini(6, '#30d158', S.health)}</svg><span><b>${Math.round((S.love + S.career + S.health) / 3)}</b>סיפוק</span></div><div class="lg"><span style="font-size:26px">⛅</span><span><b>24°</b>תל אביב</span></div></div></div>
+    <div class="lk"><div class="dt">יום שלישי, 14 במאי</div><div class="clk">21:14</div>
+      <div class="acc">
+        <div class="cw lg"><svg viewBox="0 0 44 44">${mini(19, '#ff375f', S.love)}${mini(12.5, '#0a84ff', S.career)}${mini(6, '#30d158', S.health)}</svg></div>
+        <div class="cw lg"><b>24°</b><small>⛅ ת"א</small></div>
+        <div class="cw lg"><b>${sat}</b><small>סיפוק</small></div>
+        <div class="cw lg"><b style="font-size:15px">₪182K</b><small>בנק</small></div>
+      </div></div>
+    <div class="live lg" data-n="chap"><img src="img/m_wedding.webp" alt=""><div class="lt2"><small><i></i>קורה עכשיו · פרק 7</small><b>עומר על ברך אחת</b><div class="bar"><i></i></div></div><span class="pl">${I('chev')}</span></div>
     <div class="notes">
-      <div class="nt lg" data-n="chat" style="animation-delay:.25s"><img class="ai" src="img/ui/ic_wa.webp" alt=""><div class="tx"><div><span>צ'אטים</span><span>עכשיו</span></div><b>עומר ❤️</b><p>אז מה את אומרת? 🙈 הזמנתי לנו מקום</p></div></div>
-      <div class="nt lg" style="animation-delay:.4s"><img class="ai" src="img/ui/ic_bank.webp" alt=""><div class="tx"><div><span>בנק</span><span>לפני 2 דק'</span></div><b>משכורת נכנסה</b><p>+₪18,240 · נובה</p></div></div>
-      <div class="nt lg stack" style="animation-delay:.55s"><img class="ai" src="img/ui/ic_match.webp" alt=""><div class="tx"><div><span>ניצוץ</span><span>שעה</span></div><b>2 התאמות חדשות</b><p>מישהו אהב את הפרופיל שלך</p></div></div>
+      <div class="nt lg" data-n="chat" style="animation-delay:.25s"><img class="ai" src="img/ui/ic_wa.webp" alt=""><div class="tx"><div><b>עומר ❤️</b><span>עכשיו</span></div><p>אז מה את אומרת? 🙈 הזמנתי לנו מקום</p></div></div>
+      <div class="nt lg" style="animation-delay:.4s"><img class="ai" src="img/ui/ic_bank.webp" alt=""><div class="tx"><div><b>משכורת נכנסה</b><span>לפני 2 דק'</span></div><p>+₪18,240 · נובה</p></div></div>
+      <div class="nt lg stack" style="animation-delay:.55s"><img class="ai" src="img/ui/ic_match.webp" alt=""><div class="tx"></div></div>
     </div>
     <div class="lb"><span class="lg">${I('zap')}</span><span class="lg">${I('camera')}</span></div>
     <div class="hint">החליקי למעלה כדי לפתוח</div>`;
@@ -845,7 +879,7 @@ function lockScreen() {
   L.onpointerdown = e => { y0 = e.clientY; };
   L.onpointermove = e => { if (y0 === null) return; const d = Math.min(0, e.clientY - y0); L.style.transition = 'none'; L.style.transform = `translateY(${d}px)`; };
   L.onpointerup = e => { const d = y0 === null ? 0 : e.clientY - y0; y0 = null; L.style.transition = ''; L.style.transform = '';
-    const n = e.target.closest('[data-n]'); if (n && Math.abs(d) < 10) { unlock(() => { open('wa', $('#isl')); chat(); }); return; }
+    const n = e.target.closest('[data-n]'); if (n && Math.abs(d) < 10) { if (n.dataset.n === 'chap') unlock(() => open('chap', $('.chap'))); else unlock(() => { open('wa', $('#isl')); chat(); }); return; }
     unlock(); };
 }
 isl.onclick = () => { if (!isl.classList.contains('big')) return; isl.classList.remove('big'); if (!cur) open('wa', isl); chat(); };
