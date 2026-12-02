@@ -53,9 +53,10 @@ const PETS = ['לוקה', 'צ\'ופר', 'שוקו', 'בונו', 'לולה', 'ק�
 const P = (S, r) => who(S, r);
 const REGIONS_COST = S => ({ center: 1.3, sharon: 1.2, jlm: 1.05, haifa: 0.95, north: 0.8, south: 0.8 }[S.region] || 1);
 const PT = S => S.people.partner || {};
-function wed(S) {
+export function wed(S) {
   S.married = true;
   const p = S.people.partner; if (p) { p.livesWith = true; p.engaged = true; p.wedAge = S.age; }
+  (S.clock ||= {}).wed = S.age;
   if (['parents', 'shared'].includes(S.home)) S.home = 'rent';
 }
 // מי מההורים שם, ואיך, בחתונה

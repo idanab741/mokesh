@@ -8,6 +8,7 @@ import { MOMENTS } from './moments.js';
 import { DRAMA } from './drama.js';
 import { ARCS } from './arcs.js';
 import { STAGES } from './stages.js';
+import { LOVE2 } from './love2.js';
 import { REWRITES } from './rewrites.js';
 // מחליף טקסטים של אירוע קיים בלי לגעת באפקטים שלו
 function rewrite(e, r) {
@@ -552,13 +553,16 @@ const GUARDS = {
 };
 // כמה פעמים בחיים כל רגע יכול לחזור (בלי זה אותו טקסט מופיע שלוש פעמים)
 const CAPS = { car: 2, alarm: 2, vacation: 2, kid_sick: 2, teacher: 2, health_check: 2, nature: 2, friend_night: 2, coworker_beer: 2, boss_praise: 2, mom_calls: 2, shabbat: 2, seder: 2, tlv_night: 2, hobby_peak: 2, big_project: 2, rent_hike: 2, traffic: 2, partner_care: 2, sleepless: 2, teen: 2, family_group: 2, couples: 2, move_region2: 1, memorial: 3, neighbor: 1, proposal: 2, friend_trip: 2, move_in: 2, friend_down: 1, sib_loan: 2, parents_help: 2, money_fight: 2 };
+const cold = (S, r) => { const p = S.people[r]; return !!p && ((p.blocked != null && S.age - p.blocked < 4) || (p.rejects != null && !p.reconciled)); };
+const WARM = new Set(['shabbat', 'mom_calls', 'seder', 'family_group', 'anniversary', 'friend_trip', 'friend_night', 'friend_crypto', 'friend_wedding', 'coworker_beer', 'hm_trip', 'unit_reunion', 'unit_trip', 'gp_help']);
 function guard(e) {
-  const g = GUARDS[e.id], o = { ...e };
+  const g0 = GUARDS[e.id], o = { ...e };
+  const g = S => (!g0 || g0(S)) && !(typeof e.who === 'string' && cold(S, e.who) && (WARM.has(e.id) || !/^(fd_|reconcile)/.test(e.id)) && !['affair_caught', 'parent_ill', 'parent_loss', 'mom_loss', 'dad_lost', 'dad_forget', 'reconcile'].includes(e.id));
   if (CAPS[e.id] != null) o.max = CAPS[e.id];
   if (g) { const t = e.if && e.if.test; o.if = { ...(e.if || {}), test: S => (!t || t(S)) && g(S) }; }
   return o;
 }
-export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
+export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES, ...LOVE2].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
 
 // תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
 const IMG = {

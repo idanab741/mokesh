@@ -25,6 +25,7 @@ export function composeFor(S, key) {
   if (!p) return [];
   const P = S.people.partner, A = S.affair, O = [];
   const add = o => O.push(o);
+  if (p.blocked != null && S.age - p.blocked < 4) return [];
   if (r === 'partner') {
     add({ e: '❤️', t: 'סתם רציתי להגיד שאני {אוהב|אוהבת} אותך', eff: { close: 5, happiness: 2 }, re: ['גם אני אותך. יותר ממה שאת[p:ה|] חושב[p:|ת] 🥹', 'מה קרה? 😄 גם אני אותך', '❤️❤️❤️ תחזור[p:|י] מוקדם?'] });
     add({ e: '🍷', t: 'הערב אני {מזמין|מזמינה} אותך לדייט. תתלבש[p:|י] יפה', cost: 450, eff: { close: 8, happiness: 4 }, re: ['יש!! לאן? 😍', 'סוף סוף. כבר שכחתי איך זה לצאת איתך 😉'] });
@@ -32,8 +33,14 @@ export function composeFor(S, key) {
     else if (P.livesWith && !S.married && S.age - (P.since ?? S.age) >= 2) add({ e: '💍', t: 'חשבת פעם על חתונה? כאילו, שלנו', do: S => queueOnce(S, 'proposal'), eff: { close: 6, stress: 3 }, re: ['...חשבתי. הרבה 🙈', 'אתה מציע[p:|ה] לי בוואטסאפ?? 😂 נדבר בבית'.replace('אתה מציע[p:|ה]', '{אתה מציע|את מציעה}')], note: 'זה יעלה בהמשך השנה' });
     else if (S.married && !S.kids && S.age < 43) add({ e: '👶', t: 'אולי הגיע הזמן שנדבר על ילד?', do: S => queueOnce(S, 'baby_talk'), eff: { close: 4, stress: 3 }, re: ['בוא[p:|י] נדבר הערב. בלי טלפונים ❤️', 'אני מפחד[p:|ת]. אבל כן. בוא[p:|י] נדבר'], note: 'זה יעלה בהמשך השנה' });
     if (P.close < 55) add({ e: '🗣️', t: 'אנחנו צריכים לדבר. על אנחנו', chance: clamp(P.close / 100 + 0.2, 0.2, 0.75), win: { eff: { close: 15, stress: -6 }, re: 'דיברנו עד שלוש בלילה. אני שמח[p:|ה] שכתבת ❤️' }, lose: { eff: { close: -8, stress: 8 }, re: 'אני לא יודע[p:|ת] אם יש לי כוח לשיחה הזאת עוד פעם.' } });
+    add({ e: '💔', t: 'אני {חושב|חושבת} שאנחנו צריכים להיפרד', hint: 'מכאן אין חזרה פשוטה', do: S => { const n = S.people.partner && S.people.partner.name; breakUp(S); S.happiness = clamp(S.happiness - 6); S.stress = clamp(S.stress + 10); }, re: ['מה?? בוואטסאפ?? אתה רציני?'.replace('אתה רציני', '{אתה רציני|את רצינית}'), 'ידעתי שזה מגיע. רק לא חשבתי שככה.', '...'], note: 'נפרדתם. מכאן מתחיל פרק חדש' });
     if (A) add({ e: '🤥', t: 'אני חוזר{|ת} מאוחר היום. עבודה', eff: { stress: 5, close: -3 }, do: S => { S.affair.lies = (S.affair.lies || 0) + 1; }, re: ['שוב? בסדר.', 'זה כבר הפעם השלישית החודש. סתם אומר[p:|ת].'] });
-  } else if (r === 'mom' || r === 'dad') {
+  } else if ((r === 'mom' || r === 'dad') && !p.knowsOut && (S.attract === S.gender || S.attract === 'b' || (P && P.g === S.gender))) {
+    add({ e: '🏳️‍🌈', t: `${r === 'mom' ? 'אמא' : 'אבא'}, יש משהו שאני {צריך|צריכה} לספר לך`, hint: 'לצאת מהארון. התגובה לא בשליטתך.', chance: clamp(0.35 + p.close / 200, 0.3, 0.8),
+      win: { do: S => { p.knowsOut = true; S.tags.push('out'); }, eff: { close: 10, happiness: 10, stress: -8 }, re: r === 'mom' ? 'אתה חושב שלא ידעתי? אני אמא שלך. אני אוהבת אותך בדיוק אותו דבר. יותר, אפילו ❤️'.replace('אתה חושב', '{אתה חושב|את חושבת}') : '...לקח לי דקה. אני פה. אתה הבן שלי, וזה לא משתנה 🤍'.replace('אתה הבן שלי', '{אתה הבן שלי|את הבת שלי}'), note: 'יצאת מהארון. ההורים איתך' },
+      lose: { do: S => { p.knowsOut = true; p.rejects = S.age; S.tags.push('out'); }, eff: { close: -30, happiness: -10, stress: 14 }, re: r === 'mom' ? 'אני לא יכולה לדבר על זה עכשיו.' : 'זה שלב. זה יעבור. אל תספר לסבתא.'.replace('תספר', '{תספר|תספרי}'), note: 'זה כואב. אולי עם הזמן' } });
+  }
+  if (r === 'mom' || r === 'dad') {
     add({ e: '❤️', t: '{מתגעגע|מתגעגעת}. אני בא{|ה} בשישי', eff: { close: 7 }, re: r === 'mom' ? ['סוף סוף! אני עושה את הקציצות שאת[ה|] אוהב[|ת] 😍'.replace('את[ה|] אוהב[|ת]', '{אתה אוהב|את אוהבת}'), 'אבא ישמח. הוא לא יגיד, אבל ישמח ❤️'] : ['אני מכין על האש. תביא[|י] רעב 🔥'.replace('תביא[|י]', '{תביא|תביאי}'), 'מצוין. יש משהו שאני רוצה להראות לך בגינה'] });
     if (S.money < 9000) add({ e: '💸', t: 'קצת קשה לי החודש. אפשר עזרה?', eff: { money: 3500, close: -2, happiness: -2 }, re: ['העברתי. ואל תגיד[|י] תודה, אני ההורה שלך'.replace('תגיד[|י]', '{תגיד|תגידי}'), 'העברתי 3,500. אבל בוא נשב על התקציב שלך, טוב?'] });
     add({ e: '📸', t: 'שולח{|ת} לך תמונה מהשבוע', eff: { close: 4 }, re: ['איזה יופי! שמרתי ברקע 😍', 'הדפסתי ושמתי על המקרר'] });
@@ -158,7 +165,7 @@ export function matchDeck(S) {
   S.mdeck = { age: S.age, list, i: 0, matches: [], dated: 0 };
   return S.mdeck;
 }
-export const matchOpen = S => !S.people.partner && S.age >= 18 && S.age <= 62 && (!S.mdeck || S.mdeck.age !== S.age || S.mdeck.i < S.mdeck.list.length || S.mdeck.matches.some(m => !m.done));
+export const matchOpen = S => S.age >= 18 && S.age <= 62 && (!S.mdeck || S.mdeck.age !== S.age || S.mdeck.i < S.mdeck.list.length || S.mdeck.matches.some(m => !m.done));
 export function swipe(S, right) {
   const D = matchDeck(S), p = D.list[D.i];
   if (!p) return null;
@@ -171,11 +178,17 @@ export function swipe(S, right) {
 // דייט עם התאמה: עד שני דייטים בשנה
 export function dateMatch(S, idx) {
   const D = matchDeck(S), m = D.matches[idx];
-  if (!m || m.done || D.dated >= 2 || S.people.partner) return null;
+  if (!m || m.done || D.dated >= 2) return null;
   m.done = true; D.dated++;
   const cost = 220; S.money -= cost;
   const ok = rnd() < clamp(0.32 + (S.traits.social || 50) / 250 + S.happiness / 500, 0.3, 0.8);
   const he = m.g === 'f';
+  if (ok && S.people.partner) {
+    S.people.fling = { role: 'fling', g: m.g, name: m.name, img: m.img, close: 60, alive: true };
+    setAffair(S, 'fling'); S.affair.trace += 2; S.happiness = clamp(S.happiness + 5); S.stress = clamp(S.stress + 6);
+    feed(S, '🤫', `דייט עם ${m.name}`, 'אף אחד לא יודע. בינתיים.');
+    return { ok, m, cost, text: g(S, `אמרת ל${S.people.partner.name} שיש לך ערב עבודה. בר אפלולי בדרום העיר, ${m.name} ${he ? 'צחקה' : 'צחק'} מכל מה שאמרת, ובסוף הערב הידיים כבר לא נשארו על השולחן. הנשיקה בחניה הייתה ארוכה מדי בשביל "סתם". בדרך הביתה מחקת את ההיסטוריה. כמעט את כולה.`) };
+  }
   if (ok) {
     makePartner(S, { g: m.g, name: m.name, img: m.img, met: 'הדייט מ-Match' });
     S.happiness = clamp(S.happiness + 8);

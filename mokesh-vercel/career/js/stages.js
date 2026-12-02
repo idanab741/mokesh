@@ -186,12 +186,13 @@ export const STAGES = [
       { e: '🍺', t: 'בירה, ולסגור את זה', eff: { close: { friend: 18 }, happiness: 4 }, text: 'ישבתם עד סגירה. "צדקת," [friend:הוא אמר|היא אמרה]. "שנאתי אותך על זה, וצדקת."', mem: 'הבירה עם @friend אחרי החובות', me: '🍺' },
       { e: '🙂', t: '"שמח{|ה} בשבילך"', eff: { close: { friend: 6 } }, text: 'משהו נשבר ביניכם, ומשהו גם התאחה. לאט.' },
     ] : [
-      { e: '📞', t: 'להתקשר ולשאול ישירות', chance: 0.5, win: { eff: { money: A(S).fd === 'gave' ? 15000 : 7500, close: { friend: 4 } }, text: '"צודק{|ת}. אני מתבייש[friend:|ת]." חצי מהכסף חזר באותו שבוע.' }, lose: { eff: { close: { friend: -15 }, stress: 8 }, text: '"את[ה] {מלחיץ|מלחיצה} אותי." חסם[friend:|ה] אותך.'.replace('"את[ה] ', '"') } },
+      { e: '📞', t: 'להתקשר ולשאול ישירות', chance: 0.5, win: { eff: { money: A(S).fd === 'gave' ? 15000 : 7500, close: { friend: 4 } }, text: '"צודק{|ת}. אני מתבייש[friend:|ת]." חצי מהכסף חזר באותו שבוע.' }, lose: { eff: { close: { friend: -15 }, stress: 8 }, do: S => { S.people.friend.blocked = S.age; }, text: '"{אתה מלחיץ|את מלחיצה} אותי." [friend:חסם|חסמה] אותך בוואטסאפ. גם באינסטגרם.' } },
       { e: '⚖️', t: 'מכתב מעורך דין', cost: 2500, eff: { money: -2500, close: { friend: -30 }, stress: 6 }, do: S => { A(S).fdLaw = 1; }, text: 'הכסף יחזור, אולי, בתשלומים. החבר לא.' },
       { e: '🕊️', t: 'לשחרר. זה היה מתנה', eff: { stress: -4, happiness: -2 }, text: 'מחקת את זה מהראש. כמעט. בכל פעם שעובר טיסה לתאילנד, את[ה] {נזכר|נזכרת}.'.replace('את[ה] {נזכר|נזכרת}', '{אתה נזכר|את נזכרת}') },
     ]) },
   { id: 'fd_end', thread: 'self', once: true, w: W, e: '🤝', tone: 'life', who: 'friend',
     if: { who: ['friend'], test: S => after(S, 'fd_silence', 2, 6) && A(S).fd && A(S).fd !== 'no' && !A(S).fdLaw },
+    init: S => { if (S.people.friend) S.people.friend.blocked = null; return {}; },
     title: 'מעטפה בתיבת הדואר',
     text: 'בתוך המעטפה צ\'ק, ופתק בכתב היד של @friend: "לקח לי זמן. סליחה. תודה שלא ויתרת עלי."',
     choices: [

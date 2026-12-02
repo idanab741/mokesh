@@ -138,6 +138,8 @@ export function applyTrack(S, key) {
   for (const [d, v] of Object.entries(t.skills || {})) S.skills[d] = v;
   S.people.friend = newPerson(S, 'friend', rnd() < 0.65 ? S.gender : null, { close: 75, loc: rnd() < 0.5 ? S.region : pick(Object.keys(REGIONS)), age: S.age, fromArmy: key !== 'national' });
   S.releaseAge = S.age;
+  S.people.homie = newPerson(S, 'homie', S.gender, { close: 68, loc: S.region, age: S.age, fromHome: true, img: avatarFor('friend', S.gender === 'f' ? 'm' : 'f') && null });
+  S.people.homie.img = avatarFor('friend', S.people.homie.g);
   S.people.buddy2 = newPerson(S, 'buddy', null, { close: 55, loc: pick(Object.keys(REGIONS)), age: S.age, group: 'unit' });
   S.people.buddy3 = newPerson(S, 'buddy', null, { close: 50, loc: pick(Object.keys(REGIONS)), age: S.age + 1, group: 'unit' });
   if (key === 'combat' || key === 'pilot') S.people.fallen = newPerson(S, 'fallen', S.gender, { close: 0 });
@@ -517,6 +519,21 @@ function threadPick(S, skip) {
 }
 
 // תחילת שנה: מה יחכה בטלפון
+// שעון החיים: הזוגיות מתקדמת בקצב ישראלי (גרים ביחד, חתונה, ילדים), אבל כל שלב הוא בחירה
+function lifeClock(S) {
+  const P = S.people.partner, f = S.gender === 'f', C = (S.clock ||= {});
+  const ready = (k, gap = 2) => C[k] == null || S.age - C[k] >= gap;
+  const q = id => { if (storyById(id) && !S.queue.includes(id) && !(S.inbox || []).some(i => i.id === id)) S.queue.push(id); };
+  if (!P) {
+    if (S.age >= 22 && S.age <= 45 && ready('date', 1) && rnd() < (S.age <= 32 ? 0.8 : 0.5)) { C.date = S.age; q(pick(['dating', 'blind_date', 'meet_work', 'meet_singles', 'meet_run', 'meet_wedding'].filter(id => { const e = storyById(id); return e && condOk(S, e.if); })) || 'dating'); }
+    return;
+  }
+  const since = S.age - (P.since ?? S.age);
+  if (!P.livesWith && !S.married && since >= 1 && S.age >= (f ? 22 : 23) && ready('movein')) { C.movein = S.age; q('move_in'); }
+  else if (P.livesWith && !S.married && !P.engaged && since >= 2 && S.age >= (f ? 24 : 27) && ready('prop')) { C.prop = S.age; q(f && P.g === 'm' ? 'proposed_to' : rnd() < 0.3 ? 'proposed_to' : 'proposal'); }
+  else if (S.married && S.kids === 0 && S.age < 43 && S.age - (C.wed ?? S.age) >= 1 && ready('baby')) { C.baby = S.age; q('baby_talk'); }
+  else if (S.married && S.kids > 0 && S.kids < 3 && S.age < 42 && ready('baby', 3) && rnd() < 0.6) { C.baby = S.age; q('baby_talk'); }
+}
 export function startYear(S) {
   S.inbox = [];
   S.feed = [];
@@ -528,6 +545,8 @@ export function startYear(S) {
   if (S.affair && S.affair.age < S.age && S.people.partner) affairMsgs(S);
   drainQueue(S);
   if (!S.track) return;
+  lifeClock(S);
+  drainQueue(S);
   const hasFork = S.inbox.some(i => i.kind === 'fork');
   if (!S.job && !S.study && !S.inbox.some(i => ['unemployed', 'crossroads', 'choose_study', 'graduated', 'end_temp'].includes(i.id))) pushItem(S, storyById('unemployed'));
   else if (!hasFork) {
@@ -628,10 +647,11 @@ function pingKey(S, p) {
   const w = S.people[p.who];
   return w && w.alive !== false ? p.who : null;
 }
+const isCold = (S, r) => { const p = S.people && S.people[r]; return !!p && ((p.blocked != null && S.age - p.blocked < 4) || (p.rejects != null && !p.reconciled)); };
 function makePings(S, n) {
   const seen = S.pingSeen ||= {};
   const busy = new Set((S.inbox || []).map(it => { const e = storyById(it.id); S._kid = it.data.kid; return e && e.group ? 'grp_' + e.group : e ? V_(S, e.who, it.data) : null; }));
-  const cands = PINGS.filter(p => (seen[p.id] == null || S.age - seen[p.id] >= 6) && (!p.if || p.if(S))).map(p => ({ p, key: pingKey(S, p) })).filter(x => x.key && !busy.has(x.key));
+  const cands = PINGS.filter(p => (seen[p.id] == null || S.age - seen[p.id] >= 6) && (!p.if || p.if(S))).map(p => ({ p, key: pingKey(S, p) })).filter(x => x.key && !busy.has(x.key) && !isCold(S, x.key));
   const out = [], used = new Set();
   while (out.length < n && cands.length) {
     const i = Math.floor(rnd() * cands.length), { p, key } = cands.splice(i, 1)[0];
@@ -1300,7 +1320,7 @@ function writeRecap(S, ys, b, net, P) {
 
 // חדשות מהחיים של האנשים שלך
 function news(S) {
-  const items = NEWS.filter(n => { const p = n.who === 'kid' ? null : who(S, n.who); return (n.who === 'kid' || p) && !(S.newsSeen || []).includes(n.id + (n.who === 'kid' ? '' : '')) && n.if(S, p); });
+  const items = NEWS.filter(n => { const p = n.who === 'kid' ? null : who(S, n.who); return (n.who === 'kid' || (p && !isCold(S, n.who))) && !(S.newsSeen || []).includes(n.id + (n.who === 'kid' ? '' : '')) && n.if(S, p); });
   const kidNews = [];
   S.children.forEach((k, i) => { const a = kidAge(S, k) + 1; const m = KID_MILESTONES[a]; if (m) kidNews.push({ k, i, m }); });
   kidNews.forEach(({ k, m }) => feed(S, k.g === 'f' ? '👧' : '👦', k.name, m[k.g === 'f' ? 1 : 0]));
