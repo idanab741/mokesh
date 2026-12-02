@@ -93,6 +93,7 @@ img { display: block; }
 .nw .logo { display: flex; align-items: center; gap: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); }
 .nw .n24 { font: italic 900 19px/1 'Heebo'; color: #e10600; background: #fff; padding: 4px 7px 4px 9px; transform: skewX(-12deg); border-radius: 4px 0 0 4px; letter-spacing: -1px; }
 .nw .nm { font: 900 17px/1 'Heebo'; color: #fff; background: #1b1730; padding: 5px 9px 5px 10px; transform: skewX(-12deg); border-radius: 0 4px 4px 0; margin-left: -1px; }
+.nw .logo4 { border: 2.5px solid #fff; border-radius: 9px; padding: 2px 9px 3px; color: #fff; font: 900 18px/1 'Heebo'; display: flex; align-items: center; gap: 6px; } .nw .logo4 i { font-style: normal; font-weight: 300; opacity: .8; }
 </style>
 </head>
 <body>
@@ -115,7 +116,7 @@ const WX = `<div class="gw sq wx wxn"><small>תל אביב</small><b>19°</b><im
 const WXD = `<div class="gw sq wx wxn wxd"><small>תל אביב</small><b>27°</b><img class="wxi2" src="img/ui/wxf_sunny.webp"><p>שמשי · 29° 21°</p><div class="hrs">${[['12', 'sunny', 28], ['13', 'sunny', 29], ['14', 'partly', 28], ['15', 'storm', 24]].map(h => `<span>${h[0]}<img src="img/ui/wxf_${h[1]}.webp">${h[2]}°</span>`).join('')}</div></div>`;
 const CAL = `<div class="gw wide cal"><div class="d"><small>חמישי</small><b>14</b></div><div class="ev"><div class="e" style="border-color:#9a8fff">פגישה עם אבי<span>מחר 9:30 · נובה</span></div><div class="e" style="border-color:#ff8fb0">ערב עם עומר<span>שישי 19:30 · ההזמנה שלו</span></div><div class="e" style="border-color:#ffae8a">ארוחת שישי אצל ההורים<span>שישי 13:00</span></div></div></div>`;
 
-const NEWS = `<div class="gw nw"><div class="bar"><span class="logo"><span class="n24">24</span><span class="nm">חדשות</span></span><span class="live"><i></i>מבזק</span></div>
+const NEWS = `<div class="gw nw"><div class="bar"><span class="logo4">חדשות<i>|</i>24</span><span class="live"><i></i>מבזק</span></div>
   <div class="lead"><img src="img/m_startup.webp"><div class="cap"><em>כלכלה</em><b>הסטארטאפ שגייס 80 מיליון: "מחפשים 40 עובדים עכשיו"</b></div></div>
   <div class="sec"><b>מחירי השכירות במרכז קפצו ב-6%</b><time>לפני 10 דק׳</time></div></div>`;
 const ring = (v, c) => { const C = 2 * Math.PI * 23; return `<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="23" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="6"/><circle cx="28" cy="28" r="23" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - v / 100)}" transform="rotate(-90 28 28)"/></svg>`; };
