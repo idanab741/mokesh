@@ -65,16 +65,13 @@ button:focus-visible, [data-app]:focus-visible { outline: 2px solid var(--blue);
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 0; padding: 26px 23px 0; }
 .app { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; letter-spacing: -.15px; text-shadow: 0 1px 4px rgba(0,0,0,.5); cursor: pointer; outline: none; }
 
-/* אייקון זכוכית */
-.ico { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; position: relative; transition: transform .35s var(--spring), filter .2s; --g: #fff;
-  box-shadow: inset 0 1.5px 1px rgba(255,255,255,.55), inset 0 -2px 4px rgba(0,0,0,.12), 0 6px 16px rgba(0,0,0,.22); }
-.ico::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 70% at 30% 0%, rgba(255,255,255,.45), rgba(255,255,255,0) 55%); pointer-events: none; }
-.ico::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1.2px; background: linear-gradient(150deg, rgba(255,255,255,.9), rgba(255,255,255,.1) 35%, rgba(255,255,255,0) 60%, rgba(255,255,255,.45)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.app:active .ico { transform: scale(.88); filter: brightness(.85); }
-.ico svg.gl { width: 36px; height: 36px; position: relative; z-index: 1; filter: drop-shadow(0 1.5px 2px rgba(0,0,0,.2)); overflow: visible; }
-.clear .ico { background: rgba(255,255,255,.14) !important; -webkit-backdrop-filter: blur(12px) saturate(1.8) brightness(1.1); backdrop-filter: blur(12px) saturate(1.8) brightness(1.1); --g: rgba(255,255,255,.95); --a: rgba(0,0,0,.28) !important; }
-.dark .ico { background: linear-gradient(180deg, #2c2c2e, #161618) !important; --g: var(--tc) !important; --a: #1c1c1e !important; box-shadow: inset 0 1px 1px rgba(255,255,255,.14), 0 6px 16px rgba(0,0,0,.4); }
-.dark .ico::before { background: radial-gradient(120% 70% at 30% 0%, rgba(255,255,255,.1), transparent 55%); }
+/* אייקון זכוכית תלת-ממדי */
+.ico { width: 64px; height: 64px; border-radius: 15px; position: relative; transition: transform .35s var(--spring), filter .2s; box-shadow: 0 8px 18px rgba(0,0,0,.22), 0 2px 4px rgba(0,0,0,.12); }
+.ico > img { width: 100%; height: 100%; border-radius: inherit; transition: filter .4s, opacity .4s; }
+.app:active .ico { transform: scale(.88); filter: brightness(.88); }
+.clear .ico { -webkit-backdrop-filter: blur(14px) saturate(1.8) brightness(1.1); backdrop-filter: blur(14px) saturate(1.8) brightness(1.1); background: rgba(255,255,255,.12); box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 8px 18px rgba(0,0,0,.18); }
+.clear .ico > img { filter: saturate(0) brightness(1.28) contrast(.9); opacity: .62; mix-blend-mode: luminosity; }
+.dark .ico > img { filter: brightness(.62) saturate(1.25) contrast(1.12); }
 .bdg { position: absolute; top: -6px; left: -6px; min-width: 23px; height: 23px; padding: 0 6.5px; border-radius: 12px; background: var(--red); color: #fff; font-size: 13.5px; font-weight: 600; display: grid; place-items: center; z-index: 3; text-shadow: none; box-shadow: 0 1px 4px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.35); }
 .chapw { margin: 24px 27px 0; } .chap { height: 178px; padding: 0; position: relative; }
 .chap > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -290,9 +287,9 @@ const nis = n => (n < 0 ? '−' : '') + '₪' + Math.abs(Math.round(n)).toLocale
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // ---------- מצב ----------
-const S = { money: 182400, love: 82, career: 64, health: 55, msgs: 12, chap: 0, badges: { wa: 3, ig: 1, match: 2, job: 1, cal: 1 }, joined: {}, sent: [], liked: false, look: 'color', wall: 'r_center', page: 0, tx: [] };
-try { const L = JSON.parse(localStorage.getItem('maslul-look') || '{}'); if (L.look) S.look = L.look; if (L.wall) S.wall = L.wall; } catch (e) {}
-const saveLook = () => { try { localStorage.setItem('maslul-look', JSON.stringify({ look: S.look, wall: S.wall })); } catch (e) {} };
+const S = { money: 182400, love: 82, career: 64, health: 55, msgs: 12, chap: 0, badges: { wa: 3, ig: 1, match: 2, job: 1, cal: 1 }, joined: {}, sent: [], liked: false, look: 'color', wall: 'ui/wall_glass', page: 0, tx: [] };
+try { const L = JSON.parse(localStorage.getItem('maslul-look2') || '{}'); if (L.look) S.look = L.look; if (L.wall) S.wall = L.wall; } catch (e) {}
+const saveLook = () => { try { localStorage.setItem('maslul-look2', JSON.stringify({ look: S.look, wall: S.wall })); } catch (e) {} };
 
 // ---------- גליפים מלאים: --g גוף, --a פרט ----------
 const GL = {
@@ -317,10 +314,9 @@ const APPS = {
   match: ['Match', G('#ff7d96', '#ff2d55'), '#ff375f', '#ff2d55'], meet: ['מפגשים', G('#da93ff', '#a24ff2'), '#bf5af2', '#a24ff2'], fly: ['טיסות', G('#66c0ff', '#0a6cff'), '#409cff', '#0a6cff'],
   luck: ['מזל', G('#ffd65a', '#ff9500'), '#ffb340', '#ff9500'], bank: ['בנק', G('#56df84', '#199c49'), '#30d158', '#199c49'], job: ['קריירה', G('#8a89ff', '#4a48e0'), '#7d7aff', '#4a48e0'],
   phone: ['טלפון', G('#65f293', '#1ec04b'), '#30d158', '#1ec04b'], set: ['הגדרות', G('#b4b4b9', '#6d6d72'), '#aeaeb2', '#6d6d72'],
-  cal: ['יומן', G('#ffffff', '#f1f1f3'), '#ff453a', '#ff3b30'], pics: ['גלריה', G('#ffffff', '#f1f1f3'), '#ff9f0a', '#ff9f0a'], ppl: ['אנשי קשר', G('#c9c9ce', '#8e8e93'), '#aeaeb2', '#636366'], trophy: ['הישגים', G('#ffe066', '#f2a900'), '#ffd60a', '#b77800'],
+  cal: ['יומן', G('#ffffff', '#f1f1f3'), '#ff453a', '#ff3b30'], pics: ['גלריה', G('#ffffff', '#f1f1f3'), '#ff9f0a', '#ff9f0a'], ppl: ['אנשי קשר', G('#c9c9ce', '#8e8e93'), '#aeaeb2', '#636366'], trophy: ['הישגים', G('#ffe066', '#f2a900'), '#ffd60a', '#b77800'], health: ['בריאות', G('#5de0d8', '#0aa5a0'), '#5de0d8', '#0aa5a0'], news: ['חדשות', G('#ff6b6b', '#c4161c'), '#ff6b6b', '#c4161c'],
 };
-const DARKG = { cal: '#1c1c1e', pics: '#1c1c1e' }; // צבע גליף על רקע לבן
-const icon = (k, label = true) => { const a = APPS[k]; const g = DARKG[k] && S.look === 'color' ? '#1c1c1e' : '#fff'; return `<div class="app" data-app="${k}" tabindex="0" role="button" aria-label="${a[0]}"><span class="ico" style="background:${a[1]};--tc:${a[2]};--a:${a[3]};--g:${g}"><svg class="gl" viewBox="0 0 24 24">${GL[k]}</svg>${S.badges[k] ? `<span class="bdg">${S.badges[k]}</span>` : ''}</span>${label ? a[0] : ''}</div>`; };
+const icon = (k, label = true) => { const a = APPS[k]; return `<div class="app" data-app="${k}" tabindex="0" role="button" aria-label="${a[0]}"><span class="ico"><img src="img/ui/ic_${k}.webp" alt="" draggable="false">${S.badges[k] ? `<span class="bdg">${S.badges[k]}</span>` : ''}</span>${label ? a[0] : ''}</div>`; };
 const ring = (r, c, k) => { const C = 2 * Math.PI * r; return `<circle cx="40" cy="40" r="${r}" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="9"/><circle class="v" data-k="${k}" data-c="${C}" cx="40" cy="40" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 40 40)"/>`; };
 const CHAPS = [{ img: 'img/m_wedding.webp', k: 'קורה עכשיו · אהבה', t: 'עומר על ברך אחת', n: 7 }, { img: 'img/m_greece.webp', k: 'בקרוב · חופשה', t: 'ירח דבש ביוון?', n: 8 }];
 
@@ -342,7 +338,7 @@ function renderHome() {
         <div><div class="wd cal2 lg dk press" data-open="cal" style="color:#fff"><span class="dn">יום שלישי</span><span class="d">14</span><div class="ev"><div>21:00 ארוחה עם עומר<span>מסעדת "האחים"</span></div><div>מחר 09:30<span>פגישה עם אבי</span></div></div></div><div class="cap">יומן</div></div>
         <div><div class="wd mon lg press" data-open="bank" style="color:#fff"><small>בחשבון</small><span class="n">${nis(S.money)}</span><span class="up">▲ 12% השנה</span><svg viewBox="0 0 140 46"><path d="M0 40 L20 34 L40 36 L60 26 L80 28 L100 16 L120 18 L140 6" fill="none" stroke="#30d158" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="6" r="3.5" fill="#30d158"/></svg></div><div class="cap">כסף</div></div>
       </div>
-      <div class="grid">${['cal', 'pics', 'ppl', 'trophy', 'set'].map(k => icon(k)).join('')}</div>
+      <div class="grid">${['cal', 'pics', 'ppl', 'trophy', 'health', 'news', 'set'].map(k => icon(k)).join('')}</div>
       <div class="chapw" style="margin-top:22px"><div class="wd chap lg press" data-open="pics" style="height:168px"><img src="img/m_kinneret.webp" alt=""><span class="sh"></span><div class="ov"><div><small>✨ לפני 4 שנים</small><b>קמפינג בכנרת</b></div></div></div><div class="cap">זיכרונות</div></div>
     </div>
   </div>
@@ -530,10 +526,19 @@ const SCREENS = {
   trophy() {
     view(`${nav()}<div class="scroll"><div class="lt">הישגים</div><div class="sub">9 מתוך 30</div><div class="ach">${[['🎓', 'תואר ראשון'], ['🪖', 'שחרור'], ['💼', 'עבודה ראשונה'], ['✈️', 'טיול גדול'], ['🏠', 'דירה ראשונה'], ['❤️', '3 שנים ביחד'], ['🐕', 'כלב'], ['💸', '100K בחשבון'], ['🎤', 'קריוקי בגרמניה'], ['💍', 'חתונה', 1], ['👶', 'ילד ראשון', 1], ['🚀', 'אקזיט', 1]].map(a => `<div class="${a[2] ? 'off' : ''}"><span>${a[0]}</span>${a[1]}</div>`).join('')}</div><div style="height:40px"></div></div>`);
   },
+  health() {
+    view(`${nav()}<div class="scroll" style="padding-bottom:40px"><div class="lt">בריאות</div><div class="sub">השנה שלך בגוף ובנפש</div>
+      <div class="grp">${[['heart-pulse', G('#ff7d96', '#ff2d55'), 'דופק במנוחה', '64 · מצוין לגיל 29'], ['moon', G('#8a89ff', '#4a48e0'), 'שינה', '6:10 בממוצע · פחות מדי'], ['footprints', G('#ffd65a', '#ff9500'), 'צעדים', '7,840 ביום'], ['brain', G('#5de0d8', '#0aa5a0'), 'לחץ', 'גבוה. העבודה והחתונה']].map(r => `<div class="row"><span class="oi" style="background:${r[1]}">${I(r[0])}</span><span><b>${r[2]}</b><small>${r[3]}</small></span></div>`).join('')}</div>
+      <div class="shd">טיפ</div><div class="grp"><div class="row"><span><b>הצטרפי לריצת הבוקר בטיילת</b><small>שישי 07:00 · באפליקציית מפגשים · בריאות +4</small></span></div></div></div>`);
+  },
+  news() {
+    view(`${nav()}<div class="scroll" style="padding-bottom:40px"><div class="lt">חדשות</div><div class="sub">יום שלישי, 14 במאי 2035</div>
+      <div class="grp">${[['m_startup', 'כלכלה', 'נובה מגייסת 200 מיליון דולר. העובדים הוותיקים יקבלו אופציות'], ['m_lottery', 'מזל', 'פרס ראשון בלוטו: 32 מיליון. הזוכה מחולון לא הגיע לאסוף'], ['m_berlin', 'תיירות', 'שיא בטיסות לברלין: ישראלים מגלים מחדש את העיר']].map(n => `<div class="row tap"><img src="img/${n[0]}.webp" alt="" style="width:76px;height:76px;border-radius:16px;object-fit:cover"><span><small style="color:#c4161c;font-weight:700">${n[1]}</small><b style="font-size:15px;line-height:1.3">${n[2]}</b></span></div>`).join('')}</div></div>`);
+  },
   set() {
-    const L = [['color', 'צבעוני'], ['clear', 'שקוף'], ['dark', 'כהה']], W = [['r_center', 'תל אביב'], ['r_haifa', 'חיפה'], ['r_north', 'גליל'], ['r_jlm', 'ירושלים'], ['r_south', 'דרום']];
+    const L = [['color', 'צבעוני'], ['clear', 'שקוף'], ['dark', 'כהה']], W = [['ui/wall_glass', 'שקיעה'], ['r_center', 'תל אביב'], ['r_haifa', 'חיפה'], ['r_north', 'גליל'], ['r_jlm', 'ירושלים'], ['r_south', 'דרום']];
     const v = view(`${nav()}<div class="scroll" style="padding-bottom:40px"><div class="lt">מסך הבית</div><div class="sub">איך האייקונים נראים</div>
-      <div class="grp"><div class="looks">${L.map(l => `<button data-l="${l[0]}" class="${S.look === l[0] ? 'on' : ''}"><span class="pv" style="background-image:url(img/${S.wall}.webp)">${['wa', 'match', 'fly', 'bank'].map(k => `<i style="${l[0] === 'color' ? 'background:' + APPS[k][1] : l[0] === 'clear' ? 'background:rgba(255,255,255,.35);box-shadow:inset 0 1px 1px #fff' : 'background:#1c1c1e;box-shadow:inset 0 0 0 1px ' + APPS[k][2]}"></i>`).join('')}</span>${l[1]}</button>`).join('')}</div></div>
+      <div class="grp"><div class="looks">${L.map(l => `<button data-l="${l[0]}" class="${S.look === l[0] ? 'on' : ''}"><span class="pv" style="background-image:url(img/${S.wall}.webp)">${['wa', 'match', 'fly', 'bank'].map(k => `<i style="background:url(img/ui/ic_${k}.webp) center/cover;${l[0] === 'clear' ? 'filter:saturate(0) brightness(1.3);opacity:.7' : l[0] === 'dark' ? 'filter:brightness(.6) saturate(1.2)' : ''}"></i>`).join('')}</span>${l[1]}</button>`).join('')}</div></div>
       <div class="shd">טפט</div><div class="grp"><div class="walls">${W.map(w => `<button data-w="${w[0]}" class="${S.wall === w[0] ? 'on' : ''}"><img src="img/${w[0]}.webp" alt="">${w[1]}</button>`).join('')}</div></div></div>`);
     $$('[data-l]', v).forEach(b => b.onclick = () => { S.look = b.dataset.l; saveLook(); $$('[data-l]', v).forEach(x => x.classList.toggle('on', x === b)); toast('המראה עודכן. חזרי למסך הבית'); });
     $$('[data-w]', v).forEach(b => b.onclick = () => { S.wall = b.dataset.w; saveLook(); $$('[data-w]', v).forEach(x => x.classList.toggle('on', x === b)); $$('.pv', v).forEach(p => p.style.backgroundImage = `url(img/${S.wall}.webp)`); });
