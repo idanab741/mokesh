@@ -183,7 +183,7 @@ button:focus-visible, [data-app]:focus-visible { outline: 2px solid var(--blue);
 .qr em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--pink); flex: none; margin-right: 8px; } .qr button.hot { box-shadow: inset 0 0 0 1.5px rgba(255,45,85,.65), inset 0 1px 1px #fff, 0 6px 18px rgba(255,45,85,.15); }
 
 /* ---------- בנק ---------- */
-.card { margin: 0 16px; height: 200px; border-radius: 28px; padding: 18px 20px; color: #fff; position: relative; overflow: hidden; background: #0b5e3f url(img/ui/bank_bg.webp) left center/cover; box-shadow: 0 16px 30px rgba(26,157,74,.3), inset 0 1px 1px rgba(255,255,255,.5); display: flex; flex-direction: column; }
+.card { margin: 0 16px; height: 200px; border-radius: 28px; padding: 18px 20px; color: #fff; position: relative; overflow: hidden; background-size: cover; background-position: left center; box-shadow: inset 0 1px 1px rgba(255,255,255,.5); transition: box-shadow .4s; display: flex; flex-direction: column; }
 .card::before { content: ''; position: absolute; width: 280px; height: 280px; border-radius: 50%; left: -90px; top: -140px; background: radial-gradient(circle, rgba(255,255,255,.25), rgba(255,255,255,0) 70%); }
 .card small { font-size: 13px; font-weight: 600; opacity: .92; position: relative; } .card .n { font-size: 42px; font-weight: 800; letter-spacing: -1px; margin-top: 2px; position: relative; font-variant-numeric: tabular-nums; } .card .up { font-size: 13.5px; font-weight: 700; position: relative; }
 .card svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 78px; } .card .ln { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 1.6s var(--ease) .25s forwards; } .card .ar { opacity: 0; animation: fade .8s .7s forwards; }
@@ -311,7 +311,7 @@ const nis = n => (n < 0 ? '−' : '') + '₪' + Math.abs(Math.round(n)).toLocale
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // ---------- מצב ----------
-const S = { money: 182400, love: 82, career: 64, health: 55, msgs: 12, chap: 0, badges: { wa: 3, ig: 1, match: 2, job: 1, cal: 1 }, joined: {}, sent: [], liked: false, look: 'color', wall: 'ui/wall_glass', page: 0, tx: [] };
+const S = { money: 182400, money0: 162800, love: 82, career: 64, health: 55, msgs: 12, chap: 0, badges: { wa: 3, ig: 1, match: 2, job: 1, cal: 1 }, joined: {}, sent: [], liked: false, look: 'color', wall: 'ui/wall_glass', page: 0, tx: [] };
 try { const L = JSON.parse(localStorage.getItem('maslul-look2') || '{}'); if (L.look) S.look = L.look; if (L.wall) S.wall = L.wall; } catch (e) {}
 const saveLook = () => { try { localStorage.setItem('maslul-look2', JSON.stringify({ look: S.look, wall: S.wall })); } catch (e) {} };
 
@@ -344,7 +344,21 @@ const icon = (k, label = true) => { const a = APPS[k]; return `<div class="app" 
 const ring = (r, c, k) => { const C = 2 * Math.PI * r; return `<circle cx="40" cy="40" r="${r}" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="9"/><circle class="v" data-k="${k}" data-c="${C}" cx="40" cy="40" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 40 40)"/>`; };
 const CHAPS = [{ img: 'img/m_wedding.webp', k: 'קורה עכשיו · אהבה', t: 'עומר על ברך אחת', n: 7 }, { img: 'img/m_greece.webp', k: 'בקרוב · חופשה', t: 'ירח דבש ביוון?', n: 8 }];
 
+
+// גוון הבנק: ירוק כשהיתרה עולה, כתום כשהיא מאוזנת, אדום כשהיא יורדת או במינוס
+const TONES = { green: { bg: 'bank_bg', c: '#30d158', base: '#0b5e3f', sh: 'rgba(0,60,30,.35)' }, orange: { bg: 'bank_bg_orange', c: '#ffb340', base: '#6b3c06', sh: 'rgba(110,60,0,.35)' }, red: { bg: 'bank_bg_red', c: '#ff6961', base: '#5e0b0b', sh: 'rgba(100,0,0,.35)' } };
+function bank() {
+  const d = S.money - S.money0, pct = d / S.money0;
+  const tone = S.money < 0 || pct < -0.03 ? 'red' : pct < 0.03 ? 'orange' : 'green';
+  const T = TONES[tone];
+  const arrow = tone === 'green' ? '▲' : tone === 'red' ? '▼' : '●';
+  const pts = tone === 'green' ? [40, 34, 36, 26, 28, 16, 18, 6] : tone === 'red' ? [8, 14, 12, 22, 20, 30, 28, 40] : [24, 20, 26, 22, 25, 21, 24, 23];
+  const line = (w, h, k) => pts.map((y, i) => `${i ? 'L' : 'M'}${Math.round(i * w / 7)} ${Math.round(y * k)}`).join(' ');
+  const label = tone === 'orange' ? 'מאוזן השנה' : `${Math.abs(Math.round(pct * 100))}% השנה`;
+  return { tone, T, d, arrow, label, line, url: `img/ui/${T.bg}.webp`, end: pts[7] };
+}
 function renderHome() {
+  const B = bank();
   const c = CHAPS[Math.min(S.chap, 1)];
   const h = $('#home'); h.className = S.look === 'color' ? '' : S.look;
   h.innerHTML = `<div class="wall"><img src="img/${S.wall}.webp" alt=""></div>
@@ -360,7 +374,7 @@ function renderHome() {
     <div class="page">
       <div class="wrow">
         <div><div class="wd cal2 lg dk press" data-open="cal" style="color:#fff"><span class="dn">יום שלישי</span><span class="d">14</span><div class="ev"><div>21:00 ארוחה עם עומר<span>מסעדת "האחים"</span></div><div>מחר 09:30 · אבי</div></div></div><div class="cap">יומן</div></div>
-        <div><div class="wd mon press" data-open="bank" style="color:#fff;background:#0b5e3f url(img/ui/bank_bg.webp) 30% center/cover;box-shadow:inset 0 1px 1px rgba(255,255,255,.4), 0 10px 26px rgba(0,60,30,.35)"><small>בחשבון</small><span class="n">${nis(S.money)}</span><span class="up">▲ 12% השנה</span><svg viewBox="0 0 140 46"><path d="M0 40 L20 34 L40 36 L60 26 L80 28 L100 16 L120 18 L140 6" fill="none" stroke="#30d158" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="6" r="3.5" fill="#30d158"/></svg></div><div class="cap">כסף</div></div>
+        <div><div class="wd mon press" data-open="bank" style="color:#fff;background:${B.T.base} url(${B.url}) 30% center/cover;box-shadow:inset 0 1px 1px rgba(255,255,255,.4), 0 10px 26px ${B.T.sh}"><small>בחשבון</small><span class="n">${nis(S.money)}</span><span class="up" style="color:#fff;opacity:.95">${B.arrow} ${B.label}</span><svg viewBox="0 0 140 46"><path d="${B.line(140, 46, 1)}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="${B.end}" r="3.5" fill="#fff"/></svg></div><div class="cap">כסף</div></div>
       </div>
       <div class="grid">${['cal', 'pics', 'ppl', 'trophy', 'health', 'news', 'weather', 'set'].map(k => icon(k)).join('')}</div>
       <div class="chapw" style="margin-top:22px"><div class="wd chap lg press" data-open="pics" style="height:168px"><img src="img/m_kinneret.webp" alt=""><span class="sh"></span><div class="ov"><div><small>✨ לפני 4 שנים</small><b>קמפינג בכנרת</b></div></div></div><div class="cap">זיכרונות</div></div>
@@ -436,9 +450,9 @@ const SCREENS = {
     bindTabs(v); $('[data-c=omer]', v).onclick = chat;
   },
   bank() {
+    const B = bank();
     const v = view(`${nav(nb('search') + nb('bell'))}<div class="scroll" style="padding-bottom:40px"><div class="lt">בנק</div>
-      <div class="card"><small>יתרה בעו"ש</small><div class="n" id="bal">₪0</div><span class="up">▲ ‎₪19,600 השנה</span>
-        <svg viewBox="0 0 360 78" preserveAspectRatio="none"><path class="ar" d="M0 66 L45 58 L90 62 L135 46 L180 50 L225 34 L270 38 L315 20 L360 10 L360 78 L0 78Z" fill="rgba(255,255,255,.2)"/><path class="ln" d="M0 66 L45 58 L90 62 L135 46 L180 50 L225 34 L270 38 L315 20 L360 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="card" style="background-color:${B.T.base};background-image:url(${B.url});box-shadow:0 16px 30px ${B.T.sh}, inset 0 1px 1px rgba(255,255,255,.5)"><small>יתרה בעו"ש</small><div class="n" id="bal">₪0</div><span class="up">${B.arrow} ${B.d >= 0 ? '+' : '−'}${nis(Math.abs(B.d))} השנה${B.tone === 'red' ? ' · כדאי לשים לב' : ''}</span><svg viewBox="0 0 360 78" preserveAspectRatio="none"><path class="ar" d="${B.line(360, 78, 1.6)} L360 78 L0 78Z" fill="rgba(255,255,255,.18)"/><path class="ln" d="${B.line(360, 78, 1.6)}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="seg"><span class="knob lg lgl"></span><button data-t="0" class="on">תנועות</button><button data-t="1">חיסכון</button><button data-t="2">משכנתא</button></div><div id="pane"></div></div>`);
     const b = $('#bal'), t0 = performance.now(); (function f(t) { const p = Math.min(1, (t - t0) / 1000), e = 1 - Math.pow(1 - p, 3); b.textContent = nis(S.money * e); if (p < 1) requestAnimationFrame(f); })(t0);
     const TX = () => [...S.tx, ['coffee', G('#c69c6d', '#8b5e34'), 'ארומה', '12 במאי', -38], ['gem', G('#ff7d96', '#ff2d55'), 'טבעת · תכשיטי שקד', '11 במאי', -9800], ['plane', G('#66c0ff', '#0a6cff'), 'טיסה לכרתים', '9 במאי · עם עומר', -13000], ['house', G('#ffd65a', '#ff9500'), 'שכר דירה', '3 במאי', -6200], ['briefcase-business', G('#8a89ff', '#4a48e0'), 'משכורת · נובה', '1 במאי', 18240]];
