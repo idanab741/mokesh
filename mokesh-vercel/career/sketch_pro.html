@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Rubik:wght@300;400;500;600;700;800&family=Frank+Ruhl+Libre:wght@300;500;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #cdc6bc; font-family: 'Heebo', sans-serif; padding: 30px; width: 1000px; }
+.row { display: flex; gap: 34px; margin-bottom: 40px; align-items: flex-start; }
+.lbl { font: 800 30px 'Rubik'; color: #2b2118; margin-bottom: 14px; }
+.ph { width: 393px; height: 852px; border-radius: 0; overflow: hidden; position: relative; display: flex; flex-direction: column; flex: none; color: #fff; -webkit-font-smoothing: antialiased; }
+img { display: block; }
+.ic { display: inline-flex; width: 26px; height: 26px; flex: none; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- שורת סטטוס אמיתית ---------- */
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 0 30px 0 32px; font-weight: 600; font-size: 16px; flex: none; position: relative; z-index: 5; direction: ltr; }
+.sb .t { letter-spacing: -.2px; } .sb .r { display: flex; gap: 6px; align-items: center; }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 124px; height: 36px; border-radius: 20px; background: #000; z-index: 6; }
+.sig { display: flex; gap: 2px; align-items: flex-end; height: 12px; } .sig i { width: 3px; border-radius: 1px; background: currentColor; } .sig i:nth-child(1) { height: 4px; } .sig i:nth-child(2) { height: 6px; } .sig i:nth-child(3) { height: 9px; } .sig i:nth-child(4) { height: 12px; }
+.bat { width: 25px; height: 12px; border: 1.5px solid currentColor; border-radius: 4px; padding: 1.5px; position: relative; opacity: .95; } .bat::after { content: ''; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: currentColor; } .bat i { display: block; height: 100%; width: 78%; background: currentColor; border-radius: 1.5px; }
+
+/* ---------- רקע ---------- */
+.wall { position: absolute; inset: -40px; z-index: 0; } .wall img { width: 100%; height: 100%; object-fit: cover; }
+.z { position: relative; z-index: 2; display: flex; flex-direction: column; flex: 1; }
+
+/* ---------- אייקון אייפון ---------- */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 0; padding: 0 22px; }
+.app { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; letter-spacing: -.1px; }
+.ico { width: 62px; height: 62px; border-radius: 15px; display: grid; place-items: center; position: relative; color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 6px rgba(0,0,0,.12), 0 6px 14px rgba(0,0,0,.18); }
+.ico::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 55%); pointer-events: none; }
+.ico .ic { width: 30px; height: 30px; position: relative; } .ico .ic svg { stroke-width: 2.1; }
+.badge { position: absolute; top: -7px; left: -7px; min-width: 23px; height: 23px; padding: 0 6px; border-radius: 12px; background: #ff3b30; color: #fff; font-size: 13px; font-weight: 600; display: grid; place-items: center; z-index: 2; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+.dock { margin: auto 12px 12px; height: 92px; border-radius: 38px; display: flex; justify-content: space-around; align-items: center; padding: 0 10px; }
+.pdots { display: flex; justify-content: center; gap: 8px; margin: 14px 0 12px; } .pdots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .35; } .pdots i.on { opacity: 1; }
+
+/* ---------- ווידג'טים ---------- */
+.wrow { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 8px 22px 22px; }
+.wd { height: 162px; border-radius: 24px; position: relative; overflow: hidden; padding: 14px 15px; display: flex; flex-direction: column; box-shadow: 0 8px 22px rgba(0,0,0,.16); }
+.wd.w4 { grid-column: span 2; }
+.wcap { display: flex; justify-content: center; font-size: 12px; font-weight: 500; margin-top: 7px; }
+
+/* ===== 1. iOS בהיר אמיתי ===== */
+.p1 .wall img { filter: blur(26px) saturate(1.35) brightness(1.08); }
+.p1 .sb, .p1 .app, .p1 .pdots { color: #fff; } .p1 .app { text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.life { background: linear-gradient(180deg, #4a90e2, #2f6fcf); color: #fff; }
+.life small { font-size: 13px; font-weight: 600; } .life .n { font-size: 52px; font-weight: 300; line-height: 1; letter-spacing: -2px; } .life .st { margin-top: auto; font-size: 12px; font-weight: 600; } .life .st span { display: block; font-weight: 500; opacity: .85; }
+.rings { background: #1c1c1e; display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 8px; padding: 12px; }
+.rings svg { width: 82px; height: 82px; } .rings .lg div { font-size: 12px; font-weight: 600; line-height: 1.35; } .rings .lg b { display: block; font-size: 15px; font-weight: 700; } .rings .lg small { font-size: 11px; font-weight: 500; }
+.photo { padding: 0; } .photo img { width: 100%; height: 100%; object-fit: cover; } .photo .ov { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.6)); padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; }
+.photo .ov small { font-size: 12px; font-weight: 600; opacity: .9; } .photo .ov b { font-size: 18px; font-weight: 700; line-height: 1.15; }
+.photo .go { position: absolute; top: 12px; left: 12px; background: rgba(255,255,255,.88); color: #111; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 99px; }
+.p1 .dock { background: rgba(255,255,255,.28); backdrop-filter: blur(30px) saturate(1.6); }
+
+/* ===== 2. iOS כהה, אייקונים מוכספים ===== */
+.p2 { background: #000; } .p2 .wall img { filter: blur(30px) brightness(.45) saturate(1.1); }
+.p2 .ico { background: linear-gradient(180deg, #2a2a2c, #1a1a1c) !important; color: #f5c451; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 6px 14px rgba(0,0,0,.4); } .p2 .ico::before { background: linear-gradient(180deg, rgba(255,255,255,.07), transparent 50%); }
+.p2 .app { color: rgba(255,255,255,.9); }
+.stack { background: rgba(28,28,30,.72); backdrop-filter: blur(30px); border: 1px solid rgba(255,255,255,.06); padding: 0; flex-direction: row; }
+.stack img { width: 46%; height: 100%; object-fit: cover; } .stack .tx { padding: 14px; display: flex; flex-direction: column; flex: 1; } .stack .tx small { color: #f5c451; font-size: 12px; font-weight: 700; } .stack .tx b { font-size: 20px; font-weight: 700; line-height: 1.15; margin-top: 4px; } .stack .tx span { margin-top: auto; font-size: 12px; color: rgba(255,255,255,.6); }
+.stack .sd { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; } .stack .sd i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.3); } .stack .sd i.on { background: #fff; }
+.cal { background: rgba(28,28,30,.72); backdrop-filter: blur(30px); border: 1px solid rgba(255,255,255,.06); } .cal small { color: #ff453a; font-size: 12px; font-weight: 700; } .cal .d { font-size: 40px; font-weight: 300; line-height: 1.05; } .cal .ev { margin-top: auto; border-right: 3px solid #f5c451; padding-right: 7px; font-size: 12px; font-weight: 600; line-height: 1.3; } .cal .ev span { display: block; color: rgba(255,255,255,.55); font-weight: 500; }
+.money { background: rgba(28,28,30,.72); backdrop-filter: blur(30px); border: 1px solid rgba(255,255,255,.06); } .money small { color: rgba(255,255,255,.6); font-size: 12px; font-weight: 600; } .money .n { font-size: 30px; font-weight: 600; letter-spacing: -.5px; } .money .up { color: #30d158; font-size: 13px; font-weight: 700; } .money svg { margin-top: auto; width: 100%; height: 46px; }
+.p2 .dock { background: rgba(40,40,42,.55); backdrop-filter: blur(30px); }
+
+/* ===== 3. Material You ===== */
+.p3 { background: #fff4ee; color: #3b2a20; font-family: 'Rubik'; } .p3 .wall { opacity: .9; } .p3 .wall img { filter: blur(2px) saturate(.9); }
+.p3 .wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,236,224,.15), rgba(255,236,224,.0) 40%, rgba(255,236,224,.25)); }
+.p3 .sb { color: #fff; } .glance { padding: 26px 26px 0; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.3); } .glance b { font-size: 26px; font-weight: 500; display: block; } .glance small { font-size: 15px; font-weight: 400; }
+.pill { margin: 18px 18px 0; border-radius: 34px; background: #ffdbcb; color: #351000; padding: 10px; display: flex; gap: 12px; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+.pill img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; } .pill small { font-size: 12px; font-weight: 500; color: #8f4c2f; } .pill b { display: block; font-size: 18px; font-weight: 600; } .pill em { margin-right: auto; font-style: normal; width: 44px; height: 44px; border-radius: 50%; background: #8f4c2f; color: #fff; display: grid; place-items: center; font-size: 20px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 18px 20px; } .duo div { border-radius: 28px; padding: 14px 16px; background: #fff0e8; color: #351000; box-shadow: 0 4px 12px rgba(0,0,0,.1); } .duo div:nth-child(2) { background: #d7e8cd; color: #0f2005; }
+.duo b { font-size: 30px; font-weight: 600; display: block; } .duo small { font-size: 12px; font-weight: 500; opacity: .75; }
+.p3 .ico { border-radius: 50%; background: #ffdbcb !important; color: #8f4c2f; box-shadow: 0 4px 10px rgba(0,0,0,.12); } .p3 .ico::before { display: none; } .p3 .app { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.45); font-family: 'Rubik'; }
+.p3 .ico.t2 { background: #d7e8cd !important; color: #3b6a1f; } .p3 .ico.t3 { background: #e7deff !important; color: #5b3fae; }
+.search3 { margin: auto 18px 16px; height: 56px; border-radius: 28px; background: #fff0e8; color: #8f4c2f; display: flex; align-items: center; gap: 12px; padding: 0 18px; font-size: 15px; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+.p3 .dock3 { display: flex; justify-content: space-around; padding: 0 22px 14px; }
+
+/* ===== 4. מגזין יוקרתי ===== */
+.p4 { background: #ece5da; color: #2b2520; } .p4 .sb { color: #2b2520; }
+.p4 .clock { text-align: center; padding: 22px 0 6px; } .p4 .clock small { font-family: 'Heebo'; font-size: 12px; letter-spacing: .3em; color: #8b7d6b; font-weight: 600; } .p4 .clock b { display: block; font-family: 'Frank Ruhl Libre'; font-weight: 300; font-size: 96px; line-height: .95; letter-spacing: -3px; }
+.frame { margin: 14px 26px 0; background: #fff; padding: 10px 10px 14px; box-shadow: 0 18px 36px rgba(60,40,20,.18); } .frame img { width: 100%; height: 190px; object-fit: cover; } .frame b { display: block; font-family: 'Frank Ruhl Libre'; font-weight: 700; font-size: 19px; margin-top: 10px; } .frame small { font-size: 12px; color: #8b7d6b; letter-spacing: .12em; font-weight: 600; }
+.p4 .grid { margin-top: 26px; gap: 20px 0; }
+.p4 .ico { background: #f8f4ee !important; color: #2b2520; border-radius: 18px; box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 6px 16px rgba(60,40,20,.12); } .p4 .ico::before { display: none; } .p4 .ico .ic svg { stroke-width: 1.5; }
+.p4 .app { color: #5a4f44; font-size: 11px; letter-spacing: .04em; } .p4 .badge { background: #2b2520; }
+.p4 .dock { background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.7); }
+
+/* ===== 5. תלת-ממד צבעוני ===== */
+.p5 { background: linear-gradient(160deg, #ffd6e8 0%, #dcd3ff 45%, #c9f1ff 100%); color: #2b2245; font-family: 'Rubik'; } .p5 .sb { color: #2b2245; }
+.p5 .ico { border-radius: 20px; box-shadow: inset 0 -6px 10px rgba(0,0,0,.18), inset 0 6px 10px rgba(255,255,255,.55), 0 10px 18px rgba(80,40,140,.25); } .p5 .ico::before { background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.7), transparent 45%); }
+.p5 .app { color: #2b2245; font-weight: 600; }
+.hero5 { margin: 6px 18px 0; height: 210px; border-radius: 32px; overflow: hidden; position: relative; box-shadow: 0 16px 30px rgba(80,40,140,.28); }
+.hero5 img { width: 100%; height: 100%; object-fit: cover; } .hero5 div { position: absolute; inset: auto 12px 12px; background: rgba(255,255,255,.88); backdrop-filter: blur(10px); border-radius: 22px; padding: 10px 14px; color: #2b2245; display: flex; align-items: center; gap: 10px; }
+.hero5 b { font-size: 17px; font-weight: 700; display: block; } .hero5 small { font-size: 12px; color: #7b5cff; font-weight: 700; } .hero5 em { margin-right: auto; font-style: normal; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #ff5fa2, #7b5cff); color: #fff; display: grid; place-items: center; font-size: 18px; box-shadow: 0 6px 12px rgba(123,92,255,.4); }
+.bub { display: flex; gap: 10px; margin: 16px 18px 18px; } .bub div { flex: 1; border-radius: 24px; padding: 10px; text-align: center; background: rgba(255,255,255,.65); box-shadow: 0 8px 16px rgba(80,40,140,.12); } .bub b { font-size: 24px; font-weight: 800; display: block; } .bub small { font-size: 11px; font-weight: 600; color: #6a5d8f; }
+.p5 .dock { background: rgba(255,255,255,.55); box-shadow: 0 10px 24px rgba(80,40,140,.18); }
+
+/* ---------- וואטסאפ ---------- */
+.wa { color: #111; background: #efeae2; }
+.wa .hd { background: #f6f5f3; border-bottom: .5px solid #d1d1d6; padding: 6px 12px 10px; display: flex; align-items: center; gap: 10px; }
+.wa .hd img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; } .wa .hd b { font-size: 17px; font-weight: 600; display: block; } .wa .hd small { font-size: 12.5px; color: #8e8e93; } .wa .hd .ac { margin-right: auto; display: flex; gap: 22px; color: #007aff; } .wa .hd .bk { color: #007aff; font-size: 26px; font-weight: 300; }
+.wa .th { flex: 1; padding: 10px 10px; display: flex; flex-direction: column; gap: 4px; background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px); background-size: 14px 14px; }
+.wa .day { align-self: center; font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 8px; background: #fff; color: #54656f; margin: 6px 0; box-shadow: 0 1px .5px rgba(0,0,0,.13); }
+.wa .m { max-width: 76%; padding: 6px 10px 5px; border-radius: 10px; font-size: 16px; line-height: 1.32; box-shadow: 0 1px .5px rgba(0,0,0,.13); position: relative; }
+.wa .m small { float: left; font-size: 11px; color: #667781; margin: 7px 8px 0 0; } .wa .m small b { color: #53bdeb; font-weight: 700; }
+.wa .them { align-self: flex-start; background: #fff; border-top-right-radius: 2px; } .wa .me { align-self: flex-end; background: #d9fdd3; border-top-left-radius: 2px; }
+.wa .pic { align-self: flex-start; width: 64%; padding: 3px; background: #fff; border-radius: 10px; box-shadow: 0 1px .5px rgba(0,0,0,.13); } .wa .pic img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; }
+.wa .bar { background: #f6f5f3; border-top: .5px solid #d1d1d6; padding: 8px 10px 22px; }
+.wa .bar small { display: block; font-size: 11.5px; color: #8e8e93; margin: 0 4px 6px; }
+.wa .qr { display: flex; flex-direction: column; gap: 6px; } .wa .qr div { background: #fff; border: .5px solid #d1d1d6; border-radius: 20px; padding: 10px 14px; font-size: 15px; display: flex; justify-content: space-between; } .wa .qr em { font-style: normal; color: #25a244; font-size: 13px; font-weight: 600; }
+.wa.dk { background: #0b141a; color: #e9edef; } .wa.dk .hd, .wa.dk .bar { background: #1f2c34; border-color: #1f2c34; } .wa.dk .hd b { color: #e9edef; } .wa.dk .th { background-image: radial-gradient(rgba(255,255,255,.03) 1px, transparent 1px); }
+.wa.dk .day { background: #182229; color: #8696a0; } .wa.dk .them { background: #202c33; } .wa.dk .me { background: #005c4b; } .wa.dk .m small { color: #8696a0; } .wa.dk .pic { background: #202c33; } .wa.dk .qr div { background: #2a3942; border-color: #2a3942; color: #e9edef; }
+.wa.dk .hd .ac, .wa.dk .hd .bk { color: #f5c451; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+const I = n => `<i class="ic" data-i="${n}"></i>`;
+const SB = c => `<div class="island"></div><div class="sb" style="color:${c}"><span class="t">21:14</span><span class="r"><span class="sig"><i></i><i></i><i></i><i></i></span><span style="font-size:13px;font-weight:600">5G</span><span class="bat"><i></i></span></span></div>`;
+const G = (a, b) => `linear-gradient(180deg,${a},${b})`;
+const APPS = {
+  wa: ['message-circle', G('#5ef08a', '#1fbf4a'), 'וואטסאפ', 3], ig: ['camera', 'radial-gradient(circle at 30% 110%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%)', 'אינסטגרם', 1],
+  match: ['heart', G('#ff6a88', '#ff2d55'), 'Match', 2], meet: ['users', G('#d38bff', '#a050f0'), 'מפגשים'], fly: ['plane', G('#5ab8ff', '#0a6cff'), 'טיסות'],
+  luck: ['dices', G('#ffcf4a', '#ff9500'), 'מזל'], bank: ['landmark', G('#4cd97b', '#1a9d4a'), 'בנק'], job: ['briefcase-business', G('#7c7bff', '#4b49e0'), 'קריירה', 1],
+  ppl: ['user-round', G('#c7c7cc', '#8e8e93'), 'אנשי קשר'], cal: ['calendar', G('#ffffff', '#f2f2f2'), 'יומן'], pics: ['image', G('#ffffff', '#f2f2f2'), 'גלריה'], map: ['map', G('#7fd6ff', '#30a6e6'), 'מפות'],
+  trophy: ['trophy', G('#ffe066', '#f5b400'), 'הישגים'], set: ['settings', G('#a1a1a6', '#6e6e73'), 'הגדרות'], news: ['newspaper', G('#ff6b7d', '#e0253a'), 'חדשות'], health: ['heart-pulse', G('#ffffff', '#f2f2f2'), 'בריאות'], phone: ['phone', G('#5ef08a', '#1fbf4a'), ''],
+};
+const FG = { cal: '#ff3b30', pics: '#ff9500', health: '#ff2d55' };
+const app = (k, cls = '', label = true) => { const a = APPS[k]; return `<div class="app"><span class="ico ${cls}" style="background:${a[1]};${FG[k] ? 'color:' + FG[k] : ''}">${I(a[0])}${a[3] ? `<span class="badge">${a[3]}</span>` : ''}</span>${label ? a[2] : ''}</div>`; };
+const grid = (ks, cls = () => '') => `<div class="grid">${ks.map((k, i) => app(k, cls(i))).join('')}</div>`;
+const dock = (ks = ['phone', 'wa', 'ig', 'fly']) => `<div class="dock">${ks.map(k => app(k, '', false)).join('')}</div>`;
+const ring = (r, p, c) => { const C = 2 * Math.PI * r; return `<circle cx="41" cy="41" r="${r}" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="9"/><circle cx="41" cy="41" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" transform="rotate(-90 41 41)"/>`; };
+
+const P1 = `<div class="ph p1"><div class="wall"><img src="img/r_center.webp"></div><div class="z">${SB('#fff')}
+  <div class="wrow">
+    <div><div class="wd life"><small>תל אביב · 2035</small><div class="n">29</div><div class="st">☀️ שנה טובה<span>סיפוק 74 · שיא 81</span></div></div><div class="wcap">החיים</div></div>
+    <div><div class="wd rings"><svg viewBox="0 0 82 82">${ring(36, .82, '#ff375f')}${ring(25, .64, '#0a84ff')}${ring(14, .55, '#30d158')}</svg><div class="lg"><div style="color:#ff375f"><b>82</b><small>אהבה</small></div><div style="color:#0a84ff"><b>64</b><small>קריירה</small></div><div style="color:#30d158"><b>55</b><small>בריאות</small></div></div></div><div class="wcap">טבעות</div></div>
+  </div>
+  ${grid(['wa', 'ig', 'match', 'meet', 'fly', 'luck', 'bank', 'job'])}
+  <div class="wrow" style="padding-top:22px;padding-bottom:0"><div class="w4" style="grid-column:span 2"><div class="wd photo"><img src="img/m_wedding.webp"><span class="go">לפתוח ←</span><div class="ov"><small>הפרק הבא · אהבה</small><b>עומר על ברך אחת</b></div></div></div></div>
+  <div class="pdots"><i class="on"></i><i></i><i></i></div>${dock()}</div></div>`;
+
+const P2 = `<div class="ph p2"><div class="wall"><img src="img/r_jlm.webp"></div><div class="z">${SB('#fff')}
+  <div class="wrow"><div class="wd w4 stack"><img src="img/m_wedding.webp"><div class="tx"><small>● הפרק הבא · אהבה</small><b>עומר על ברך אחת</b><span>הקש כדי לפתוח · פרק 7</span></div><div class="sd"><i class="on"></i><i></i><i></i></div></div>
+    <div class="wd cal"><small>יום שלישי</small><div class="d">14</div><div class="ev">21:00 ארוחה עם עומר<span>מחר · שיחה עם הבוס</span></div></div>
+    <div class="wd money"><small>בחשבון</small><div class="n">₪182K</div><div class="up">▲ 12% השנה</div><svg viewBox="0 0 140 46"><path d="M0 40 L20 34 L40 36 L60 26 L80 28 L100 16 L120 18 L140 6" fill="none" stroke="#30d158" stroke-width="2.5" stroke-linecap="round"/></svg></div></div>
+  ${grid(['wa', 'ig', 'match', 'meet', 'fly', 'luck', 'bank', 'job', 'ppl', 'cal', 'pics', 'trophy'])}
+  ${dock()}</div></div>`;
+
+const P3 = `<div class="ph p3"><div class="wall"><img src="img/r_haifa.webp"></div><div class="z">${SB('#fff')}
+  <div class="glance"><b>שלישי, 14 במאי</b><small>☀️ 24° · חיפה · גיל 29</small></div>
+  <div class="pill"><img src="img/m_wedding.webp"><div><small>הפרק הבא · אהבה</small><b>עומר על ברך אחת</b></div><em>←</em></div>
+  <div class="duo"><div><b>74</b><small>סיפוק מהחיים</small></div><div><b>₪182K</b><small>בחשבון</small></div></div>
+  ${grid(['wa', 'ig', 'match', 'meet', 'fly', 'luck', 'bank', 'job', 'ppl', 'cal', 'pics', 'trophy'], i => ['', 't2', 't3'][i % 3])}
+  <div class="search3">${I('search')}לחפש בחיים שלך</div></div></div>`;
+
+const P4 = `<div class="ph p4"><div class="z">${SB('#2b2520')}
+  <div class="clock"><small>שלישי · 14 במאי · גיל 29</small><b>21:14</b></div>
+  <div class="frame"><img src="img/m_wedding.webp"><small>הפרק הבא · אהבה</small><b>עומר על ברך אחת</b></div>
+  ${grid(['wa', 'ig', 'match', 'meet', 'fly', 'luck', 'bank', 'job'])}
+  ${dock()}</div></div>`;
+
+const P5 = `<div class="ph p5"><div class="z">${SB('#2b2245')}
+  <div class="hero5"><img src="img/m_wedding.webp"><div><div><small>הפרק הבא · אהבה</small><b>עומר על ברך אחת</b></div><em>←</em></div></div>
+  <div class="bub"><div><b>29</b><small>גיל</small></div><div><b>74</b><small>סיפוק</small></div><div><b>182K</b><small>₪</small></div><div><b>5</b><small>חברים</small></div></div>
+  ${grid(['wa', 'ig', 'match', 'meet', 'fly', 'luck', 'bank', 'job', 'ppl', 'cal', 'pics', 'trophy'])}
+  ${dock()}</div></div>`;
+
+const WA = dk => `<div class="ph wa ${dk ? 'dk' : ''}">${SB(dk ? '#fff' : '#111')}
+  <div class="hd"><span class="bk">›</span><img src="img/p_m1.webp"><div><b>עומר ❤️</b><small>מקליד...</small></div><span class="ac">${I('video')}${I('phone')}</span></div>
+  <div class="th"><div class="day">היום</div>
+    <div class="m them">את בבית בשבע? 😏<small>18:42</small></div>
+    <div class="m me">בדרך. למה? 🤔<small>18:43 <b>✓✓</b></small></div>
+    <div class="m them">סתם. תלבשי משהו יפה 🙈<small>18:43</small></div>
+    <div class="pic"><img src="img/m_date.webp"></div>
+    <div class="m them">הזמנתי לנו מקום. שבע וחצי 🍷<small>18:44</small></div></div>
+  <div class="bar"><small>מה לכתוב לעומר? · נשארו 12 הודעות השנה</small><div class="qr"><div>😏 "מה אתה לובש עכשיו?"<em>❤️ +4</em></div><div>🎁 "יש לי הפתעה גם בשבילך"<em>❤️ +7</em></div><div>💬 "אני קצת לחוצה, מה קורה?"<em></em></div></div></div></div>`;
+
+const V = [['1 · אייפון אמיתי, בהיר: ווידג׳ט "החיים", טבעות וזיכרון', P1, WA(false)], ['2 · אייפון כהה, אייקונים בזהב: ערימה חכמה, יומן וכסף', P2, WA(true)], ['3 · אנדרואיד Material You: צבעים מהטפט', P3, WA(false)], ['4 · מגזין יוקרתי: שעון סריף ומסגרת תמונה', P4, WA(false)], ['5 · תלת־ממד צבעוני: אייקונים בועתיים', P5, WA(false)]];
+document.getElementById('root').outerHTML = V.map(([l, ...p], k) => `<div class="lbl">${l}</div><div class="row">${p.map((h, i) => h.replace('<div class="ph', `<div id="p${k + 1}${i}" class="ph`)).join('')}</div>`).join('');
+document.querySelectorAll('[data-i]').forEach(el => { const s = SVG[el.dataset.i]; if (s) el.innerHTML = `<svg viewBox="0 0 24 24">${s}</svg>`; });
+await document.fonts.ready; await new Promise(r => setTimeout(r, 600));
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

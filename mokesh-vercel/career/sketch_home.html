@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d8d2c8; font-family: 'Heebo', sans-serif; padding: 30px; width: 1400px; }
+.row { display: flex; gap: 30px; margin-bottom: 30px; }
+.ph { width: 390px; height: 844px; overflow: hidden; position: relative; display: flex; flex-direction: column; flex: none; color: #fff; }
+img { display: block; }
+.ic { display: inline-flex; width: 26px; height: 26px; flex: none; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sb { height: 46px; display: flex; justify-content: space-between; align-items: center; padding: 0 28px; font-weight: 700; font-size: 15px; flex: none; position: relative; z-index: 3; }
+.wall { position: absolute; inset: 0; } .wall img { width: 100%; height: 100%; object-fit: cover; }
+.z { position: relative; z-index: 2; display: flex; flex-direction: column; flex: 1; }
+.apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 4px; padding: 0 14px; }
+.app { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+.app span { width: 60px; height: 60px; border-radius: 15px; display: grid; place-items: center; color: #fff; position: relative; box-shadow: 0 4px 10px rgba(0,0,0,.2); text-shadow: none; }
+.app em { position: absolute; top: -6px; left: -6px; background: #ff3b30; font-style: normal; font-size: 11px; font-weight: 700; border-radius: 99px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; color: #fff; }
+.dock { margin: auto 10px 12px; border-radius: 34px; padding: 12px 16px; display: flex; justify-content: space-between; background: rgba(255,255,255,.25); backdrop-filter: blur(24px); }
+.dock .app { font-size: 0; }
+.dots { display: flex; justify-content: center; gap: 6px; margin: 10px 0 6px; } .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.45); } .dots i.on { background: #fff; }
+
+/* ---- 1. iOS קלאסי ---- */
+.h1 .wg { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 6px 14px 16px; }
+.h1 .wd { border-radius: 22px; background: rgba(255,255,255,.22); backdrop-filter: blur(24px); padding: 12px; height: 156px; display: flex; flex-direction: column; }
+.h1 .wd.pic { padding: 0; overflow: hidden; position: relative; } .h1 .wd.pic img { width: 100%; height: 100%; object-fit: cover; } .h1 .wd.pic div { position: absolute; inset: auto 0 0; padding: 10px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.75)); } .h1 .wd.pic small { font-size: 10px; font-weight: 700; opacity: .85; } .h1 .wd.pic b { display: block; font-size: 15px; line-height: 1.15; }
+.h1 .wd .age { font-size: 52px; font-weight: 900; line-height: 1; } .h1 .wd small { font-size: 11px; opacity: .85; } .h1 .bars2 { margin-top: auto; display: flex; flex-direction: column; gap: 5px; } .h1 .bars2 div { display: flex; align-items: center; gap: 6px; font-size: 10px; } .h1 .bars2 i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); position: relative; } .h1 .bars2 u { position: absolute; inset: 0 auto 0 0; border-radius: 3px; }
+
+/* ---- 2. ווידג'טים גדולים ---- */
+.h2 .big { margin: 4px 14px 12px; border-radius: 26px; overflow: hidden; position: relative; height: 210px; } .h2 .big img { width: 100%; height: 100%; object-fit: cover; }
+.h2 .big div { position: absolute; inset: 0; padding: 14px; background: linear-gradient(180deg, rgba(0,0,0,.2), transparent 40%, rgba(0,0,0,.8)); display: flex; flex-direction: column; justify-content: flex-end; }
+.h2 .big small { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: #ffd60a; } .h2 .big b { font-size: 24px; font-weight: 900; } .h2 .big span { align-self: flex-start; margin-top: 6px; background: #fff; color: #000; font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 99px; }
+.h2 .mini { display: flex; gap: 10px; padding: 0 14px 14px; } .h2 .mini div { flex: 1; border-radius: 20px; background: rgba(255,255,255,.2); backdrop-filter: blur(20px); padding: 10px; text-align: center; } .h2 .mini b { font-size: 24px; font-weight: 900; display: block; } .h2 .mini small { font-size: 10px; opacity: .85; }
+
+/* ---- 3. אנדרואיד ---- */
+.h3 { font-family: 'Rubik'; } .h3 .glance { padding: 18px 22px 0; } .h3 .glance b { font-size: 44px; font-weight: 400; display: block; line-height: 1; } .h3 .glance small { font-size: 14px; opacity: .9; }
+.h3 .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px; } .h3 .chips span { background: rgba(232,222,248,.92); color: #21005d; border-radius: 99px; padding: 8px 14px; font-size: 13px; font-weight: 500; display: flex; gap: 6px; align-items: center; } .h3 .chips span.hot { background: #ffd8e4; color: #31111d; } .h3 .chips .ic { width: 16px; height: 16px; }
+.h3 .app span { border-radius: 50%; } .h3 .search { margin: auto 16px 14px; background: rgba(232,222,248,.95); color: #49454f; border-radius: 99px; padding: 14px 18px; display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.h3 .dk { display: flex; justify-content: space-around; padding: 8px 20px 0; }
+
+/* ---- 4. כהה עם אי דינמי ---- */
+.h4 { background: #000; } .h4 .island { margin: 6px auto 0; width: 360px; border-radius: 30px; background: #000; border: 1px solid #222; padding: 10px 12px; display: flex; gap: 10px; align-items: center; position: relative; z-index: 3; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.h4 .island img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; } .h4 .island b { font-size: 14px; display: block; } .h4 .island small { font-size: 11px; color: #ffd60a; } .h4 .island em { margin-right: auto; font-style: normal; background: #ffd60a; color: #000; font-weight: 700; font-size: 12px; padding: 6px 12px; border-radius: 99px; }
+.h4 .app span { background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.12); color: var(--c); box-shadow: none; } .h4 .apps { margin-top: 26px; gap: 20px 4px; }
+.h4 .life { display: flex; gap: 10px; padding: 18px 14px 0; } .h4 .life div { flex: 1; border-radius: 20px; background: #111; border: 1px solid #222; padding: 12px; } .h4 .life b { font-size: 26px; font-weight: 900; display: block; } .h4 .life small { font-size: 11px; color: #888; }
+
+/* ---- 5. תיקיות לפי תחומי חיים ---- */
+.h5 .story { margin: 4px 14px 14px; border-radius: 24px; background: rgba(255,255,255,.92); color: #111; padding: 10px; display: flex; gap: 12px; align-items: center; } .h5 .story img { width: 88px; height: 88px; border-radius: 18px; object-fit: cover; } .h5 .story small { font-size: 11px; color: #e1306c; font-weight: 700; } .h5 .story b { display: block; font-size: 18px; font-weight: 900; line-height: 1.15; } .h5 .story span { font-size: 12px; color: #666; }
+.h5 .folders { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 0 14px; }
+.h5 .fold { border-radius: 26px; background: rgba(255,255,255,.22); backdrop-filter: blur(24px); padding: 12px; } .h5 .fold b { font-size: 14px; display: flex; justify-content: space-between; margin-bottom: 8px; } .h5 .fold b em { font-style: normal; background: #ff3b30; border-radius: 99px; font-size: 11px; padding: 0 7px; }
+.h5 .fold .g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .h5 .fold .g span { height: 58px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-size: 10px; font-weight: 700; flex-direction: column; } .h5 .fold .g .ic { width: 22px; height: 22px; }
+
+/* ---- וואטסאפ ---- */
+.wa { background: #efe7dd; color: #111; } .wa.dark { background: #0b141a; color: #e9edef; }
+.wa .top { display: flex; align-items: center; gap: 10px; padding: 4px 12px 10px; background: #f7f7f7; border-bottom: 1px solid #ddd; } .wa.dark .top { background: #1f2c34; border-color: #1f2c34; }
+.wa .top img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; } .wa .top b { font-size: 16px; display: block; } .wa .top small { font-size: 12px; color: #25a244; } .wa .top .act { margin-right: auto; display: flex; gap: 18px; color: #25a244; }
+.wa .thread { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.wa .day { align-self: center; font-size: 11px; padding: 3px 10px; border-radius: 8px; background: #fff; color: #555; } .wa.dark .day { background: #1f2c34; color: #aebac1; }
+.wa .m { max-width: 78%; padding: 7px 11px; border-radius: 12px; font-size: 15px; line-height: 1.35; box-shadow: 0 1px 1px rgba(0,0,0,.1); } .wa .m small { display: block; text-align: left; font-size: 10px; opacity: .55; }
+.wa .them { align-self: flex-start; background: #fff; } .wa .me { align-self: flex-end; background: #d9fdd3; } .wa.dark .them { background: #202c33; } .wa.dark .me { background: #005c4b; }
+.wa .pic { align-self: flex-start; width: 60%; border-radius: 12px; overflow: hidden; border: 3px solid #fff; } .wa.dark .pic { border-color: #202c33; } .wa .pic img { width: 100%; height: 140px; object-fit: cover; }
+.wa .rep { padding: 10px 10px 16px; background: #f0f2f5; display: flex; flex-direction: column; gap: 7px; } .wa.dark .rep { background: #1f2c34; }
+.wa .rep small { font-size: 11px; color: #667781; } .wa .rb { padding: 11px 14px; border-radius: 22px; background: #fff; font-size: 14px; display: flex; justify-content: space-between; } .wa.dark .rb { background: #2a3942; } .wa .rb em { font-style: normal; font-size: 12px; color: #25a244; }
+/* ---- סטורי ---- */
+.story2 .full { position: absolute; inset: 0; } .story2 .full img { width: 100%; height: 100%; object-fit: cover; } .story2 .full::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.5) 0%, transparent 18%, transparent 38%, rgba(0,0,0,.93) 68%); }
+.story2 .bars { position: relative; z-index: 2; display: flex; gap: 4px; padding: 0 10px; } .story2 .bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); } .story2 .bars i.f { background: #fff; }
+.story2 .who { position: relative; z-index: 2; display: flex; gap: 8px; align-items: center; padding: 10px 12px; font-weight: 700; font-size: 14px; } .story2 .who img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
+.story2 .q { position: relative; z-index: 2; margin-top: auto; padding: 0 18px; } .story2 .q h2 { font-size: 30px; font-weight: 900; line-height: 1.1; } .story2 .q p { opacity: .85; font-size: 14px; margin-top: 6px; }
+.story2 .polls { position: relative; z-index: 2; padding: 14px 14px 24px; display: flex; flex-direction: column; gap: 8px; } .story2 .pl { position: relative; border-radius: 16px; background: rgba(255,255,255,.15); backdrop-filter: blur(16px); overflow: hidden; padding: 13px 16px; font-weight: 700; display: flex; justify-content: space-between; }
+.story2 .pl i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #6228d7, #ee2a7b, #f9ce34); opacity: .7; } .story2 .pl span, .story2 .pl small { position: relative; } .story2 .pl small { font-size: 12px; opacity: .85; }
+.lbl { font: 900 32px 'Rubik'; color: #2b2118; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+const I = n => `<i class="ic" data-i="${n}"></i>`;
+const SB = '<div class="sb"><span>9:41</span><span>2035</span></div>';
+const ALL = [['message-circle', '#25d366', 'וואטסאפ', 3], ['camera', 'linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)', 'אינסטגרם', 1], ['heart', '#ff2d55', 'Match', 2], ['users', '#bf5af2', 'מפגשים'],
+  ['plane', '#0a84ff', 'טיסות'], ['dices', '#ff9f0a', 'מזל'], ['landmark', '#30d158', 'בנק'], ['briefcase-business', '#5e5ce6', 'קריירה', 1],
+  ['user-round', '#8e8e93', 'אנשי קשר'], ['calendar', '#ff453a', 'יומן'], ['image', 'linear-gradient(180deg,#ffd60a,#ff9f0a)', 'גלריה'], ['map', '#32ade6', 'GPS'],
+  ['trophy', '#ffcc00', 'הישגים'], ['settings', '#636366', 'העדפות'], ['newspaper', '#ff375f', 'חדשות'], ['heart-pulse', '#ff2d55', 'בריאות']];
+const DOCK = [['phone', '#30d158'], ['message-circle', '#25d366'], ['camera', 'linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)'], ['plane', '#0a84ff']];
+const app = a => `<div class="app"><span style="background:${a[1]};--c:${a[1].startsWith('linear') ? '#ee2a7b' : a[1]}">${I(a[0])}${a[3] ? `<em>${a[3]}</em>` : ''}</span>${a[2] || ''}</div>`;
+const apps = (list = ALL) => `<div class="apps">${list.map(app).join('')}</div>`;
+const dock = `<div class="dock">${DOCK.map(d => app([d[0], d[1], '', d[0] === 'message-circle' ? 3 : 0])).join('')}</div>`;
+const dots = `<div class="dots"><i class="on"></i><i></i></div>`;
+
+const H1 = `<div class="ph h1"><div class="wall"><img src="img/r_center.webp"></div><div class="z">${SB}
+  <div class="wg"><div class="wd pic"><img src="img/m_wedding.webp"><div><small>הפרק הבא · אהבה</small><b>עומר על ברך אחת</b></div></div>
+    <div class="wd"><small>תל אביב · 2035</small><div class="age">29</div><div class="bars2"><div>❤️<i><u style="width:82%;background:#ff375f"></u></i></div><div>💼<i><u style="width:64%;background:#0a84ff"></u></i></div><div>💳<i><u style="width:55%;background:#30d158"></u></i></div><div>😊<i><u style="width:74%;background:#ffd60a"></u></i></div></div></div></div>
+  ${apps(ALL.slice(0, 12))}${dots}${dock}</div></div>`;
+
+const H2 = `<div class="ph h2"><div class="wall"><img src="img/r_sharon.webp"></div><div class="z">${SB}
+  <div class="big"><img src="img/m_wedding.webp"><div><small>⚡ קורה עכשיו · פרק 7</small><b>עומר על ברך אחת</b><span>לפתוח ←</span></div></div>
+  <div class="mini"><div><b>29</b><small>גיל</small></div><div><b>74</b><small>סיפוק</small></div><div><b>₪182K</b><small>בחשבון</small></div><div><b>5</b><small>חברים קרובים</small></div></div>
+  ${apps(ALL.slice(0, 12))}${dots}${dock}</div></div>`;
+
+const H3 = `<div class="ph h3"><div class="wall"><img src="img/r_haifa.webp"></div><div class="z">${SB}
+  <div class="glance"><b>יום שלישי, 21:14</b><small>גיל 29 · חיפה · ☀️ 24°</small></div>
+  <div class="chips"><span class="hot">${I('heart')}עומר רוצה לדבר איתך</span><span>${I('message-circle')}3 הודעות</span><span>${I('plane')}טיול לא מתוכנן</span><span>${I('briefcase-business')}פרויקט בנובה</span></div>
+  ${apps(ALL.slice(0, 16))}
+  <div class="search">${I('search')}לחפש בחיים שלך...</div></div></div>`;
+
+const H4 = `<div class="ph h4"><div class="wall" style="opacity:.25"><img src="img/r_jlm.webp"></div><div class="z">${SB}
+  <div class="island"><img src="img/m_wedding.webp"><div><small>● עכשיו · אהבה</small><b>עומר על ברך אחת</b></div><em>לפתוח</em></div>
+  <div class="life"><div><b>29</b><small>גיל · ירושלים</small></div><div><b style="color:#ffd60a">74</b><small>סיפוק</small></div><div><b style="color:#30d158">182K</b><small>₪ בחשבון</small></div></div>
+  ${apps(ALL.slice(0, 12))}${dock}</div></div>`;
+
+const fold = (n, items, badge) => `<div class="fold"><b>${n}${badge ? `<em>${badge}</em>` : ''}</b><div class="g">${items.map(a => `<span style="background:${a[1]}">${I(a[0])}</span>`).join('')}</div></div>`;
+const H5 = `<div class="ph h5"><div class="wall"><img src="img/r_north.webp"></div><div class="z">${SB}
+  <div class="story"><img src="img/m_wedding.webp"><div><small>הפרק הבא · אהבה</small><b>עומר על ברך אחת</b><span>הקש כדי לראות מה קורה</span></div></div>
+  <div class="folders">
+    ${fold('❤️ אהבה וחברים', [ALL[0], ALL[2], ALL[3], ALL[8]], 5)}
+    ${fold('💼 עבודה וכסף', [ALL[7], ALL[6], ALL[5], ALL[14]], 1)}
+    ${fold('✈️ חוויות', [ALL[4], ALL[1], ALL[10], ALL[11]])}
+    ${fold('🧘 אני', [ALL[15], ALL[9], ALL[12], ALL[13]])}
+  </div>${dock}</div></div>`;
+
+const WA = dark => `<div class="ph wa ${dark ? 'dark' : ''}">${SB}
+  <div class="top"><b style="font-size:22px">→</b><img src="img/p_m1.webp"><div><b>עומר ❤️</b><small>מקליד...</small></div><span class="act">${I('video')}${I('phone')}</span></div>
+  <div class="thread"><div class="day">היום</div><div class="m them">את בבית בשבע? 😏<small>18:42</small></div><div class="m me">בדרך. למה? 🤔<small>18:43 ✓✓</small></div><div class="m them">סתם. תלבשי משהו יפה 🙈<small>18:43</small></div><div class="pic"><img src="img/m_date.webp"></div><div class="m them">הזמנתי לנו מקום. שבע וחצי 🍷<small>18:44</small></div></div>
+  <div class="rep"><small>מה לכתוב לעומר? · נשארו 12 הודעות השנה</small><div class="rb">😏 "מה אתה לובש עכשיו?"<em>❤️ +4</em></div><div class="rb">🎁 "יש לי הפתעה גם בשבילך"<em>❤️ +7</em></div><div class="rb">💬 "אני קצת לחוצה, מה קורה?"<em></em></div></div></div>`;
+const ST = `<div class="ph story2"><div class="full"><img src="img/m_wedding.webp"></div>${SB}
+  <div class="bars"><i class="f"></i><i class="f"></i><i></i><i></i></div><div class="who"><img src="img/p_m1.webp">עומר <small style="opacity:.7;font-weight:400">· עכשיו</small></div>
+  <div class="q"><h2>"תתחתני איתי?" 💍</h2><p>שלוש שנים, ארוחת ערב רגילה ביום שלישי, וקופסה קטנה ביד שרועדת.</p></div>
+  <div class="polls"><div class="pl"><i style="width:72%"></i><span>"כן! ברור שכן!" ❤️</span><small>72%</small></div><div class="pl"><span>"אני צריכה לחשוב" ⏳</span><small>19%</small></div><div class="pl"><span>"לא רוצה להתחתן" 💔</span><small>9%</small></div></div></div>`;
+
+const V = [['1 · אייפון קלאסי: ווידג׳ט תמונה וכל האפליקציות', H1, WA(false), ST], ['2 · ווידג׳ט ענק לפרק הבא', H2, WA(false), ST], ['3 · אנדרואיד: התראות כצ׳יפים וכל 16 האפליקציות', H3, WA(false), ST], ['4 · כהה עם "אי דינמי" לפרק הבא', H4, WA(true), ST], ['5 · תיקיות לפי תחומי חיים', H5, WA(false), ST]];
+document.getElementById('root').outerHTML = V.map(([l, ...p], k) => `<div class="lbl">${l}</div><div class="row">${p.map((h, i) => h.replace('<div class="ph', `<div id="p${k + 1}${i}" class="ph`)).reverse().join('')}</div>`).join('');
+document.querySelectorAll('[data-i]').forEach(el => { const s = SVG[el.dataset.i]; if (s) el.innerHTML = `<svg viewBox="0 0 24 24">${s}</svg>`; });
+await document.fonts.ready; await new Promise(r => setTimeout(r, 500));
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
