@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --rd: #c8102e; --rdd: #7a0020; --gd: #f5b800; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25); background: radial-gradient(70% 18% at 90% 0%, #ffd9c2 0%, transparent 70%), radial-gradient(60% 16% at 0% 40%, #ffe6b8 0%, transparent 70%), radial-gradient(70% 14% at 90% 85%, #ffd6dd 0%, transparent 70%), #fbf6f1; }
+.ph.dark { background: radial-gradient(70% 40% at 50% 30%, #c8102e 0%, transparent 70%), linear-gradient(170deg, #8a0a2a, #3a0414); color: #fff; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; position: relative; z-index: 12; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 20; } .dark .hb { background: #fff; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hdr { display: flex; align-items: center; gap: 10px; padding: 4px 16px 0; } .hdr img { width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(120,0,30,.25)); } .hdr h1 { font-size: 26px; font-weight: 900; } .hdr .bal { margin-right: auto; font-size: 13px; font-weight: 700; color: var(--sub); background: rgba(255,255,255,.85); padding: 6px 12px; border-radius: 14px; } .hdr .bal b { color: var(--ink); direction: ltr; display: inline-block; }
+.jack { margin: 12px 12px 0; border-radius: 26px; padding: 14px 16px; color: #fff; background: url(img/ui/lotto_bg.webp) left center/cover; min-height: 128px; box-shadow: 0 14px 30px rgba(200,16,46,.3); }
+.jack small { font-size: 12px; font-weight: 700; color: #ffe08a; } .jack b { display: flex; align-items: baseline; gap: 6px; font-size: 40px; font-weight: 900; line-height: 1; margin-top: 4px; background: linear-gradient(180deg, #fff6c2, #ffd23f 50%, #f0a000); -webkit-background-clip: text; background-clip: text; color: transparent; } .jack b span { font-size: 15px; } .jack p { font-size: 12.5px; margin-top: 8px; opacity: .92; }
+.sh { display: flex; justify-content: space-between; align-items: baseline; padding: 0 20px 8px; margin-top: 14px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); } .sh span { font-size: 12.5px; font-weight: 800; color: var(--rd); }
+.w { margin: 0 12px; border-radius: 24px; background: rgba(255,255,255,.9); box-shadow: inset 0 1px 1px #fff, 0 10px 26px rgba(120,40,30,.07); }
+.nums { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; padding: 12px; direction: ltr; } .nums span { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 13.5px; font-weight: 800; background: #f6f1ec; color: #6b5a50; }
+.nums span.on { color: #fff; background: radial-gradient(circle at 35% 30%, #ff7a8a, var(--rd) 70%); box-shadow: 0 3px 8px rgba(200,16,46,.35); }
+.strong { display: flex; gap: 8px; padding: 0 12px 12px; direction: ltr; } .strong span { flex: 1; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 14px; font-weight: 800; background: #f6f1ec; color: #6b5a50; } .strong span.on { background: linear-gradient(180deg, #ffe680, var(--gd)); color: var(--rdd); box-shadow: 0 3px 8px rgba(240,160,0,.35); }
+.sel { display: flex; justify-content: center; gap: 6px; padding: 12px; direction: ltr; } .ball { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 900; color: var(--ink); background: radial-gradient(circle at 35% 30%, #fff 0 22%, transparent 23%), radial-gradient(circle at 40% 35%, #fff, var(--c) 75%); box-shadow: inset 0 -3px 5px rgba(0,0,0,.18), 0 4px 10px rgba(0,0,0,.15); }
+.ball.g { --c: #f5b800; } .ball.e { background: #f1ece6; box-shadow: inset 0 0 0 2px #e2d9cf; color: #b8a99a; }
+.cta { position: absolute; left: 12px; right: 12px; bottom: 28px; display: flex; gap: 8px; z-index: 9; } .cta span { flex: 1; height: 54px; border-radius: 27px; display: grid; place-items: center; font-size: 16px; font-weight: 900; } .cta .a { background: rgba(255,255,255,.95); color: var(--ink); flex: .7; box-shadow: 0 6px 16px rgba(0,0,0,.08); } .cta .b { background: linear-gradient(150deg, #e2263f, var(--rdd)); color: #fff; box-shadow: 0 10px 22px rgba(200,16,46,.35); }
+/* הגרלה */
+.live { text-align: center; padding-top: 10px; } .live .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; background: rgba(255,255,255,.16); padding: 5px 12px; border-radius: 12px; } .live .tag i { width: 8px; height: 8px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 0 3px rgba(255,59,59,.35); }
+.live h2 { font-size: 26px; font-weight: 900; margin-top: 12px; } .live p { font-size: 14px; opacity: .85; margin-top: 2px; }
+.drum { position: relative; width: 250px; height: 250px; margin: 22px auto 0; border-radius: 50%; background: radial-gradient(circle at 40% 30%, rgba(255,255,255,.35), rgba(255,255,255,.06) 60%); box-shadow: inset 0 0 0 3px rgba(255,255,255,.25), inset 0 -20px 40px rgba(0,0,0,.25), 0 20px 40px rgba(0,0,0,.35); overflow: hidden; }
+.drum .ball { position: absolute; width: 36px; height: 36px; font-size: 12px; }
+.drawn { display: flex; justify-content: center; gap: 6px; margin-top: 24px; direction: ltr; } .drawn .ball.e { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); color: rgba(255,255,255,.4); }
+.drawn .ball.hit { box-shadow: 0 0 0 3px #fff, 0 0 18px 4px rgba(255,220,100,.8); }
+.mine { margin: 22px 16px 0; border-radius: 20px; background: rgba(255,255,255,.12); padding: 12px 14px; } .mine h4 { font-size: 12.5px; font-weight: 800; opacity: .8; display: flex; justify-content: space-between; } .mine .row { display: flex; gap: 6px; margin-top: 8px; direction: ltr; justify-content: center; } .mine .row span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: rgba(255,255,255,.14); } .mine .row span.hit { background: #fff; color: var(--rd); }
+/* תוצאה */
+.res { text-align: center; padding: 40px 20px 0; } .res .big { font-size: 15px; font-weight: 800; color: #ffe08a; } .res h2 { font-size: 34px; font-weight: 900; margin-top: 6px; line-height: 1.1; } .res .sum { font-size: 56px; font-weight: 900; margin-top: 14px; background: linear-gradient(180deg, #fff6c2, #ffd23f 50%, #f0a000); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 var(--rdd)); direction: ltr; }
+.res p { font-size: 14.5px; opacity: .9; margin-top: 6px; line-height: 1.5; }
+.fx { display: flex; justify-content: center; gap: 8px; margin-top: 18px; } .fx div { background: rgba(255,255,255,.14); border-radius: 16px; padding: 9px 14px; } .fx em { font-style: normal; font-size: 11.5px; opacity: .8; display: block; } .fx strong { font-size: 16px; font-weight: 800; direction: ltr; display: block; }
+.lose { text-align: center; padding: 30px 20px 0; color: var(--ink); } .lose h2 { font-size: 26px; font-weight: 900; margin-top: 14px; } .lose p { font-size: 14.5px; color: var(--sub); margin-top: 6px; line-height: 1.5; }
+.stat { margin: 18px 12px 0; } .stat .r { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-size: 14px; position: relative; } .stat .r + .r::before { content: ''; position: absolute; top: 0; right: 16px; left: 16px; height: 1px; background: rgba(27,23,48,.07); } .stat .r b { font-weight: 800; direction: ltr; } .stat .r b.m { color: var(--rd); }
+.warn { margin: 12px 12px 0; padding: 12px 14px; border-radius: 18px; background: #fff3e6; color: #9a4a0a; font-size: 13px; line-height: 1.45; font-weight: 600; }
+.fx strong, .stat .r b, .res .sum, .hdr .bal b { unicode-bidi: isolate; direction: ltr; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+const SB = c => `<div class="isl"></div><div class="sb" style="color:${c || '#111'}"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const col = (cls, inner, name, sub) => `<div class="col"><div class="ph ${cls}">${inner}<span class="hb"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const MINE = [7, 13, 21, 28, 33, 36], ST = 4, COL = ['#ff7a5a', '#ff9f1c', '#ffd23f', '#5fd38a', '#5aa9ff', '#b48cff'];
+const B = (n, i, cls = '') => `<span class="ball ${cls}" style="--c:${COL[i % 6]}">${n}</span>`;
+const HDR = `<div class="hdr"><img src="img/ui/lotto_logo.webp"><h1>לוטו</h1><span class="bal">בחשבון: <b>₪12,480</b></span></div>`;
+
+const S1 = col('', `${SB()}${HDR}<div class="jack"><small>ההגרלה הערב · 22:00</small><b>28<span>מיליון ₪</span></b><p>אף אחד לא זכה כבר 6 שבועות</p></div>
+  <div class="sh"><h3>בחרי 6 מספרים</h3><span>מילוי אוטומטי</span></div>
+  <div class="w"><div class="nums">${Array.from({ length: 37 }, (_, i) => i + 1).map(n => `<span class="${MINE.includes(n) ? 'on' : ''}">${n}</span>`).join('')}</div>
+    <div class="sh" style="margin-top:0;padding-top:2px"><h3>המספר החזק</h3></div><div class="strong">${[1, 2, 3, 4, 5, 6, 7].map(n => `<span class="${n === ST ? 'on' : ''}">${n}</span>`).join('')}</div></div>
+  <div class="cta"><span class="a">3 טפסים</span><span class="b">לשלוח טופס · ₪6</span></div>`,
+  '1. מילוי טופס', 'בוחרים 6 מספרים ומספר חזק, או מילוי אוטומטי. אפשר לשלוח כמה טפסים');
+
+const DRUM = [[30, 40, 2], [150, 30, 11], [90, 80, 19], [180, 110, 25], [40, 150, 30], [120, 170, 9], [190, 190, 16], [70, 200, 34], [140, 120, 3]];
+const S2 = col('dark', `${SB('#fff')}<div class="live"><span class="tag"><i></i>שידור חי</span><h2>ההגרלה מתחילה</h2><p>הכדור הרביעי בדרך...</p></div>
+  <div class="drum">${DRUM.map((d, i) => `<span class="ball" style="--c:${COL[i % 6]};left:${d[0]}px;top:${d[1]}px">${d[2]}</span>`).join('')}</div>
+  <div class="drawn">${B(13, 1, 'hit')}${B(5, 2)}${B(28, 3, 'hit')}<span class="ball e">?</span><span class="ball e">?</span><span class="ball e">?</span><span class="ball g e">?</span></div>
+  <div class="mine"><h4><span>הטופס שלך</span><span>2 פגיעות</span></h4><div class="row">${MINE.map(n => `<span class="${[13, 28].includes(n) ? 'hit' : ''}">${n}</span>`).join('')}<span style="background:rgba(255,214,0,.3)">${ST}</span></div></div>`,
+  '2. ההגרלה', 'הכדורים יוצאים אחד אחד, והמספרים שלך נדלקים כשיש פגיעה');
+
+const S3 = col('dark', `${SB('#fff')}<div class="res"><div class="big">4 מספרים והמספר החזק</div><h2>זכית!</h2><div class="sum">₪18,420</div><p>לא המיליונים, אבל חופשה ביוון<br>יכולה להיות על חשבון הלוטו</p>
+  <div class="fx"><div><em>בחשבון</em><strong>+₪18,420</strong></div><div><em>אושר</em><strong>+8</strong></div></div></div>
+  <div class="cta"><span class="a" style="background:rgba(255,255,255,.16);color:#fff;box-shadow:none">לשתף</span><span class="b" style="background:#fff;color:var(--rd)">להעביר לחשבון</span></div>`,
+  '3א. זכייה', 'הסכום בזהב, ומה הוא משנה');
+
+const S4 = col('', `${SB()}<div class="lose"><div class="sel" style="padding:0">${[3, 13, 19, 24, 28, 35].map((n, i) => B(n, i)).join('')}${B(2, 0, 'g')}</div><h2>הפעם לא</h2><p>פגעת ב-2 מספרים. צריך לפחות 3 כדי לזכות</p></div>
+  <div class="w stat"><div class="r"><span>הוצאת על לוטו החודש</span><b class="m">−₪72</b></div><div class="r"><span>מתחילת השנה</span><b class="m">−₪864</b></div><div class="r"><span>זכית מתחילת השנה</span><b>₪30</b></div></div>
+  <div class="warn">שמנו לב שאת ממלאת יותר טפסים מהרגיל. הלוטו הוא בשביל הכיף, לא תוכנית חיסכון.</div>
+  <div class="cta"><span class="a">להפסיק לחודש</span><span class="b">טופס חדש · ₪6</span></div>`,
+  '3ב. הפסד', 'כמה הוצאת, ואזהרה עדינה כשממלאים יותר מדי. זה מתחבר לקריסה הכלכלית');
+
+document.getElementById('root').outerHTML = [S1, S2, S3, S4].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>
