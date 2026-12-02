@@ -51,7 +51,7 @@ export const ARCS = [
   { id: 'fr_abroad', thread: 'self', once: true, w: ARC_W, e: '✈️', tone: 'life', who: 'friend', img: 'm_airport',
     if: { who: ['friend'], test: S => after(S, 'fr_crisis', 1, 8) },
     title: '@friend עוזב[friend:|ת]',
-    text: '"קיבלתי עבודה בברלין. אני צריך[friend:|ה] להתחיל מאפס, רחוק מכל זה."',
+    text: '"קיבלתי עבודה בברלין. אני [friend:צריך|צריכה] להתחיל מאפס, רחוק מכל זה."',
     recall: S => (A(S).sheltered ? 'מאז הלילה ההוא על הספה שלך, אתם קרובים מתמיד.' : ''),
     choices: [
       { e: '🎉', t: 'לארגן מסיבת פרידה', hint: 'פרידה טובה שומרת על חברות גם ממרחק.', cost: 1500, eff: { money: -1500, close: { friend: 8 }, happiness: 2 }, do: S => { S.people.friend.loc = 'abroad:ברלין'; A(S).goodbye = 1; }, text: 'כל החבר\'ה מהשנים. מצגת, בכי, ו@friend [friend:אומר|אומרת]: "אני חוזר[friend:|ת] לבקר כל פסח."', mem: 'הפרידה מ@friend לפני ברלין', me: '✈️' },

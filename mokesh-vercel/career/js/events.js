@@ -533,7 +533,32 @@ const CORE = [
     ] },
 ];
 
-export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES].map(e => (REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
+// רלוונטיות: אירוע כללי לא יופיע אם הוא סותר את מה שכבר קרה לאנשים בחיים שלך
+const P_ = (S, r) => (S.people[r] && S.people[r].alive !== false ? S.people[r] : null);
+const GUARDS = {
+  friend_wedding: S => { const f = P_(S, 'friend'); return !!f && !f.married && !f.engaged && S.seen.fr_wed_news == null; },
+  neighbor: S => S.seen.nb_hello == null,
+  sib_wedding: S => { const b = P_(S, 'sib'); return !!b && !b.married && !b.engaged; },
+  sib_baby: S => { const b = P_(S, 'sib'); return !!b && !b.crashing && !b.divorced; },
+  anniversary: S => !(P_(S, 'dad') || {}).dementia,
+  first_fight: S => !!S.people.partner && S.age - (S.people.partner.since ?? S.age) <= 2,
+  mom_accepts: S => S.seen.coming_out != null,
+  meet_parents: S => !!S.people.partner && !S.people.partner.livesWith,
+  fr_crisis: S => !!(P_(S, 'friend') || {}).married,
+  fr_abroad: S => !(P_(S, 'friend') || {}).wasAbroad,
+  friend_down: S => !(P_(S, 'friend') || {}).abroad,
+  friend_night: S => !(P_(S, 'friend') || {}).abroad,
+  friend_trip: S => !(P_(S, 'friend') || {}).abroad,
+};
+// כמה פעמים בחיים כל רגע יכול לחזור (בלי זה אותו טקסט מופיע שלוש פעמים)
+const CAPS = { car: 2, alarm: 2, vacation: 2, kid_sick: 2, teacher: 2, health_check: 2, nature: 2, friend_night: 2, coworker_beer: 2, boss_praise: 2, mom_calls: 2, shabbat: 2, seder: 2, tlv_night: 2, hobby_peak: 2, big_project: 2, rent_hike: 2, traffic: 2, partner_care: 2, sleepless: 2, teen: 2, family_group: 2, couples: 2, move_region2: 1, memorial: 3, neighbor: 1, proposal: 2, friend_trip: 2, move_in: 2, friend_down: 1, sib_loan: 2, parents_help: 2, money_fight: 2 };
+function guard(e) {
+  const g = GUARDS[e.id], o = { ...e };
+  if (CAPS[e.id] != null) o.max = CAPS[e.id];
+  if (g) { const t = e.if && e.if.test; o.if = { ...(e.if || {}), test: S => (!t || t(S)) && g(S) }; }
+  return o;
+}
+export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
 
 // תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
 const IMG = {

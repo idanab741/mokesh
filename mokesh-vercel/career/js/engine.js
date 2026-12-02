@@ -428,7 +428,16 @@ export function kindOf(S, e, data) {
   if (w && CHAT_ROLES.includes(wr) && e.msg) return 'chat';
   return e.m && !e.forced ? 'auto' : 'fork';
 }
+// מה קרה לאנשים בחיים שלך: נשמר על האדם, וחדשות ואירועים בודקים את זה
+const LIFE_FX = {
+  fr_wed_news: S => set(S, 'friend', { engaged: true }), fr_wedding: S => set(S, 'friend', { married: true, engaged: false }), friend_wedding: S => set(S, 'friend', { married: true }),
+  fr_crisis: S => set(S, 'friend', { married: false, divorced: true }), fr_abroad: S => set(S, 'friend', { abroad: true, wasAbroad: true }), fr_back: S => set(S, 'friend', { abroad: false }),
+  sib_wedding: S => set(S, 'sib', { married: true, engaged: false }), sib_baby: S => set(S, 'sib', { kids: 1 }), sm_ask: S => set(S, 'sib', { crashing: true, married: false, divorced: !!(S.people.sib || {}).married }),
+  sm_stay: S => set(S, 'sib', { crashing: false }), dad_forget: S => set(S, 'dad', { dementia: true }),
+};
+function set(S, r, o) { const p = S.people[r]; if (p) Object.assign(p, o); }
 function pushItem(S, e) {
+  if (LIFE_FX[e.id]) LIFE_FX[e.id](S);
   const data = initData(S, e);
   const kind = kindOf(S, e, data);
   S.seen[e.id] = S.age;
@@ -1299,7 +1308,7 @@ function news(S) {
   for (const n of pickN) {
     (S.newsSeen ||= []).push(n.id);
     const p = who(S, n.who);
-    const t = n.t.replace(/@/g, p.name).replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, a, b2) => (p.g === 'f' ? b2 : a));
+    const t = (typeof n.t === 'function' ? n.t(S, p) : n.t).replace(/@/g, p.name).replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, a, b2) => (p.g === 'f' ? b2 : a));
     feed(S, n.e, p.name, t);
     if (n.do) n.do(S, p);
   }
@@ -1315,24 +1324,24 @@ const KID_MILESTONES = {
   21: ['השתחרר מהצבא. אותו גיל שהיית {אתה|את} בהתחלה.', 'השתחררה מהצבא. אותו גיל שהיית {אתה|את} בהתחלה.'],
 };
 const NEWS = [
-  { id: 'f_move', who: 'friend', e: '📦', if: S => S.age > 23, t: '@ [עבר|עברה] לגור ברמת גן. "דירה עם מרפסת!"' },
-  { id: 'f_study', who: 'friend', e: '📚', if: S => S.age > 24, t: '@ [התחיל|התחילה] ללמוד משפטים. בגיל הזה.' },
-  { id: 'f_love', who: 'friend', e: '💞', if: S => S.age > 24, t: '@ [התאהב|התאהבה]. מעלה סטוריז כל שעה.' },
-  { id: 'f_abroad', who: 'friend', e: '✈️', if: S => S.age > 28, t: '@ [קיבל|קיבלה] רילוקיישן לאמסטרדם. מבטיח[|ה] לבקר.', do: (S, p) => { p.close = clamp(p.close - 8); p.loc = 'abroad:אמסטרדם'; } },
-  { id: 'f_back', who: 'friend', e: '🏠', if: S => (S.newsSeen || []).includes('f_abroad'), t: '@ [חזר|חזרה] לארץ. "התגעגעתי לחומוס."', do: (S, p) => { p.close = clamp(p.close + 6); p.loc = S.region; } },
-  { id: 'f_baby', who: 'friend', e: '🍼', if: S => S.age > 28, t: 'ל@ נולד תינוק. התמונות בקבוצה לא נגמרות.' },
-  { id: 'f_band', who: 'friend', e: '🎸', if: S => S.age > 30, t: '@ [פתח|פתחה] להקה. ההופעה הראשונה בבר בפלורנטין.' },
-  { id: 'f_divorce', who: 'friend', e: '💔', if: S => S.age > 36 && (S.seen.friend_wedding != null || (S.newsSeen || []).includes('f_love')), t: '@ [התגרש|התגרשה]. ביקש[|ה] לבוא לדבר.' },
-  { id: 's_engaged', who: 'sib', e: '💍', if: S => S.age > 23 && !S.seen.sib_wedding, t: '@ [התארס|התארסה]. אמא כבר מתכננת את האולם.' },
-  { id: 's_job', who: 'sib', e: '💼', if: S => S.age > 24, t: '@ [התחיל|התחילה] עבודה חדשה. סוף סוף משהו [שהוא|שהיא] [אוהב|אוהבת].' },
-  { id: 's_apt', who: 'sib', e: '🏠', if: S => S.age > 28, t: '@ [קנה|קנתה] דירה. ההורים עזרו. אף אחד לא מדבר על זה.' },
-  { id: 's_fight', who: 'sib', e: '😤', t: '@ [רב|רבה] עם אבא. שוב. ו{אתה|את} באמצע.', if: S => S.age > 26 && !!who(S, 'dad') },
+  { id: 'f_move', who: 'friend', e: '📦', if: (S, p) => S.age > 23 && !p.abroad, t: '@ [עבר|עברה] לגור ברמת גן. "דירה עם מרפסת!"' },
+  { id: 'f_study', who: 'friend', e: '📚', if: (S, p) => S.age > 24 && !p.abroad, t: '@ [התחיל|התחילה] ללמוד משפטים. בגיל הזה.' },
+  { id: 'f_love', who: 'friend', e: '💞', if: (S, p) => S.age > 24 && !p.married && !p.engaged && !p.partnered, t: '@ [התאהב|התאהבה]. מעלה סטוריז כל שעה.', do: (S, p) => { p.partnered = true; } },
+  { id: 'f_abroad', who: 'friend', e: '✈️', if: (S, p) => S.age > 28 && !p.abroad && !p.wasAbroad, t: '@ [קיבל|קיבלה] רילוקיישן לאמסטרדם. מבטיח[|ה] לבקר.', do: (S, p) => { p.close = clamp(p.close - 8); p.loc = 'abroad:אמסטרדם'; p.abroad = true; p.wasAbroad = true; } },
+  { id: 'f_back', who: 'friend', e: '🏠', if: (S, p) => p.abroad && (S.newsSeen || []).includes('f_abroad'), t: '@ [חזר|חזרה] לארץ. "התגעגעתי לחומוס."', do: (S, p) => { p.close = clamp(p.close + 6); p.loc = S.region; p.abroad = false; } },
+  { id: 'f_baby', who: 'friend', e: '🍼', if: (S, p) => S.age > 28 && (p.married || p.partnered) && !p.divorced, t: 'ל@ נולד תינוק. התמונות בקבוצה לא נגמרות.', do: (S, p) => { p.kids = 1; } },
+  { id: 'f_band', who: 'friend', e: '🎸', if: (S, p) => S.age > 30 && !p.abroad, t: '@ [פתח|פתחה] להקה. ההופעה הראשונה בבר בפלורנטין.' },
+  { id: 'f_divorce', who: 'friend', e: '💔', if: (S, p) => S.age > 33 && p.married && !p.divorced, t: '@ [התגרש|התגרשה]. ביקש[|ה] לבוא לדבר.', do: (S, p) => { p.married = false; p.divorced = true; } },
+  { id: 's_engaged', who: 'sib', e: '💍', if: (S, p) => S.age > 23 && !p.married && !p.engaged && !S.seen.sib_wedding, t: '@ [התארס|התארסה]. אמא כבר מתכננת את האולם.', do: (S, p) => { p.engaged = true; } },
+  { id: 's_job', who: 'sib', e: '💼', if: S => S.age > 24 && S.seen.sib_biz == null, t: '@ [התחיל|התחילה] עבודה חדשה. סוף סוף משהו [שהוא|שהיא] [אוהב|אוהבת].' },
+  { id: 's_apt', who: 'sib', e: '🏠', if: (S, p) => S.age > 28 && !p.crashing, t: '@ [קנה|קנתה] דירה. ההורים עזרו. אף אחד לא מדבר על זה.', do: (S, p) => { p.ownsHome = true; } },
+  { id: 's_fight', who: 'sib', e: '😤', t: '@ [רב|רבה] עם אבא. שוב. ו{אתה|את} באמצע.', if: S => S.age > 26 && !!who(S, 'dad') && !who(S, 'dad').dementia },
   { id: 'm_pension', who: 'mom', e: '🌷', if: S => S.age > 30, t: 'אמא יצאה לפנסיה. נרשמה לחוג קרמיקה ולחוג ספרדית.' },
   { id: 'm_fb', who: 'mom', e: '📱', if: S => S.age > 22, t: 'אמא גילתה את הסטוריז. מגיבה על כל אחד.' },
-  { id: 'm_trip', who: 'mom', e: '🧳', if: S => S.age > 33 && !!who(S, 'dad'), t: 'ההורים טסו לפורטוגל. אבא שלח 300 תמונות של אריחים.' },
-  { id: 'd_bike', who: 'dad', e: '🚲', if: S => S.age > 25 && !!who(S, 'mom'), t: 'אבא קנה אופניים חשמליים. אמא לא מדברת איתו.' },
-  { id: 'd_knee', who: 'dad', e: '🦵', if: S => S.age > 34, t: 'אבא עבר ניתוח בברך. מתלונן, אבל מחייך.' },
-  { id: 'd_grand', who: 'dad', e: '👴', if: S => S.kids > 0, t: 'אבא לימד את הנכד לדוג. חזרו בלי דגים ומאושרים.' },
+  { id: 'm_trip', who: 'mom', e: '🧳', if: S => S.age > 33 && !!who(S, 'dad') && !who(S, 'dad').dementia, t: 'ההורים טסו לפורטוגל. אבא שלח 300 תמונות של אריחים.' },
+  { id: 'd_bike', who: 'dad', e: '🚲', if: (S, p) => S.age > 25 && !!who(S, 'mom') && !p.dementia, t: 'אבא קנה אופניים חשמליים. אמא לא מדברת איתו.' },
+  { id: 'd_knee', who: 'dad', e: '🦵', if: (S, p) => S.age > 34 && !p.dementia, t: 'אבא עבר ניתוח בברך. מתלונן, אבל מחייך.' },
+  { id: 'd_grand', who: 'dad', e: '👴', if: (S, p) => S.kids > 0 && kidAge(S, S.children[0]) >= 5 && !p.dementia, t: S => `אבא לימד את ${S.children[0].name} לדוג. חזרו בלי דגים ומאושרים.` },
   { id: 'p_promo', who: 'partner', e: '📈', if: S => true, t: '@ [קיבל|קיבלה] קידום. חגגתם בסושי.', do: S => { S.partnerIncome = Math.round((S.partnerIncome || 9000) * 1.12); } },
   { id: 'p_hobby', who: 'partner', e: '🎨', if: S => true, t: '@ [התחיל|התחילה] לצייר. הסלון מלא בקנבסים.' },
   { id: 'p_fired', who: 'partner', e: '📉', if: S => S.age > 28, t: '@ [פוטר|פוטרה]. חודשיים עד שנמצאה עבודה חדשה.', do: S => { S.money -= 15000; } },
