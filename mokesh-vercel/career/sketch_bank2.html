@@ -9,13 +9,13 @@
 body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
 .col { display: flex; flex-direction: column; align-items: center; }
 .lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 360px; }
-.ph { width: 402px; height: 330px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55; padding-top: 18px;
+.ph { width: 402px; height: 372px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55; padding-top: 18px;
   background: radial-gradient(60% 50% at 100% 0%, #ffd2c2 0%, transparent 70%), radial-gradient(70% 50% at 0% 100%, #c9f1e4 0%, transparent 70%), #f8f5f2; }
 .st { display: flex; justify-content: space-between; align-items: center; padding: 0 22px 10px; } .st h3 { font-size: 15px; font-weight: 800; } .st a { font-size: 12.5px; color: var(--sub); font-weight: 700; }
 .ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; display: inline-block; }
 
-.scene { margin: 0 14px; height: 220px; perspective: 1100px; }
+.scene { margin: 0 14px; height: 262px; perspective: 1100px; }
 .flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.7,.2,1); }
 .face { position: absolute; inset: 0; border-radius: 28px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; color: #fff; background: #0b5e3f url(img/ui/bank_bg.webp) left center/cover; box-shadow: 0 14px 30px rgba(11,94,63,.25), inset 0 1px 1px rgba(255,255,255,.35); }
 .back { transform: rotateY(180deg); background: #fff !important; color: var(--ink); box-shadow: 0 14px 30px rgba(80,60,120,.12), inset 0 0 0 1px rgba(27,23,48,.05) !important; }
@@ -41,6 +41,18 @@ body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; dis
 .back .sbar { position: absolute; left: 5px; top: 62px; width: 3px; height: 50px; border-radius: 2px; background: rgba(27,23,48,.15); }
 
 .hand { position: absolute; z-index: 9; width: 44px; height: 44px; border-radius: 50%; background: rgba(27,23,48,.2); box-shadow: 0 0 0 8px rgba(27,23,48,.08); }
+
+.back .hd { padding: 14px 16px 6px !important; } .back .hd b { font-size: 17px !important; }
+.back .sum { position: relative; margin: 2px 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.back .sum small { font-size: 11px; font-weight: 700; color: var(--sub); display: block; } .back .sum b { font-size: 15px; font-weight: 800; }
+.back .sum .in b { color: #16a34a; } .back .sum .out { text-align: left; } .back .sum .out b { color: #e11d48; }
+.back .sum .bal { grid-column: 1 / -1; margin-bottom: 4px; display: flex; gap: 3px; height: 5px; } .back .sum .bal i { height: 100%; border-radius: 3px; } .back .sum .bal i:first-child { background: #16a34a; } .back .sum .bal i:last-child { background: #e11d48; }
+.back .list { top: 108px !important; padding: 0 12px 14px !important; }
+.back .day { padding: 8px 2px 4px !important; } .back .day span { font-size: 10.5px; font-weight: 800; color: var(--sub); background: #f3f2f6; padding: 2px 8px; border-radius: 99px; letter-spacing: .02em; }
+.back .r { padding: 5px 2px !important; } .back .r + .r { border-top: 0 !important; }
+.back .r .ic { width: 34px !important; height: 34px !important; padding: 8px !important; border-radius: 12px !important; background: color-mix(in srgb, var(--k) 13%, #fff) !important; color: var(--k) !important; }
+.back .r b { font-size: 14.5px !important; font-weight: 700; } .back .r em { font-size: 14.5px !important; }
+.back .sbar { top: 104px !important; height: 40px !important; }
 </style>
 </head>
 <body>
@@ -54,8 +66,10 @@ const line = (w, h) => { const X = i => w - 4 - i * ((w - 8) / (pts.length - 1))
 const FLIP = '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>';
 const TX = [['היום', [['coffee', 'ארומה', 'קפה', '−₪38']]], ['אתמול', [['plane', 'טיסה לכרתים', 'עם עומר', '−₪13,000'], ['shopping-cart', 'שופרסל', 'קניות לשבוע', '−₪612']]], ['11 במאי', [['gem', 'טבעת', 'תכשיטי שקד', '−₪9,800']]], ['1 במאי', [['briefcase-business', 'משכורת', 'נובה', '+₪18,240', 1]]]];
 const front = `<div class="face front"><span class="tap">${FLIP}</span><small>יתרה בעו"ש</small><span class="n num">₪182,400</span><span class="u">▲ 12% השנה</span>${line(338, 70)}</div>`;
-const back = `<div class="face back"><div class="hd"><b>תנועות אחרונות</b><div class="seg"><span class="on">הכל</span><span>הכנסות</span><span>הוצאות</span></div></div>
-  <div class="list">${TX.map(d => `<div class="day">${d[0]}</div>` + d[1].map(t => `<div class="r ${t[4] ? 'in' : ''}">${I(t[0])}<div><b>${t[1]}</b><small>${t[2]}</small></div><em class="num ${t[4] ? 'p' : ''}">${t[3]}</em></div>`).join('')).join('')}</div><span class="sbar"></span></div>`;
+const CAT = { coffee: '#c47a2c', plane: '#2f7bff', 'shopping-cart': '#ff9500', gem: '#d946ef', 'briefcase-business': '#16a34a' };
+const back = `<div class="face back"><div class="hd"><b>מאי</b><div class="seg"><span class="on">הכל</span><span>הכנסות</span><span>הוצאות</span></div></div>
+  <div class="sum"><div class="in"><small>נכנס</small><b class="num">+₪18,240</b></div><div class="out"><small>יצא</small><b class="num">−₪23,450</b></div><div class="bal"><i style="width:44%"></i><i style="width:56%"></i></div></div>
+  <div class="list">${TX.map(d => `<div class="day"><span>${d[0]}</span></div>` + d[1].map(t => `<div class="r ${t[4] ? 'in' : ''}"><span class="ic" style="--k:${CAT[t[0]]}"><svg viewBox="0 0 24 24">${SVG[t[0]]}</svg></span><div><b>${t[1]}</b><small>${t[2]}</small></div><em class="num">${t[3]}</em></div>`).join('')).join('')}</div><span class="sbar"></span></div>`;
 const col = (deg, extra, name, sub) => `<div class="col"><div class="ph"><div class="st"><h3>בנק</h3><a>לאפליקציה ‹</a></div><div class="scene"><div class="flip" style="transform:rotateY(${deg}deg)">${front}${back}</div></div>${extra}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
 document.getElementById('root').outerHTML = [
   col(0, `<span class="hand" style="left:180px;top:150px"></span>`, '1. מלפנים', 'רק יתרה, מגמה וגרף. לחיצה בכל מקום על הכרטיס הופכת אותו'),
