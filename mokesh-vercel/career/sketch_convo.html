@@ -85,6 +85,9 @@ img { display: block; }
 .a .them { background: #fff !important; box-shadow: 0 1px 3px rgba(80,60,120,.08); } .a .typing { background: #fff !important; box-shadow: 0 1px 3px rgba(80,60,120,.08); }
 .a .dock { background: rgba(255,255,255,.7) !important; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 1px 1px #fff, 0 10px 30px rgba(80,60,120,.1); }
 .a .dock .o, .a .dock .tl span { box-shadow: 0 1px 3px rgba(80,60,120,.07) !important; }
+.a .dock .o { padding: 7px 7px 7px 14px !important; justify-content: space-between; min-height: 48px; font-weight: 500 !important; font-size: 15.5px !important; }
+.a .dock .o .snd { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #eefaf2; flex: none; } .a .dock .o .snd svg { width: 17px; height: 17px; fill: none; stroke: #16ad4b; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.a .dock .h { display: flex; justify-content: space-between; } 
 </style>
 </head>
 <body>
@@ -101,7 +104,7 @@ const OPT = [['#ff3d71', 'מה אתה לובש עכשיו? 😏'], ['#f0a500', '
 document.getElementById('root').outerHTML = [
   col('a', `${SB('#111')}<div class="hdr"><span class="bk">${I('chev')}</span><div class="mid"><img src="img/p_m1.webp"><b>עומר ›</b><small>מחובר</small></div><span class="rt">${I('video')}${I('phone')}</span></div>
     <div class="thread"><span class="day"><b>היום</b> 18:42</span>${thread('<div class="typing"><i></i><i></i><i></i></div>')}</div>
-    <div class="dock"><div class="h">תשובה לעומר</div>${OPT.map(o => `<div class="o"><i style="background:${o[0]}"></i>${o[1]}${I('chev')}</div>`).join('')}<div class="tl"><span class="s">${I('camera')}</span><span class="s">${I('mic')}</span><span class="w">${I('pen-line')}משהו אחר</span></div></div>`, 'א׳ עם התשובות של ב׳', 'נקי ומוכר, כותרת מסודרת, ובחירת תשובה בכרטיס בתחתית'),
+    <div class="dock"><div class="h">תשובה לעומר</div>${OPT.map(o => `<div class="o"><span>${o[1]}</span><span class="snd"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></div>`).join('')}<div class="tl"><span class="s">${I('camera')}</span><span class="s">${I('mic')}</span><span class="w">${I('pen-line')}משהו אחר</span></div></div>`, 'א׳ עם התשובות של ב׳', 'נקי ומוכר, כותרת מסודרת, ובחירת תשובה בכרטיס בתחתית'),
   col('bb', `${SB('#1b1730')}<div class="hdr"><span class="bk">${I('chev')}</span><img src="img/p_m1.webp"><div><b>עומר</b><small>מחובר</small></div><span class="rt"><span>${I('phone')}</span><span>${I('video')}</span></span></div>
     <div class="thread"><span class="day">היום</span>${thread('<div class="typing"><i></i><i></i><i></i></div>')}</div>
     <div class="dock"><div class="h"><span>תשובה לעומר</span></div>${OPT.map(o => `<div class="o"><i style="background:${o[0]}"></i>${o[1]}${I('chev')}</div>`).join('')}<div class="tl"><span class="s">${I('camera')}</span><span class="s">${I('mic')}</span><span class="w">${I('pen-line')}משהו אחר</span></div></div>`, 'ב. הרך שלנו', 'אותה שפה של עמוד הבית: גרדיאנט עדין, זכוכית, ירוק'),
