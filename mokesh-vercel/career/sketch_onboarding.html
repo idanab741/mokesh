@@ -85,13 +85,13 @@ const S2 = col('', `${SB()}<div class="top">${ST(1)}<h2>בואי נשמור<br>�
   '2. הרשמה', 'Apple, Google או אימייל. פשוט ומוכר');
 
 const S3a = col('', `${SB()}<div class="top">${ST(2)}</div><div class="nm"><div class="q">לפני הכל</div><h2>איך קוראים לך?</h2>
-  <div class="inp2"><div class="ln">נועה</div><div class="ln on">כהן<i></i></div></div><div class="hint">שם פרטי ושם משפחה</div></div>
+  <div class="inp2"><div class="ln on">נועה כהן<i></i></div></div><div class="hint">שם מלא</div></div>
   <div class="kb">${['פםןוטארק', 'ףךלחיעכגדש', 'ץתצמנהבסז'].map(r => `<div class="rw">${r.split('').reverse().map(c => `<span>${c}</span>`).join('')}</div>`).join('')}<span class="go">הבא</span></div>`,
   '3. שם מלא', 'שם פרטי ושם משפחה, בגדול. בלי טופס');
 const SYM = { f: '<circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V22M8.5 18.5h7"/>', m: '<circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/>' };
 const S3b = col('', `${SB()}<div class="top">${ST(2)}</div><div class="nm" style="margin-top:40px"><div class="q">נעים מאוד, נועה כהן</div><h2>ואיך לפנות אלייך?</h2></div>
-  <div class="gd"><div class="on"><span class="sym" style="background:linear-gradient(150deg,#ff8fb0,#ff3d71)"><svg viewBox="0 0 24 24">${SYM.f}</svg></span><span>נקבה<small>"את", "שלך", "מתחילה"</small></span><span class="ck2"></span></div>
-    <div><span class="sym" style="background:linear-gradient(150deg,#7fb4ff,#2f7bff)"><svg viewBox="0 0 24 24">${SYM.m}</svg></span><span>זכר<small>"אתה", "שלך", "מתחיל"</small></span><span class="ck2"></span></div></div>
+  <div class="gd"><div class="on"><span class="sym" style="background:linear-gradient(150deg,#ff8fb0,#ff3d71)"><svg viewBox="0 0 24 24">${SYM.f}</svg></span><span>נקבה</span><span class="ck2"></span></div>
+    <div><span class="sym" style="background:linear-gradient(150deg,#7fb4ff,#2f7bff)"><svg viewBox="0 0 24 24">${SYM.m}</svg></span><span>זכר</span><span class="ck2"></span></div></div>
   <div class="cta">להמשיך</div>`,
   '4. זכר או נקבה', 'אחרי השם. קובע איך המשחק פונה אלייך, ואיזו דמות תקבלי');
 const S3c = col('', `${SB()}<div class="top">${ST(2)}</div><div class="rev"><div class="pt"><img src="${H('f', 18)}"></div><div class="k">זאת את</div><h2>נועה כהן</h2><p>18 · החיים מתחילים עכשיו</p>
