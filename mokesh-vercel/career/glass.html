@@ -337,6 +337,45 @@ button:focus-visible, [data-app]:focus-visible { outline: 2px solid var(--blue);
 .bankw svg { bottom: 10px; height: 34px; }
 .dock { justify-content: space-between !important; padding: 0 13px !important; }
 .dock .app { width: 64px; }
+
+/* ===== דפדוף עמודים כמו באייפון: עמוד אחד בכל החלקה, עם הצמדה וקצה אלסטי ===== */
+html, body { overscroll-behavior: none; }
+@media (max-width: 500px) { html, body { overflow: hidden; position: fixed; inset: 0; width: 100%; } }
+#scr { touch-action: none; }
+#win .scroll, #win .dest, #win .stories, #win .walls { touch-action: pan-x pan-y; }
+#win { touch-action: pan-y; }
+.pages { overflow: hidden !important; scroll-snap-type: none !important; display: block !important; touch-action: none; }
+.page { position: absolute; inset: 0; width: 100%; will-change: transform; }
+.pages.anim .page { transition: transform .5s cubic-bezier(.25,.9,.3,1.02); }
+.hfoot { position: absolute; left: 50%; bottom: 138px; transform: translateX(-50%); z-index: 3; height: 32px; display: grid; place-items: center; }
+.hfoot > * { grid-area: 1 / 1; transition: opacity .25s, transform .3s var(--spring); }
+.spill { display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 32px; border-radius: 16px; color: #fff; font-size: 14px; font-weight: 600; } .spill .ic { width: 15px; height: 15px; } .spill svg { stroke-width: 2.6; }
+.pdots { position: static !important; transform: none !important; opacity: 0; }
+.hfoot.drag .spill { opacity: 0; transform: scale(.9); } .hfoot.drag .pdots { opacity: 1; }
+
+/* ===== מסך נעילה iOS 26 ===== */
+#lock { position: absolute; inset: 0; z-index: 45; color: #fff; overflow: hidden; touch-action: none; cursor: pointer; transition: transform .6s cubic-bezier(.32,.72,0,1), opacity .5s; }
+#lock.off { transform: translateY(-100%); opacity: .2; pointer-events: none; }
+#lock .lw { position: absolute; inset: 0; } #lock .lw img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); }
+#lock .lw::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,0) 40%, rgba(0,0,0,.25)); }
+#lock .lk { position: relative; z-index: 2; text-align: center; padding-top: 70px; }
+#lock .lk .ic { width: 18px; height: 18px; } #lock .dt { font-size: 19px; font-weight: 600; margin-top: 6px; text-shadow: 0 1px 6px rgba(0,0,0,.2); }
+#lock .clk { font-size: 118px; font-weight: 800; line-height: .95; letter-spacing: -4px; direction: ltr; margin-top: 2px;
+  color: rgba(255,255,255,.3); -webkit-text-stroke: 1.2px rgba(255,255,255,.85); text-shadow: 0 2px 0 rgba(255,255,255,.25), 0 10px 30px rgba(0,0,0,.18); }
+#lock .lwid { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+#lock .lwid > div { height: 62px; border-radius: 20px; padding: 0 14px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+#lock .lwid svg { width: 44px; height: 44px; } #lock .lwid b { font-size: 20px; font-weight: 700; display: block; line-height: 1.05; }
+#lock .notes { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 132px; display: flex; flex-direction: column; gap: 8px; }
+#lock .nt { border-radius: 26px; padding: 12px 14px; display: flex; gap: 11px; align-items: center; animation: rise .6s var(--spring) both; }
+#lock .nt img.ai { width: 40px; height: 40px; border-radius: 10px; flex: none; } #lock .nt .tx { flex: 1; min-width: 0; }
+#lock .nt .tx div { display: flex; justify-content: space-between; font-size: 13px; opacity: .8; font-weight: 600; } #lock .nt b { font-size: 15px; display: block; margin-top: 1px; } #lock .nt p { font-size: 14.5px; line-height: 1.3; opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lock .nt.stack { transform: scale(.92); opacity: .7; margin-top: -58px; height: 20px; padding: 0; z-index: -1; overflow: hidden; } #lock .nt.stack > * { visibility: hidden; }
+#lock .lb { position: absolute; z-index: 2; bottom: 46px; left: 46px; right: 46px; display: flex; justify-content: space-between; }
+#lock .lb span { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; } #lock .lb .ic { width: 22px; height: 22px; }
+#lock .hint { position: absolute; z-index: 2; bottom: 24px; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 600; opacity: .8; animation: hint 2.4s ease-in-out infinite; }
+@keyframes hint { 0%, 100% { transform: translateY(0); opacity: .55; } 50% { transform: translateY(-6px); opacity: .95; } }
+#home.pre { transform: scale(1.08); filter: blur(10px) brightness(.8); }
+.wd.bankw, .wd.wxw { position: relative; } .wd.bankw::after, .wd.wxw::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1.3px; background: linear-gradient(140deg, rgba(255,255,255,.9), rgba(255,255,255,.15) 25%, rgba(255,255,255,0) 50%, rgba(255,255,255,.35) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); z-index: 3; }
 </style>
 </head>
 <body>
@@ -435,10 +474,9 @@ function renderHome() {
   ];
   h.innerHTML = `<div class="wall"><img src="img/${S.wall}.webp" alt=""></div>
   <div class="pages" id="pages">${PAGES.map(p => `<div class="page"><div class="sbd">${p.join('')}</div></div>`).join('')}</div>
-  <div class="pdots lg dk" id="pd">${PAGES.map((_, i) => `<i class="${S.page === i ? 'on' : ''}"></i>`).join('')}</div>
+  <div class="hfoot" id="hf"><span class="spill lg">${I('search')}חיפוש</span><div class="pdots lg dk" id="pd">${PAGES.map((_, i) => `<i class="${S.page === i ? 'on' : ''}"></i>`).join('')}</div></div>
   <div class="dock lg">${['phone', 'wa', 'match', 'bank'].map(k => icon(k, false)).join('')}</div>`;
-  const pg = $('#pages'); if (S.page) pg.scrollLeft = -pg.clientWidth * S.page;
-  pg.onscroll = () => { const p = Math.round(Math.abs(pg.scrollLeft) / pg.clientWidth); if (p !== S.page) { S.page = p; $$('#pd i').forEach((x, i) => x.classList.toggle('on', i === p)); } };
+  pager();
   requestAnimationFrame(() => requestAnimationFrame(updRings));
 }
 function updRings() { $$('#home circle.v').forEach(c => c.style.strokeDashoffset = c.dataset.c * (1 - S[c.dataset.k] / 100)); $$('#home [data-v]').forEach(b => b.textContent = b.dataset.v === 'sat' ? Math.round((S.love + S.career + S.health) / 3) : S[b.dataset.v]); }
@@ -723,9 +761,71 @@ function result(i) {
 
 // ---------- התראה מעומר באי הדינמי ----------
 const isl = $('#isl');
-setTimeout(() => { if (cur) return; isl.classList.add('big'); setTimeout(() => isl.classList.remove('big'), 4000); }, 2400);
+
+// ---------- דפדוף בין עמודי הבית ----------
+let dragged = false;
+function pager() {
+  const pg = $('#pages'), pages = $$('.page', pg), n = pages.length, hf = $('#hf');
+  const W = () => pg.clientWidth;
+  // ב-RTL העמוד הבא נמצא משמאל
+  const place = (off = 0) => pages.forEach((el, i) => el.style.transform = `translateX(${(S.page - i) * W() + off}px)`);
+  const dots = () => $$('#pd i').forEach((x, i) => x.classList.toggle('on', i === S.page));
+  place(); dots();
+  let x0 = null, y0 = 0, t0 = 0, dx = 0, mode = null;
+  pg.onpointerdown = e => { x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); dx = 0; mode = null; };
+  pg.onpointermove = e => {
+    if (x0 === null) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!mode && (Math.abs(mx) > 8 || Math.abs(my) > 8)) { mode = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'; if (mode === 'x') { pg.setPointerCapture(e.pointerId); pg.classList.remove('anim'); hf.classList.add('drag'); } }
+    if (mode !== 'x') return;
+    dx = mx; const edge = (dx > 0 && S.page === n - 1) || (dx < 0 && S.page === 0);
+    place(edge ? dx * .3 : dx);
+  };
+  const end = () => {
+    if (x0 === null) return; x0 = null;
+    if (mode === 'x') {
+      dragged = true; setTimeout(() => dragged = false, 60);
+      const v = dx / Math.max(1, performance.now() - t0);
+      let np = S.page; if (dx > W() * .22 || v > .45) np++; else if (dx < -W() * .22 || v < -.45) np--;
+      S.page = Math.max(0, Math.min(n - 1, np));
+      pg.classList.add('anim'); place(); dots(); setTimeout(() => hf.classList.remove('drag'), 700);
+    }
+    mode = null;
+  };
+  pg.onpointerup = end; pg.onpointercancel = end;
+  window.goPage = i => { S.page = i; pg.classList.add('anim'); place(); dots(); };
+}
+$('#home').addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('keydown', e => { if (cur || !window.goPage) return; if (e.key === 'ArrowLeft') goPage(Math.min(2, S.page + 1)); if (e.key === 'ArrowRight') goPage(Math.max(0, S.page - 1)); });
+window.addEventListener('resize', () => window.goPage && goPage(S.page));
+
+// ---------- מסך נעילה ----------
+function lockScreen() {
+  const L = document.createElement('div'); L.id = 'lock';
+  const mini = (r, c, p) => { const C = 2 * Math.PI * r; return `<circle cx="22" cy="22" r="${r}" fill="none" stroke="${c}" stroke-opacity=".3" stroke-width="5"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p / 100)}" transform="rotate(-90 22 22)"/>`; };
+  L.innerHTML = `<div class="lw"><img src="img/${S.wall}.webp" alt=""></div>
+    <div class="lk">${I('lock')}<div class="dt">יום שלישי, 14 במאי</div><div class="clk">21:14</div>
+      <div class="lwid"><div class="lg"><svg viewBox="0 0 44 44">${mini(19, '#ff375f', S.love)}${mini(12.5, '#0a84ff', S.career)}${mini(6, '#30d158', S.health)}</svg><span><b>${Math.round((S.love + S.career + S.health) / 3)}</b>סיפוק</span></div><div class="lg"><span style="font-size:26px">⛅</span><span><b>24°</b>תל אביב</span></div></div></div>
+    <div class="notes">
+      <div class="nt lg" data-n="chat" style="animation-delay:.25s"><img class="ai" src="img/ui/ic_wa.webp" alt=""><div class="tx"><div><span>צ'אטים</span><span>עכשיו</span></div><b>עומר ❤️</b><p>אז מה את אומרת? 🙈 הזמנתי לנו מקום</p></div></div>
+      <div class="nt lg" style="animation-delay:.4s"><img class="ai" src="img/ui/ic_bank.webp" alt=""><div class="tx"><div><span>בנק</span><span>לפני 2 דק'</span></div><b>משכורת נכנסה</b><p>+₪18,240 · נובה</p></div></div>
+      <div class="nt lg stack" style="animation-delay:.55s"><img class="ai" src="img/ui/ic_match.webp" alt=""><div class="tx"><div><span>ניצוץ</span><span>שעה</span></div><b>2 התאמות חדשות</b><p>מישהו אהב את הפרופיל שלך</p></div></div>
+    </div>
+    <div class="lb"><span class="lg">${I('zap')}</span><span class="lg">${I('camera')}</span></div>
+    <div class="hint">החליקי למעלה כדי לפתוח</div>`;
+  $('#scr').insertBefore(L, $('#win'));
+  $('#home').classList.add('pre');
+  let y0 = null;
+  const unlock = then => { L.classList.add('off'); $('#home').classList.remove('pre'); setTimeout(() => { L.remove(); then && then(); }, 650); setTimeout(() => { if (cur) return; isl.classList.add('big'); setTimeout(() => isl.classList.remove('big'), 4000); }, 2600); };
+  L.onpointerdown = e => { y0 = e.clientY; };
+  L.onpointermove = e => { if (y0 === null) return; const d = Math.min(0, e.clientY - y0); L.style.transition = 'none'; L.style.transform = `translateY(${d}px)`; };
+  L.onpointerup = e => { const d = y0 === null ? 0 : e.clientY - y0; y0 = null; L.style.transition = ''; L.style.transform = '';
+    const n = e.target.closest('[data-n]'); if (n && Math.abs(d) < 10) { unlock(() => { open('wa', $('#isl')); chat(); }); return; }
+    unlock(); };
+}
 isl.onclick = () => { if (!isl.classList.contains('big')) return; isl.classList.remove('big'); if (!cur) open('wa', isl); chat(); };
 renderHome();
+lockScreen();
 </script>
 </body>
 </html>
