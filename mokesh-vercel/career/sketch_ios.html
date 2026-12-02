@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d4cc; font-family: 'Heebo', sans-serif; padding: 34px; width: 1830px; display: flex; gap: 40px; }
+.ph { width: 393px; height: 852px; overflow: hidden; position: relative; display: flex; flex-direction: column; flex: none; color: #000; -webkit-font-smoothing: antialiased; border-radius: 48px; box-shadow: 0 0 0 10px #1b1b1d, 0 0 0 11px #48484a, 0 30px 60px rgba(0,0,0,.3); }
+img { display: block; }
+.ic { display: inline-flex; flex: none; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+
+/* status bar */
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 6px 34px 0 36px; font-weight: 600; font-size: 17px; flex: none; position: relative; z-index: 9; direction: ltr; letter-spacing: -.3px; }
+.sb .r { display: flex; gap: 7px; align-items: center; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 125px; height: 37px; border-radius: 20px; background: #000; z-index: 10; }
+.sig { display: flex; gap: 2px; align-items: flex-end; height: 12px; } .sig i { width: 3.2px; border-radius: 1px; background: currentColor; } .sig i:nth-child(1) { height: 4px; } .sig i:nth-child(2) { height: 6.5px; } .sig i:nth-child(3) { height: 9px; } .sig i:nth-child(4) { height: 11.5px; }
+.wifi { width: 16px; height: 12px; } .bat { width: 26px; height: 12.5px; border: 1.4px solid currentColor; border-radius: 4px; padding: 1.6px; position: relative; opacity: .9; } .bat::after { content: ''; position: absolute; right: -4px; top: 3.5px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: currentColor; } .bat i { display: block; height: 100%; width: 74%; background: currentColor; border-radius: 1.5px; }
+
+/* ===== HOME ===== */
+.home { color: #fff; }
+.wall { position: absolute; inset: -50px; z-index: 0; } .wall img { width: 100%; height: 100%; object-fit: cover; filter: blur(22px) saturate(1.45) brightness(1.04); }
+.wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,0) 30%, rgba(0,0,0,.18)); }
+.z { position: relative; z-index: 2; display: flex; flex-direction: column; flex: 1; }
+.wrow { display: grid; grid-template-columns: 1fr 1fr; gap: 21px; padding: 10px 24px 0; }
+.cap { text-align: center; font-size: 12px; font-weight: 500; margin-top: 7px; text-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.wd { height: 160px; border-radius: 23px; position: relative; overflow: hidden; padding: 14px 15px; display: flex; flex-direction: column; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.life { background: linear-gradient(160deg, #5aa7ff 0%, #2f6fdf 100%); }
+.life small { font-size: 12.5px; font-weight: 600; opacity: .92; display: flex; justify-content: space-between; } .life .n { font-size: 54px; font-weight: 300; line-height: 1; letter-spacing: -2px; margin-top: 4px; }
+.life .st { margin-top: auto; font-size: 13px; font-weight: 700; } .life .st span { display: block; font-weight: 500; font-size: 12px; opacity: .85; }
+.rings { background: #1c1c1e; display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 10px; padding: 12px 14px; }
+.rings svg { width: 84px; height: 84px; } .rings .lg div { line-height: 1.2; margin: 3px 0; } .rings .lg b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.3px; } .rings .lg small { font-size: 11px; font-weight: 600; opacity: .9; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 0; padding: 24px 24px 0; }
+.app { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; letter-spacing: -.15px; text-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.ico { width: 64px; height: 64px; border-radius: 15.5px; display: grid; place-items: center; position: relative; color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 6px rgba(0,0,0,.1), 0 6px 14px rgba(0,0,0,.16); }
+.ico::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0) 55%); }
+.ico .ic { width: 31px; height: 31px; position: relative; } .ico .ic svg { stroke-width: 2.15; }
+.bdg { position: absolute; top: -6px; left: -6px; min-width: 23px; height: 23px; padding: 0 6.5px; border-radius: 12px; background: #ff3b30; color: #fff; font-size: 13.5px; font-weight: 600; display: grid; place-items: center; z-index: 3; text-shadow: none; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.chap { grid-column: span 2; height: 172px; padding: 0; }
+.chap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.chap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.72)); }
+.chap .ov { position: absolute; inset: auto 0 0; z-index: 2; padding: 14px 16px; display: flex; align-items: flex-end; gap: 10px; }
+.chap .ov small { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; opacity: .95; } .chap .ov small i { width: 7px; height: 7px; border-radius: 50%; background: #ff375f; box-shadow: 0 0 0 3px rgba(255,55,95,.3); }
+.chap .ov b { font-size: 22px; font-weight: 800; line-height: 1.1; display: block; margin-top: 3px; letter-spacing: -.3px; }
+.chap .go { margin-right: auto; background: rgba(255,255,255,.94); color: #000; font-size: 14px; font-weight: 700; padding: 8px 15px; border-radius: 99px; flex: none; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.chap .tag { position: absolute; z-index: 2; top: 12px; right: 12px; background: rgba(0,0,0,.35); backdrop-filter: blur(12px); font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 99px; }
+.pdots { display: flex; justify-content: center; gap: 8px; margin: auto 0 12px; } .pdots i { width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: .4; } .pdots i.on { opacity: 1; }
+.dock { margin: 0 11px 11px; height: 94px; border-radius: 38px; display: flex; justify-content: space-around; align-items: center; padding: 0 14px; background: rgba(255,255,255,.3); backdrop-filter: blur(34px) saturate(1.8); border: .5px solid rgba(255,255,255,.35); }
+.dock .app { font-size: 0; gap: 0; }
+
+/* ===== CHAPTER (iOS sheet) ===== */
+.ch { background: #f2f2f7; }
+.ch .hero { position: absolute; inset: 0 0 auto; height: 360px; } .ch .hero img { width: 100%; height: 100%; object-fit: cover; }
+.ch .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.4), rgba(0,0,0,0) 30%); }
+.ch .sb { color: #fff; }
+.ch .top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 4px 16px; }
+.ch .top span { width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.3); backdrop-filter: blur(14px); display: grid; place-items: center; color: #fff; font-size: 20px; }
+.ch .top em { font-style: normal; background: rgba(0,0,0,.3); backdrop-filter: blur(14px); color: #fff; font-size: 12.5px; font-weight: 600; padding: 7px 12px; border-radius: 99px; }
+.ch .sheet { position: absolute; inset: 300px 0 0; z-index: 4; background: #f2f2f7; border-radius: 28px 28px 0 0; padding: 8px 16px 0; display: flex; flex-direction: column; box-shadow: 0 -8px 30px rgba(0,0,0,.12); }
+.ch .grab { width: 38px; height: 5px; border-radius: 3px; background: #c7c7cc; align-self: center; margin-bottom: 12px; }
+.ch .who { display: flex; align-items: center; gap: 10px; } .ch .who img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2.5px solid #fff; box-shadow: 0 0 0 2px #ff375f; }
+.ch .who small { display: block; font-size: 12.5px; font-weight: 600; color: #ff375f; } .ch .who b { font-size: 15px; font-weight: 700; }
+.ch .who .chip { margin-right: auto; font-size: 12px; font-weight: 600; color: #8e8e93; background: #e5e5ea; padding: 5px 10px; border-radius: 99px; }
+.ch h2 { font-size: 28px; font-weight: 800; letter-spacing: -.6px; line-height: 1.1; margin: 12px 0 6px; }
+.ch p { font-size: 15.5px; line-height: 1.5; color: #3c3c43; }
+.ch .recall { margin-top: 10px; display: flex; gap: 8px; align-items: center; font-size: 13px; color: #6c6c70; background: #fff; border-radius: 12px; padding: 8px 10px; } .ch .recall .ic { width: 16px; height: 16px; color: #af52de; }
+.ch .opts { margin-top: 14px; background: #fff; border-radius: 16px; overflow: hidden; }
+.ch .op { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: .5px solid #e5e5ea; } .ch .op:last-child { border: 0; }
+.ch .op .oi { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: #fff; flex: none; } .ch .op .oi .ic { width: 20px; height: 20px; }
+.ch .op b { font-size: 15.5px; font-weight: 600; display: block; } .ch .op small { font-size: 12.5px; color: #8e8e93; }
+.ch .op em { margin-right: auto; font-style: normal; font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; flex: none; }
+.ch .op .ck { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #c7c7cc; flex: none; } .ch .op.on .ck { border: 0; background: #007aff; display: grid; place-items: center; color: #fff; } .ch .op.on .ck .ic { width: 14px; height: 14px; } .ch .op.on .ck svg { stroke-width: 3.2; }
+.ch .op.on { background: #f0f6ff; }
+.ch .cta { margin: auto 0 32px; height: 54px; border-radius: 16px; background: #007aff; color: #fff; font-weight: 700; font-size: 17px; display: grid; place-items: center; box-shadow: 0 8px 20px rgba(0,122,255,.3); }
+
+/* ===== WHATSAPP ===== */
+.wa { background: #efeae2; }
+.wa .hd { background: rgba(246,246,246,.96); border-bottom: .5px solid #d1d1d6; padding: 2px 12px 10px; display: flex; align-items: center; gap: 10px; }
+.wa .hd .bk { color: #007aff; font-size: 34px; font-weight: 300; line-height: 1; } .wa .hd .bk span { font-size: 15px; font-weight: 500; background: #007aff; color: #fff; border-radius: 10px; padding: 0 6px; vertical-align: middle; margin-right: 2px; }
+.wa .hd img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; } .wa .hd b { font-size: 17px; font-weight: 600; display: block; letter-spacing: -.2px; } .wa .hd small { font-size: 12.5px; color: #25a244; font-weight: 500; }
+.wa .hd .ac { margin-right: auto; display: flex; gap: 24px; color: #007aff; } .wa .hd .ac .ic { width: 23px; height: 23px; } .wa .hd .ac svg { stroke-width: 1.9; }
+.wa .th { flex: 1; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; background: #efeae2 radial-gradient(rgba(0,0,0,.04) 1px, transparent 1px); background-size: 15px 15px; }
+.wa .day { align-self: center; font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 8px; background: #fff; color: #54656f; margin: 6px 0; box-shadow: 0 1px .5px rgba(0,0,0,.13); }
+.wa .m { max-width: 76%; padding: 6px 10px 6px; border-radius: 12px; font-size: 16.5px; line-height: 1.32; box-shadow: 0 1px .5px rgba(0,0,0,.13); } .wa .m small { float: left; font-size: 11px; color: #667781; margin: 8px 8px 0 0; } .wa .m small b { color: #53bdeb; }
+.wa .them { align-self: flex-start; background: #fff; border-top-right-radius: 3px; } .wa .me { align-self: flex-end; background: #d9fdd3; border-top-left-radius: 3px; }
+.wa .pic { align-self: flex-start; width: 66%; padding: 3px; background: #fff; border-radius: 12px; border-top-right-radius: 3px; box-shadow: 0 1px .5px rgba(0,0,0,.13); } .wa .pic img { width: 100%; height: 158px; object-fit: cover; border-radius: 9px; }
+.wa .typing { align-self: flex-start; background: #fff; border-radius: 12px; padding: 12px 14px; display: flex; gap: 4px; box-shadow: 0 1px .5px rgba(0,0,0,.13); } .wa .typing i { width: 7px; height: 7px; border-radius: 50%; background: #aeb4b8; } .wa .typing i:nth-child(2) { opacity: .7; } .wa .typing i:nth-child(3) { opacity: .45; }
+.wa .bar { background: rgba(246,246,246,.97); border-top: .5px solid #d1d1d6; padding: 10px 12px 28px; }
+.wa .bar small { display: flex; justify-content: space-between; font-size: 12px; color: #8e8e93; margin: 0 4px 8px; font-weight: 500; } .wa .bar small b { color: #25a244; font-weight: 700; }
+.wa .qr { display: flex; flex-direction: column; gap: 7px; } .wa .qr div { background: #fff; border: .5px solid #d1d1d6; border-radius: 20px; padding: 11px 15px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; } .wa .qr em { font-style: normal; font-size: 12.5px; font-weight: 700; color: #ff2d55; }
+.wa .qr div.hot { border: 1.5px solid #ff2d55; background: #fff5f7; }
+
+/* ===== BANK (light Wallet) ===== */
+.bk { background: #f2f2f7; }
+.bk .hd { padding: 4px 20px 0; display: flex; justify-content: space-between; align-items: center; } .bk .hd b { font-size: 34px; font-weight: 800; letter-spacing: -.6px; } .bk .hd span { width: 36px; height: 36px; border-radius: 50%; background: #e5e5ea; display: grid; place-items: center; color: #007aff; } .bk .hd span .ic { width: 20px; height: 20px; }
+.bk .card { margin: 14px 16px 0; height: 200px; border-radius: 22px; padding: 18px 20px; color: #fff; position: relative; overflow: hidden; background: linear-gradient(135deg, #34c759 0%, #1a9d4a 55%, #0f7a37 100%); box-shadow: 0 16px 30px rgba(26,157,74,.35); display: flex; flex-direction: column; }
+.bk .card::before { content: ''; position: absolute; width: 260px; height: 260px; border-radius: 50%; left: -80px; top: -120px; background: rgba(255,255,255,.12); }
+.bk .card small { font-size: 13px; font-weight: 600; opacity: .9; position: relative; } .bk .card .n { font-size: 40px; font-weight: 800; letter-spacing: -1px; margin-top: 2px; position: relative; } .bk .card .up { font-size: 13.5px; font-weight: 700; position: relative; }
+.bk .card svg { position: absolute; inset: auto 0 0; width: 100%; height: 72px; }
+.bk .acts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 18px 16px 0; }
+.bk .acts div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #3c3c43; } .bk .acts span { width: 52px; height: 52px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: #007aff; box-shadow: 0 2px 8px rgba(0,0,0,.06); } .bk .acts .ic { width: 22px; height: 22px; }
+.bk h4 { font-size: 20px; font-weight: 800; margin: 20px 20px 8px; letter-spacing: -.3px; display: flex; justify-content: space-between; align-items: baseline; } .bk h4 small { font-size: 14px; font-weight: 500; color: #007aff; }
+.bk .list { margin: 0 16px; border-radius: 16px; background: #fff; overflow: hidden; }
+.bk .li { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: .5px solid #e5e5ea; } .bk .li:last-child { border: 0; } .bk .li .oi { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; } .bk .li .oi .ic { width: 19px; height: 19px; }
+.bk .li b { font-size: 15px; font-weight: 600; display: block; } .bk .li small { font-size: 12.5px; color: #8e8e93; } .bk .li em { margin-right: auto; font-style: normal; font-weight: 700; font-size: 15px; } .bk .li em.p { color: #1a9d4a; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+const I = n => `<i class="ic" data-i="${n}"></i>`;
+const SB = c => `<div class="isl"></div><div class="sb" style="color:${c}"><span>21:14</span><span class="r"><span class="sig"><i></i><i></i><i></i><i></i></span><svg class="wifi" viewBox="0 0 16 12"><path d="M8 11.2l2.2-2.6a3.2 3.2 0 0 0-4.4 0zM3.3 6.4a6.8 6.8 0 0 1 9.4 0l1.4-1.6a9 9 0 0 0-12.2 0zM.4 3.1a11 11 0 0 1 15.2 0L17 1.5" fill="${c}"/></svg><span class="bat"><i></i></span></span></div>`;
+const G = (a, b) => `linear-gradient(180deg,${a},${b})`;
+const A = {
+  wa: ['message-circle', G('#62f08e', '#1fbf4a'), 'וואטסאפ', 3], ig: ['camera', 'radial-gradient(circle at 30% 110%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%)', 'אינסטגרם', 1],
+  match: ['heart', G('#ff7a94', '#ff2d55'), 'Match', 2], meet: ['users', G('#d68fff', '#a050f0'), 'מפגשים'], fly: ['plane', G('#62bcff', '#0a6cff'), 'טיסות'],
+  luck: ['ticket', G('#ffd451', '#ff9500'), 'מזל'], bank: ['landmark', G('#4fdc7f', '#1a9d4a'), 'בנק'], job: ['briefcase-business', G('#8584ff', '#4b49e0'), 'קריירה', 1], phone: ['phone', G('#62f08e', '#1fbf4a'), ''],
+};
+const app = (k, label = true) => { const a = A[k]; return `<div class="app"><span class="ico" style="background:${a[1]}">${I(a[0])}${a[3] ? `<span class="bdg">${a[3]}</span>` : ''}</span>${label ? a[2] : ''}</div>`; };
+const ring = (r, p, c) => { const C = 2 * Math.PI * r; return `<circle cx="42" cy="42" r="${r}" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="9.5"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${c}" stroke-width="9.5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" transform="rotate(-90 42 42)"/>`; };
+
+const HOME = `<div class="ph home"><div class="wall"><img src="img/r_center.webp"></div><div class="z">${SB('#fff')}
+  <div class="wrow">
+    <div><div class="wd life"><small><span>תל אביב</span><span>2035</span></small><div class="n">29</div><div class="st">☀️ שנה טובה<span>סיפוק 74 · השיא שלך 81</span></div></div><div class="cap">החיים</div></div>
+    <div><div class="wd rings"><svg viewBox="0 0 84 84">${ring(37, .82, '#ff375f')}${ring(25.5, .64, '#0a84ff')}${ring(14, .55, '#30d158')}</svg><div class="lg"><div style="color:#ff375f"><b>82</b><small>אהבה</small></div><div style="color:#0a84ff"><b>64</b><small>קריירה</small></div><div style="color:#30d158"><b>55</b><small>בריאות</small></div></div></div><div class="cap">טבעות</div></div>
+  </div>
+  <div class="grid">${['wa', 'ig', 'match', 'meet', 'fly', 'luck', 'bank', 'job'].map(k => app(k)).join('')}</div>
+  <div class="wrow" style="padding-top:24px"><div style="grid-column:span 2"><div class="wd chap"><img src="img/m_wedding.webp"><span class="tag">פרק 7</span><div class="ov"><div><small><i></i>קורה עכשיו · אהבה</small><b>עומר על ברך אחת</b></div><span class="go">לפתוח</span></div></div><div class="cap">הפרק הבא</div></div></div>
+  <div class="pdots"><i class="on"></i><i></i><i></i></div>
+  <div class="dock">${['phone', 'wa', 'ig', 'fly'].map(k => app(k, false)).join('')}</div></div></div>`;
+
+const CHAP = `<div class="ph ch"><div class="hero"><img src="img/m_wedding.webp"></div>${SB('#fff')}
+  <div class="top"><span>×</span><em>גיל 29 · פרק 7</em></div>
+  <div class="sheet"><span class="grab"></span>
+    <div class="who"><img src="img/p_m1.webp"><div><small>אהבה · 3 שנים ביחד</small><b>עומר</b></div><span class="chip">❤️ 82</span></div>
+    <h2>עומר על ברך אחת</h2>
+    <p>ארוחת ערב רגילה ביום שלישי. פתאום הוא קם, כורע על ברך ומוציא קופסה קטנה. "אני לא רוצה עוד יום בלי לדעת שזה לתמיד."</p>
+    <div class="recall">${I('sparkles')}<span>זוכר? בדייט הראשון הוא אמר שהוא "לא טיפוס של חתונות".</span></div>
+    <div class="opts">
+      <div class="op on"><span class="oi" style="background:${G('#ff7a94', '#ff2d55')}">${I('heart')}</span><span><b>"כן! ברור שכן!"</b><small>מתחילים לתכנן חתונה</small></span><em style="background:#e8f8ec;color:#1a9d4a">❤️ ‎+14</em><span class="ck">${I('check')}</span></div>
+      <div class="op"><span class="oi" style="background:${G('#ffd451', '#ff9500')}">${I('hourglass')}</span><span><b>"אני צריכה לחשוב"</b><small>הוא ייפגע</small></span><em style="background:#fff1e0;color:#d97a00">❤️ ‎−12</em><span class="ck"></span></div>
+      <div class="op"><span class="oi" style="background:${G('#a1a1a6', '#636366')}">${I('heart-crack')}</span><span><b>"לא. אני לא רוצה להתחתן"</b><small>זה יכול לגמור את הקשר</small></span><em style="background:#f2f2f7;color:#636366">🎲 45%</em><span class="ck"></span></div>
+    </div>
+    <div class="cta">להחליט</div></div></div>`;
+
+const WA = `<div class="ph wa">${SB('#000')}
+  <div class="hd"><span class="bk">‹<span>4</span></span><img src="img/p_m1.webp"><div><b>עומר ❤️</b><small>מקליד...</small></div><span class="ac">${I('video')}${I('phone')}</span></div>
+  <div class="th"><div class="day">היום</div>
+    <div class="m them">את בבית בשבע? 😏<small>18:42</small></div>
+    <div class="m me">בדרך. למה? 🤔<small>18:43 <b>✓✓</b></small></div>
+    <div class="m them">סתם. תלבשי משהו יפה 🙈<small>18:43</small></div>
+    <div class="pic"><img src="img/m_date.webp"></div>
+    <div class="m them">הזמנתי לנו מקום. שבע וחצי 🍷<small>18:44</small></div>
+    <div class="typing"><i></i><i></i><i></i></div></div>
+  <div class="bar"><small><span>מה לכתוב לעומר?</span><b>12 הודעות השנה</b></small><div class="qr"><div class="hot">😏 "מה אתה לובש עכשיו?"<em>❤️ ‎+4</em></div><div>🎁 "יש לי הפתעה גם בשבילך"<em>❤️ ‎+7</em></div><div>💬 "אני קצת לחוצה, מה קורה?"<em></em></div></div></div></div>`;
+
+const BANK = `<div class="ph bk">${SB('#000')}
+  <div class="hd"><b>בנק</b><span>${I('search')}</span></div>
+  <div class="card"><small>יתרה בעו"ש</small><div class="n">₪182,400</div><span class="up">▲ ‎₪19,600 השנה</span>
+    <svg viewBox="0 0 360 72" preserveAspectRatio="none"><path d="M0 60 L45 52 L90 56 L135 40 L180 44 L225 28 L270 32 L315 16 L360 8 L360 72 L0 72Z" fill="rgba(255,255,255,.18)"/><path d="M0 60 L45 52 L90 56 L135 40 L180 44 L225 28 L270 32 L315 16 L360 8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="acts"><div><span>${I('arrow-up-right')}</span>העברה</div><div><span>${I('piggy-bank')}</span>חיסכון</div><div><span>${I('house')}</span>משכנתא</div><div><span>${I('chart-line')}</span>השקעות</div></div>
+  <h4>תנועות אחרונות<small>הכל</small></h4>
+  <div class="list">
+    <div class="li"><span class="oi" style="background:${G('#8584ff', '#4b49e0')}">${I('briefcase-business')}</span><span><b>משכורת · נובה</b><small>1 במאי</small></span><em class="p">+₪18,240</em></div>
+    <div class="li"><span class="oi" style="background:${G('#ffd451', '#ff9500')}">${I('house')}</span><span><b>שכר דירה</b><small>3 במאי</small></span><em>−₪6,200</em></div>
+    <div class="li"><span class="oi" style="background:${G('#62bcff', '#0a6cff')}">${I('plane')}</span><span><b>טיסה לכרתים</b><small>9 במאי · עם עומר</small></span><em>−₪13,000</em></div>
+    <div class="li"><span class="oi" style="background:${G('#ff7a94', '#ff2d55')}">${I('gem')}</span><span><b>טבעת · תכשיטי שקד</b><small>11 במאי</small></span><em>−₪9,800</em></div>
+  </div></div>`;
+
+document.getElementById('root').outerHTML = [HOME, CHAP, WA, BANK].map((h, i) => h.replace('<div class="ph', `<div id="g${i}" class="ph`)).join('');
+document.querySelectorAll('[data-i]').forEach(el => { const s = SVG[el.dataset.i]; if (s) el.innerHTML = `<svg viewBox="0 0 24 24">${s}</svg>`; });
+await document.fonts.ready; await new Promise(r => setTimeout(r, 600));
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
