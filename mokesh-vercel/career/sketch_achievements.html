@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --gd: #f0a500; --gdd: #a86b00; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25); background: radial-gradient(70% 16% at 95% 0%, #ffe9b8 0%, transparent 70%), radial-gradient(60% 14% at 0% 35%, #ffe0ec 0%, transparent 70%), radial-gradient(70% 12% at 90% 85%, #e6e0ff 0%, transparent 70%), #faf7f2; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; position: relative; z-index: 12; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 20; } .dk .hb { background: #fff; }
+.hdr { display: flex; align-items: center; gap: 10px; padding: 4px 16px 0; } .hdr img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 5px 12px rgba(240,165,0,.3); } .hdr h1 { font-size: 26px; font-weight: 800; }
+.sum { margin: 12px 12px 0; border-radius: 26px; padding: 16px; display: flex; align-items: center; gap: 16px; color: #fff; background: radial-gradient(70% 90% at 100% 0%, #ffe08a 0%, transparent 60%), linear-gradient(150deg, #f5b800, #d97706 60%, #9a4a0a); box-shadow: 0 14px 30px rgba(217,119,6,.3); }
+.sum .o { width: 84px; height: 84px; position: relative; flex: none; } .sum svg { width: 84px; height: 84px; } .sum .o b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; font-weight: 900; } .sum h2 { font-size: 21px; font-weight: 800; } .sum p { font-size: 13px; opacity: .92; margin-top: 2px; line-height: 1.4; }
+.chips { display: flex; gap: 6px; padding: 12px 12px 0; } .chips span { height: 32px; padding: 0 12px; border-radius: 16px; font-size: 13px; font-weight: 700; display: flex; align-items: center; background: rgba(255,255,255,.9); white-space: nowrap; } .chips span.on { background: var(--ink); color: #fff; }
+.sh { display: flex; justify-content: space-between; align-items: baseline; padding: 0 20px 8px; margin-top: 14px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); } .sh span { font-size: 12.5px; font-weight: 800; color: var(--gdd); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 12px; }
+.bd { border-radius: 22px; background: rgba(255,255,255,.92); box-shadow: inset 0 1px 1px #fff, 0 8px 20px rgba(120,80,20,.07); padding: 12px 8px 10px; text-align: center; position: relative; }
+.medal { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; position: relative; background: radial-gradient(circle at 35% 30%, #fff8d8, var(--c2) 45%, var(--c) 100%); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c2), 0 8px 16px rgba(0,0,0,.15); }
+.medal svg { width: 28px; height: 28px; fill: rgba(255,255,255,.35); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.2)); }
+.bd b { font-size: 12.5px; font-weight: 800; display: block; margin-top: 9px; line-height: 1.25; } .bd small { font-size: 10.5px; color: var(--sub); display: block; margin-top: 2px; }
+.bd.lock .medal { background: #ece9f1; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #e1dde8; } .bd.lock .medal svg { stroke: #b9b4c6; fill: none; } .bd.lock b { color: #9a96aa; }
+.bd .pr { height: 4px; border-radius: 2px; background: #ece9f1; margin: 6px 8px 0; overflow: hidden; display: flex; direction: rtl; } .bd .pr u { display: block; border-radius: 2px; background: var(--gd); }
+.bd .new { position: absolute; top: 8px; left: 8px; font-size: 9.5px; font-weight: 900; color: #fff; background: #e11d48; padding: 2px 6px; border-radius: 6px; }
+.rare { font-size: 9.5px; font-weight: 800; color: #7c2fd6; background: #f3ebff; padding: 1px 6px; border-radius: 6px; display: inline-block; margin-top: 4px; }
+/* פתיחת הישג */
+.unl { position: absolute; inset: 0; z-index: 10; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 70px 20px 30px; text-align: center; background: radial-gradient(60% 40% at 50% 35%, rgba(255,214,90,.55), transparent 70%), linear-gradient(170deg, #2a1a52, #120a2a); overflow: hidden; }
+.unl .rays { position: absolute; left: 50%; top: 290px; width: 800px; height: 800px; transform: translate(-50%,-50%); background: repeating-conic-gradient(from 0deg, rgba(255,214,90,.12) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 15%, transparent 55%); mask: radial-gradient(circle, #000 15%, transparent 55%); }
+.unl > * { position: relative; } .unl .k { font-size: 13px; font-weight: 800; letter-spacing: 2px; color: #ffd86b; margin-top: 10px; }
+.unl .medal { width: 170px; height: 170px; margin-top: 56px; box-shadow: 0 0 0 6px #fff, 0 0 0 10px var(--c2), 0 0 70px 20px rgba(255,200,80,.5); } .unl .medal svg { width: 74px; height: 74px; }
+.unl h2 { font-size: 30px; font-weight: 900; margin-top: 34px; } .unl p { font-size: 15px; opacity: .9; margin-top: 8px; line-height: 1.5; }
+.unl .meta { display: flex; gap: 8px; margin-top: 18px; } .unl .meta span { font-size: 12.5px; font-weight: 800; padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,.12); }
+.unl .bt { margin-top: auto; width: 100%; display: flex; gap: 8px; } .unl .bt span { flex: 1; height: 52px; border-radius: 26px; display: grid; place-items: center; font-size: 15.5px; font-weight: 800; background: rgba(255,255,255,.14); } .unl .bt span.p { background: linear-gradient(180deg, #ffe680, #f5b800); color: #5a2e00; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+Object.assign(SVG, { medal: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>', star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>', key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>' });
+const SB = c => `<div class="isl"></div><div class="sb" style="color:${c || '#111'}"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const col = (cls, inner, name, sub) => `<div class="col"><div class="ph ${cls}">${inner}<span class="hb"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const C = { gold: ['#c98a00', '#ffd23f'], purple: ['#4a3bd6', '#9a8fff'], pink: ['#d81b5c', '#ff8fb0'], teal: ['#0a7d86', '#6fe0d2'], sky: ['#0a6fa8', '#7fd8ff'], green: ['#167a3a', '#8fe39b'], orange: ['#c2410c', '#ffae8a'] };
+const M = (ic, c) => `<span class="medal" style="--c:${C[c][0]};--c2:${C[c][1]}"><svg viewBox="0 0 24 24">${SVG[ic] || ''}</svg></span>`;
+const ring = v => { const R = 36, L = 2 * Math.PI * R; return `<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - v / 100)}" transform="rotate(-90 42 42)"/></svg>`; };
+const BD = (ic, c, t, s, opt = {}) => `<div class="bd ${opt.lock ? 'lock' : ''}">${opt.isNew ? '<span class="new">חדש</span>' : ''}${M(ic, c)}<b>${t}</b><small>${s}</small>${opt.pr ? `<span class="pr"><u style="width:${opt.pr}%"></u></span>` : ''}${opt.rare ? `<span class="rare">${opt.rare}</span>` : ''}</div>`;
+
+const A = col('', `${SB()}<div class="hdr"><img src="img/ui/ic_trophy.webp"><h1>הישגים</h1></div>
+  <div class="sum"><span class="o">${ring(38)}<b>23/60</b></span><div><h2>החיים של נועה</h2><p>פתחת 23 הישגים. 4 מהם נדירים, רק 3% מהשחקנים הגיעו אליהם</p></div></div>
+  <div class="chips"><span class="on">הכל</span><span>קריירה</span><span>זוגיות</span><span>משפחה</span><span>טיולים</span></div>
+  <div class="sh"><h3>נפתחו לאחרונה</h3><span>23</span></div>
+  <div class="grid">${BD('plane', 'sky', 'מטיילת', 'ביקרת ב-5 מדינות', { isNew: 1 })}${BD('trending-up', 'purple', 'קידום ראשון', 'מנהלת מוצר')}${BD('heart', 'pink', '3 שנים ביחד', 'עם עומר')}
+    ${BD('graduation-cap', 'gold', 'בוגרת', 'תואר ראשון')}${BD('key', 'teal', 'דירה ראשונה', 'פלורנטין')}${BD('star', 'gold', 'ניצחת בלוטו', '₪18,420', { rare: 'נדיר · 3%' })}</div>
+  <div class="sh"><h3>בדרך</h3></div>
+  <div class="grid">${BD('gem', 'pink', 'מתחתנת', 'שלב הבא בזוגיות', { lock: 1, pr: 60 })}${BD('briefcase-business', 'purple', 'מנהלת בכירה', 'עוד שלב בסולם', { lock: 1, pr: 66 })}${BD('baby', 'orange', 'הורות', '???', { lock: 1 })}</div>`,
+  '1. ההישגים שלך', 'מדליות בצבעי התחומים. נפתחו, בדרך עם התקדמות, וסודיים');
+
+const B = col('dk', `<div class="unl"><span class="rays"></span><div class="k">הישג חדש</div>${M('plane', 'sky')}<h2>מטיילת</h2><p>ביקרת ב-5 מדינות שונות.<br>העולם קטן עלייך.</p><div class="meta"><span>טיולים</span><span>הישג 23 מתוך 60</span><span>18% מהשחקנים</span></div>
+  <div class="bt"><span>לשתף בפיקסגרם</span><span class="p">מעולה</span></div></div>${SB('#fff').replace('class="sb"', 'class="sb" style="position:absolute;top:0;left:0;right:0;color:#fff;z-index:12"')}`,
+  '2. רגע הפתיחה', 'כשמשיגים משהו: מסך חגיגי עם המדליה, וכמה שחקנים הגיעו לזה');
+
+document.getElementById('root').outerHTML = [A, B].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>
