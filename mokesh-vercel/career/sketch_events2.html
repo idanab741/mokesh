@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 360px; }
+.ph { width: 402px; height: 520px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55; padding-top: 18px;
+  background: radial-gradient(60% 50% at 0% 0%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 50% at 100% 100%, #ffe0ec 0%, transparent 70%), #f8f5f2; }
+.st { display: flex; justify-content: space-between; align-items: center; padding: 0 22px 10px; } .st h3 { font-size: 15px; font-weight: 800; } .st a { font-size: 12.5px; color: var(--sub); font-weight: 700; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.w { margin: 0 14px; border-radius: 28px; background: rgba(255,255,255,.82); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); overflow: hidden; }
+
+/* האירוע הקרוב */
+.next { position: relative; height: 176px; color: #fff; }
+.next > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.next::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,14,50,.15) 0%, rgba(20,14,50,0) 35%, rgba(20,14,50,.82) 100%); }
+.next .cd { position: absolute; z-index: 2; top: 12px; right: 12px; width: 70px; height: 70px; }
+.next .cd svg { position: absolute; inset: 0; width: 70px; height: 70px; } .next .cd .in { position: absolute; inset: 8px; border-radius: 50%; background: rgba(255,255,255,.9); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; } .next .cd b { font-size: 21px; font-weight: 800; } .next .cd small { font-size: 10px; font-weight: 700; color: var(--sub); }
+.next .k { position: absolute; z-index: 2; top: 14px; left: 14px; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 99px; background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 1px 1px rgba(255,255,255,.4); }
+.next .t { position: absolute; z-index: 2; right: 16px; left: 16px; bottom: 14px; } .next .t b { font-size: 21px; font-weight: 800; display: block; letter-spacing: -.3px; } .next .t small { font-size: 13px; opacity: .92; }
+.acts { display: flex; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--hair); } .acts span { flex: 1; height: 40px; border-radius: 20px; display: grid; place-items: center; font-size: 13.5px; font-weight: 800; background: #f1f0f4; color: var(--ink); } .acts span.p { background: linear-gradient(160deg, #8f86ff, #5b4bff); color: #fff; box-shadow: 0 6px 14px rgba(91,75,255,.3); }
+
+/* הבאים */
+.tl { padding: 6px 14px 10px; position: relative; }
+.tl::before { content: ''; position: absolute; top: 30px; bottom: 34px; right: 35px; width: 2px; border-radius: 1px; background: linear-gradient(180deg, #ffc24d, #ff8fb0, #4fe0c4); opacity: .45; }
+.tl .r { display: flex; gap: 12px; align-items: center; padding: 8px 0; position: relative; }
+.tl .g { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; box-shadow: 0 0 0 4px rgba(255,255,255,.95), 0 6px 14px rgba(0,0,0,.12), inset 0 1px 2px rgba(255,255,255,.6); position: relative; z-index: 1; }
+.tl .g .ic { width: 20px; height: 20px; } .tl .g .ic svg { stroke-width: 2.3; }
+.tl b { font-size: 15px; display: block; } .tl small { font-size: 12.5px; color: var(--sub); }
+.tl .when { margin-right: auto; text-align: center; line-height: 1.05; min-width: 52px; padding: 6px 8px; border-radius: 14px; background: #f6f5f9; } .tl .when b { font-size: 16px; font-weight: 800; } .tl .when small { font-size: 10.5px; font-weight: 700; display: block; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const EV = [["בירה עם החבר'ה", '21:00 · הפטריוט', 'beer', '#ffc24d', '#ff9500', 'חמישי', '3 ימים'], ['יום הולדת 60 לאמא', 'ארוחה משפחתית · צריך מתנה', 'cake', '#ff8fb0', '#ff3d71', '22 במאי', '8 ימים'], ['טיסה לכרתים', '6 לילות עם עומר', 'plane', '#4fe0c4', '#12a58a', '3 ביוני', '20 ימים']];
+const C = 2 * Math.PI * 31;
+const card = `<div class="w">
+  <div class="next"><img src="img/w_tech.webp"><span class="cd"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="31" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="5"/><circle cx="35" cy="35" r="31" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * .14}" transform="rotate(-90 35 35)"/></svg><span class="in"><b>1</b><small>יום</small></span></span>
+    <span class="k">מחר · 09:30</span><div class="t"><b>פגישה עם אבי</b><small>"יש לי משהו גדול בשבילך"</small></div></div>
+  <div class="acts"><span class="p">להתכונן</span><span>לדחות</span></div>
+  <div class="tl">${EV.map(e => `<div class="r"><span class="g" style="background:linear-gradient(150deg,${e[3]},${e[4]})">${I(e[2])}</span><span><b>${e[0]}</b><small>${e[1]}</small></span><span class="when"><small>בעוד</small><b>${e[6].split(' ')[0]}</b><small>${e[6].split(' ')[1]}</small></span></div>`).join('')}</div></div>`;
+document.getElementById('root').outerHTML = `<div class="col"><div class="ph"><div class="st"><h3>בקרוב</h3><a>ליומן ‹</a></div>${card}</div><div class="lbl">ג' בשפה שלנו<small>האירוע הקרוב עם תמונה וטבעת ספירה לאחור, והבאים עם סמלי הגרדיאנט שלנו</small></div></div>`;
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 600));
+</script>
+</body>
+</html>
