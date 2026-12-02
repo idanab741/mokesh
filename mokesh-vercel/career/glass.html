@@ -301,6 +301,24 @@ button:focus-visible, [data-app]:focus-visible { outline: 2px solid var(--blue);
 .navcard p { font-size: 14px; color: #636366; margin: 2px 0 12px; }
 .dests { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; } .dests button { display: flex; align-items: center; gap: 12px; padding: 9px 6px; border-radius: 16px; text-align: right; } .dests button.on { background: rgba(10,132,255,.1); }
 .dests .di { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; background: rgba(0,0,0,.05); flex: none; } .dests b { font-size: 15.5px; display: block; } .dests small { font-size: 12.5px; color: #86868b; } .dests em { margin-right: auto; font-style: normal; font-weight: 700; font-size: 14px; color: #3c3c43; }
+
+/* פריסת עמודים חדשה */
+.wide { padding: 0 25px; } .wide + .grid { padding-top: 22px; } .grid + .wide { margin-top: 22px; }
+.rings2 { height: 160px; display: grid; grid-template-columns: 112px 1fr auto; align-items: center; gap: 12px; padding: 14px 16px; color: #fff; }
+.rings2 svg { width: 112px; height: 112px; } .rings2 circle.v { transition: stroke-dashoffset 1.4s var(--ease); }
+.rmid small { font-size: 12.5px; font-weight: 600; opacity: .75; display: block; } .rmid b { font-size: 46px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.05; display: block; } .rmid span { font-size: 13px; font-weight: 600; opacity: .8; }
+.rlg { display: flex; flex-direction: column; gap: 4px; text-align: left; } .rlg b { font-size: 18px; font-weight: 800; display: block; line-height: 1; font-variant-numeric: tabular-nums; } .rlg small { font-size: 10.5px; font-weight: 700; }
+.bankw { height: 160px; position: relative; color: #fff; padding: 14px 16px; flex-direction: row; justify-content: space-between; }
+.bankw .bt { display: flex; flex-direction: column; position: relative; z-index: 2; padding-bottom: 40px; } .bankw .bt small { font-size: 12.5px; font-weight: 600; opacity: .85; } .bankw .bt .n { font-size: 32px; font-weight: 800; letter-spacing: -.8px; font-variant-numeric: tabular-nums; } .bankw .bt .up { font-size: 13px; font-weight: 700; }
+.bankw .btx { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px; width: 46%; padding-top: 4px; } .bankw .btx div { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; background: rgba(0,0,0,.18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-radius: 12px; padding: 6px 9px; } .bankw .btx span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: .9; } .bankw .btx b { font-weight: 700; flex: none; font-variant-numeric: tabular-nums; }
+.bankw svg { position: absolute; left: 0; right: 0; bottom: 8px; width: 100%; height: 38px; z-index: 1; opacity: .85; }
+.wxw { height: 160px; position: relative; background: linear-gradient(180deg, #5ab8ff, #1e7bea); color: #fff; box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 10px 26px rgba(10,90,200,.3); padding: 14px 16px; }
+.wxw > img { position: absolute; width: 96px; height: 96px; left: 4px; top: -6px; -webkit-mask: radial-gradient(circle, #000 52%, transparent 70%); mask: radial-gradient(circle, #000 52%, transparent 70%); }
+.wxw .wt small { font-size: 12.5px; font-weight: 700; display: block; } .wxw .wt .n { font-size: 40px; font-weight: 300; line-height: 1; letter-spacing: -1.5px; } .wxw .wt .d { font-size: 12.5px; font-weight: 600; opacity: .9; margin-right: 10px; }
+.wxw .fc { margin-top: auto; display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; border-top: .5px solid rgba(255,255,255,.3); padding-top: 8px; } .wxw .fc small { font-size: 11.5px; font-weight: 600; opacity: .85; display: block; } .wxw .fc span { font-size: 19px; display: block; line-height: 1.3; } .wxw .fc b { font-size: 14px; font-weight: 700; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 0 25px; padding: 22px 25px 0; align-items: start; }
+.split .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 0; }
+.cal2 { overflow: hidden; } .cal2 .d { font-size: 40px !important; } .cal2 .ev div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -372,28 +390,42 @@ function renderHome() {
   const B = bank();
   const c = CHAPS[Math.min(S.chap, 1)];
   const h = $('#home'); h.className = S.look === 'color' ? '' : S.look;
+  const sat = Math.round((S.love + S.career + S.health) / 3);
+  const tx = [...S.tx.map(t => [t[2], t[4]]), ['ארומה', -38], ['טבעת · תכשיטי שקד', -9800]].slice(0, 2);
+  const FC = [['היום', '⛅', 27], ['רביעי', '☀️', 29], ['חמישי', '🔥', 35], ['שישי', '☀️', 30], ['שבת', '🌦️', 25]];
+  const page = (i, inner) => `<div class="page" data-p="${i}">${inner}</div>`;
   h.innerHTML = `<div class="wall"><img src="img/${S.wall}.webp" alt=""></div>
   <div class="pages" id="pages">
-    <div class="page">
-      <div class="wrow">
-        <div><div class="wd wx press" data-open="weather"><img src="img/ui/wx_partly.webp" alt=""><div class="wt"><small>תל אביב ➤</small><span class="n">24°</span></div><div class="wb"><b>שמש חלקית</b><span>מקס' 27° · מינ' 19°</span></div></div><div class="cap">מזג אוויר</div></div>
-        <div><div class="wd rings lg dk press" data-open="me"><svg viewBox="0 0 80 80">${ring(35, '#ff375f', 'love')}${ring(24, '#0a84ff', 'career')}${ring(13, '#30d158', 'health')}</svg><div class="lg2"><div style="color:#ff6482"><b data-v="love">${S.love}</b><small>אהבה</small></div><div style="color:#409cff"><b data-v="career">${S.career}</b><small>קריירה</small></div><div style="color:#30d158"><b data-v="health">${S.health}</b><small>בריאות</small></div></div></div><div class="cap">אני · נועה</div></div>
-      </div>
-      <div class="grid">${['wa', 'ig', 'match', 'meet', 'fly', 'luck', 'bank', 'job'].map(k => icon(k)).join('')}</div>
-      <div class="chapw"><div class="wd chap lg press" data-open="chap"><img src="${c.img}" alt=""><span class="sh"></span><span class="tag lg" style="color:#fff">פרק ${c.n}</span><div class="ov"><div><small><i></i>${c.k}</small><b>${c.t}</b></div><span class="go lg">לפתוח</span></div></div><div class="cap">הפרק הבא</div></div>
-    </div>
-    <div class="page">
-      <div class="wrow">
-        <div><div class="wd cal2 lg dk press" data-open="cal" style="color:#fff"><span class="dn">יום שלישי</span><span class="d">14</span><div class="ev"><div>21:00 ארוחה עם עומר<span>מסעדת "האחים"</span></div><div>מחר 09:30 · אבי</div></div></div><div class="cap">יומן</div></div>
-        <div><div class="wd mon press" data-open="bank" style="color:#fff;background:${B.T.base} url(${B.url}) 30% center/cover;box-shadow:inset 0 1px 1px rgba(255,255,255,.4), 0 10px 26px ${B.T.sh}"><small>בחשבון</small><span class="n">${nis(S.money)}</span><span class="up" style="color:#fff;opacity:.95">${B.arrow} ${B.label}</span><svg viewBox="0 0 140 46"><path d="${B.line(140, 46, 1)}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="${B.end}" r="3.5" fill="#fff"/></svg></div><div class="cap">כסף</div></div>
-      </div>
-      <div class="grid">${['cal', 'pics', 'ppl', 'maps', 'health', 'news', 'weather', 'set'].map(k => icon(k)).join('')}</div>
-      <div class="chapw" style="margin-top:22px"><div class="wd chap lg press" data-open="pics" style="height:168px"><img src="img/m_kinneret.webp" alt=""><span class="sh"></span><div class="ov"><div><small>✨ לפני 4 שנים</small><b>קמפינג בכנרת</b></div></div></div><div class="cap">זיכרונות</div></div>
-    </div>
+    ${page(0, `
+      <div class="wide"><div class="wd rings2 lg dk press" data-open="me">
+        <svg viewBox="0 0 80 80">${ring(35, '#ff375f', 'love')}${ring(24, '#0a84ff', 'career')}${ring(13, '#30d158', 'health')}</svg>
+        <div class="rmid"><small>נועה · 29 · תל אביב</small><b>${sat}</b><span>סיפוק מהחיים</span></div>
+        <div class="rlg"><div style="color:#ff6482"><b>${S.love}</b><small>אהבה</small></div><div style="color:#409cff"><b>${S.career}</b><small>קריירה</small></div><div style="color:#30d158"><b>${S.health}</b><small>בריאות</small></div></div>
+      </div><div class="cap">הישגים · 9 מתוך 30</div></div>
+      <div class="grid">${['pics', 'cal', 'job', 'match'].map(k => icon(k)).join('')}</div>
+      <div class="wide"><div class="wd chap lg press" data-open="chap"><img src="${c.img}" alt=""><span class="sh"></span><span class="tag lg" style="color:#fff">פרק ${c.n}</span><div class="ov"><div><small><i></i>${c.k}</small><b>${c.t}</b></div><span class="go lg">לפתוח</span></div></div><div class="cap">הפרק הבא</div></div>`)}
+    ${page(1, `
+      <div class="wide"><div class="wd bankw press" data-open="bank" style="background:${B.T.base} url(${B.url}) left center/cover;box-shadow:inset 0 1px 1px rgba(255,255,255,.4), 0 10px 26px ${B.T.sh}">
+        <div class="bt"><small>יתרה בעו"ש</small><span class="n">${nis(S.money)}</span><span class="up">${B.arrow} ${B.label}</span></div>
+        <div class="btx">${tx.map(t => `<div><span>${t[0]}</span><b>${t[1] > 0 ? '+' : ''}${nis(t[1])}</b></div>`).join('')}</div>
+        <svg viewBox="0 0 360 50" preserveAspectRatio="none"><path d="${B.line(360, 50, 1.1)}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div><div class="cap">בנק</div></div>
+      <div class="grid">${['health', 'news', 'weather', 'luck'].map(k => icon(k)).join('')}</div>
+      <div class="wide"><div class="wd wxw press" data-open="weather"><img src="img/ui/wx_partly.webp" alt="">
+        <div class="wt"><small>תל אביב ➤</small><span class="n">24°</span><span class="d">שמש חלקית · מקס' 27°</span></div>
+        <div class="fc">${FC.map(f => `<div><small>${f[0]}</small><span>${f[1]}</span><b>${f[2]}°</b></div>`).join('')}</div>
+      </div><div class="cap">מזג אוויר</div></div>`)}
+    ${page(2, `
+      <div class="wide"><div class="wd chap lg press" data-open="pics" style="height:170px"><img src="img/m_kinneret.webp" alt=""><span class="sh"></span><div class="ov"><div><small>✨ לפני 4 שנים</small><b>קמפינג בכנרת</b></div><span class="go lg">לגלריה</span></div></div><div class="cap">תמונות</div></div>
+      <div class="grid">${['ig', 'wa', 'maps', 'fly'].map(k => icon(k)).join('')}</div>
+      <div class="split">
+        <div><div class="wd cal2 lg dk press" data-open="cal" style="color:#fff"><span class="dn">יום שלישי</span><span class="d">14</span><div class="ev"><div>21:00 ארוחה עם עומר</div><div>מחר 09:30 · אבי</div></div></div><div class="cap">יומן</div></div>
+        <div class="g2">${['meet', 'ppl', 'trophy', 'set'].map(k => icon(k)).join('')}</div>
+      </div>`)}
   </div>
-  <div class="pdots lg dk" id="pd"><i class="${S.page ? '' : 'on'}"></i><i class="${S.page ? 'on' : ''}"></i></div>
-  <div class="dock lg">${['phone', 'wa', 'ig', 'fly'].map(k => icon(k, false)).join('')}</div>`;
-  const pg = $('#pages'); if (S.page) pg.scrollLeft = -pg.clientWidth;
+  <div class="pdots lg dk" id="pd">${[0, 1, 2].map(i => `<i class="${S.page === i ? 'on' : ''}"></i>`).join('')}</div>
+  <div class="dock lg">${['phone', 'wa', 'match', 'bank'].map(k => icon(k, false)).join('')}</div>`;
+  const pg = $('#pages'); if (S.page) pg.scrollLeft = -pg.clientWidth * S.page;
   pg.onscroll = () => { const p = Math.round(Math.abs(pg.scrollLeft) / pg.clientWidth); if (p !== S.page) { S.page = p; $$('#pd i').forEach((x, i) => x.classList.toggle('on', i === p)); } };
   requestAnimationFrame(() => requestAnimationFrame(updRings));
 }
