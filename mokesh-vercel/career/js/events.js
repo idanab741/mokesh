@@ -12,6 +12,7 @@ import { ABROAD, moveAbroad } from './abroad.js';
 import { SURPRISES } from './surprises.js';
 import { TRIP, DESTS as TRIP_DESTS } from './trip.js';
 import { PLOTS } from './plots.js';
+import { SAGAS, sagaActive, sagaKey } from './sagas.js';
 import { STAGES } from './stages.js';
 import { LOVE2 } from './love2.js';
 import { REWRITES } from './rewrites.js';
@@ -566,14 +567,18 @@ const CAPS = { car: 2, alarm: 2, vacation: 2, kid_sick: 2, teacher: 2, health_ch
 const cold = (S, r) => { const p = S.people[r]; return !!p && ((p.blocked != null && S.age - p.blocked < 4) || (p.rejects != null && !p.reconciled)); };
 const WARM = new Set(['shabbat', 'mom_calls', 'seder', 'family_group', 'anniversary', 'friend_trip', 'friend_night', 'friend_crypto', 'friend_wedding', 'coworker_beer', 'hm_trip', 'unit_reunion', 'unit_trip', 'gp_help']);
 const IL_ONLY = new Set(['shabbat', 'seder', 'alarm', 'traffic', 'rent_hike', 'buy_home', 'move_region2', 'kibbutz', 'tlv_night', 'jlm_gov', 'haifa_bay', 'negev_cyber', 'zimmer', 'nature', 'nb_hello', 'nb_favor', 'nb_vaad', 'sm_ask', 'sm_stay', 'gp_help', 'gp_move', 'miluim', 'leave_home', 'neighbor', 'local_politics', 'pub_knesset', 'hm_trip', 'friend_trip', 'unit_reunion', 'car', 'mom_calls', 'family_group', 'flip', 'roommate', 'return_home', 'relocation', 'jlm_gov']);
+// כשיש עלילת קריירה פעילה, הצעות כלליות (העלאה, עצמאות, הצעות עבודה) לא מפריעות לה
+const GENERIC_CAREER = new Set(['go_independent', 'promotion', 'poach', 'headhunter', 'manage_offer', 'big_project', 'boss_praise', 'bad_boss', 'bs_new', 'bs_clash', 'tech_early', 'tech_found', 'networking', 'career_change', 'ai_shift', 'ai_fallout', 'evening_cert', 'mba', 'teach_side', 'mentor', 'board_seat', 'side_project', 'side_takeoff', 'relocation', 'coworker_startup', 'work_trip', 'biz_ceo', 'law_judge', 'law_tycoon', 'edu_principal', 'army_general', 'army_course', 'pub_minister', 'med_private', 'craft_branch', 'craft_client', 'biz_buy', 'acquisition', 'investor', 'layoffs', 'big_break', 'negev_cyber', 'haifa_bay', 'jlm_gov', 'business_year', 'office_flirt', 'traffic', 'coworker_beer', 'pub_probe']);
+const POL_OK = new Set(['local_politics']);
+const careerBlocked = (S, id) => !!S.job && GENERIC_CAREER.has(id) && (sagaKey(S) === 'pol' || sagaActive(S)) && !(POL_OK.has(id));
 function guard(e) {
   const g0 = GUARDS[e.id], o = { ...e };
-  const g = S => !(S.abroad && IL_ONLY.has(e.id)) && (!g0 || g0(S)) && !(typeof e.who === 'string' && cold(S, e.who) && (WARM.has(e.id) || !/^(fd_|reconcile)/.test(e.id)) && !['affair_caught', 'parent_ill', 'parent_loss', 'mom_loss', 'dad_lost', 'dad_forget', 'reconcile'].includes(e.id));
+  const g = S => !(S.abroad && IL_ONLY.has(e.id)) && !careerBlocked(S, e.id) && (!g0 || g0(S)) && !(typeof e.who === 'string' && cold(S, e.who) && (WARM.has(e.id) || !/^(fd_|reconcile)/.test(e.id)) && !['affair_caught', 'parent_ill', 'parent_loss', 'mom_loss', 'dad_lost', 'dad_forget', 'reconcile'].includes(e.id));
   if (CAPS[e.id] != null) o.max = CAPS[e.id];
   if (g) { const t = e.if && e.if.test; o.if = { ...(e.if || {}), test: S => (!t || t(S)) && g(S) }; }
   return o;
 }
-export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES, ...LOVE2, ...ABROAD, ...SURPRISES, ...TRIP, ...PLOTS].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
+export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES, ...LOVE2, ...ABROAD, ...SURPRISES, ...TRIP, ...PLOTS, ...SAGAS].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
 
 // תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
 const IMG = {

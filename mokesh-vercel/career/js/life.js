@@ -177,7 +177,7 @@ export const LIFE = [
     if: { who: ['mom', 'partner'], test: S => S.seen.coming_out != null && S.age - S.seen.coming_out >= 1 },
     msg: 'הכנתי שולחן לשניים בשישי. תבואו? גם @partner.', title: 'אמא', text: '',
     choices: [
-      { e: '🫂', t: 'לבוא, ביחד', eff: { close: { mom: 20, partner: 8 }, happiness: 10 }, text: 'אמא חיבקה את @partner ראשון[partner:|ה].', mem: 'השישי הראשון אצל אמא, עם @partner', me: '🍽️', img: 'm_shabbat' },
+      { e: '🫂', t: 'לבוא, ביחד', eff: { close: { mom: 20, partner: 8 }, happiness: 10 }, text: 'אמא חיבקה את @partner [partner:ראשון|ראשונה].', mem: 'השישי הראשון אצל אמא, עם @partner', me: '🍽️', img: 'm_shabbat' },
       { e: '⏳', t: 'צריך עוד זמן', eff: { close: { mom: -4 } }, text: 'היא הבינה. הדלת פתוחה.' },
     ] },
 

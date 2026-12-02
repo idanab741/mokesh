@@ -97,12 +97,12 @@ export const ARCS = [
   { id: 'fl_late', thread: 'love', once: true, w: ARC_W, e: '📱', tone: 'crisis', who: 'first',
     if: { who: ['first', 'partner'], test: S => A(S).secret && after(S, 'fl_coffee', 1, 5) },
     title: 'הודעה בחצות',
-    text: '@first: "אני לא מפסיק[first:|ה] לחשוב על הקפה ההוא. אפשר לראות {אותך|אותך} שוב?" @partner ישן[partner:|ה] לידך.',
+    text: '@first: "אני לא מפסיק[first:|ה] לחשוב על הקפה ההוא. אפשר לראות {אותך|אותך} שוב?" @partner [partner:ישן|ישנה] לידך.',
     recall: 'הקפה שלא סיפרת עליו ל@partner.',
     choices: [
-      { e: '🛑', t: '"אני בזוגיות. אנחנו צריכים להפסיק"', hint: 'לסגור את הדלת לפני שזה מתחיל.', eff: { stress: -3, close: { partner: 4, first: -20 } }, do: S => { S.people.first = null; }, text: 'שלחת, חסמת, ונשמת. @partner התהפך[partner:|ה] בשינה והחזיק[partner:|ה] לך את היד.' },
+      { e: '🛑', t: '"אני בזוגיות. אנחנו צריכים להפסיק"', hint: 'לסגור את הדלת לפני שזה מתחיל.', eff: { stress: -3, close: { partner: 4, first: -20 } }, do: S => { S.people.first = null; }, text: 'שלחת, חסמת, ונשמת. @partner [partner:התהפך|התהפכה] בשינה והחזיק[partner:|ה] לך את היד.' },
       { e: '🔥', t: 'לקבוע פגישה', hint: 'מכאן אין דרך חזרה פשוטה.', eff: { stress: 10, happiness: 5, close: { partner: -10 } }, do: S => setAffair(S, 'first'), text: 'פגישה אחת הפכה לשתיים. הטלפון כבר לא יוצא לך מהיד, וההודעות מ@first נשארות בו.' },
-      { e: '💬', t: 'להעיר את @partner ולספר הכול', chance: S => clamp((S.people.partner.close || 60) / 110, 0.3, 0.85), win: { eff: { close: { partner: 10 }, stress: 6 }, do: S => { S.people.first = null; }, text: 'לילה ארוך של דיבורים. בבוקר [partner:הוא|היא] הכין[partner:|ה] קפה לשניכם.' }, lose: { eff: { close: { partner: -20 }, stress: 12 }, do: S => { S.people.first = null; }, text: '"שלושה חודשים {שתקת|שתקת}?" [partner:הוא|היא] ישן[partner:|ה] בסלון שבוע.' } },
+      { e: '💬', t: 'להעיר את @partner ולספר הכול', chance: S => clamp((S.people.partner.close || 60) / 110, 0.3, 0.85), win: { eff: { close: { partner: 10 }, stress: 6 }, do: S => { S.people.first = null; }, text: 'לילה ארוך של דיבורים. בבוקר [partner:הוא|היא] [partner:הכין|הכינה] קפה לשניכם.' }, lose: { eff: { close: { partner: -20 }, stress: 12 }, do: S => { S.people.first = null; }, text: '"שלושה חודשים {שתקת|שתקת}?" [partner:הוא|היא] [partner:ישן|ישנה] בסלון שבוע.' } },
     ] },
 
   // ================= האח/ות והעסק =================

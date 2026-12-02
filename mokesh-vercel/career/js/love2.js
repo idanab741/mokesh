@@ -12,7 +12,7 @@ export const LOVE2 = [
     text: S => `${pick(['ארוחת ערב רגילה ביום שלישי', 'הליכה בחוף בשקיעה', 'ערב שישי, אחרי שכל המשפחה הלכה'])}. פתאום @partner [partner:קם|קמה], [partner:כורע|כורעת] על ברך אחת ו[partner:מוציא|מוציאה] קופסה קטנה מהכיס. הידיים [partner:שלו|שלה] רועדות: "${S.age - (P(S).since ?? S.age)} שנים. אני לא רוצה עוד יום בלי לדעת שזה לתמיד. {תתחתן|תתחתני} איתי?"`,
     choices: [
       { e: '😭', t: '"כן! ברור שכן!"', eff: { close: { partner: 14 }, happiness: 12, queue: 'wedding', pset: { engaged: true } }, text: 'צעקת "כן" כל כך חזק שהשכנים מחאו כפיים מהמרפסת. הטבעת קצת גדולה. לא משנה.', mem: 'היום ש@partner [partner:הציע|הציעה]', me: '💍', img: 'm_wedding' },
-      { e: '🤔', t: '"אני צריך{|ה} לחשוב"', eff: { close: { partner: -12 }, stress: 8 }, text: '@partner [partner:החזיר|החזירה] את הקופסה לכיס לאט. הערב נגמר מוקדם. בלילה שמעת [partner:אותו|אותה] מדבר[partner:|ת] בטלפון במרפסת.' },
+      { e: '🤔', t: '"אני {צריך|צריכה} לחשוב"', eff: { close: { partner: -12 }, stress: 8 }, text: '@partner [partner:החזיר|החזירה] את הקופסה לכיס לאט. הערב נגמר מוקדם. בלילה שמעת [partner:אותו|אותה] מדבר[partner:|ת] בטלפון במרפסת.' },
       { e: '💔', t: '"לא. אני לא רוצה להתחתן"', chance: S => clamp(P(S).close / 140, 0.15, 0.55), hint: 'זה יכול לגמור את הקשר.',
         win: { eff: { close: { partner: -20 }, stress: 10 }, do: S => { P(S).noWedding = true; }, text: '"אז אנחנו לא מתחתנים. אבל אנחנו נשארים." זוג בלי חופה. גם זה סוג של בחירה.' },
         lose: { do: S => breakUp(S), eff: { happiness: -10, stress: 12 }, text: '"אז מה אנחנו עושים פה בכלל?" למחרת [partner:הוא|היא] [partner:ארז|ארזה] תיק. החיים שתכננתם נגמרו בערב אחד.', mem: 'הערב שאמרתי לא', me: '💔' } },
@@ -50,7 +50,7 @@ LOVE2.push({ id: 'reconcile', fork: true, max: 2, e: '🕊️', tone: 'life', wh
   choices: S => { const r = S.people.mom && S.people.mom.rejects != null && !S.people.mom.reconciled ? 'mom' : 'dad', p = S.people[r];
     return [
       { e: '🫂', t: 'לחבק', eff: { happiness: 10, stress: -8 }, do: S2 => { p.reconciled = true; p.close = clamp(p.close + 30); }, text: `${r === 'mom' ? 'היא בכתה' : 'הוא בכה'} על הכתף שלך במסדרון. "סליחה. לקח לי זמן להבין שזה לא עליי." ${S.people.partner ? 'בשישי הבא ' + (r === 'mom' ? 'היא שמה' : 'הוא שם') + ' צלחת גם ל' + S.people.partner.name + '.' : ''}`, mem: 'היום ש' + (r === 'mom' ? 'אמא חזרה' : 'אבא חזר'), me: '🕊️' },
-      { e: '🚪', t: '"עוד לא. אני צריך{|ה} זמן"', eff: { stress: 6 }, do: S2 => { p.rejects = S2.age; }, text: 'סגרת את הדלת בעדינות. הסיר נשאר על השטיח.' },
+      { e: '🚪', t: '"עוד לא. אני {צריך|צריכה} זמן"', eff: { stress: 6 }, do: S2 => { p.rejects = S2.age; }, text: 'סגרת את הדלת בעדינות. הסיר נשאר על השטיח.' },
     ]; } });
 
 // ===== הרומן: פגישות, תשוקה, ופחד להיתפס =====

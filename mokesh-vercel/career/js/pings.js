@@ -26,10 +26,10 @@ export const PINGS = [
   { id: 'sib_old', who: 'sib', t: 'זוכר[sib:|ת] ששברנו את האגרטל וגלגלנו על החתול? 😂'.replace('זוכר[sib:|ת]', '{זוכר|זוכרת}'), r: ['החתול לא סלח עד היום', '😂😂'] },
   // החבר/ה הכי טוב/ה
   { id: 'fr_remember', who: 'friend', if: S => !!(S.people.friend && S.people.friend.fromArmy), t: 'נזכרתי עכשיו בשמירה ההיא בשלוש בלילה 😂 איך שרדנו', r: ['אל תזכיר[friend:|י] לי'.replace('תזכיר[friend:|י]', '[friend:תזכיר|תזכירי]'), '😂😂'] },
-  { id: 'fr_beer', who: 'friend', if: S => near(S, 'friend'), t: 'בירה השבוע? אני צריך[friend:|ה] לפרוק'.replace('צריך[friend:|ה]', '[friend:צריך|צריכה]'), r: ['תמיד 🍺', 'השבוע מטורף, בשבוע הבא?'] },
+  { id: 'fr_beer', who: 'friend', if: S => near(S, 'friend'), t: 'בירה השבוע? אני [friend:צריך|צריכה] לפרוק'.replace('[friend:צריך|צריכה]', '[friend:צריך|צריכה]'), r: ['תמיד 🍺', 'השבוע מטורף, בשבוע הבא?'] },
   { id: 'fr_song', who: 'friend', t: '🎵 שמעתי את השיר הזה ונזכרתי בך', r: ['איזה שיר זה 🥹', '❤️'] },
   { id: 'fr_tiktok', who: 'friend', t: 'תראה[friend:|י] את הסרטון הזה 😂😂'.replace('תראה[friend:|י]', '{תראה|תראי}'), r: ['😂', 'מת[|ה] 💀'.replace('מת[|ה]', '{מת|מתה}')] },
-  { id: 'fr_date', who: 'friend', if: S => S.age < 40, t: 'יצאתי לדייט אתמול. צריך[friend:|ה] לספר לך הכול'.replace('צריך[friend:|ה]', '[friend:צריך|צריכה]'), r: ['ספר[friend:|י] עכשיו!!'.replace('ספר[friend:|י]', '[friend:ספר|ספרי]'), '👀'] },
+  { id: 'fr_date', who: 'friend', if: S => S.age < 40, t: 'יצאתי לדייט אתמול. [friend:צריך|צריכה] לספר לך הכול'.replace('[friend:צריך|צריכה]', '[friend:צריך|צריכה]'), r: ['ספר[friend:|י] עכשיו!!'.replace('ספר[friend:|י]', '[friend:ספר|ספרי]'), '👀'] },
   { id: 'fr_birthday', who: 'friend', t: 'מזל טוב לי היום 🎂 לא שכחת, נכון?', r: ['מזל טוב!!! 🎉', 'מי שכח? אני? 😅'] },
   // הצוות מהצבא
   { id: 'unit_photo', who: 'grp_unit', t: 'מצאתי תמונה מהטירונות 😂 תראו את הפנים של כולם', r: ['איזה ילדים היינו', '😂😂😂'] },

@@ -5,6 +5,7 @@ import { checkAch, DREAMS } from './goals.js';
 import { PINGS } from './pings.js';
 import { STORY, ARMY_TRACKS, REGIONS, FAMILIES, BAGRUT } from './events.js';
 import { affairMsgs } from './social.js';
+import { sagaSync } from './sagas.js';
 
 export const END_AGE = 67;
 
@@ -557,6 +558,7 @@ export function startYear(S) {
   if (S.affair && S.affair.age < S.age && S.people.partner) affairMsgs(S);
   drainQueue(S);
   if (!S.track) return;
+  sagaSync(S);
   lifeClock(S);
   drainQueue(S);
   const hasFork = S.inbox.some(i => i.kind === 'fork');
