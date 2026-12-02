@@ -63,13 +63,13 @@ const EV = (c, t, s2, fx) => `<div class="ev"><span class="d" style="background:
 const NI = (img, tm, cat, txt, fx, tone) => `<div class="it"><time>${tm}</time><div class="t"><em style="color:${tone === 'g' ? '#0f9a52' : tone === 'r' ? '#d40000' : '#6f6a85'}">${cat}</em><b>${txt}</b><div class="fx2">${fx.map(f => `<span class="${f[1]}">${f[0]}</span>`).join('')}</div></div><img src="${img}" class="nimg"></div>`;
 const PH = t => `img/news/${t}.webp`;
 const N2 = col('', `${SB()}<div class="bar"><span class="logo4">חדשות<i>|</i>24</span><span class="live"><i></i>מבזק</span></div>
-  <div class="lead"><img src="${LF('army_base_night')}"><div class="t"><em>מבזק · ביטחון</em><b>מבצע צבאי בצפון. פיקוד העורף מעדכן הנחיות</b><small>לפני 3 דקות · לחץ +15 · אחיך גויס למילואים</small></div></div>
+  <div class="lead"><img src="${PH('war_interceptors')}"><div class="t"><em>מבזק · ביטחון</em><b>מבצע צבאי בצפון. פיקוד העורף מעדכן הנחיות</b><small>לפני 3 דקות · לחץ +15 · אחיך גויס למילואים</small></div></div>
   <div class="sh"><h3>עוד חדשות</h3></div>
-  <div class="w">${NI(FD('stadium'), '20:10', 'ספורט', 'ישראל במונדיאל! כל המדינה חוגגת', [['אושר +10', 'p2'], ['נועם מזמין לצפות', 'p2']], 'g')}
-    ${NI(LF('career_fired_box'), '18:45', 'כלכלה', 'מיתון: האבטלה עלתה ל-6%', [['פיטורים בנובה אפשריים', 'm2']], 'r')}
-    ${NI(FD('jerusalem'), '17:30', 'פוליטיקה', 'משבר פוליטי: הפגנות בכל הארץ', [['שירה מזמינה להפגנה', 'm2']], '')}
+  <div class="w">${NI(PH('good_stadium_win'), '20:10', 'ספורט', 'ישראל במונדיאל! כל המדינה חוגגת', [['אושר +10', 'p2'], ['נועם מזמין לצפות', 'p2']], 'g')}
+    ${NI(PH('crisis_recession'), '18:45', 'כלכלה', 'מיתון: האבטלה עלתה ל-6%', [['פיטורים בנובה אפשריים', 'm2']], 'r')}
+    ${NI(PH('crisis_protest'), '17:30', 'פוליטיקה', 'משבר פוליטי: הפגנות בכל הארץ', [['שירה מזמינה להפגנה', 'm2']], '')}
     ${NI(LF('money_lottery_win'), '16:05', 'לוטו', 'זוכה מתל אביב לקח 28 מיליון', [['ההגרלה הבאה: 5 מיליון', 'p2']], 'g')}
-    ${NI(LF('home_holiday'), '14:20', 'חגים', 'ראש השנה בעוד שבוע', [['ארוחת חג אצל ההורים', 'p2'], ['טיסות מתייקרות', 'm2']], 'g')}</div>`,
+    ${NI(PH('holiday_rosh_hashana'), '14:20', 'חגים', 'ראש השנה בעוד שבוע', [['ארוחת חג אצל ההורים', 'p2'], ['טיסות מתייקרות', 'm2']], 'g')}</div>`,
   '2. חדשות מעורבות', 'טוב ורע באותו פיד, כמו בחיים. הצבע של הקטגוריה מסמן: אדום, ירוק או רגיל');
 const W1 = col('wx lt', `${SB('#fff')}<div class="now"><small>תל אביב</small><img class="bi" src="${WX('sunny')}"><b>27°</b><p>שמשי</p><span>גבוה 29° · נמוך 21°</span></div>
   <div class="gl"><h4>שמיים בהירים עד 15:00, אחר כך סופות רעמים</h4><div class="hrs">${[['עכשיו', 'sunny', 27], ['13', 'sunny', 28], ['14', 'partly', 28], ['15', 'storm', 24], ['16', 'rain', 22], ['17', 'cloudy', 21]].map(h => `<div>${h[0]}<img src="${WX(h[1])}">${h[2]}°</div>`).join('')}</div></div>
