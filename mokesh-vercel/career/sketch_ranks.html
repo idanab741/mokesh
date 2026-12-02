@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#1b1730; --sub:#6f6a85; --ol:#4a5328; --ol2:#323a18; --gd:#e2b54a; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#d9d6d0; font-family:'Heebo',sans-serif; padding:40px; display:flex; gap:46px; align-items:flex-start; width:max-content; -webkit-font-smoothing:antialiased; color:var(--ink); }
+.col { display:flex; flex-direction:column; align-items:center; }
+.lbl { font:800 20px 'Heebo'; color:#2a251f; text-align:center; margin-top:16px; } .lbl small { display:block; font:400 13.5px 'Heebo'; color:#77706a; margin-top:2px; max-width:380px; }
+.ph { width:402px; padding:58px 18px 34px; border-radius:56px; overflow:hidden; position:relative; box-shadow:0 0 0 11px #15151a,0 0 0 12.5px #4d4d55,0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(70% 14% at 95% 0%,#f3ecc4 0%,transparent 70%), radial-gradient(60% 12% at 0% 30%,#e7efd2 0%,transparent 70%), radial-gradient(70% 12% at 90% 75%,#fbe9c8 0%,transparent 70%), #f7f6f1; }
+img { display:block; }
+.isl { position:absolute; top:12px; left:50%; transform:translateX(-50%); width:118px; height:34px; border-radius:20px; background:#0c0c10; }
+.nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.nav b { font:800 19px 'Heebo'; } .nav i { font-style:normal; font:500 12.5px 'Heebo'; color:var(--sub); display:block; }
+.xb { width:36px; height:36px; border-radius:50%; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.08); display:grid; place-items:center; }
+.card { background:#fff; border-radius:28px; box-shadow:0 10px 30px rgba(60,55,20,.10); padding:18px; }
+.sh { font:800 15px 'Heebo'; margin:20px 4px 10px; display:flex; justify-content:space-between; } .sh span { font:500 12.5px 'Heebo'; color:var(--sub); }
+.nm { font:900 23px 'Heebo'; line-height:1.1; } .ag { font:500 13px 'Heebo'; color:var(--sub); margin-top:3px; }
+.pill { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:30px; font:700 12.5px 'Heebo'; }
+.prog { height:7px; border-radius:6px; background:#eeece3; margin-top:12px; overflow:hidden; } .prog i { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#c08a22,#f0cc6a); }
+.pt { display:flex; justify-content:space-between; font:500 11.5px 'Heebo'; color:var(--sub); margin-top:6px; }
+
+/* A: shoulder slide */
+.A .hero { position:relative; border-radius:24px; overflow:hidden; height:300px; }
+.A .hero img { width:100%; height:100%; object-fit:cover; object-position:50% 20%; }
+.A .hero:after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,transparent 55%,rgba(20,22,8,.75)); }
+.slide { position:absolute; width:46px; height:78px; border-radius:10px 10px 8px 8px; background:linear-gradient(160deg,#5a6431,#323a18); box-shadow:inset 0 0 0 1.5px rgba(255,235,170,.35),0 4px 10px rgba(0,0,0,.35); display:grid; place-items:center; z-index:2; }
+.slide:before { content:''; position:absolute; top:6px; left:50%; width:7px; height:7px; margin-left:-3.5px; border-radius:50%; background:radial-gradient(#f7dc8a,#a87a1c); }
+.slide svg { width:34px; height:46px; margin-top:12px; }
+.A .hero .slide { bottom:20px; left:22px; transform:rotate(-14deg); }
+.A .cap { position:absolute; bottom:16px; right:18px; color:#fff; z-index:2; text-align:right; }
+.A .cap .nm { color:#fff; } .A .cap .ag { color:rgba(255,255,255,.8); }
+.lad { display:flex; flex-direction:column; gap:8px; }
+.A .row { display:flex; align-items:center; gap:12px; background:#fff; border-radius:18px; padding:8px 10px; box-shadow:0 3px 10px rgba(60,55,20,.06); }
+.A .av { width:50px; height:50px; border-radius:14px; overflow:hidden; position:relative; flex:none; }
+.A .av img { width:100%; height:100%; object-fit:cover; object-position:50% 15%; }
+.mini { width:22px; height:34px; border-radius:5px; background:linear-gradient(160deg,#5a6431,#323a18); display:grid; place-items:center; flex:none; box-shadow:inset 0 0 0 1px rgba(255,235,170,.35); }
+.mini svg { width:17px; height:24px; }
+.rt { flex:1; } .rt b { font:700 14.5px 'Heebo'; display:block; } .rt span { font:400 12px 'Heebo'; color:var(--sub); }
+.st { font:700 11.5px 'Heebo'; padding:4px 9px; border-radius:20px; }
+.done { background:#eef3df; color:#4a5a1c; } .cur { background:linear-gradient(90deg,#c08a22,#e8bd52); color:#fff; } .lock { background:#f1efe9; color:#a29e92; }
+.A .row.lk { opacity:.6; } .A .row.lk img { filter:grayscale(1); }
+.A .row.now { box-shadow:0 0 0 2px #e2b54a,0 6px 16px rgba(192,138,34,.25); }
+
+/* B: medallion */
+.B .top { display:flex; gap:16px; align-items:center; }
+.B .pf { position:relative; width:128px; height:128px; flex:none; }
+.B .pf .ring { position:absolute; inset:0; border-radius:50%; background:conic-gradient(#e2b54a 0 78%,#ece8db 78%); }
+.B .pf img { position:absolute; inset:6px; width:116px; height:116px; border-radius:50%; object-fit:cover; object-position:50% 15%; border:4px solid #fff; }
+.med { position:absolute; width:50px; height:50px; border-radius:50%; display:grid; place-items:center; background:radial-gradient(circle at 35% 30%,#5f6b33,#2d3414); box-shadow:0 0 0 3px #fff,0 0 0 5px #e2b54a,0 6px 14px rgba(0,0,0,.3); }
+.med svg { width:30px; height:30px; }
+.B .pf .med { bottom:-4px; left:-4px; }
+.B .rk { font:900 30px 'Heebo'; line-height:1; color:#3d4520; margin-top:6px; }
+.B .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.B .t { background:#fff; border-radius:22px; padding:12px 6px 10px; text-align:center; box-shadow:0 3px 10px rgba(60,55,20,.06); position:relative; }
+.B .t .ph2 { position:relative; width:66px; height:66px; margin:0 auto; }
+.B .t .ph2 img { width:66px; height:66px; border-radius:50%; object-fit:cover; object-position:50% 15%; }
+.B .t .med { width:28px; height:28px; bottom:-4px; left:-6px; box-shadow:0 0 0 2px #fff,0 0 0 3.5px #e2b54a; }
+.B .t .med svg { width:18px; height:18px; }
+.B .t b { display:block; font:800 13.5px 'Heebo'; margin-top:8px; } .B .t span { font:400 11px 'Heebo'; color:var(--sub); }
+.B .t.lk { opacity:.55; } .B .t.lk img { filter:grayscale(1); } .B .t.now { box-shadow:0 0 0 2px #e2b54a,0 8px 18px rgba(192,138,34,.25); }
+
+/* C: ribbon + timeline */
+.C .hero { border-radius:28px; overflow:hidden; background:#fff; box-shadow:0 10px 30px rgba(60,55,20,.10); }
+.C .hero .im { height:236px; position:relative; } .C .hero .im img { width:100%; height:100%; object-fit:cover; object-position:50% 20%; }
+.band { display:flex; align-items:center; gap:12px; padding:12px 16px; background:linear-gradient(90deg,#3a431c,#5a6431 60%,#3a431c); color:#fff; position:relative; }
+.band:before,.band:after { content:''; position:absolute; left:0; right:0; height:2px; background:linear-gradient(90deg,#a87a1c,#f7dc8a,#a87a1c); } .band:before { top:0 } .band:after { bottom:0 }
+.band svg { width:40px; height:40px; flex:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+.band b { font:900 22px 'Heebo'; display:block; line-height:1; } .band span { font:500 12px 'Heebo'; opacity:.8; }
+.C .meta { padding:12px 16px 14px; }
+.tl { position:relative; padding-right:4px; }
+.tl:before { content:''; position:absolute; right:27px; top:20px; bottom:20px; width:3px; border-radius:2px; background:linear-gradient(180deg,#c08a22 0 58%,#e2ded0 58%); }
+.C .row { display:flex; align-items:center; gap:12px; padding:5px 0; position:relative; }
+.node { width:50px; height:50px; border-radius:50%; flex:none; display:grid; place-items:center; background:radial-gradient(circle at 35% 30%,#5f6b33,#2d3414); box-shadow:0 0 0 3px #f7f6f1,0 0 0 4.5px #e2b54a; z-index:1; }
+.node svg { width:30px; height:30px; }
+.C .lk .node { background:#e9e6dc; box-shadow:0 0 0 3px #f7f6f1,0 0 0 4.5px #d9d4c4; } .C .lk .node svg { opacity:.45; filter:grayscale(1); }
+.C .now .node { width:56px; height:56px; margin:0 -3px; box-shadow:0 0 0 3px #f7f6f1,0 0 0 6px #e2b54a,0 6px 16px rgba(192,138,34,.4); }
+.C .face { width:40px; height:40px; border-radius:12px; overflow:hidden; flex:none; } .C .face img { width:100%; height:100%; object-fit:cover; object-position:50% 15%; }
+.C .lk .face img { filter:grayscale(1); opacity:.6; }
+.C .lk .rt b { color:#a29e92; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#e8bd52"/><stop offset="1" stop-color="#a8761a"/></linearGradient>
+</defs></svg>
+<script type="module">
+const R = [
+  ['טוראי','טירונות · 18','chev1'],
+  ['רב״ט','חייל · 19','chev2'],
+  ['סמל','לוחם · 20','chev3'],
+  ['סמ״ר','מפקד כיתה · 21','chev3b'],
+  ['סגן','קצין · 22','bar1'],
+  ['סרן','מפקד פלוגה · 26','bar2'],
+  ['סא״ל','מפקד גדוד · 34','leaf'],
+  ['אלוף','מפקד פיקוד · 50','gen'],
+  ['רב־אלוף','הרמטכ״ל · 57','chief'],
+];
+const CUR = 6; // index of current rank
+const G = 'url(#g)', S = 'stroke="#5a3d08" stroke-width=".8"';
+const chev = (y) => `<path d="M3 ${y} L16 ${y+8} L29 ${y} L29 ${y+5} L16 ${y+13} L3 ${y+5}Z" fill="${G}" ${S}/>`;
+const bar = (y) => `<rect x="5" y="${y}" width="22" height="7" rx="1.5" fill="${G}" ${S}/>`;
+const leafP = (cx, cy, s=1) => `<g transform="translate(${cx} ${cy}) scale(${s})"><path d="M0 -13 C8 -6 8 6 0 13 C-8 6 -8 -6 0 -13Z" fill="${G}" ${S}/><path d="M0 -10 L0 11" stroke="#7a5410" stroke-width="1"/><path d="M0 -3 L4 -7 M0 2 L-4 -2 M0 6 L4 2" stroke="#7a5410" stroke-width=".8"/></g>`;
+const sword = (cx, cy, s=1) => `<g transform="translate(${cx} ${cy}) scale(${s})"><path d="M-1.6 -14 L1.6 -14 L1.6 6 L-1.6 6Z" fill="${G}" ${S}/><path d="M-6 6 L6 6 L6 8.5 L-6 8.5Z" fill="${G}" ${S}/><rect x="-1.4" y="8.5" width="2.8" height="5" fill="${G}" ${S}/></g>`;
+const laurel = (cx, cy) => `<g transform="translate(${cx} ${cy})">${[-1,1].map(d=>`<path d="M${d*2} 12 C${d*12} 6 ${d*13} -4 ${d*8} -11" fill="none" stroke="${G}" stroke-width="2.4"/>`+[-6,0,6].map(y=>`<ellipse cx="${d*(10-Math.abs(y)/3)}" cy="${y}" rx="2" ry="3.6" transform="rotate(${d*30} ${d*(10-Math.abs(y)/3)} ${y})" fill="${G}"/>`).join('')).join('')}</g>`;
+const MK = {
+  chev1: () => `<svg viewBox="0 0 32 32">${chev(10)}</svg>`,
+  chev2: () => `<svg viewBox="0 0 32 32">${chev(5)}${chev(14)}</svg>`,
+  chev3: () => `<svg viewBox="0 0 32 32">${chev(1)}${chev(9.5)}${chev(18)}</svg>`,
+  chev3b: () => `<svg viewBox="0 0 32 32">${chev(0)}${chev(8)}${chev(16)}<path d="M8 29 L24 29" stroke="${G}" stroke-width="3" stroke-linecap="round"/></svg>`,
+  bar1: () => `<svg viewBox="0 0 32 32">${bar(12.5)}</svg>`,
+  bar2: () => `<svg viewBox="0 0 32 32">${bar(7)}${bar(18)}</svg>`,
+  leaf: () => `<svg viewBox="0 0 32 32">${leafP(16,12,.85)}${bar(25)}</svg>`,
+  gen: () => `<svg viewBox="4 4 24 24">${laurel(16,16)}${sword(16,15,.9)}</svg>`,
+  chief: () => `<svg viewBox="4 4 24 24">${laurel(16,16)}${sword(12,15,.8)}${sword(20,15,.8)}</svg>`,
+};
+const img = (r, c=1) => `img/uniform/army/r${r}_${c}.webp`;
+const PICK = [1,2,3,2,3,2,1,2,3]; // which face per row
+const X = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1b1730" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+const NAV = `<div class="nav"><div><b>שירות צבאי</b><i>המסלול של נועה</i></div><div class="xb">${X}</div></div>`;
+const st = i => i < CUR ? '<span class="st done">הושלם</span>' : i === CUR ? '<span class="st cur">עכשיו</span>' : '<span class="st lock">נעול</span>';
+const cls = i => i < CUR ? '' : i === CUR ? 'now' : 'lk';
+const PROG = `<div class="prog"><i style="width:62%"></i></div><div class="pt"><span>ותק בדרגה · 2 שנים</span><span>לקידום הבא · 62%</span></div>`;
+const r = R[CUR], face = img(CUR+1, PICK[CUR]);
+
+// A
+const A = `<div class="ph A"><div class="isl"></div>${NAV}
+ <div class="hero"><img src="${face}"><div class="slide">${MK[r[2]]()}</div><div class="cap"><div class="nm">${r[0]} נועה</div><div class="ag">${r[1]}</div></div></div>
+ <div class="card" style="margin-top:12px;padding:14px 16px">${PROG}</div>
+ <div class="sh">סולם הדרגות <span>7 מתוך 9</span></div>
+ <div class="lad">${R.map((x,i)=>`<div class="row ${cls(i)}"><div class="av"><img src="${img(i+1,PICK[i])}"></div><div class="mini">${MK[x[2]]()}</div><div class="rt"><b>${x[0]}</b><span>${x[1]}</span></div>${st(i)}</div>`).join('')}</div>
+</div>`;
+
+// B
+const B = `<div class="ph B"><div class="isl"></div>${NAV}
+ <div class="card"><div class="top"><div class="pf"><div class="ring"></div><img src="${face}"><div class="med">${MK[r[2]]()}</div></div>
+  <div><span class="pill cur">הדרגה שלך</span><div class="rk">${r[0]}</div><div class="nm" style="font-size:17px;margin-top:4px">נועה</div><div class="ag">${r[1]}</div></div></div>${PROG}</div>
+ <div class="sh">סולם הדרגות <span>7 מתוך 9</span></div>
+ <div class="grid">${R.map((x,i)=>`<div class="t ${cls(i)}"><div class="ph2"><img src="${img(i+1,PICK[i])}"><div class="med">${MK[x[2]]()}</div></div><b>${x[0]}</b><span>${x[1].split(' · ')[0]}</span></div>`).join('')}</div>
+</div>`;
+
+// C
+const C = `<div class="ph C"><div class="isl"></div>${NAV}
+ <div class="hero"><div class="im"><img src="${face}"></div><div class="band">${MK[r[2]]()}<div><b>${r[0]}</b><span>${r[1]}</span></div></div><div class="meta">${PROG}</div></div>
+ <div class="sh">הדרך למעלה <span>7 מתוך 9</span></div>
+ <div class="tl">${R.map((x,i)=>`<div class="row ${cls(i)}"><div class="node">${MK[x[2]]()}</div><div class="rt"><b>${x[0]}</b><span>${x[1]}</span></div><div class="face"><img src="${img(i+1,PICK[i])}"></div></div>`).join('')}</div>
+</div>`;
+
+const V = (h, t, s) => `<div class="col">${h}<div class="lbl">${t}<small>${s}</small></div></div>`;
+document.body.insertAdjacentHTML('beforeend',
+  V(A,'א. דרגה על הכתף','כותפת זית עם הסמל בזהב, מונחת על הכתף בתמונה') +
+  V(B,'ב. מדליון דרגה','עיגול זית עם טבעת זהב בפינת התמונה, ושם הדרגה גדול') +
+  V(C,'ג. סרט דרגה וציר','פס זית עם הסמל מתחת לתמונה, והסולם כציר של סמלים'));
+await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => i.onload = i.onerror = r)));
+await document.fonts.ready;
+document.body.dataset.ready = 1;
+</script>
+</body>
+</html>
