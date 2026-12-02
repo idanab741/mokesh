@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&family=Playpen+Sans+Hebrew:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
 <style>
 :root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --wk: #5b4bff; --g2: #16ad4b; --gd: #0f7d36; --or: #e8590c; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -118,20 +118,26 @@ img { display: block; }
 .st .rep .in { display: flex; align-items: center; gap: 10px; } .st .rep .in span { flex: 1; height: 44px; border-radius: 22px; border: 1.5px solid rgba(255,255,255,.7); display: flex; align-items: center; padding: 0 16px; font-size: 14px; opacity: .9; } .st .rep .in .ic { width: 26px; height: 26px; }
 .wm { font: 600 30px/1 'Playpen Sans Hebrew' !important; letter-spacing: 0 !important; }
 .prof .top2 .ring2 img { width: 86px; height: 86px; }
+.wm { font: 700 31px/1 'Comfortaa' !important; letter-spacing: -1px; color: #0c0c10; }
+.igh { direction: ltr; display: flex; align-items: center; justify-content: space-between; padding: 6px 18px 2px; } .igh .hi { width: 30px; height: 30px; position: relative; color: #0c0c10; } .igh .hi .ic { width: 28px; height: 28px; } .igh .hi .ic svg { stroke-width: 1.9; } .igh .hi em { position: absolute; top: 1px; right: 0; width: 9px; height: 9px; border-radius: 50%; background: #ff3040; box-shadow: 0 0 0 2px #fff; }
+.igt { position: absolute; left: 16px; right: 16px; bottom: 26px; height: 62px; border-radius: 31px; direction: ltr; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; background: rgba(255,255,255,.82); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1px 1px #fff, 0 0 0 .5px rgba(0,0,0,.08), 0 10px 28px rgba(0,0,0,.12); z-index: 6; }
+.igt > span { width: 64px; height: 50px; border-radius: 25px; display: grid; place-items: center; color: #0c0c10; } .igt > span.on:not(.av) { width: 92px; background: rgba(0,0,0,.06); } .igt svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.igt .av { position: relative; } .igt .av img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; } .igt .av.on img { box-shadow: 0 0 0 2px #0c0c10; } .igt .av i { position: absolute; bottom: 10px; right: 14px; width: 8px; height: 8px; border-radius: 50%; background: #ff3040; box-shadow: 0 0 0 1.5px #fff; }
+.stories .me2 i { background: #0c0c10 !important; }
 </style>
 </head>
 <body>
 <div id="root" style="display:contents"></div>
 <script type="module">
 import { SVG } from './js/icons.js';
-Object.assign(SVG, { chev: '<path d="m9 5 7 7-7 7"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', bm: '<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>', send3: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>', plus2: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' });
+Object.assign(SVG, { plus: '<path d="M12 5v14M5 12h14"/>', chev: '<path d="m9 5 7 7-7 7"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', bm: '<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>', send3: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>', plus2: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' });
 const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
 const C = { pink: ['#ff8fb0', '#ff3d71'], orange: ['#ffc27a', '#f58529'], purple: ['#c89aff', '#962fbf'], blue: ['#9aa6ff', '#4f5bd5'] };
 const G = (k, c) => `<span class="g" style="background:linear-gradient(150deg,${C[c][0]},${C[c][1]})"><svg viewBox="0 0 24 24">${SVG[k]}</svg></span>`;
 const SB = c => `<div class="isl"></div><div class="sb" style="color:${c || '#111'};position:relative;z-index:12"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
 const F = n => `img/people/a18/${n}.webp`, FD = n => `img/feed/${n}.webp`;
-const HDR = `<div class="hdr"><h1 class="wm">פיקסגרם</h1><span class="bell" style="margin-right:auto">${I('heart')}<em></em></span><span class="bell" style="margin-right:0">${I('send3')}</span></div>`;
-const TABS = on => `<div class="fade"></div><div class="tabs">${[['house', 'pink', 'בית'], ['search', 'orange', 'חיפוש'], ['plus2', 'purple', 'פוסט'], ['user', 'blue', 'פרופיל']].map((t, i) => `<span class="tab ${i === on ? 'on' : ''}">${G(t[0], t[1])}${t[2]}</span>`).join('')}</div><span class="hb"></span>`;
+const HDR = `<div class="igh"><span class="hi">${I('plus')}</span><span class="wm">Pixgram</span><span class="hi">${I('heart')}<em></em></span></div>`;
+const TABS = on => `<div class="fade"></div><div class="igt"><span class="${on === 0 ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="${on === 0 ? 'currentColor' : 'none'}"/></svg></span><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg></span><span><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></span><span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span><span class="av ${on === 3 ? 'on' : ''}"><img src="img/hero/f_30.webp"><i></i></span></div><span class="hb"></span>`;
 const col = (inner, name, sub) => `<div class="col"><div class="ph">${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
 const POST = (p) => `<div class="post"><div class="ph4"><span class="ring2"><img src="${F(p.f)}"></span><div><b>${p.n}</b><small>${p.loc}</small></div><span class="dots">···</span></div><img class="im" src="${FD(p.img)}">
   <div class="ac"><span class="lk">${I('heart')}</span>${I('message-circle')}${I('send3')}<span class="sv">${I('bm')}</span></div>
@@ -147,7 +153,7 @@ const S2 = col(`${SB()}${HDR}${POST({ f: 'm_008', n: 'יואב', loc: 'נמל י
   '2. רגעים שמשנים קשרים', 'אקס שעושה לייק ישן, חבר שמחכה לתגובה. כל לייק ותגובה משפיעים');
 
 const MY = ['beach', 'cafe', 'birthday', 'wedding', 'concert', 'shakshuka', 'graduation', 'dog', 'galilee', 'rooftop', 'paris', 'picnic'];
-const S3 = col(`${SB()}<div class="hdr"><h1 style="font-size:22px">noa.cohen</h1><span class="bell" style="margin-right:auto">${I('plus2')}</span></div>
+const S3 = col(`${SB()}<div class="igh"><span class="hi">${I('plus')}</span><span style="font:800 20px Heebo;direction:ltr">noa.cohen</span><span class="hi">${I('ellipsis') || ''}</span></div>
   <div class="prof"><div class="top2"><span class="ring2"><img src="img/hero/f_30.webp"></span><div class="nums"><div><b>148</b><small>פוסטים</small></div><div><b>612</b><small>עוקבים</small></div><div><b>530</b><small>במעקב</small></div></div></div>
     <h2>נועה כהן</h2><p>מנהלת מוצר · תל אביב<br>ים, ספרים וקפה</p><div class="bt2"><span>עריכת הפרופיל</span><span>שיתוף הפרופיל</span></div></div>
   <div class="hl">${[['greece', 'יוון'], ['wedding', 'חתונות'], ['dog', 'הכלב'], ['graduation', 'תואר']].map(h => `<div><img src="${FD(h[0])}"><b>${h[1]}</b></div>`).join('')}</div>
