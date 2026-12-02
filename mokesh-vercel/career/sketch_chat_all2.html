@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #8e8b99; --g: #16ad4b; --gd: #0f7d36; --dn: #e11d48; --hair: rgba(27,23,48,.07); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', -apple-system, sans-serif; padding: 40px; display: grid; grid-template-columns: repeat(4, 402px); gap: 50px 44px; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25); display: flex; flex-direction: column;
+  background: radial-gradient(70% 30% at 100% 0%, #d4f5e0 0%, transparent 70%), radial-gradient(70% 30% at 0% 60%, #e6e0ff 0%, transparent 70%), radial-gradient(70% 30% at 90% 100%, #ffe3ee 0%, transparent 70%), #f7f5f2; }
+.ph.sec { background: radial-gradient(70% 30% at 100% 0%, #e4e1ec 0%, transparent 70%), radial-gradient(70% 30% at 0% 70%, #ece3ea 0%, transparent 70%), #f1eff3; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; position: relative; z-index: 20; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: #111; z-index: 40; } .hb.w { background: #fff; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* כותרת */
+.hdr { flex: none; height: 92px; display: flex; align-items: center; padding: 0 14px; position: relative; border-bottom: 1px solid rgba(27,23,48,.06); background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.hdr .bk { color: var(--g); } .hdr .bk .ic { width: 24px; height: 24px; }
+.hdr .mid { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); text-align: center; white-space: nowrap; } .hdr .mid img, .hdr .mid .gi { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; margin: 0 auto; }
+.hdr .mid b { display: block; font-size: 12.5px; font-weight: 600; margin-top: 4px; line-height: 1.1; } .hdr .mid small { display: block; font-size: 11px; font-weight: 600; line-height: 1.2; }
+.hdr .rt { margin-right: auto; display: flex; gap: 18px; color: var(--g); } .hdr .rt .ic { width: 23px; height: 23px; }
+.gi { display: grid !important; place-items: center; background: linear-gradient(150deg, #8fe39b, #3fb950); } .gi svg { width: 22px; height: 22px; fill: #fff; }
+
+/* בועות */
+.thread { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 8px 12px 10px; overflow: hidden; }
+.b { max-width: 74%; padding: 8px 13px 7px; font-size: 16.5px; line-height: 1.36; border-radius: 20px; }
+.b .tm { font-size: 11px; opacity: .6; margin-right: 8px; float: left; margin-top: 7px; direction: ltr; }
+.them { align-self: flex-start; background: #fff; box-shadow: 0 1px 3px rgba(80,60,120,.08); } .me { align-self: flex-end; background: var(--g); color: #fff; }
+.them.t1 { border-bottom-right-radius: 6px; } .them.t2 { border-top-right-radius: 6px; } .me.t1 { border-bottom-left-radius: 6px; } .me.t2 { border-top-left-radius: 6px; } .me.t3 { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+.gap { height: 8px; }
+.day { align-self: center; font-size: 12px; color: var(--sub); font-weight: 600; margin: 8px 0 6px; } .day b { color: #3a3748; font-weight: 700; }
+.note { align-self: center; font-size: 12.5px; color: var(--sub); font-weight: 600; margin: 6px 0; text-align: center; }
+.note.red { color: var(--dn); }
+.sendr { font-size: 11px; font-weight: 700; margin: 0 6px 1px; align-self: flex-start; }
+.ph .typing { align-self: flex-start; background: #fff; border-radius: 20px; padding: 12px 15px; display: flex; gap: 5px; margin-top: 6px; box-shadow: 0 1px 3px rgba(80,60,120,.08); } .typing i { width: 8px; height: 8px; border-radius: 50%; background: #a9a6b6; }
+.fd { opacity: .45; }
+.tmr { display: inline-flex; align-items: center; gap: 3px; } .tmr .ic { width: 11px; height: 11px; }
+
+/* תשובות */
+.dock { flex: none; margin: 0 10px 30px; border-radius: 26px; padding: 10px; background: rgba(255,255,255,.7); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 1px 1px #fff, 0 10px 30px rgba(80,60,120,.1); }
+.dock .h { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--sub); padding: 2px 6px 8px; } .dock .h .warn { color: var(--dn); }
+.o { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 7px 7px 7px 14px; border-radius: 16px; background: #fff; font-size: 15.5px; margin-bottom: 6px; box-shadow: 0 1px 3px rgba(80,60,120,.07); }
+.snd { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #eefaf2; flex: none; } .snd svg { width: 17px; height: 17px; fill: none; stroke: var(--g); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tl { display: flex; gap: 8px; margin-top: 2px; } .tl span { height: 42px; border-radius: 21px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: #3a3748; background: #fff; box-shadow: 0 1px 3px rgba(80,60,120,.07); } .tl span.w { flex: 1; } .tl span.s { width: 42px; } .tl .ic { width: 19px; height: 19px; }
+.inline { flex: none; margin: 0 12px 8px; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.75); font-size: 13px; color: #6f6a85; display: flex; gap: 8px; align-items: center; } .inline .ic { width: 17px; height: 17px; flex: none; }
+
+/* גיליון */
+.dim { position: absolute; inset: 0; background: rgba(27,23,48,.25); z-index: 25; }
+.sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 26; border-radius: 40px; background: #f7f6f9; padding: 10px 12px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,.15); }
+.grab { width: 38px; height: 5px; border-radius: 3px; background: #d8d5e2; margin: 0 auto 14px; }
+.sh-h { text-align: center; margin-bottom: 14px; } .sh-h img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin: 0 auto 8px; } .sh-h b { font-size: 19px; font-weight: 800; display: block; } .sh-h small { font-size: 13px; color: var(--sub); }
+.qa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; } .qa div { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--g); padding: 12px 0 10px; border-radius: 16px; background: #fff; } .qa .ic { width: 22px; height: 22px; }
+.ml { border-radius: 16px; background: #fff; overflow: hidden; margin-bottom: 10px; }
+.ml > div { display: flex; align-items: center; gap: 12px; padding: 13px 14px; font-size: 15.5px; position: relative; } .ml > div + div::before { content: ''; position: absolute; top: 0; right: 48px; left: 0; height: 1px; background: var(--hair); }
+.ml .ic { width: 21px; height: 21px; color: #3a3748; } .ml small { margin-right: auto; font-size: 13.5px; color: var(--sub); }
+.ml .red, .ml .red .ic { color: var(--dn); }
+.tg { width: 46px; height: 28px; border-radius: 14px; background: #e4e2ea; position: relative; margin-right: auto; flex: none; } .tg::after { content: ''; position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); } .tg.on { background: var(--g); } .tg.on::after { right: auto; left: 2px; }
+
+/* שיחה קולית */
+.call .who { text-align: center; padding-top: 40px; } .call .who img { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; margin: 0 auto; box-shadow: 0 0 0 10px rgba(255,255,255,.6), 0 0 0 22px rgba(255,255,255,.3), 0 20px 40px rgba(80,60,120,.2); }
+.call .who b { display: block; font-size: 28px; font-weight: 800; margin-top: 30px; } .call .who small { font-size: 15px; color: var(--sub); } .call .who time { display: block; font-size: 15px; font-weight: 700; color: var(--g); margin-top: 2px; direction: ltr; }
+.call .said { margin: 22px 16px 0; padding: 12px 15px; border-radius: 20px; border-top-right-radius: 6px; background: #fff; font-size: 16px; line-height: 1.42; box-shadow: 0 1px 3px rgba(80,60,120,.08); }
+.cbar { display: flex; justify-content: center; gap: 20px; padding: 14px 0 6px; } .cbar span { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #3a3748; box-shadow: 0 4px 12px rgba(80,60,120,.12); } .cbar span .ic { width: 25px; height: 25px; } .cbar span.end { background: #ff3b30; color: #fff; }
+
+/* וידאו */
+.vd { background: #000 !important; color: #fff; }
+.vd > img.full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
+.vd .sh { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 40%, rgba(0,0,0,.8) 100%); }
+.vd .top { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 4px 18px; } .vd .top .ic { width: 24px; height: 24px; } .vd .top b { font-size: 18px; font-weight: 700; } .vd .top small { font-size: 13px; opacity: .85; direction: ltr; } .vd .top .pv { margin-right: auto; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.18); padding: 4px 10px; border-radius: 99px; display: flex; align-items: center; gap: 5px; } .vd .top .pv .ic { width: 13px; height: 13px; }
+.vd .pip { position: absolute; z-index: 3; top: 104px; left: 16px; width: 96px; height: 134px; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,.4); } .vd .pip img { width: 100%; height: 100%; object-fit: cover; }
+.vd .low { position: absolute; z-index: 3; left: 10px; right: 10px; bottom: 30px; }
+.vd .said { margin: 0 6px 10px; padding: 10px 14px; border-radius: 18px; border-top-right-radius: 6px; background: rgba(255,255,255,.95); color: var(--ink); font-size: 15.5px; display: inline-block; }
+.vd .dock { margin: 0; background: rgba(255,255,255,.18); box-shadow: inset 0 1px 1px rgba(255,255,255,.3); } .vd .dock .h { color: rgba(255,255,255,.8); } .vd .o { color: var(--ink); }
+.vd .cbar span { background: rgba(255,255,255,.2); color: #fff; box-shadow: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); } .vd .cbar span.end { background: #ff3b30; }
+
+/* קבוצה */
+.gp { padding: 0 12px; } .gp .hero { text-align: center; padding: 0 0 10px; } .gp .ml > div { padding-top: 9px; padding-bottom: 9px; } .gp .hero .gi { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto; } .gp .hero .gi svg { width: 42px; height: 42px; }
+.gp .hero b { display: block; font-size: 23px; font-weight: 800; margin-top: 10px; } .gp .hero small { font-size: 13.5px; color: var(--sub); }
+.gp .qa div { background: rgba(255,255,255,.85); }
+.gp h5 { font-size: 13px; color: var(--sub); font-weight: 600; padding: 6px 14px 7px; display: flex; justify-content: space-between; }
+.gp .ml { background: rgba(255,255,255,.9); } .gp .ml img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; } .gp .ml > div::before { right: 66px !important; }
+.gp .ml b { font-size: 15.5px; font-weight: 600; display: block; } .gp .ml span small { margin: 0; font-size: 12.5px; display: block; } .gp .ml .add { width: 40px; height: 40px; border-radius: 50%; background: #eefaf2; display: grid; place-items: center; color: var(--g); } .gp .ml .add .ic { color: var(--g); }
+.gp .ml .rm { margin-right: auto; font-size: 13px; font-weight: 600; color: var(--dn); } .gp .ml .adm { margin-right: auto; font-size: 12.5px; color: var(--sub); }
+
+/* סודי */
+.risk { flex: none; margin: 8px 12px 0; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.85); display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(80,60,120,.07); }
+.risk .rb { flex: 1; } .risk .rb div { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: #3a3748; } .risk .rb i { display: block; height: 5px; border-radius: 3px; background: #ece9f1; margin-top: 6px; overflow: hidden; } .risk .rb u { display: block; height: 100%; width: 64%; border-radius: 3px; background: linear-gradient(90deg, #f5a524, #e11d48); }
+.risk .del { flex: none; height: 34px; padding: 0 13px; border-radius: 17px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 5px; } .risk .del .ic { width: 15px; height: 15px; }
+.sec .me { background: #4a4560; } .sec .snd { background: #efedf3; } .sec .snd svg { stroke: #4a4560; } .sec .hdr .rt, .sec .hdr .bk { color: #4a4560; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+SVG.chev = '<path d="m9 5 7 7-7 7"/>'; SVG.plus = '<path d="M12 5v14M5 12h14"/>';
+SVG.ellipsis = '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const SB = (c = '#111') => `<div class="isl"></div><div class="sb" style="color:${c}"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const SND = '<span class="snd"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>';
+const HDR = (img, name, st, stc = '#16a34a', grp) => `<div class="hdr"><span class="bk">${I('chev')}</span><div class="mid">${grp ? `<span class="gi"><svg viewBox="0 0 48 48">${GRP}</svg></span>` : `<img src="img/${img}.webp">`}<b>${name} ›</b><small style="color:${stc}">${st}</small></div><span class="rt">${I('video')}${I('phone')}</span></div>`;
+const GRP = '<path d="M4 38c0-6.5 4.6-11 11-11 2 0 3.8.5 5.3 1.3A12 12 0 0 1 24 27.5c1.3 0 2.5.2 3.7.6A10.9 10.9 0 0 1 33 27c6.4 0 11 4.5 11 11 0 1-.8 1.8-1.8 1.8H5.8C4.8 39.8 4 39 4 38z"/><circle cx="15" cy="17" r="6"/><circle cx="33" cy="17" r="6"/><circle cx="24" cy="14" r="7"/>';
+const DOCK = (who, opts, warn = '') => `<div class="dock"><div class="h"><span>תשובה ל${who}</span>${warn ? `<span class="warn">${warn}</span>` : ''}</div>${opts.map(o => `<div class="o"><span>${o}</span>${SND}</div>`).join('')}<div class="tl"><span class="s">${I('camera')}</span><span class="s">${I('mic')}</span><span class="w">${I('pen-line')}משהו אחר</span></div></div>`;
+const B = (w, t, txt, tm = '') => `<div class="b ${w} ${t}">${txt}${tm ? `<span class="tm">${tm}</span>` : ''}</div>`;
+const col = (inner, name, sub, cls = '') => `<div class="col"><div class="ph ${cls}">${inner}<span class="hb ${cls.includes('vd') ? 'w' : ''}"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+
+const S1 = col(`${SB()}${HDR('p_m1', 'עומר', 'מחובר')}<div class="thread"><span class="day"><b>היום</b> 18:42</span>${B('me', 't1', 'בדרך. למה?', '18:43')}<div class="gap"></div>${B('them', 't1', 'סתם')}${B('them', 't2', 'תלבשי משהו יפה 😏', '18:43')}<div class="gap"></div><div style="align-self:flex-start;width:60%;border-radius:20px;overflow:hidden"><img src="img/m_date.webp" style="width:100%;height:150px;object-fit:cover"></div>${B('them', '', 'הזמנתי לנו מקום. שבע וחצי', '18:44')}<div class="typing"><i></i><i></i><i></i></div></div>
+  ${DOCK('עומר', ['מה אתה לובש עכשיו? 😏', 'יש לי הפתעה גם בשבילך', 'אני קצת לחוצה, מה קורה?'])}`, '1. השיחה', 'המסך שאישרת');
+
+const S2 = col(`${SB()}${HDR('p_m1', 'עומר', 'עסוק עכשיו', '#d97706')}<div class="thread"><span class="day"><b>היום</b> 19:02</span>
+  ${B('me', 't1', 'אתה שם?', '19:02')}<div class="gap"></div>${B('them', '', 'כן')}<div class="gap"></div>${B('me', 't1', 'למה אתה עונה ככה קצר?', '19:04')}<div class="gap"></div>${B('them', '', 'אני באמצע משהו 😅')}<div class="gap"></div>${B('me', 't1', 'טוב...')}${B('me', 't3', 'עומר?', '19:09')}<span class="note">נקרא 19:09</span></div>
+  <div class="inline">${I('hourglass')}כתבת לו הרבה היום. אם תחכי קצת, הוא יחזור לענות כרגיל.</div>
+  ${DOCK('עומר', ['סליחה, נדבר אחר כך ❤️', 'אתה כועס עליי?'])}`, '2. כשמציפים', 'התשובות מתקצרות, "נקרא" בלי תשובה, ושורת הסבר עדינה');
+
+const S3 = col(`${SB()}${HDR('p_m1', 'עומר', 'מחובר')}<div class="thread"></div><div class="dim"></div>
+  <div class="sheet"><div class="grab"></div><div class="sh-h"><img src="img/p_m1.webp"><b>עומר</b><small>בן זוג · 3 שנים ביחד</small></div>
+    <div class="qa"><div>${I('phone')}שיחה</div><div>${I('video')}וידאו</div><div>${I('image')}מדיה</div><div>${I('search')}חיפוש</div></div>
+    <div class="ml"><div>${I('star')}הצמדה למעלה<span class="tg on"></span></div><div>${I('bell-off')}השתקה<span class="tg"></span></div><div>${I('timer')}הודעות נעלמות<small>כבוי</small></div><div>${I('package')}העברה לארכיון</div></div>
+    <div class="ml"><div class="red">${I('trash-2')}מחיקת השיחה</div><div class="red">${I('ban')}חסימת עומר</div></div></div>`, '3. פרטי איש הקשר', 'לחיצה על השם בכותרת, או לחיצה ארוכה ברשימה');
+
+const S4 = col(`${SB()}<div class="call" style="flex:1;display:flex;flex-direction:column"><div class="who"><img src="img/mom.webp"><b>אמא</b><small>שיחה קולית</small><time>02:14</time></div>
+  <div class="said">"אבא לא מרגיש טוב כבר שבוע. הוא לא רוצה שאגיד לך, אבל אני דואגת."</div><div style="flex:1"></div>
+  ${DOCK('אמא', ['"אני באה מחר בבוקר"', '"למה לא אמרתם לי קודם?"', '"תני לי לדבר איתו"']).replace(/<div class="tl">.*?<\/div><\/div>$/s, '<div class="cbar"><span>' + I('mic-off') + '</span><span class="end">' + I('phone-off') + '</span><span>' + I('ear') + '</span></div></div>')}</div>`, '4. שיחה קולית', 'אותו רקע ואותן תשובות, עם כפתורי שיחה');
+
+const S5 = col(`<img class="full" src="img/m_date.webp"><span class="sh"></span>${SB('#fff')}<div class="top"><span>${I('chev')}</span><b>עומר</b><small>04:51</small><span class="pv">${I('lock')}פרטי</span></div>
+  <div class="pip"><img src="img/ui/noa_photo.webp"></div>
+  <div class="low"><div class="said">מתגעגע. מה את לובשת עכשיו? 😏</div>${DOCK('עומר', ['לשחק אותה 🔥', 'לצחוק ולהחליף נושא', '"לא עכשיו"']).replace(/<div class="tl">.*?<\/div><\/div>$/s, '<div class="cbar"><span>' + I('mic-off') + '</span><span class="end">' + I('phone-off') + '</span><span>' + I('video') + '</span></div></div>')}</div>`, '5. שיחת וידאו', 'בטעם טוב: השיחה פרטית ונמחקת בסיום', 'vd');
+
+const MEM = [['ui/noa_photo', 'את', 'נועה כהן', 'מנהלת'], ['friend_m', 'נועם', 'חבר מהשכונה', 'מנהל'], ['friend_f', 'שירה', 'חברה מהתיכון'], ['p_f4', 'דנה', 'שכנה'], ['co_m', 'רועי', 'מהעבודה']];
+const S6 = col(`${SB()}<div class="hdr" style="border:0;background:none"><span class="bk">${I('chev')}</span><span class="rt" style="font-size:16px;font-weight:600">עריכה</span></div>
+  <div class="gp"><div class="hero"><span class="gi"><svg viewBox="0 0 48 48">${GRP}</svg></span><b>החבר'ה מהשכונה</b><small>קבוצה · 5 חברים</small></div>
+    <div class="qa"><div>${I('phone')}שיחה</div><div>${I('video')}וידאו</div><div>${I('bell-off')}השתקה</div><div>${I('search')}חיפוש</div></div>
+    <h5><span>5 חברים</span></h5>
+    <div class="ml"><div><span class="add">${I('plus')}</span><b style="color:var(--g)">הוספת משתתפים</b></div>${MEM.map(m => `<div><img src="img/${m[0]}.webp"><span><b>${m[1]}</b><small>${m[2]}</small></span>${m[3] ? `<span class="adm">${m[3]}</span>` : '<span class="rm">הוצאה</span>'}</div>`).join('')}</div>
+    <div class="ml"><div class="red">${I('door-open')}יציאה מהקבוצה</div></div></div>`, '6. פרטי קבוצה', 'הוספה והוצאה של משתתפים, ויציאה מהקבוצה');
+
+const S7 = col(`${SB()}${HDR('p_m3', 'דניאל', 'מחובר').replace('<b>דניאל ›</b>', '<b><span class="ic" style="width:12px;height:12px;vertical-align:-1px">' + I('lock') + '</span> דניאל ›</b>')}
+  <div class="risk"><div class="rb"><div><span>סיכוי שעומר יגלה</span><span style="color:var(--dn)">64%</span></div><i><u></u></i></div><span class="del">${I('trash-2')}למחוק הכל</span></div>
+  <div class="thread"><span class="day"><b>שני</b> 23:40</span>${B('them fd', '', 'היה כיף אתמול...', '23:40')}<div class="gap"></div>${B('me fd', '', 'גם לי. אבל אסור שזה יקרה שוב', '23:41')}
+    <span class="day"><b>היום</b> 21:02</span>${B('them', '', 'את חושבת עליי?', '21:02')}<span class="note"><span class="tmr">${I('timer')}</span> הודעות נעלמות אחרי 24 שעות</span></div>
+  ${DOCK('דניאל', ['כל הזמן. מתי שוב?', 'זה נגמר. אני עם עומר'], 'כל הודעה מעלה את הסיכון')}`, '7. צ׳אט סודי', 'שקט ואפור, מד סיכון ו"למחוק הכל"', 'sec');
+
+const S8 = col(`${SB()}${HDR('p_m2', 'יואב', 'לא זמין', '#8e8b99')}<div class="thread"><span class="day"><b>לפני 3 שנים</b></span>${B('them', '', 'אני לא מאמין שעשית את זה', '02:13')}
+  <span class="day"><b>היום</b> 20:11</span>${B('me', 't1', 'היי, חשבתי עליך היום', '20:11')}${B('me', 't3', 'יואב?', '20:15')}${B('me', 't2', 'אני יודעת שאתה רואה', '20:30')}<span class="note red">ההודעות לא נמסרות · יואב חסם אותך</span></div>
+  <div class="dock"><div class="ml" style="margin:0"><div class="red">${I('trash-2')}מחיקת השיחה</div><div>${I('user-minus')}הסרה מאנשי הקשר</div><div>${I('ban')}חסימה בחזרה</div></div></div>`, '8. חסימה', 'אם מציפים אקס, הוא חוסם');
+
+document.getElementById('root').outerHTML = [S1, S2, S3, S4, S5, S6, S7, S8].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>
