@@ -82,13 +82,17 @@ img { display: block; }
 .gw.nw { background: #fff; color: #1b1730; padding: 0; }
 .nw .bar { height: 34px; background: linear-gradient(90deg, #e10600, #b30000); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; color: #fff; } .nw .br { font-size: 16px; font-weight: 900; letter-spacing: -.3px; display: flex; align-items: center; gap: 3px; } .nw .br i { font-style: normal; background: #fff; color: #e10600; font-size: 11px; padding: 0 4px; border-radius: 4px; }
 .nw .live { font-size: 11.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,.18); padding: 2px 8px; border-radius: 8px; } .nw .live i { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.3); }
-.nw .lead { position: relative; height: 92px; } .nw .lead img { width: 100%; height: 100%; object-fit: cover; } .nw .lead::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, rgba(0,0,0,.75)); }
+.nw .lead { position: relative; height: 80px; } .nw .lead img { width: 100%; height: 100%; object-fit: cover; } .nw .lead::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, rgba(0,0,0,.75)); }
 .nw .cap { position: absolute; z-index: 2; right: 14px; left: 14px; bottom: 9px; color: #fff; } .nw .cap em { font-style: normal; font-size: 10.5px; font-weight: 800; background: #e10600; padding: 1px 6px; border-radius: 4px; } .nw .cap b { display: block; font-size: 15px; font-weight: 800; line-height: 1.25; margin-top: 4px; }
 .nw .sec { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; border-right: 4px solid #e10600; } .nw .sec b { font-size: 13.5px; font-weight: 700; } .nw .sec time { font-size: 11px; color: #8e8b99; flex: none; }
 .gw.wx.wxn { background: url(img/ui/wx_bg_night.webp) center/cover; padding: 12px 14px; } .wxn b { font-size: 38px !important; } .wxn .wxi2 { position: absolute; left: 12px; top: 14px; width: 50px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.25)); }
 .wxn p { position: static !important; font-size: 12px !important; font-weight: 600; margin-top: 1px; }
 .wxn .hrs { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; justify-content: space-between; direction: ltr; } .wxn .hrs span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 600; } .wxn .hrs img { position: static; width: 24px; height: 18px; object-fit: contain; }
 .gw.wx.wxd { background: url(img/ui/wx_bg_day.webp) center top/100% 128%; } .wxd .hrs span, .wxd p { text-shadow: 0 1px 4px rgba(0,70,160,.55); } .wxd .wxi2 { width: 46px; }
+.nw .bar { height: 44px !important; background: url(img/ui/news_bar.webp) left center/cover !important; }
+.nw .logo { display: flex; align-items: center; gap: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); }
+.nw .n24 { font: italic 900 19px/1 'Heebo'; color: #e10600; background: #fff; padding: 4px 7px 4px 9px; transform: skewX(-12deg); border-radius: 4px 0 0 4px; letter-spacing: -1px; }
+.nw .nm { font: 900 17px/1 'Heebo'; color: #fff; background: #1b1730; padding: 5px 9px 5px 10px; transform: skewX(-12deg); border-radius: 0 4px 4px 0; margin-left: -1px; }
 </style>
 </head>
 <body>
@@ -111,7 +115,7 @@ const WX = `<div class="gw sq wx wxn"><small>תל אביב</small><b>19°</b><im
 const WXD = `<div class="gw sq wx wxn wxd"><small>תל אביב</small><b>27°</b><img class="wxi2" src="img/ui/wxf_sunny.webp"><p>שמשי · 29° 21°</p><div class="hrs">${[['12', 'sunny', 28], ['13', 'sunny', 29], ['14', 'partly', 28], ['15', 'storm', 24]].map(h => `<span>${h[0]}<img src="img/ui/wxf_${h[1]}.webp">${h[2]}°</span>`).join('')}</div></div>`;
 const CAL = `<div class="gw wide cal"><div class="d"><small>חמישי</small><b>14</b></div><div class="ev"><div class="e" style="border-color:#9a8fff">פגישה עם אבי<span>מחר 9:30 · נובה</span></div><div class="e" style="border-color:#ff8fb0">ערב עם עומר<span>שישי 19:30 · ההזמנה שלו</span></div><div class="e" style="border-color:#ffae8a">ארוחת שישי אצל ההורים<span>שישי 13:00</span></div></div></div>`;
 
-const NEWS = `<div class="gw nw"><div class="bar"><span class="br">חדשות<i>24</i></span><span class="live"><i></i>מבזק</span></div>
+const NEWS = `<div class="gw nw"><div class="bar"><span class="logo"><span class="n24">24</span><span class="nm">חדשות</span></span><span class="live"><i></i>מבזק</span></div>
   <div class="lead"><img src="img/m_startup.webp"><div class="cap"><em>כלכלה</em><b>הסטארטאפ שגייס 80 מיליון: "מחפשים 40 עובדים עכשיו"</b></div></div>
   <div class="sec"><b>מחירי השכירות במרכז קפצו ב-6%</b><time>לפני 10 דק׳</time></div></div>`;
 const ring = (v, c) => { const C = 2 * Math.PI * 23; return `<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="23" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="6"/><circle cx="28" cy="28" r="23" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - v / 100)}" transform="rotate(-90 28 28)"/></svg>`; };
