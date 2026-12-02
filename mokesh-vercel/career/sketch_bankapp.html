@@ -136,7 +136,7 @@ const SB = '<div class="isl"></div><div class="sb" style="position:relative;z-in
 const col = (inner, name, sub) => `<div class="col"><div class="ph bk2">${SB}${inner}<span class="hb"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
 const LV = [['יציב', '#3fb950'], ['לחוץ', '#f0a500'], ['במינוס', '#ff6a3d'], ['חובות', '#e11d48'], ['קריסה', '#7a0f2e']];
 const METER = n => `<div class="meter">${LV.map((l, i) => `<div class="${i === n ? 'on' : ''}"><i style="background:${l[1]}"></i>${l[0]}</div>`).join('')}</div>`;
-const HDR = `<div class="bh"><img class="lg" src="img/ui/ic_bank.webp"><h1>בנק אופק<small>שלום, נועה</small></h1><img class="me" src="img/ui/noa_photo.webp"></div>`;
+const HDR = `<div class="bh"><img class="lg" src="img/ui/ic_bank.webp"><h1>בנק<small>שלום, נועה</small></h1><img class="me" src="img/ui/noa_photo.webp"></div>`;
 const QA = `<div class="qa2">${[['swap', 'bank', 'העברה'], ['wallet', 'gold', 'הלוואה'], ['pig', 'pink', 'חיסכון'], ['list', 'blue', 'פירוט']].map(q => `<div>${G(q[0], q[1])}${q[2]}</div>`).join('')}</div>`;
 const TX = (a) => `<div class="w">${a.map(t => `<div class="tx">${G(t[0], t[1])}<div class="t"><b>${t[2]}${t[5] ? '<span class="bd">חזר</span>' : ''}</b><small>${t[3]}</small></div><strong style="color:${t[4][0] === '+' ? 'var(--gd)' : 'var(--ink)'}">${t[4]}</strong></div>`).join('')}</div>`;
 
@@ -161,7 +161,7 @@ const S3 = col(`${HDR}<div class="bank"><div class="row"><small>עו״ש</small>
   '3. כשנכנסים למינוס', 'אותו מסך, הכרטיס אדום, ורותם פונה אלייך בעצמה');
 
 // 4. שיחה עם הבנקאית
-const S4 = col(`<div class="ctop"><span class="bk" style="border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center">${I('chev')}</span><span class="av">רו</span><div><b>רותם · בנק אופק</b><small>מחוברת</small></div></div>
+const S4 = col(`<div class="ctop"><span class="bk" style="border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center">${I('chev')}</span><span class="av">רו</span><div><b>רותם · הבנקאית שלך</b><small>מחוברת</small></div></div>
   <div class="cth"><div class="cb them">נועה, ראיתי שהשכירות חזרה. את בסדר?</div><div class="cb me">לא ממש. החודש היה יקר מדי</div><div class="cb them">יש לי שתי הצעות בשבילך:</div>
     <div class="offer"><b>פריסת החוב ל-12 תשלומים</b><div class="kv"><div><em>בחודש</em><strong>₪290</strong></div><div><em>ריבית</em><strong>6%</strong></div><div><em>מצב</em><strong style="color:var(--wr)">לחוץ</strong></div></div></div></div>
   <div class="cdock"><div class="h">תשובה לרותם</div>${['לפרוס ל-12 תשלומים', 'מה ההצעה השנייה?', 'אני אסתדר לבד'].map(o => `<div class="o"><span>${o}</span><i><svg viewBox="0 0 24 24">${SVG.send2}</svg></i></div>`).join('')}</div>`,
