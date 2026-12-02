@@ -214,7 +214,7 @@ $('#sc').innerHTML = `
     <div class="eacts"><button class="p" data-t="להתכונן לפגישה">להתכונן</button><button data-t="הפגישה נדחתה">לדחות</button></div>
     <div class="tl">${EVS.map(e => `<div class="r">${gi(e[2], e[3])}<span><b>${e[0]}</b><small>${e[1]}</small></span><span class="when"><small>בעוד</small><b>${e[4]}</b><small>ימים</small></span></div>`).join('')}</div></div>`;
 const TABS = [['צ\'אטים', 'wa', 3], ['אנשי קשר', 'ppl'], ['אפליקציות', 'apps'], ['הגדרות', 'set']];
-const tabIc = k => k === 'apps' ? `<span class="ti mini">${['bank', 'fly', 'match', 'luck'].map(x => `<img src="img/ui/ic_${x}.webp" alt="">`).join('')}</span>` : `<span class="ti"><img src="img/ui/ic_${k}.webp" alt=""></span>`;
+const tabIc = k => `<span class="ti"><img src="img/ui/ic_${k}.webp" alt=""></span>`;
 $('#dock').innerHTML = TABS.map(t => `<button class="tab" data-t="${t[0]}">${tabIc(t[1])}${t[0]}${t[2] ? `<em>${t[2]}</em>` : ''}</button>`).join('');
 
 /* ---------- ציר זמן: תנועת קפיץ ---------- */
