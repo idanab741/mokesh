@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --g2: #16ad4b; --gd: #0f7d36; --or: #e8590c; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(60% 12% at 92% 1%, #c9f1d8 0%, transparent 70%), radial-gradient(60% 10% at 0% 20%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 12% at 85% 60%, #ffe0ec 0%, transparent 70%), radial-gradient(70% 10% at 10% 90%, #dbe6ff 0%, transparent 70%), #f8f5f2; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 4px 20px 0; } .top h1 { font-size: 32px; font-weight: 800; letter-spacing: -.8px; } .top small { font-size: 13px; color: var(--sub); font-weight: 700; }
+.cb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.85); box-shadow: 0 4px 12px rgba(80,60,120,.1); } .cb .ic { width: 19px; height: 19px; }
+.srch { margin: 12px 16px 0; height: 42px; border-radius: 21px; background: rgba(255,255,255,.85); display: flex; align-items: center; gap: 8px; padding: 0 16px; color: var(--sub); font-size: 15px; box-shadow: inset 0 0 0 1px rgba(27,23,48,.05); } .srch .ic { width: 17px; height: 17px; }
+.sh { display: flex; justify-content: space-between; align-items: center; padding: 0 22px 8px; margin-top: 18px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); display: flex; align-items: center; gap: 7px; } .sh span { font-size: 12.5px; font-weight: 700; color: var(--sub); } .sh.warn h3 { color: var(--or); }
+.list, .w { margin: 0 12px; border-radius: 26px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); overflow: hidden; }
+.r { display: flex; gap: 12px; align-items: center; padding: 12px 14px; position: relative; } .r + .r::before { content: ''; position: absolute; top: 0; right: 78px; left: 14px; height: 1px; background: var(--hair); }
+.av { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: none; }
+.t { flex: 1; min-width: 0; } .t b { font-size: 16px; font-weight: 800; white-space: nowrap; } .t p { font-size: 13px; color: var(--sub); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .t p em { font-style: normal; font-weight: 700; color: #4a4560; } .t p em.o { color: var(--or); }
+.rl { font-size: 12.5px; font-weight: 600; color: var(--sub); margin-right: 6px; } .rl::before { content: '· '; }
+.sc { width: 38px; height: 38px; position: relative; flex: none; } .sc svg { width: 38px; height: 38px; } .sc b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+.chev { width: 16px; height: 16px; color: #c3c0cc; flex: none; }
+.r.past .av { filter: grayscale(.6); opacity: .8; }
+.sg { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; } .sg svg { width: 13px; height: 13px; }
+
+/* עיגולי אנשים מהבית */
+.ppl { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 6px 12px; margin-top: 12px; }
+.pp { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pr { position: relative; width: 72px; height: 72px; } .pr > svg { position: absolute; inset: 0; width: 72px; height: 72px; }
+.pr .in { position: absolute; inset: 10px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 1px 2px rgba(255,255,255,.6); } .pr .in svg { width: 28px; height: 28px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.18)); }
+.pp b { font-size: 17px; font-weight: 800; margin-top: 5px; } .pp span { font-size: 13px; font-weight: 700; }
+
+.tabs { position: absolute; left: 14px; right: 14px; bottom: 24px; height: 76px; border-radius: 34px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 0 6px; background: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.14); z-index: 5; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); position: relative; } .tab img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 5px 12px rgba(40,30,60,.18); } .tab.on { color: var(--ink); } .tab:not(.on) img { opacity: .55; filter: saturate(.6); }
+.tab.on::after { content: ''; position: absolute; bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+.fade { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(180deg, rgba(240,238,248,0), rgba(240,238,248,.96) 55%); z-index: 4; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 6; }
+
+/* פרופיל */
+.nav { display: flex; justify-content: space-between; align-items: center; padding: 2px 16px 0; } .nav .cb { color: var(--ink); }
+.hero { text-align: center; margin-top: -6px; } .hero img { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; margin: 0 auto; box-shadow: 0 0 0 4px #fff, 0 12px 28px rgba(80,60,120,.18); }
+.hero h2 { font-size: 26px; font-weight: 800; margin-top: 12px; line-height: 1; } .hero small { font-size: 14px; color: var(--sub); font-weight: 600; display: block; margin-top: 6px; }
+.qa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 12px 0; } .qa div { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--gd); padding: 12px 0 10px; border-radius: 18px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 6px 16px rgba(80,60,120,.07); } .qa .ic { width: 21px; height: 21px; }
+.st { padding: 14px 16px; } .st .hd { display: flex; align-items: center; gap: 12px; } .st .sc, .st .sc svg { width: 54px; height: 54px; } .st .hd .sc b { font-size: 16px; display: grid; position: absolute; inset: 0; place-items: center; }
+.st .hd b { font-size: 17px; font-weight: 800; display: block; } .st .hd p { font-size: 13px; color: var(--sub); margin-top: 1px; } .st .hd em { font-style: normal; color: var(--or); font-weight: 700; }
+.st svg.tr { width: 100%; height: 50px; display: block; margin: 10px 0 2px; } .st .ms { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--sub); font-weight: 600; }
+.st .act { display: flex; gap: 8px; margin-top: 12px; } .st .act span { flex: 1; height: 40px; border-radius: 20px; font-size: 13.5px; font-weight: 700; background: #fff; box-shadow: inset 0 0 0 1px var(--hair); display: grid; place-items: center; } .st .act span.p { background: #ff6a3d; color: #fff; box-shadow: 0 6px 14px rgba(255,106,61,.35); }
+.ev { display: flex; align-items: center; gap: 12px; padding: 10px 16px; position: relative; } .ev + .ev::before { content: ''; position: absolute; top: 0; right: 72px; left: 16px; height: 1px; background: var(--hair); }
+.g { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: 0 0 0 3px rgba(255,255,255,.95), 0 5px 12px rgba(40,30,60,.12), inset 0 1px 2px rgba(255,255,255,.6); } .g svg { width: 21px; height: 21px; fill: rgba(255,255,255,.32); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ev b { font-size: 15px; font-weight: 700; display: block; } .ev small { font-size: 12.5px; color: var(--sub); } .ev time { margin-right: auto; font-size: 12.5px; color: var(--sub); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+SVG['chevron-left'] = '<path d="m15 18-6-6 6-6"/>'; SVG['user-plus'] = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'; SVG.chev = '<path d="m9 5 7 7-7 7"/>';
+SVG.ellipsis = '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const SB = '<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>';
+const arc = (cx, r, sw, v, c) => { const C = 2 * Math.PI * r; return `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${c}" stroke-opacity=".14" stroke-width="${sw}"/><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - v / 100)}" transform="rotate(-90 ${cx} ${cx})"/>`; };
+const PG = {
+  love: '<path fill="#fff" d="M24 41s-15-9-18.6-18.5C3 16 7.4 9.5 14 9.5c4.2 0 7.6 2.3 10 5.8 2.4-3.5 5.8-5.8 10-5.8 6.6 0 11 6.5 8.6 13C39 32 24 41 24 41z"/>',
+  family: '<path fill="#fff" d="M24 6 5 20.5c-.9.7-.4 2.1.7 2.1H9V40c0 1.1.9 2 2 2h26c1.1 0 2-.9 2-2V22.6h3.3c1.1 0 1.6-1.4.7-2.1z"/><circle cx="19" cy="27" r="3.4" fill="#ff6a3d"/><circle cx="29" cy="27" r="3.4" fill="#ff6a3d"/><path d="M13.5 39c0-4 2.5-7 5.5-7s5.5 3 5.5 7zM23.5 39c0-4 2.5-7 5.5-7s5.5 3 5.5 7z" fill="#ff6a3d"/>',
+  friends: '<circle cx="15" cy="17" r="6" fill="#fff"/><circle cx="33" cy="17" r="6" fill="#fff"/><circle cx="24" cy="14" r="7" fill="#fff"/><path fill="#fff" d="M4 38c0-6.5 4.6-11 11-11 2 0 3.8.5 5.3 1.3A12 12 0 0 1 24 27.5c1.3 0 2.5.2 3.7.6A10.9 10.9 0 0 1 33 27c6.4 0 11 4.5 11 11 0 1-.8 1.8-1.8 1.8H5.8C4.8 39.8 4 39 4 38z"/>',
+  work: '<rect x="5" y="15" width="38" height="25" rx="5" fill="#fff"/><path d="M17 15v-3a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3" stroke="#fff" stroke-width="4" fill="none"/>',
+  past: '<circle cx="24" cy="24" r="17" fill="#fff"/><path d="M24 15v10l6 4" stroke="#8e8aa0" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+};
+const CAT = { love: ['אהבה', '#ff3d71', '#ff8fb0'], family: ['משפחה', '#ff6a3d', '#ffae8a'], friends: ['חברים', '#3fb950', '#8fe39b'], work: ['עבודה', '#5b4bff', '#9a8fff'], past: ['מהעבר', '#8e8aa0', '#c2bfcf'] };
+const SG = c => `<span class="sg" style="background:linear-gradient(150deg,${CAT[c][2]},${CAT[c][1]})"><svg viewBox="0 0 48 48">${PG[c]}</svg></span>`;
+const SC = (v, c) => `<span class="sc"><svg viewBox="0 0 38 38">${arc(19, 16, 3.5, v, c)}</svg><b>${v}</b></span>`;
+// [img, name, relation, cat, score, state, last, orange]
+const P = {
+  omer: ['p_m1', 'עומר', 'בן זוג', 'love', 88, 'קרובים מאוד', 'מדברים כל יום'],
+  mom: ['mom', 'אמא', 'אמא', 'family', 90, 'קרובות מאוד', 'דיברתן היום'],
+  shira: ['friend_f', 'שירה', 'חברה מהתיכון', 'friends', 84, 'חברה הכי טובה', 'אתמול'],
+  sis: ['sib_f', 'נועה', 'אחות', 'family', 72, 'קרובות', 'לפני יומיים'],
+  noam: ['friend_m', 'נועם', 'חבר מהשכונה', 'friends', 70, 'קרובים', 'לפני 3 ימים'],
+  dad: ['dad', 'אבא', 'אבא', 'family', 46, 'מתרחקים', 'לא דיברתם חודש', 1],
+  tal: ['p_f3', 'טל', 'חברה מהצבא', 'friends', 28, 'מתרחקות', 'לא דיברתן 4 חודשים', 1],
+  yoni: ['sib_m', 'יונתן', 'אח קטן · בצבא', 'family', 61, 'בסדר', 'לפני שבועיים'],
+  avi: ['boss_m', 'אבי', 'הבוס בנובה', 'work', 55, 'יחסי עבודה טובים', 'אתמול'],
+  maya: ['p_f2', 'מאיה', 'עובדת איתך', 'work', 63, 'נחמדה', 'לפני שבוע'],
+  dana: ['p_f4', 'דנה', 'שכנה', 'friends', 40, 'מכירות', 'לפני חודש'],
+  yoav: ['p_m2', 'יואב', 'אקס', 'past', 6, 'חסם אותך', 'לפני 3 שנים'],
+};
+const ROW = (k, ring) => { const p = P[k]; return `<div class="r ${p[3] === 'past' ? 'past' : ''}"><img class="av" src="img/${p[0]}.webp"><div class="t"><b>${p[1]}<span class="rl">${p[2]}</span></b><p><em class="${p[7] ? 'o' : ''}">${p[5]}</em> · ${p[6]}</p></div>${ring ? SC(p[4], p[7] ? '#e8590c' : CAT[p[3]][1]) : ''}<i class="ic chev">${'<svg viewBox="0 0 24 24">' + SVG['chevron-left'] + '</svg>'}</i></div>`; };
+const TABS = `<div class="fade"></div><div class="tabs">${[["צ'אטים", 'wa'], ['אנשי קשר', 'ppl', 1], ['אפליקציות', 'apps'], ['הגדרות', 'set']].map(t => `<span class="tab ${t[2] ? 'on' : ''}"><img src="img/ui/ic_${t[1]}.webp">${t[0]}</span>`).join('')}</div><span class="hb"></span>`;
+const TOP = `<div class="top"><div><h1>אנשי קשר</h1><small>24 אנשים בחיים שלך</small></div><span class="cb">${I('user-plus')}</span></div><div class="srch">${I('search')}חיפוש</div>`;
+const col = (inner, name, sub) => `<div class="col"><div class="ph">${SB}${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+
+// א: לפי מצב הקשר + עיגולי הבית
+const PPL = [['love', 88], ['family', 66], ['friends', 58]];
+const A = col(`${TOP}
+  <div class="w ppl">${PPL.map(p => `<div class="pp"><div class="pr"><svg viewBox="0 0 72 72">${arc(36, 33, 5, p[1], CAT[p[0]][1])}</svg><div class="in" style="background:linear-gradient(150deg,${CAT[p[0]][2]},${CAT[p[0]][1]})"><svg viewBox="0 0 48 48">${PG[p[0]]}</svg></div></div><b>${p[1]}</b><span>${CAT[p[0]][0]}</span></div>`).join('')}</div>
+  <div class="sh warn"><h3>כדאי לדבר</h3><span>2</span></div><div class="list">${ROW('dad', 1)}${ROW('tal', 1)}</div>
+  <div class="sh"><h3>הכי קרובים</h3><span>5</span></div><div class="list">${['omer', 'mom', 'shira'].map(k => ROW(k, 1)).join('')}</div>${TABS}`,
+  'א. לפי מצב הקשר', 'למעלה העיגולים מעמוד הבית. מתחת: מי צריך תשומת לב, ומי הכי קרוב');
+
+// ב: לפי מעגלים, נקי
+const B = col(`${TOP}
+  <div class="sh"><h3>${SG('love')}אהבה</h3></div><div class="list">${ROW('omer')}</div>
+  <div class="sh"><h3>${SG('family')}משפחה</h3><span>4</span></div><div class="list">${['mom', 'dad', 'sis', 'yoni'].map(k => ROW(k)).join('')}</div>
+  <div class="sh"><h3>${SG('friends')}חברים</h3><span>8</span></div><div class="list">${['shira', 'noam'].map(k => ROW(k)).join('')}</div>${TABS}`,
+  'ב. לפי מעגלים', 'רשימה נקייה לפי אהבה, משפחה, חברים, עבודה ומהעבר. מצב הקשר כתוב מתחת לשם');
+
+// פרופיל
+const trend = (t, c) => { const mx = Math.max(...t) + 4, mn = Math.min(...t) - 4, X = i => 356 - i * (352 / (t.length - 1)), Y = v => 46 - (v - mn) / (mx - mn) * 40, p = t.map((v, i) => `${X(i)} ${Y(v)}`).join(' L'); return `<svg class="tr" viewBox="0 0 360 50" preserveAspectRatio="none"><path d="M${p} L4 50 L356 50Z" fill="${c}" fill-opacity=".12"/><path d="M${p}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(t.length - 1)}" cy="${Y(t.at(-1))}" r="4" fill="${c}" stroke="#fff" stroke-width="2"/></svg>`; };
+const g = (k, a, b) => `<span class="g" style="background:linear-gradient(150deg,${a},${b})"><svg viewBox="0 0 24 24">${SVG[k]}</svg></span>`;
+const C = col(`<div class="nav"><span class="cb">${I('chev')}</span><span class="cb">${I('ellipsis')}</span></div>
+  <div class="hero"><img src="img/dad.webp"><h2>אבא</h2><small>משפחה · אבא שלך</small></div>
+  <div class="qa"><div>${I('message-circle')}הודעה</div><div>${I('phone')}שיחה</div><div>${I('video')}וידאו</div><div>${I('coffee')}להיפגש</div></div>
+  <div class="sh"><h3>מצב הקשר</h3></div>
+  <div class="w st"><div class="hd">${SC(46, '#e8590c')}<div><b>מתרחקים</b><p>לא דיברתם חודש. <em>−12 החודש</em></p></div></div>${trend([74, 72, 75, 70, 66, 64, 60, 55, 50, 46], '#e8590c')}<div class="ms"><span>ינואר</span><span>עכשיו</span></div>
+    <div class="act"><span class="p">להתקשר אליו</span><span>ארוחת שישי</span></div></div>
+  <div class="sh"><h3>הסיפור שלכם</h3></div>
+  <div class="w">
+    <div class="ev">${g('graduation-cap', '#d9b36a', '#9a7428')}<div><b>הגיע לטקס הסיום</b><small>בכה בקהל</small></div><time>2023</time></div>
+    <div class="ev">${g('house', '#ffae8a', '#ff6a3d')}<div><b>עזר לך לעבור דירה</b><small>פלורנטין</small></div><time>2027</time></div>
+  </div>`, 'ג. פרופיל של אדם', 'לוחצים על שם ברשימה: פעולות מהירות, מצב הקשר והסיפור שלכם');
+
+document.getElementById('root').outerHTML = [A, B, C].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>
