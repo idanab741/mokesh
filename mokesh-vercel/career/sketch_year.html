@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Amatic+SC:wght@700&family=Secular+One&family=Suez+One&display=swap" rel="stylesheet">
 <style>
 :root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --wk: #5b4bff; --g2: #16ad4b; --gd: #0f7d36; --or: #e8590c; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -165,6 +166,43 @@ img { display: block; }
 .nums3 { width: 334px; margin-top: 18px; } .nums3 div { border-radius: 20px; padding: 12px 6px; } .nums3 b { font-size: 21px; }
 .shr span { background: rgba(0,0,0,.25); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); } .shr .go3 { background: #fff !important; }
 .shr .sv2 { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.75); display: grid; place-items: center; } .shr .sv2 .ic { width: 22px; height: 22px; }
+
+.st::after { display: none; }
+.st .shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,.5), transparent 18%, transparent 60%, rgba(0,0,0,.55)); }
+.A, .Cc { z-index: 1 !important; } .st .bars, .st .who2 { z-index: 6 !important; }
+/* A: עטיפה */
+.A { position: absolute; inset: 0; color: #fff; overflow: hidden; }
+.A .grain { position: absolute; inset: 0; opacity: .18; background-image: radial-gradient(rgba(255,255,255,.5) 1px, transparent 1px); background-size: 4px 4px; mix-blend-mode: overlay; }
+.A .kr { font-family: 'Karantina', sans-serif; font-weight: 700; line-height: .82; letter-spacing: 0; }
+.A .pic { position: absolute; border-radius: 22px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,.35); border: 5px solid #fff; } .A .pic img { width: 100%; height: 100%; object-fit: cover; }
+.A .sm { font-family: 'Heebo'; font-weight: 800; font-size: 15px; letter-spacing: .5px; opacity: .9; }
+.A .bigN { font-family: 'Karantina'; font-weight: 700; line-height: .85; }
+/* B: סטורי אמיתי */
+.B .strong { display: inline; font: 900 30px/1.45 'Heebo'; padding: 2px 12px; border-radius: 8px; background: #fff; color: #111; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.B .tw { font: 400 17px/1.5 'Courier New', monospace; font-weight: 700; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.B .neon { font: 400 92px/1 'Secular One'; color: #fff; text-shadow: 0 0 6px #fff, 0 0 18px #ff5c8a, 0 0 36px #ff3d71, 0 0 60px #b06cff; }
+.B .stkr { color: #111; direction: ltr; display: inline-flex; align-items: center; gap: 6px; background: #fff; border-radius: 10px; padding: 6px 12px; font: 800 15px 'Heebo'; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+.B .stkr svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.B .grad { background: linear-gradient(90deg, #f58529, #dd2a7b, #8134af); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.B .sld { width: 250px; background: #fff; border-radius: 18px; padding: 12px 16px 14px; color: #111; box-shadow: 0 10px 24px rgba(0,0,0,.3); text-align: center; } .B .sld b { font: 800 15px 'Heebo'; } .B .sld .tr { height: 8px; border-radius: 4px; background: #eee; margin-top: 12px; position: relative; direction: rtl; } .B .sld .tr u { position: absolute; right: 0; top: 0; bottom: 0; border-radius: 4px; } .B .sld .tr i { position: absolute; top: 50%; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); display: grid; place-items: center; font: 900 11px 'Heebo'; font-style: normal; }
+/* C: אלבום */
+.Cc { position: absolute; inset: 0; background: #f4ecdf; color: #2a2118; overflow: hidden; } .Cc::before { content: ''; position: absolute; inset: 0; background: radial-gradient(rgba(120,90,50,.08) 1px, transparent 1px); background-size: 5px 5px; }
+.Cc .pol { position: absolute; background: #fff; padding: 10px 10px 46px; box-shadow: 0 14px 30px rgba(60,40,20,.25); } .Cc .pol img { width: 100%; height: 100%; object-fit: cover; display: block; } .Cc .pol b { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font: 700 28px/1 'Amatic SC'; color: #2a2118; }
+.Cc .tape { position: absolute; width: 90px; height: 26px; background: rgba(255,230,160,.75); box-shadow: 0 2px 4px rgba(0,0,0,.08); }
+.Cc .hand { font: 700 44px/1 'Amatic SC'; } .Cc .stamp { position: absolute; width: 104px; height: 104px; border-radius: 50%; border: 3px dashed currentColor; display: grid; place-items: center; text-align: center; font: 900 15px/1.15 'Heebo'; transform: rotate(-12deg); }
+.Cc .stamp b { display: block; font: 700 34px/1 'Karantina'; }
+.Cc .note { position: absolute; background: #fff8c9; padding: 14px 16px; font: 700 24px/1.15 'Amatic SC'; box-shadow: 0 8px 18px rgba(60,40,20,.18); }
+
+.A .kick { display: inline-flex; align-items: center; gap: 8px; font: 800 14px 'Heebo'; background: rgba(255,255,255,.18); padding: 6px 12px 6px 14px; border-radius: 16px; } .A .kick i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: #fff; display: grid; place-items: center; font: 900 12px 'Heebo'; }
+.A .txt { font: 500 17px/1.5 'Heebo'; opacity: .95; } .A .txt b { font-weight: 800; }
+.A .facts { display: flex; gap: 8px; } .A .facts div { flex: 1; background: rgba(255,255,255,.14); border-radius: 18px; padding: 10px 12px; } .A .facts em { font: 600 12px 'Heebo'; font-style: normal; opacity: .85; display: block; } .A .facts b { font: 700 34px/1 'Karantina'; display: block; margin-top: 4px; }
+.A .chp { display: flex; gap: 8px; flex-wrap: wrap; } .A .chp span { background: #fff; font: 800 13.5px 'Heebo'; padding: 6px 12px; border-radius: 12px; direction: rtl; }
+.A .toc { text-align: right; display: flex; flex-direction: column; gap: 8px; } .A .toc div { display: flex; align-items: center; gap: 12px; font: 700 30px/1 'Karantina'; } .A .toc i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; font: 900 13px 'Heebo'; }
+.A .big1 { display: block; margin: 0 auto; width: 170px; height: 170px; border-radius: 50%; object-fit: cover; border: 5px solid #fff; box-shadow: 0 20px 44px rgba(0,0,0,.3); }
+.A .sep { height: 1px; background: rgba(255,255,255,.3); }
+.go4 { height: 54px; border-radius: 27px; background: #fff; color: #1b1730; font: 800 16px 'Heebo'; display: grid; place-items: center; box-shadow: 0 12px 26px rgba(0,0,0,.25); }
+
+.vt { font: 900 28px 'Heebo'; color: #2a251f; text-align: center; width: 100%; margin: 10px 0 -20px; }
 </style>
 </head>
 <body>
@@ -189,39 +227,48 @@ const GD = (k, c) => `<span class="g" style="background:linear-gradient(150deg,$
 const L = n => `img/life/${n}.webp`, ME = 'img/hero/f_30.webp';
 const SBW = SB('#fff').replace('position:relative', 'position:absolute;top:0;left:0;right:0');
 const BARS = n => `<div class="bars">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : i === n ? 'half' : ''}"></i>`).join('')}</div>`;
-const TOP = n => `${BARS(n)}<div class="who2"><img class="me3" src="${ME}"><span class="nm"><b>noa.cohen</b><small>סיכום 2027</small></span><span class="dots3">···</span>${I('x')}</div>`;
-const SHARE = `<div class="shr"><span>${I('send3')}לשתף בסטורי שלך</span><span class="sv2">${I('bm')}</span></div>`;
-const STO = (img, n, inner, bottom = SHARE) => `<div class="st"><img src="${L(img)}">${TOP(n)}<div class="sk">${inner}</div>${bottom}</div>${SBW}<span class="hb" style="background:#fff;z-index:13"></span>`;
-const ROW = (left, b, s, d) => `<div class="rw">${left}<div class="t"><b>${b}</b><small>${s}</small></div>${d ? `<span class="dl ${d[0] === '−' ? 'm' : 'p'}">${d}</span>` : ''}</div>`;
-const CH = (ic, c, t) => `<span class="ch">${GD(ic, c)}${t}</span>`;
-const HL = (t, bg, fg = '#fff') => `<div class="hl2"><span style="background:${bg};color:${fg}">${t}</span></div>`;
+const TOP = (n, dark) => `${BARS(n)}<div class="who2" style="${dark ? 'color:#2a2118' : ''}"><img class="me3" src="${ME}"><span class="nm"><b>noa.cohen</b><small style="${dark ? 'color:#6b5a48' : ''}">סיכום 2027</small></span><span class="dots3">···</span>${I('x')}</div>`;
+const BOT = (dark) => `<div class="shr" style="z-index:5;${dark ? 'color:#2a2118' : ''}"><span style="${dark ? 'border-color:rgba(42,33,24,.35);background:none' : ''}">${I('send3')}לשתף בסטורי שלך</span></div>`;
+const PH = (inner, dark) => `<div class="st">${inner}</div>${SB(dark ? '#2a2118' : '#fff').replace('position:relative', 'position:absolute;top:0;left:0;right:0')}<span class="hb" style="background:${dark ? '#2a2118' : '#fff'};z-index:13"></span>`;
 const colS = (inner, name, sub) => `<div class="col"><div class="ph">${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const PIN = '<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 
+// A
 const ST = [['f_002', 'שירה'], ['m_011', 'נועם'], ['f_012', 'מאיה'], ['m_034', 'רועי'], ['f_025', 'דנה', 1]];
 const FEED = colS(`${SB()}${HDR}<div class="stories"><div><span class="yr0"><span class="in0">2027</span></span><b style="font-weight:800">השנה שלך</b></div>${ST.map(s => `<div><span class="ring2 ${s[2] ? 'seen' : ''}" style="display:inline-block"><img src="${F(s[0])}"></span><b>${s[1]}</b></div>`).join('')}</div>
   ${POST({ f: 'f_002', n: 'שירה', loc: 'תל אביב', img: 'rooftop', lk: ['m_011', 'f_012', 'f_025'], lkn: 'נועם', cnt: '64', cap: 'נגמרה עוד שנה. איזו שנה!', cm: 'לצפייה בכל 9 התגובות', rel: '' })}${TABS(0)}`,
   '0. בסוף השנה', 'בפיד מופיע סטורי מיוחד ראשון בשורה: "השנה שלך"');
 
-const S1 = colS(STO('love_shared_home', 0, `<span class="meR"><img src="${ME}"></span><div class="big0" style="margin-top:16px">2027</div><div class="sub0">השנה של נועה</div>
-  <div class="chips"><span>בת 30</span><span>12 רגעים</span><span>23 החלטות</span></div>`),
-  '1. פתיחה', 'הדמות בגיל החדש, והשנה בגדול בצבעי פיקסגרם');
-const S2 = colS(STO('career_promotion', 1, `${CH('briefcase-business', 'purple', 'מרץ · קריירה')}${HL('קיבלת<br>קידום!', '#5b4bff')}
-  <div class="cardw">${ROW(GD('trending-up', 'purple'), 'מנהלת מוצר בנובה', 'אחרי שנתיים וחצי בחברה', '+14')}${ROW(GD('banknote', 'gold'), '₪19,500 בחודש', 'עלייה של ₪4,000', '')}</div>`),
-  '2. קריירה', 'תגית חודש ותחום, כותרת בצבע התחום, וכרטיס עם מה שהשתנה');
-const S3 = colS(STO('love_move_in', 2, `<div class="pairS"><img src="${ME}"><img src="img/p_m1.webp"></div><div style="margin-top:14px">${CH('heart', 'pink', 'יוני · אהבה')}</div>${HL('עברתם לגור<br>ביחד', '#ff3d71')}
-  <div class="cardw">${ROW(GD('heart', 'pink'), 'עומר', 'שנתיים וחצי ביחד', '+6')}${ROW(GD('house', 'teal'), 'פלורנטין', 'הדירה המשותפת הראשונה', '+8')}</div>`),
-  '3. אהבה ומגורים', 'שני תחומים שקרו באותו רגע, בסטורי אחד');
-const S4 = colS(STO('home_holiday', 3, `${CH('users', 'green', 'משפחה וחברים')}${HL('האנשים<br>של השנה', '#fff', '#1b1730')}
-  <div class="cardw">${ROW(`<img src="img/people/a65/m_011.webp">`, 'אבא', 'ארוחות שישי חזרו', '+9')}${ROW(`<img src="img/people/a18/f_040.webp">`, 'טל', 'חזרה לחיים שלך', '+15')}${ROW(`<img src="img/people/a18/f_025.webp">`, 'דנה', 'התרחקתן השנה', '−8')}</div>`),
-  '4. משפחה וחברים', 'מי התקרב ומי התרחק, עם הפנים מבנק הדמויות');
-const S5 = colS(STO('trip_vietnam', 4, `${CH('sparkles', 'gold', '2027 במספרים')}
-  <div class="nums3"><div><em>חיסכון</em><b style="color:#0f7d36">+₪38K</b></div><div><em>הישגים</em><b>2</b></div><div><em>בריאות</em><b style="color:#c2410c">−7</b></div></div>
-  ${HL('ב-2028<br>מחכה לך', '#1b1730', '#ffd36b')}
-  <div class="cardw">${ROW(GD('gem', 'pink'), 'עומר מדבר על חתונה', 'ההחלטה תגיע השנה', '')}${ROW(GD('cake', 'orange'), 'אבא בן 70', 'במאי. הוא מצפה למשהו', '')}</div>`,
-  `<div class="shr"><span class="go3">להתחיל את 2028</span></div>`),
-  '5. סיכום והמשך', 'מספרים, ומה מחכה. הכפתור מתחיל את השנה הבאה');
+
+const BG = { ig: 'radial-gradient(80% 50% at 90% 10%,#ffb25c,transparent 60%),radial-gradient(80% 60% at 0% 100%,#8134af,transparent 60%),linear-gradient(160deg,#ff7a59,#dd2a7b 55%,#6a2bb5)', purple: 'radial-gradient(70% 45% at 100% 0%,#9a8fff,transparent 60%),linear-gradient(165deg,#5b4bff,#3423c9 55%,#1c1370)', green: 'radial-gradient(70% 45% at 100% 0%,#9af0a6,transparent 60%),linear-gradient(165deg,#2fb24c,#168a3a 55%,#0b5a27)', pink: 'radial-gradient(70% 45% at 100% 0%,#ffa3c0,transparent 60%),linear-gradient(165deg,#ff4d7e,#d81b5c 55%,#8f0f3d)', sky: 'radial-gradient(70% 40% at 100% 0%,#9fe3ff,transparent 60%),linear-gradient(170deg,#1aa3dd,#0a6fa8 45%,#1b1740 100%)' };
+const PG = (bg, n, inner, bot = BOT()) => PH(`<div class="A" style="background:${BG[bg]}"><span class="grain"></span>${inner}</div>${TOP(n)}${bot}`);
+const K = (n, t, c) => `<span class="kick"><i style="color:${c}">${n}</i>${t}</span>`;
+const S1 = colS(PG('ig', 0, `<div style="position:absolute;top:128px;left:0;right:0;text-align:center"><img class="big1" src="${ME}" style="width:120px;height:120px"><div class="kr" style="font-size:190px;margin-top:4px">2027</div><div class="txt" style="margin-top:4px">נועה, 30. השנה שלך בארבעה סטוריז:</div></div>
+  <div class="toc" style="position:absolute;top:510px;right:60px">${['ההחלטה של השנה', 'האדם של השנה', 'הרגע של השנה', 'המחיר, ומה הלאה'].map((t, i) => `<div><i>${i + 1}</i>${t}</div>`).join('')}</div>`),
+  '1. פתיחה', 'אומר מה הולך לקרות: ארבעה סטוריז, כל אחד על נושא אחד');
+const S2 = colS(PG('purple', 1, `<div style="position:absolute;top:124px;right:26px;left:26px">${K(1, 'ההחלטה של השנה', '#5b4bff')}<div class="kr" style="font-size:88px;margin-top:14px">אמרת כן<br>לקידום.</div></div>
+  <div class="pic" style="top:380px;left:26px;width:150px;height:190px;transform:rotate(-5deg)"><img src="${L('career_promotion')}"></div>
+  <div class="txt" style="position:absolute;top:392px;right:26px;width:178px">במרץ הציעו לך לנהל את צוות המוצר בנובה. <b>לקחת.</b></div>
+  <div style="position:absolute;top:600px;right:26px;left:26px"><div class="facts"><div><em>משכורת</em><b>+₪4,000</b></div><div><em>שעות בשבוע</em><b>52</b></div></div><div class="chp" style="margin-top:10px"><span style="color:#5b4bff">קריירה +14</span><span style="color:#c2410c">זמן פנוי −20</span></div></div>`),
+  '2. ההחלטה של השנה', 'ההחלטה הכי גדולה שקיבלת, ומה היא עשתה: מה הרווחת ומה זה לקח');
+const S3 = colS(PG('green', 2, `<div style="position:absolute;top:124px;right:26px;left:26px">${K(2, 'האדם של השנה', '#168a3a')}</div>
+  <div style="position:absolute;top:190px;left:0;right:0;text-align:center"><img class="big1" src="img/people/a18/f_040.webp"><div class="kr" style="font-size:96px;margin-top:10px">טל.</div></div>
+  <div class="txt" style="position:absolute;top:470px;right:36px;left:36px;text-align:center">ארבעה חודשים לא דיברתן.<br>בספטמבר <b>את כתבת לה ראשונה.</b></div>
+  <div style="position:absolute;top:580px;right:26px;left:26px"><div class="facts"><div><em>נפגשתן מאז</em><b>9 פעמים</b></div><div><em>בצ׳אט</em><b>הכי פעילה</b></div></div><div class="chp" style="margin-top:10px;justify-content:center"><span style="color:#168a3a">טל +15</span><span style="color:#168a3a">חברים +3</span></div></div>`),
+  '3. האדם של השנה', 'אדם אחד שהשתנה הכי הרבה, והסיפור במשפט');
+const S4 = colS(PG('pink', 3, `<div style="position:absolute;top:124px;right:26px;left:26px">${K(3, 'הרגע של השנה', '#d81b5c')}<div class="kr" style="font-size:80px;margin-top:14px">המפתחות<br>לפלורנטין.</div></div>
+  <div class="pic" style="top:360px;left:50px;right:50px;height:250px;transform:rotate(-3deg)"><img src="${L('love_move_in')}"></div>
+  <div class="txt" style="position:absolute;top:630px;right:30px;left:30px;text-align:center">ביוני עברת לגור עם עומר.<br>הבית הראשון שלכם.</div>
+  <div class="chp" style="position:absolute;top:705px;left:0;right:0;justify-content:center"><span style="color:#d81b5c">אהבה +6</span><span style="color:#0e9f9a">מגורים +8</span></div>`),
+  '4. הרגע של השנה', 'תמונה אחת מהגלריה, והרגע מאחוריה');
+const S5 = colS(PG('sky', 4, `<div style="position:absolute;top:124px;right:26px;left:26px">${K(4, 'המחיר של השנה', '#0a6fa8')}<div class="kr" style="font-size:76px;margin-top:12px">הגוף שילם.</div>
+  <div class="txt" style="margin-top:6px">בגלל העבודה הגעת לחדר הכושר <b>3 פעמים בכל השנה.</b></div><div class="chp" style="margin-top:10px"><span style="color:#c2410c">בריאות −7</span></div>
+  <div class="sep" style="margin:26px 0 22px"></div>
+  <div class="sm" style="font:800 14px Heebo;opacity:.85">מה מחכה ב-2028</div><div class="kr" style="font-size:54px;margin-top:8px">עומר מדבר על חתונה.<br>אבא בן 70 במאי.</div></div>`,
+  `<div style="position:absolute;left:16px;right:16px;bottom:30px;z-index:5"><div class="go4">להתחיל את 2028</div></div>`),
+  '5. המחיר, ומה הלאה', 'מה השנה לקחה, ומה מחכה. הכפתור מתחיל את השנה הבאה');
 document.getElementById('root').outerHTML = [FEED, S1, S2, S3, S4, S5].join('');
-document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 900));
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 1200));
 </script>
 </body>
 </html>
