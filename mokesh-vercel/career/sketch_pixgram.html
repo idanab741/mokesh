@@ -124,6 +124,7 @@ img { display: block; }
 .igt > span { width: 64px; height: 50px; border-radius: 25px; display: grid; place-items: center; color: #0c0c10; } .igt > span.on:not(.av) { width: 92px; background: rgba(0,0,0,.06); } .igt svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .igt .av { position: relative; } .igt .av img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; } .igt .av.on img { box-shadow: 0 0 0 2px #0c0c10; } .igt .av i { position: absolute; bottom: 10px; right: 14px; width: 8px; height: 8px; border-radius: 50%; background: #ff3040; box-shadow: 0 0 0 1.5px #fff; }
 .stories .me2 i { background: #0c0c10 !important; }
+.wml { height: 30px; width: auto; display: block; }
 </style>
 </head>
 <body>
@@ -136,7 +137,7 @@ const C = { pink: ['#ff8fb0', '#ff3d71'], orange: ['#ffc27a', '#f58529'], purple
 const G = (k, c) => `<span class="g" style="background:linear-gradient(150deg,${C[c][0]},${C[c][1]})"><svg viewBox="0 0 24 24">${SVG[k]}</svg></span>`;
 const SB = c => `<div class="isl"></div><div class="sb" style="color:${c || '#111'};position:relative;z-index:12"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
 const F = n => `img/people/a18/${n}.webp`, FD = n => `img/feed/${n}.webp`;
-const HDR = `<div class="igh"><span class="hi">${I('plus')}</span><span class="wm">Pixgram</span><span class="hi">${I('heart')}<em></em></span></div>`;
+const HDR = `<div class="igh"><span class="hi">${I('plus')}</span><img class="wml" src="img/ui/fixgram_logo.webp" alt="fixgram"><span class="hi">${I('heart')}<em></em></span></div>`;
 const TABS = on => `<div class="fade"></div><div class="igt"><span class="${on === 0 ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="${on === 0 ? 'currentColor' : 'none'}"/></svg></span><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg></span><span><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></span><span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span><span class="av ${on === 3 ? 'on' : ''}"><img src="img/hero/f_30.webp"><i></i></span></div><span class="hb"></span>`;
 const col = (inner, name, sub) => `<div class="col"><div class="ph">${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
 const POST = (p) => `<div class="post"><div class="ph4"><span class="ring2"><img src="${F(p.f)}"></span><div><b>${p.n}</b><small>${p.loc}</small></div><span class="dots">···</span></div><img class="im" src="${FD(p.img)}">
