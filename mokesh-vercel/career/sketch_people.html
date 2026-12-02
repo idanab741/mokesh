@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; }
+.ph { width: 402px; height: 300px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55; padding-top: 18px;
+  background: radial-gradient(60% 50% at 100% 0%, #ffd2c2 0%, transparent 70%), radial-gradient(70% 50% at 10% 100%, #c9f1e4 0%, transparent 70%), #f8f5f2; }
+.st { display: flex; justify-content: space-between; align-items: baseline; padding: 0 22px 10px; } .st h3 { font-size: 15px; font-weight: 800; } .st a { font-size: 12.5px; color: var(--sub); font-weight: 600; }
+.w { background: rgba(255,255,255,.8); border-radius: 28px; box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); margin: 0 14px; display: grid; grid-template-columns: repeat(3, 1fr); padding: 16px 6px 14px; }
+.pp { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pr { position: relative; width: 96px; height: 96px; } .pr > svg { position: absolute; inset: 0; width: 96px; height: 96px; }
+.in { position: absolute; inset: 13px; border-radius: 50%; overflow: hidden; }
+.pp b { font-size: 20px; font-weight: 800; margin-top: 7px; display: flex; align-items: baseline; gap: 5px; } .pp b em { font-style: normal; font-size: 11.5px; font-weight: 700; direction: ltr; }
+.pp span { font-size: 14px; font-weight: 700; } .pp small { font-size: 11.5px; color: var(--sub); margin-top: 1px; }
+.up { color: #16a34a; } .dn { color: #e11d48; }
+
+/* א: קולאז' פרצופים */
+.fa .in { background: #fff; }
+.fa .in img { position: absolute; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.one img { inset: 0; width: 100%; height: 100%; border: 0 !important; }
+.tri img:nth-child(1) { width: 46px; height: 46px; top: 4px; right: 13px; z-index: 2; }
+.tri img:nth-child(2) { width: 38px; height: 38px; bottom: 3px; right: 2px; }
+.tri img:nth-child(3) { width: 38px; height: 38px; bottom: 3px; left: 2px; z-index: 3; }
+
+/* ב: גרפיקה שלנו */
+.gr .in { display: grid; place-items: center; }
+.gr .in svg { width: 46px; height: 46px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.18)); }
+
+/* ג: תמונה מרגע */
+.sc .in img { width: 100%; height: 100%; object-fit: cover; }
+.sc .in::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script>
+const PP = [['אהבה', 88, '#ff3d71', '#ff8fb0', '+12', 'עומר · 3 שנים', ['p_m1'], 'm_date'], ['משפחה', 66, '#ff6a3d', '#ffae8a', '+3', 'שישי אצל ההורים', ['mom', 'dad', 'sib_f'], 'm_shabbat'], ['חברים', 58, '#3fb950', '#8fe39b', '−4', 'אין זמן לראות', ['friend_f', 'friend_m', 'co_f'], 'm_bday']];
+const ring = p => { const r = 44, C = 2 * Math.PI * r; return `<svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="${r}" fill="none" stroke="${p[2]}" stroke-opacity=".15" stroke-width="6"/><circle cx="48" cy="48" r="${r}" fill="none" stroke="${p[2]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p[1] / 100)}" transform="rotate(-90 48 48)"/></svg>`; };
+const G = {
+  'אהבה': '<path fill="#fff" d="M24 41s-15-9-18.6-18.5C3 16 7.4 9.5 14 9.5c4.2 0 7.6 2.3 10 5.8 2.4-3.5 5.8-5.8 10-5.8 6.6 0 11 6.5 8.6 13C39 32 24 41 24 41z"/><path d="M14.5 14c-3 .8-4.6 3.6-3.8 6.6" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  'משפחה': '<path fill="#fff" d="M24 6 5 20.5c-.9.7-.4 2.1.7 2.1H9V40c0 1.1.9 2 2 2h26c1.1 0 2-.9 2-2V22.6h3.3c1.1 0 1.6-1.4.7-2.1z"/><circle cx="19" cy="27" r="3.4" fill="var(--c)"/><circle cx="29" cy="27" r="3.4" fill="var(--c)"/><path d="M13.5 39c0-4 2.5-7 5.5-7s5.5 3 5.5 7zM23.5 39c0-4 2.5-7 5.5-7s5.5 3 5.5 7z" fill="var(--c)"/>',
+  'חברים': '<circle cx="15" cy="17" r="6" fill="#fff"/><circle cx="33" cy="17" r="6" fill="#fff"/><circle cx="24" cy="14" r="7" fill="#fff"/><path fill="#fff" d="M4 38c0-6.5 4.6-11 11-11 2 0 3.8.5 5.3 1.3A12 12 0 0 1 24 27.5c1.3 0 2.5.2 3.7.6A10.9 10.9 0 0 1 33 27c6.4 0 11 4.5 11 11 0 1-.8 1.8-1.8 1.8H5.8C4.8 39.8 4 39 4 38z"/>',
+};
+const card = (kind, inner) => PP.map(p => `<div class="pp"><div class="pr">${ring(p)}<div class="in" style="--c:${p[2]};${kind === 'gr' ? `background:linear-gradient(150deg,${p[3]},${p[2]});box-shadow:inset 0 1px 2px rgba(255,255,255,.6)` : ''}">${inner(p)}</div></div><b>${p[1]}<em class="${p[4][0] === '+' ? 'up' : 'dn'}">${p[4]}</em></b><span>${p[0]}</span><small>${p[5]}</small></div>`).join('');
+const col = (k, inner, name, sub) => `<div class="col"><div class="ph ${k}"><div class="st"><h3>האנשים בחיים שלך</h3><a>השנה</a></div><div class="w">${card(k, inner)}</div></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+document.getElementById('root').outerHTML = [
+  col('fa', p => `<div class="${p[6].length > 1 ? 'tri' : 'one'}" style="position:absolute;inset:0">${p[6].map(f => `<img src="img/${f}.webp">`).join('')}</div>`, 'א. הפרצופים', 'האנשים עצמם בעיגול'),
+  col('gr', p => `<svg viewBox="0 0 48 48">${G[p[0]]}</svg>`, 'ב. גרפיקה שלנו', 'סמל מעוצב על רקע צבעוני'),
+  col('sc', p => `<img src="img/${p[7]}.webp">`, 'ג. רגע מהחיים', 'תמונה מרגע אמיתי עם האנשים'),
+].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 600));
+</script>
+</body>
+</html>
