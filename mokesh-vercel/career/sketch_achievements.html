@@ -4,65 +4,93 @@
 <meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --gd: #f0a500; --gdd: #a86b00; }
+:root { --ink: #1b1730; --sub: #77708a; --hair: rgba(27,23,48,.06); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
 .col { display: flex; flex-direction: column; align-items: center; }
 .lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
-.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25); background: radial-gradient(70% 16% at 95% 0%, #ffe9b8 0%, transparent 70%), radial-gradient(60% 14% at 0% 35%, #ffe0ec 0%, transparent 70%), radial-gradient(70% 12% at 90% 85%, #e6e0ff 0%, transparent 70%), #faf7f2; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25); background: radial-gradient(80% 18% at 90% 0%, #ffecc2 0%, transparent 70%), radial-gradient(60% 16% at 0% 30%, #ffe6ef 0%, transparent 70%), radial-gradient(70% 14% at 100% 80%, #ebe6ff 0%, transparent 70%), #fbf8f3; }
 img { display: block; }
 .isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
 .sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; position: relative; z-index: 12; }
 .hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 20; } .dk .hb { background: #fff; }
-.hdr { display: flex; align-items: center; gap: 10px; padding: 4px 16px 0; } .hdr img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 5px 12px rgba(240,165,0,.3); } .hdr h1 { font-size: 26px; font-weight: 800; }
-.sum { margin: 12px 12px 0; border-radius: 26px; padding: 16px; display: flex; align-items: center; gap: 16px; color: #fff; background: radial-gradient(70% 90% at 100% 0%, #ffe08a 0%, transparent 60%), linear-gradient(150deg, #f5b800, #d97706 60%, #9a4a0a); box-shadow: 0 14px 30px rgba(217,119,6,.3); }
-.sum .o { width: 84px; height: 84px; position: relative; flex: none; } .sum svg { width: 84px; height: 84px; } .sum .o b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; font-weight: 900; } .sum h2 { font-size: 21px; font-weight: 800; } .sum p { font-size: 13px; opacity: .92; margin-top: 2px; line-height: 1.4; }
-.chips { display: flex; gap: 6px; padding: 12px 12px 0; } .chips span { height: 32px; padding: 0 12px; border-radius: 16px; font-size: 13px; font-weight: 700; display: flex; align-items: center; background: rgba(255,255,255,.9); white-space: nowrap; } .chips span.on { background: var(--ink); color: #fff; }
-.sh { display: flex; justify-content: space-between; align-items: baseline; padding: 0 20px 8px; margin-top: 14px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); } .sh span { font-size: 12.5px; font-weight: 800; color: var(--gdd); }
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 12px; }
-.bd { border-radius: 22px; background: rgba(255,255,255,.92); box-shadow: inset 0 1px 1px #fff, 0 8px 20px rgba(120,80,20,.07); padding: 12px 8px 10px; text-align: center; position: relative; }
-.medal { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; position: relative; background: radial-gradient(circle at 35% 30%, #fff8d8, var(--c2) 45%, var(--c) 100%); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c2), 0 8px 16px rgba(0,0,0,.15); }
-.medal svg { width: 28px; height: 28px; fill: rgba(255,255,255,.35); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.2)); }
-.bd b { font-size: 12.5px; font-weight: 800; display: block; margin-top: 9px; line-height: 1.25; } .bd small { font-size: 10.5px; color: var(--sub); display: block; margin-top: 2px; }
-.bd.lock .medal { background: #ece9f1; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #e1dde8; } .bd.lock .medal svg { stroke: #b9b4c6; fill: none; } .bd.lock b { color: #9a96aa; }
-.bd .pr { height: 4px; border-radius: 2px; background: #ece9f1; margin: 6px 8px 0; overflow: hidden; display: flex; direction: rtl; } .bd .pr u { display: block; border-radius: 2px; background: var(--gd); }
-.bd .new { position: absolute; top: 8px; left: 8px; font-size: 9.5px; font-weight: 900; color: #fff; background: #e11d48; padding: 2px 6px; border-radius: 6px; }
-.rare { font-size: 9.5px; font-weight: 800; color: #7c2fd6; background: #f3ebff; padding: 1px 6px; border-radius: 6px; display: inline-block; margin-top: 4px; }
-/* פתיחת הישג */
-.unl { position: absolute; inset: 0; z-index: 10; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 70px 20px 30px; text-align: center; background: radial-gradient(60% 40% at 50% 35%, rgba(255,214,90,.55), transparent 70%), linear-gradient(170deg, #2a1a52, #120a2a); overflow: hidden; }
-.unl .rays { position: absolute; left: 50%; top: 290px; width: 800px; height: 800px; transform: translate(-50%,-50%); background: repeating-conic-gradient(from 0deg, rgba(255,214,90,.12) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 15%, transparent 55%); mask: radial-gradient(circle, #000 15%, transparent 55%); }
-.unl > * { position: relative; } .unl .k { font-size: 13px; font-weight: 800; letter-spacing: 2px; color: #ffd86b; margin-top: 10px; }
-.unl .medal { width: 170px; height: 170px; margin-top: 56px; box-shadow: 0 0 0 6px #fff, 0 0 0 10px var(--c2), 0 0 70px 20px rgba(255,200,80,.5); } .unl .medal svg { width: 74px; height: 74px; }
-.unl h2 { font-size: 30px; font-weight: 900; margin-top: 34px; } .unl p { font-size: 15px; opacity: .9; margin-top: 8px; line-height: 1.5; }
-.unl .meta { display: flex; gap: 8px; margin-top: 18px; } .unl .meta span { font-size: 12.5px; font-weight: 800; padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,.12); }
-.unl .bt { margin-top: auto; width: 100%; display: flex; gap: 8px; } .unl .bt span { flex: 1; height: 52px; border-radius: 26px; display: grid; place-items: center; font-size: 15.5px; font-weight: 800; background: rgba(255,255,255,.14); } .unl .bt span.p { background: linear-gradient(180deg, #ffe680, #f5b800); color: #5a2e00; }
+.hdr { display: flex; align-items: center; gap: 10px; padding: 2px 18px 0; } .hdr img { width: 34px; height: 34px; border-radius: 10px; box-shadow: 0 5px 12px rgba(200,140,0,.28); } .hdr h1 { font-size: 26px; font-weight: 800; letter-spacing: -.4px; } .hdr .yr { margin-right: auto; font-size: 12.5px; font-weight: 700; color: var(--sub); background: rgba(255,255,255,.85); padding: 6px 11px; border-radius: 12px; }
+
+/* כרטיס סיכום */
+.sum { margin: 12px 12px 0; border-radius: 28px; padding: 16px 16px 14px; color: #fff; position: relative; overflow: hidden; background: radial-gradient(60% 100% at 0% 0%, rgba(255,240,180,.55), transparent 60%), linear-gradient(140deg, #f7c23a 0%, #e8920c 55%, #b45a08 100%); box-shadow: 0 16px 32px rgba(200,110,0,.3), inset 0 1px 0 rgba(255,255,255,.45); }
+.sum::after { content: ''; position: absolute; left: -40px; bottom: -60px; width: 200px; height: 200px; border-radius: 50%; border: 26px solid rgba(255,255,255,.08); }
+.sum .top { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; } .sum .o { width: 78px; height: 78px; position: relative; flex: none; } .sum .o svg { width: 78px; height: 78px; } .sum .o b { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; line-height: 1; } .sum .o b small { display: block; font-size: 11px; font-weight: 700; opacity: .85; text-align: center; }
+.sum h2 { font-size: 20px; font-weight: 800; } .sum p { font-size: 12.5px; opacity: .92; margin-top: 2px; line-height: 1.45; }
+.tiers { display: flex; gap: 6px; margin-top: 12px; position: relative; z-index: 1; } .tiers div { flex: 1; background: rgba(255,255,255,.18); border-radius: 14px; padding: 7px 8px; display: flex; align-items: center; gap: 7px; } .tiers i { width: 18px; height: 18px; border-radius: 50%; flex: none; box-shadow: inset 0 -2px 3px rgba(0,0,0,.2), 0 0 0 2px rgba(255,255,255,.7); } .tiers b { font-size: 15px; font-weight: 900; } .tiers small { font-size: 10.5px; opacity: .9; display: block; line-height: 1; }
+
+/* קטגוריות */
+.cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 12px 12px 0; } .cat { border-radius: 16px; background: rgba(255,255,255,.9); padding: 8px 2px 7px; text-align: center; box-shadow: 0 4px 12px rgba(120,80,20,.05); } .cat .g { width: 30px; height: 30px; border-radius: 50%; margin: 0 auto; display: grid; place-items: center; box-shadow: inset 0 1px 2px rgba(255,255,255,.6); } .cat .g svg { width: 15px; height: 15px; fill: rgba(255,255,255,.3); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cat b { font-size: 11px; font-weight: 800; display: block; margin-top: 4px; } .cat small { font-size: 10px; color: var(--sub); font-weight: 700; direction: ltr; display: block; } .cat.on { background: var(--ink); color: #fff; } .cat.on small { color: rgba(255,255,255,.7); }
+
+.sh { display: flex; justify-content: space-between; align-items: baseline; padding: 0 20px 8px; margin-top: 14px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); } .sh span { font-size: 12px; font-weight: 800; color: #b45a08; }
+
+/* מדליה */
+.medal { --s: 58px; width: var(--s); height: var(--s); border-radius: 50%; position: relative; display: grid; place-items: center; flex: none;
+  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.95) 0 10%, rgba(255,255,255,0) 32%), radial-gradient(circle at 50% 50%, var(--c2) 0 52%, var(--c) 100%);
+  box-shadow: 0 0 0 3px var(--rim2), 0 0 0 5px var(--rim), 0 8px 16px rgba(80,40,0,.22), inset 0 -4px 8px rgba(0,0,0,.18); }
+.medal::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,.55); }
+.medal svg { width: 44%; height: 44%; fill: rgba(255,255,255,.28); stroke: #fff; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1.5px 1.5px rgba(0,0,0,.25)); position: relative; }
+.t-gold { --rim: #e0a50c; --rim2: #fff3c4; } .t-silver { --rim: #a9b2c2; --rim2: #f3f5f9; } .t-bronze { --rim: #c27a3a; --rim2: #fde2c8; }
+.medal.lock { background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.9) 0 10%, transparent 32%), #efecf3; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #e3dfea, 0 4px 10px rgba(0,0,0,.06); } .medal.lock::before { border-color: #d9d4e2; } .medal.lock svg { stroke: #c2bcce; fill: none; filter: none; }
+
+/* תצוגת חדש */
+.feat { margin: 0 12px; border-radius: 24px; background: #fff; padding: 14px; display: flex; gap: 14px; align-items: center; box-shadow: 0 12px 28px rgba(120,80,20,.08), inset 0 0 0 1.5px rgba(232,146,12,.18); } .feat .medal { --s: 74px; } .feat .t { flex: 1; } .feat .k { font-size: 11px; font-weight: 900; color: #e11d48; letter-spacing: .5px; } .feat b { font-size: 18px; font-weight: 800; display: block; margin-top: 1px; } .feat p { font-size: 12.5px; color: var(--sub); margin-top: 2px; line-height: 1.4; } .feat .tg { display: flex; gap: 5px; margin-top: 7px; } .feat .tg span { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 8px; background: #fff4dc; color: #9a5a00; } .feat .tg span.r { background: #f3ebff; color: #6d28d9; }
+
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 2px; padding: 4px 8px 0; } .bd { text-align: center; padding: 6px 2px; } .bd .medal { margin: 0 auto; } .bd b { font-size: 11.5px; font-weight: 800; display: block; margin-top: 8px; line-height: 1.2; } .bd small { font-size: 10px; color: var(--sub); display: block; margin-top: 1px; }
+
+.nx { margin: 0 12px; border-radius: 22px; background: rgba(255,255,255,.92); box-shadow: inset 0 1px 1px #fff, 0 8px 22px rgba(120,80,20,.06); }
+.nx .r { display: flex; align-items: center; gap: 12px; padding: 10px 14px; position: relative; } .nx .r + .r::before { content: ''; position: absolute; top: 0; right: 70px; left: 14px; height: 1px; background: var(--hair); } .nx .r .medal { --s: 42px; } .nx .r .t { flex: 1; } .nx .r b { font-size: 14px; font-weight: 800; display: block; } .nx .r small { font-size: 11.5px; color: var(--sub); }
+.nx .bar { height: 5px; border-radius: 3px; background: #efecf3; margin-top: 5px; display: flex; overflow: hidden; direction: rtl; } .nx .bar u { display: block; border-radius: 3px; background: linear-gradient(270deg, #f7c23a, #e8920c); } .nx .pc { font-size: 12px; font-weight: 800; color: #b45a08; }
+
+/* מסך הפתיחה */
+.unl { position: absolute; inset: 0; z-index: 10; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 64px 20px 30px; text-align: center; overflow: hidden; background: radial-gradient(55% 32% at 50% 36%, rgba(120,200,255,.55), transparent 70%), radial-gradient(80% 50% at 50% 100%, rgba(80,40,160,.6), transparent 70%), linear-gradient(175deg, #1d1a4a, #0d0a24); }
+.unl .rays { position: absolute; left: 50%; top: 300px; width: 900px; height: 900px; transform: translate(-50%,-50%); background: repeating-conic-gradient(from 4deg, rgba(160,220,255,.13) 0 5deg, transparent 5deg 15deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 52%); mask: radial-gradient(circle, #000 12%, transparent 52%); }
+.unl .cf { position: absolute; width: 7px; height: 13px; border-radius: 2px; }
+.unl > * { position: relative; } .unl .k { font-size: 12.5px; font-weight: 900; letter-spacing: 3px; color: #ffd86b; display: flex; align-items: center; gap: 8px; } .unl .k::before, .unl .k::after { content: ''; width: 28px; height: 1.5px; background: linear-gradient(90deg, transparent, #ffd86b); } .unl .k::after { transform: scaleX(-1); }
+.unl .mw { position: relative; margin-top: 54px; } .unl .mw .medal { --s: 168px; box-shadow: 0 0 0 7px var(--rim2), 0 0 0 12px var(--rim), 0 0 0 13px rgba(255,255,255,.3), 0 0 90px 24px rgba(120,200,255,.45), inset 0 -10px 20px rgba(0,0,0,.2); } .unl .mw .medal::before { inset: 16px; border-width: 2.5px; }
+.unl .rib { position: absolute; top: 140px; left: 50%; transform: translateX(-50%); display: flex; gap: 46px; z-index: -1; } .unl .rib i { width: 34px; height: 74px; background: linear-gradient(180deg, #4aa8ff, #1d5fd0); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); } .unl .rib i:first-child { transform: rotate(14deg); } .unl .rib i:last-child { transform: rotate(-14deg); }
+.unl h2 { font-size: 32px; font-weight: 900; margin-top: 70px; letter-spacing: -.5px; } .unl p { font-size: 15px; opacity: .88; margin-top: 6px; line-height: 1.5; }
+.unl .tier { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 12.5px; font-weight: 900; color: #3a2a00; background: linear-gradient(180deg, #ffe680, #f5b800); padding: 5px 12px; border-radius: 12px; box-shadow: 0 4px 14px rgba(245,184,0,.35); }
+.unl .meta { display: flex; gap: 8px; margin-top: 16px; } .unl .meta div { background: rgba(255,255,255,.1); border-radius: 16px; padding: 8px 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); } .unl .meta em { font-style: normal; font-size: 11px; opacity: .7; display: block; } .unl .meta b { font-size: 15px; font-weight: 800; }
+.unl .bt { margin-top: auto; width: 100%; display: flex; gap: 8px; } .unl .bt span { flex: 1; height: 54px; border-radius: 27px; display: grid; place-items: center; font-size: 15.5px; font-weight: 800; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); } .unl .bt span.p { background: linear-gradient(180deg, #fff, #e8eefc); color: #1d1a4a; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
 </style>
 </head>
 <body>
 <div id="root" style="display:contents"></div>
 <script type="module">
 import { SVG } from './js/icons.js';
-Object.assign(SVG, { medal: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>', star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>', key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>' });
+Object.assign(SVG, { star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>', key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' });
 const SB = c => `<div class="isl"></div><div class="sb" style="color:${c || '#111'}"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
 const col = (cls, inner, name, sub) => `<div class="col"><div class="ph ${cls}">${inner}<span class="hb"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
-const C = { gold: ['#c98a00', '#ffd23f'], purple: ['#4a3bd6', '#9a8fff'], pink: ['#d81b5c', '#ff8fb0'], teal: ['#0a7d86', '#6fe0d2'], sky: ['#0a6fa8', '#7fd8ff'], green: ['#167a3a', '#8fe39b'], orange: ['#c2410c', '#ffae8a'] };
-const M = (ic, c) => `<span class="medal" style="--c:${C[c][0]};--c2:${C[c][1]}"><svg viewBox="0 0 24 24">${SVG[ic] || ''}</svg></span>`;
-const ring = v => { const R = 36, L = 2 * Math.PI * R; return `<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - v / 100)}" transform="rotate(-90 42 42)"/></svg>`; };
-const BD = (ic, c, t, s, opt = {}) => `<div class="bd ${opt.lock ? 'lock' : ''}">${opt.isNew ? '<span class="new">חדש</span>' : ''}${M(ic, c)}<b>${t}</b><small>${s}</small>${opt.pr ? `<span class="pr"><u style="width:${opt.pr}%"></u></span>` : ''}${opt.rare ? `<span class="rare">${opt.rare}</span>` : ''}</div>`;
+const C = { sky: ['#0a6fb0', '#6cc8ff'], purple: ['#3b2bc4', '#9a8fff'], pink: ['#c8104f', '#ff8fb0'], gold: ['#b87400', '#ffd23f'], teal: ['#0a7d86', '#6fe0d2'], green: ['#127a3a', '#7ee08e'], orange: ['#b83a08', '#ffa77a'] };
+const M = (ic, c, t = 'gold', lock) => lock ? `<span class="medal lock"><svg viewBox="0 0 24 24">${SVG[ic] || ''}</svg></span>` : `<span class="medal t-${t}" style="--c:${C[c][0]};--c2:${C[c][1]}"><svg viewBox="0 0 24 24">${SVG[ic] || ''}</svg></span>`;
+const ring = v => { const R = 33, L = 2 * Math.PI * R; return `<svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="${R}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="8"/><circle cx="39" cy="39" r="${R}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - v / 100)}" transform="rotate(-90 39 39)"/></svg>`; };
+const CATG = (ic, c1, c2) => `<span class="g" style="background:linear-gradient(150deg,${c2},${c1})"><svg viewBox="0 0 24 24">${SVG[ic]}</svg></span>`;
 
-const A = col('', `${SB()}<div class="hdr"><img src="img/ui/ic_trophy.webp"><h1>הישגים</h1></div>
-  <div class="sum"><span class="o">${ring(38)}<b>23/60</b></span><div><h2>החיים של נועה</h2><p>פתחת 23 הישגים. 4 מהם נדירים, רק 3% מהשחקנים הגיעו אליהם</p></div></div>
-  <div class="chips"><span class="on">הכל</span><span>קריירה</span><span>זוגיות</span><span>משפחה</span><span>טיולים</span></div>
-  <div class="sh"><h3>נפתחו לאחרונה</h3><span>23</span></div>
-  <div class="grid">${BD('plane', 'sky', 'מטיילת', 'ביקרת ב-5 מדינות', { isNew: 1 })}${BD('trending-up', 'purple', 'קידום ראשון', 'מנהלת מוצר')}${BD('heart', 'pink', '3 שנים ביחד', 'עם עומר')}
-    ${BD('graduation-cap', 'gold', 'בוגרת', 'תואר ראשון')}${BD('key', 'teal', 'דירה ראשונה', 'פלורנטין')}${BD('star', 'gold', 'ניצחת בלוטו', '₪18,420', { rare: 'נדיר · 3%' })}</div>
-  <div class="sh"><h3>בדרך</h3></div>
-  <div class="grid">${BD('gem', 'pink', 'מתחתנת', 'שלב הבא בזוגיות', { lock: 1, pr: 60 })}${BD('briefcase-business', 'purple', 'מנהלת בכירה', 'עוד שלב בסולם', { lock: 1, pr: 66 })}${BD('baby', 'orange', 'הורות', '???', { lock: 1 })}</div>`,
-  '1. ההישגים שלך', 'מדליות בצבעי התחומים. נפתחו, בדרך עם התקדמות, וסודיים');
+const A = col('', `${SB()}<div class="hdr"><img src="img/ui/ic_trophy.webp"><h1>הישגים</h1><span class="yr">גיל 29 · שנה 11</span></div>
+  <div class="sum"><div class="top"><span class="o">${ring(38)}<b>23<small>מתוך 60</small></b></span><div><h2>החיים של נועה</h2><p>4 מההישגים שלך נדירים.<br>רק 3% מהשחקנים הגיעו אליהם</p></div></div>
+    <div class="tiers"><div><i style="background:radial-gradient(circle at 35% 30%,#fff7c8,#f2b400)"></i><span><b>6</b><small>זהב</small></span></div><div><i style="background:radial-gradient(circle at 35% 30%,#fff,#a9b2c2)"></i><span><b>9</b><small>כסף</small></span></div><div><i style="background:radial-gradient(circle at 35% 30%,#ffe2c8,#c27a3a)"></i><span><b>8</b><small>ארד</small></span></div></div></div>
+  <div class="cats">${[['grid', '#1b1730', '#4a4560', 'הכל', '23/60', 1], ['briefcase-business', '#3b2bc4', '#9a8fff', 'קריירה', '6/14'], ['heart', '#c8104f', '#ff8fb0', 'אהבה', '5/12'], ['users', '#b83a08', '#ffa77a', 'משפחה', '4/12'], ['plane', '#0a6fb0', '#6cc8ff', 'עולם', '8/22']].map(c => `<div class="cat ${c[5] ? 'on' : ''}">${CATG(c[0], c[1], c[2])}<b>${c[3]}</b><small>${c[4]}</small></div>`).join('')}</div>
+  <div class="sh"><h3>ההישג האחרון</h3><span>אתמול</span></div>
+  <div class="feat">${M('plane', 'sky', 'gold')}<div class="t"><span class="k">חדש</span><b>מטיילת</b><p>ביקרת ב-5 מדינות שונות</p><div class="tg"><span>זהב</span><span class="r">18% מהשחקנים</span></div></div></div>
+  <div class="sh"><h3>נפתחו</h3><span>הכל ›</span></div>
+  <div class="grid">${[['trending-up', 'purple', 'silver', 'קידום ראשון', 'מנהלת מוצר'], ['heart', 'pink', 'gold', '3 שנים ביחד', 'עם עומר'], ['graduation-cap', 'gold', 'silver', 'בוגרת', 'תואר ראשון'], ['key', 'teal', 'bronze', 'דירה ראשונה', 'פלורנטין']].map(b => `<div class="bd">${M(b[0], b[1], b[2])}<b>${b[3]}</b><small>${b[4]}</small></div>`).join('')}</div>
+  <div class="sh"><h3>הכי קרוב</h3></div>
+  <div class="nx">${[['briefcase-business', 'מנהלת בכירה', 'עוד שלב אחד בסולם', 66], ['gem', 'מתחתנת', 'השלב הבא בזוגיות', 60]].map(n => `<div class="r">${M(n[0], '', '', 1)}<div class="t"><b>${n[1]}</b><small>${n[2]}</small><div class="bar"><u style="width:${n[3]}%"></u></div></div><span class="pc">${n[3]}%</span></div>`).join('')}</div>`,
+  '1. ההישגים שלך', 'סיכום לפי זהב, כסף וארד, תחומים, ההישג האחרון, מה נפתח, ומה הכי קרוב');
 
-const B = col('dk', `<div class="unl"><span class="rays"></span><div class="k">הישג חדש</div>${M('plane', 'sky')}<h2>מטיילת</h2><p>ביקרת ב-5 מדינות שונות.<br>העולם קטן עלייך.</p><div class="meta"><span>טיולים</span><span>הישג 23 מתוך 60</span><span>18% מהשחקנים</span></div>
+const CF = [[60, 40, '#ffd86b', 20], [90, 330, '#7fd8ff', -30], [150, 70, '#ff8fb0', 40], [130, 300, '#b48cff', 10], [200, 30, '#7ee08e', -20], [230, 350, '#ffd86b', 60], [380, 50, '#7fd8ff', 15], [400, 330, '#ff8fb0', -45], [80, 190, '#ffffff', 30]];
+const B = col('dk', `<div class="unl"><span class="rays"></span>${CF.map(c => `<span class="cf" style="top:${c[0]}px;left:${c[1]}px;background:${c[2]};transform:rotate(${c[3]}deg)"></span>`).join('')}<div class="k">הישג חדש</div>
+  <div class="mw"><span class="rib"><i></i><i></i></span>${M('plane', 'sky', 'gold')}</div>
+  <h2>מטיילת</h2><p>ביקרת ב-5 מדינות שונות.<br>העולם קטן עלייך.</p><span class="tier">${'<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:#3a2a00">' + SVG.star + '</svg>'}הישג זהב</span>
+  <div class="meta"><div><em>תחום</em><b>עולם</b></div><div><em>הישג</em><b>23 מתוך 60</b></div><div><em>שחקנים</em><b>18%</b></div></div>
   <div class="bt"><span>לשתף בפיקסגרם</span><span class="p">מעולה</span></div></div>${SB('#fff').replace('class="sb"', 'class="sb" style="position:absolute;top:0;left:0;right:0;color:#fff;z-index:12"')}`,
-  '2. רגע הפתיחה', 'כשמשיגים משהו: מסך חגיגי עם המדליה, וכמה שחקנים הגיעו לזה');
+  '2. רגע הפתיחה', 'מדליה עם סרט, קונפטי וקרני אור. דרגה, תחום, וכמה שחקנים הגיעו');
 
 document.getElementById('root').outerHTML = [A, B].join('');
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
