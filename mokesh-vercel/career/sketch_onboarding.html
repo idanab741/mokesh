@@ -52,6 +52,15 @@ img { display: block; }
 .hi2 { text-align: center; padding: 0 24px; margin-top: 30px; } .hi2 b { font-size: 30px; font-weight: 900; letter-spacing: -.5px; } .hi2 p { font-size: 14.5px; color: var(--sub); margin-top: 6px; }
 .pick > div { height: auto !important; background: #fff; } .pick > div::after { display: none; } .pick img { height: auto !important; aspect-ratio: 1/1; } .pick .t { position: static !important; color: var(--ink) !important; padding: 12px 8px 14px; } .pick .t small { color: var(--sub); }
 .pick { margin-top: 40px !important; }
+
+.nm .inp2 { margin: 36px 30px 0; text-align: center; } .nm .inp2 .ln { font: 800 44px/1.1 'Heebo'; padding: 8px 0 10px; border-bottom: 2.5px solid rgba(27,23,48,.12); display: flex; justify-content: center; align-items: center; gap: 4px; } .nm .inp2 .ln.on { border-color: var(--pr); } .nm .inp2 .ln small { font: 700 12px 'Heebo'; color: var(--sub); position: absolute; } .nm .inp2 .ln + .ln { margin-top: 18px; font-size: 34px; color: var(--ink); } .nm .inp2 i { width: 3px; height: 34px; background: var(--pr); border-radius: 2px; }
+.nm .inp2 .tag { font: 700 12px 'Heebo'; color: var(--sub); text-align: right; margin-top: 14px; }
+.gd { display: flex; flex-direction: column; gap: 12px; padding: 0 20px; margin-top: 40px; } .gd div { height: 96px; border-radius: 28px; background: #fff; display: flex; align-items: center; gap: 16px; padding: 0 22px; box-shadow: 0 10px 24px rgba(80,60,120,.07); font-size: 22px; font-weight: 800; } .gd div.on { box-shadow: inset 0 0 0 3px var(--pr), 0 12px 26px rgba(91,75,255,.18); }
+.gd .sym { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 3px rgba(255,255,255,.95), 0 6px 14px rgba(0,0,0,.12); } .gd .sym svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+.gd small { display: block; font-size: 13px; font-weight: 600; color: var(--sub); margin-top: 2px; } .gd .ck2 { margin-right: auto; width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid #d9d6e2; } .gd div.on .ck2 { border: 9px solid var(--pr); }
+.rev { text-align: center; padding: 0 24px; margin-top: 30px; } .rev .pt { width: 250px; height: 250px; margin: 0 auto; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 6px #fff, 0 0 0 9px var(--pr), 0 24px 50px rgba(91,75,255,.28); } .rev .pt img { width: 100%; height: 100%; object-fit: cover; }
+.rev .k { font-size: 14px; color: var(--sub); font-weight: 700; margin-top: 34px; } .rev h2 { font-size: 38px; font-weight: 900; letter-spacing: -.8px; margin-top: 4px; } .rev p { font-size: 15px; color: var(--sub); margin-top: 6px; }
+.rev .tg3 { display: flex; justify-content: center; gap: 8px; margin-top: 18px; } .rev .tg3 span { font-size: 13px; font-weight: 800; padding: 6px 13px; border-radius: 14px; background: #fff; box-shadow: 0 4px 12px rgba(80,60,120,.06); }
 </style>
 </head>
 <body>
@@ -75,26 +84,33 @@ const S2 = col('', `${SB()}<div class="top">${ST(1)}<h2>בואי נשמור<br>�
   <div class="legal">בהמשך את מסכימה ל<u>תנאי השימוש</u> ול<u>מדיניות הפרטיות</u></div><div class="cta">להמשיך</div>`,
   '2. הרשמה', 'Apple, Google או אימייל. פשוט ומוכר');
 
-const S3a = col('', `${SB()}<div class="top">${ST(2)}</div><div class="nm"><div class="q">לפני הכל</div><h2>איך קוראים לך?</h2><div class="inp">נועה<i></i></div><div class="hint">ככה כולם יקראו לך בחיים האלה</div></div>
+const S3a = col('', `${SB()}<div class="top">${ST(2)}</div><div class="nm"><div class="q">לפני הכל</div><h2>איך קוראים לך?</h2>
+  <div class="inp2"><div class="ln">נועה</div><div class="ln on">כהן<i></i></div></div><div class="hint">שם פרטי ושם משפחה</div></div>
   <div class="kb">${['פםןוטארק', 'ףךלחיעכגדש', 'ץתצמנהבסז'].map(r => `<div class="rw">${r.split('').reverse().map(c => `<span>${c}</span>`).join('')}</div>`).join('')}<span class="go">הבא</span></div>`,
-  '3. השם קודם', 'שאלה אחת, בגדול. בלי שדות ובלי טופס');
-const S3b = col('', `${SB()}<div class="top">${ST(2)}</div><div class="hi2"><b>נעים מאוד, נועה</b><p>ומי את בחיים האלה?</p></div>
-  <div class="pick"><div class="on"><img src="${H('f', 18)}"><span class="ck">✓</span><div class="t"><b>נועה</b><small>18 · מתחילה עכשיו</small></div></div><div><img src="${H('m', 18)}"><div class="t"><b>נועה</b><small>18 · מתחיל עכשיו</small></div></div></div>
+  '3. שם מלא', 'שם פרטי ושם משפחה, בגדול. בלי טופס');
+const SYM = { f: '<circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V22M8.5 18.5h7"/>', m: '<circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/>' };
+const S3b = col('', `${SB()}<div class="top">${ST(2)}</div><div class="nm" style="margin-top:40px"><div class="q">נעים מאוד, נועה כהן</div><h2>ואיך לפנות אלייך?</h2></div>
+  <div class="gd"><div class="on"><span class="sym" style="background:linear-gradient(150deg,#ff8fb0,#ff3d71)"><svg viewBox="0 0 24 24">${SYM.f}</svg></span><span>נקבה<small>"את", "שלך", "מתחילה"</small></span><span class="ck2"></span></div>
+    <div><span class="sym" style="background:linear-gradient(150deg,#7fb4ff,#2f7bff)"><svg viewBox="0 0 24 24">${SYM.m}</svg></span><span>זכר<small>"אתה", "שלך", "מתחיל"</small></span><span class="ck2"></span></div></div>
+  <div class="cta">להמשיך</div>`,
+  '4. זכר או נקבה', 'אחרי השם. קובע איך המשחק פונה אלייך, ואיזו דמות תקבלי');
+const S3c = col('', `${SB()}<div class="top">${ST(2)}</div><div class="rev"><div class="pt"><img src="${H('f', 18)}"></div><div class="k">זאת את</div><h2>נועה כהן</h2><p>18 · החיים מתחילים עכשיו</p>
+  <div class="tg3"><span>מתבגרת איתך</span><span>מגיל 18 ועד הסוף</span></div></div>
   <div class="cta">זאת אני</div>`,
-  '4. הדמות מקבלת את השם', 'שתי דמויות גדולות, ושתיהן כבר עם השם שבחרת');
+  '5. הדמות שלך', 'המשחק נותן את הדמות לפי הבחירה, עם השם המלא');
 const S4 = col('', `${SB()}<div class="top">${ST(3)}<h2>איפה את גדלה, נועה?</h2><p>העיר משנה הכל: מחירים, עבודות, אנשים וקצב חיים</p></div>
   <div class="cities">${[['bauhaus', 'תל אביב', 'תוססת, יקרה', 1], ['jerusalem', 'ירושלים', 'עתיקה ומעורבת'], ['haifa', 'חיפה', 'ים, הר, שקט'], ['kibbutz', 'צפון ומושבים', 'ירוק ואיטי'], ['ramon', 'דרום', 'מדבר, זול, רחב'], ['kinneret', 'כנרת והגליל', 'טבע ושלווה']].map(c => `<div class="city ${c[3] ? 'on' : ''}"><img src="${FD(c[0])}"><div class="t"><b>${c[1]}</b><small>${c[2]}</small></div></div>`).join('')}</div>
   <div class="cta">להתחיל את החיים</div>`,
-  '5. עיר', 'בוחרים איפה גדלים. כל עיר עם האופי והמחירים שלה');
+  '6. עיר', 'בוחרים איפה גדלים. כל עיר עם האופי והמחירים שלה');
 
 const S5 = col('lt', `<div class="start"><img class="bg" src="${LF('army_release')}">${SB('#fff')}<span class="yr">2017 · גיל 18</span>
   <div class="me"><img src="${H('f', 18)}"><div><b>נועה כהן</b><small>18 · תל אביב · משתחררת היום</small></div></div>
   <p>היום הוא היום האחרון שלך בצבא. יש לך ₪14,000 בחיסכון, תיק גב, ואת כל החיים לפנייך. מה עושים קודם?</p>
   <div class="stats"><div><em>כסף</em><strong>₪14,000</strong></div><div><em>אושר</em><strong>72</strong></div><div><em>חברים</em><strong>6</strong></div></div>
   <div class="btn p">יאללה, מתחילים</div></div>`,
-  '6. החיים מתחילים', 'רגע הפתיחה: יום השחרור, מה יש לך, והשאלה הראשונה');
+  '7. החיים מתחילים', 'רגע הפתיחה: יום השחרור, מה יש לך, והשאלה הראשונה');
 
-document.getElementById('root').outerHTML = [S1, S2, S3a, S3b, S4, S5].join('');
+document.getElementById('root').outerHTML = [S1, S2, S3a, S3b, S3c, S4, S5].join('');
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 800));
 </script>
 </body>
