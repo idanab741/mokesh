@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Amatic+SC:wght@700&family=Suez+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Suez+One&display=swap" rel="stylesheet">
 <style>
 :root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --wk: #5b4bff; --g2: #16ad4b; --gd: #0f7d36; --or: #e8590c; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -92,57 +92,108 @@ img { display: block; }
 .mom .info em { font-style: normal; font-size: 11px; color: var(--sub); font-weight: 600; display: block; } .mom .info b { font-size: 14px; font-weight: 800; display: block; white-space: nowrap; } .mom .info span { text-align: center; } .mom .info .md { width: 22px; height: 22px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px #fff3c4, 0 0 0 3.5px #e0a50c; }
 .mom .eff { display: none; }
 
-.ph { height: 874px !important; padding-bottom: 0 !important; }
-.scr { position: absolute; inset: 0; overflow: hidden; }
-.cta { position: absolute; left: 14px; right: 14px; bottom: 28px; height: 54px; border-radius: 27px; font-size: 16px; font-weight: 800; display: grid; place-items: center; }
-/* A ספר */
-.Ab { background: radial-gradient(80% 30% at 90% 0%, #ffe6c7, transparent 70%), radial-gradient(70% 30% at 0% 60%, #f3e6ff, transparent 70%), #fbf6ef; }
-.book { position: absolute; top: 112px; left: 50%; width: 236px; height: 318px; margin-left: -118px; border-radius: 6px 16px 16px 6px; background: radial-gradient(120% 80% at 30% 20%, #6d3a7e, #3f1d4f 60%, #2a1236); box-shadow: inset 10px 0 0 rgba(0,0,0,.25), inset 12px 0 0 rgba(255,255,255,.06), 0 30px 50px rgba(60,20,70,.35), 8px 10px 0 -2px #efe4d4, 10px 14px 0 -2px #e3d5c0; color: #f3d9a4; text-align: center; transform: rotate(-2deg); }
-.book::before { content: ''; position: absolute; inset: 14px 14px 14px 24px; border: 1.5px solid rgba(243,217,164,.55); border-radius: 4px 10px 10px 4px; }
-.book .ov { width: 104px; height: 128px; border-radius: 50%; margin: 38px auto 0; padding: 4px; background: linear-gradient(150deg, #ffe7b0, #c9954a); } .book .ov img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
-.book .t1 { font: 900 30px/1.1 'Frank Ruhl Libre'; margin-top: 18px; text-shadow: 0 1px 0 rgba(0,0,0,.3); } .book .t2 { font: 500 14px 'Frank Ruhl Libre'; opacity: .85; margin-top: 6px; letter-spacing: .5px; }
-.toc { position: absolute; top: 462px; left: 22px; right: 22px; } .toc h4 { font: 700 15px 'Frank Ruhl Libre'; color: #8a6a4a; text-align: center; letter-spacing: 1px; margin-bottom: 8px; }
-.toc div { display: flex; align-items: baseline; gap: 6px; font: 700 16.5px/1.85 'Frank Ruhl Libre'; color: #2a2118; } .toc div i { flex: 1; border-bottom: 2px dotted #cdb89c; transform: translateY(-4px); } .toc div em { font-style: normal; color: #8a6a4a; font-size: 14px; }
-/* B אלבום */
-.Bb { background: #f2ebe0; } .Bb::before { content: ''; position: absolute; inset: 0; background: radial-gradient(rgba(120,90,50,.07) 1px, transparent 1px); background-size: 5px 5px; }
-.Bb .ttl { position: absolute; top: 96px; left: 0; right: 0; text-align: center; font: 700 64px/1 'Amatic SC'; color: #2a2118; } .Bb .sub { position: absolute; top: 162px; left: 0; right: 0; text-align: center; font: 600 14px 'Heebo'; color: #7a6650; }
-.pol { position: absolute; width: 116px; background: #fff; padding: 7px 7px 30px; box-shadow: 0 10px 22px rgba(60,40,20,.2); } .pol img { width: 102px; height: 112px; object-fit: cover; display: block; } .pol b { position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font: 700 21px/1 'Amatic SC'; color: #2a2118; }
-.tape { position: absolute; width: 56px; height: 18px; background: rgba(255,228,150,.8); }
-.Bb .ppl2 { position: absolute; top: 690px; left: 0; right: 0; display: flex; justify-content: center; gap: 14px; text-align: center; } .Bb .ppl2 img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff, 0 4px 10px rgba(60,40,20,.2); } .Bb .ppl2 b { font: 700 20px/1 'Amatic SC'; display: block; margin-top: 4px; color: #2a2118; }
-/* C קלף */
-.Cb { background: url(img/ui/achieve_full_bg.webp) center top/cover; } .Cb::after { content: ''; position: absolute; inset: 0; background: rgba(40,20,0,.15); }
-.card { position: absolute; z-index: 2; top: 96px; left: 34px; right: 34px; border-radius: 28px; padding: 5px; background: linear-gradient(150deg, #fff3c4, #f0b429 30%, #b87400 60%, #ffe08a); box-shadow: 0 30px 60px rgba(90,40,0,.45); }
-.card .in { border-radius: 24px; background: linear-gradient(180deg, #2b1d47, #171028); overflow: hidden; color: #fff; text-align: center; }
-.card .pic { height: 250px; position: relative; } .card .pic img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; } .card .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #1f1536 0%, transparent 45%); }
-.card .rar { position: absolute; z-index: 2; top: 12px; right: 12px; font: 800 12px 'Heebo'; color: #3a2400; background: linear-gradient(150deg, #ffe7a0, #f0b429); padding: 4px 10px; border-radius: 10px; }
-.card .nm { font: 400 34px/1 'Suez One'; margin-top: -26px; position: relative; z-index: 2; } .card .tl { font: 600 14px 'Heebo'; color: #f3d9a4; margin-top: 6px; }
-.card .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 0; padding: 16px 10px 16px; } .card .stats div { display: flex; flex-direction: column; align-items: center; gap: 4px; } .card .stats .g { width: 38px; height: 38px; box-shadow: 0 0 0 2px rgba(255,255,255,.2); } .card .stats .g svg { width: 18px; height: 18px; } .card .stats b { font-size: 15px; font-weight: 900; } .card .stats small { font-size: 10.5px; color: rgba(255,255,255,.6); font-weight: 600; }
-.card .ft { border-top: 1px solid rgba(255,255,255,.1); padding: 11px; font: 700 13px 'Heebo'; color: #f3d9a4; }
+.ph { height: auto !important; min-height: 874px; padding-bottom: 30px !important; }
+.ph.pa { background: radial-gradient(70% 14% at 95% 0%, #ffe6c7 0%, transparent 70%), radial-gradient(60% 12% at 0% 28%, #efe6ff 0%, transparent 70%), radial-gradient(70% 12% at 90% 62%, #ffe3ec 0%, transparent 70%), radial-gradient(70% 10% at 10% 96%, #dff3ff 0%, transparent 70%), #faf8f5 !important; }
+.top { display: flex; align-items: center; gap: 10px; padding: 6px 18px 0; } .top img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 4px 10px rgba(0,0,0,.12); } .top b { font-size: 20px; font-weight: 900; display: block; } .top small { font-size: 12.5px; color: var(--sub); font-weight: 600; }
+.g.sm { width: 32px; height: 32px; } .g.sm svg { width: 16px; height: 16px; }
+.r3 { display: flex; align-items: center; gap: 12px; padding: 10px 14px; position: relative; } .r3 + .r3::before { content: ''; position: absolute; top: 0; right: 58px; left: 14px; height: 1px; background: var(--hair); } .r3 .t { flex: 1; min-width: 0; } .r3 b { font-size: 14.5px; font-weight: 800; display: block; } .r3 small { font-size: 12px; color: var(--sub); display: block; }
+.age { font-size: 11.5px; font-weight: 800; color: var(--sub); background: #f3f1f7; padding: 3px 8px; border-radius: 8px; flex: none; }
+.fx { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 9px; flex: none; } .fx.p { color: #0f7d36; background: #e5f7ee; } .fx.m { color: #c2410c; background: #fff1e8; }
+.cta { margin: 18px 12px 0; height: 54px; border-radius: 27px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 12px 26px rgba(27,23,48,.22); }
+/* 1 סמל */
+.emb { position: relative; width: 300px; height: 300px; margin: 6px auto 0; } .emb svg { width: 300px; height: 300px; } .emb .ctr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; } .emb .ctr b { font: 400 76px/1 'Suez One'; background: linear-gradient(150deg, #5b4bff, #ff3d71); -webkit-background-clip: text; background-clip: text; color: transparent; } .emb .ctr span { font-size: 13px; font-weight: 800; color: var(--sub); margin-top: 4px; } .emb .ctr em { font-style: normal; font-size: 12px; font-weight: 800; color: #9a5a00; background: #fff3d6; padding: 3px 10px; border-radius: 9px; margin-top: 8px; }
+.emb .ico { position: absolute; width: 30px; height: 30px; margin: -15px; } .emb .ico .g { width: 30px; height: 30px; } .emb .ico .g svg { width: 15px; height: 15px; }
+/* 2 דירוג */
+.grade { text-align: center; padding: 18px 0 4px; } .grade .stars { display: flex; justify-content: center; gap: 6px; } .grade .stars svg { width: 34px; height: 34px; } .grade .stars svg:nth-child(2) { width: 44px; height: 44px; margin-top: -10px; }
+.grade .L { font: 400 150px/1 'Suez One'; background: linear-gradient(170deg, #ffe08a 10%, #f0a500 50%, #b86a00 90%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 10px 18px rgba(200,120,0,.3)); margin-top: 4px; } .grade h2 { font-size: 22px; font-weight: 900; margin-top: -4px; } .grade p { font-size: 13.5px; color: var(--sub); margin-top: 2px; }
+.dt7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 14px 12px 0; } .dt7 div { background: rgba(255,255,255,.92); border-radius: 18px; padding: 10px 0 8px; text-align: center; box-shadow: 0 8px 18px rgba(80,60,120,.07); } .dt7 .g { width: 30px; height: 30px; margin: 0 auto; } .dt7 .g svg { width: 15px; height: 15px; } .dt7 b { font-size: 15px; font-weight: 900; display: block; margin-top: 5px; } .dt7 i { display: flex; justify-content: center; gap: 1px; margin-top: 2px; } .dt7 i svg { width: 8px; height: 8px; }
+.chips2 { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px; } .chips2 span { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.92); border-radius: 20px; padding: 5px 13px 5px 6px; font-size: 13.5px; font-weight: 800; box-shadow: 0 6px 14px rgba(80,60,120,.07); } .chips2 em { font-style: normal; font-size: 11.5px; color: var(--sub); font-weight: 700; }
+.dec2 { margin: 0 12px; display: flex; flex-direction: column; gap: 8px; } .dec2 > div { display: flex; align-items: stretch; background: rgba(255,255,255,.92); border-radius: 20px; overflow: hidden; box-shadow: 0 8px 18px rgba(80,60,120,.07); } .dec2 .a { flex: 1; padding: 11px 13px; } .dec2 .a small { font-size: 11px; font-weight: 700; color: var(--sub); display: block; } .dec2 .a b { font-size: 14px; font-weight: 800; display: block; margin-top: 2px; } .dec2 .ar { width: 26px; display: grid; place-items: center; color: #c9c4d6; } .dec2 .ar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.5; } .dec2 .b { flex: 1; padding: 11px 13px; background: #f7f5fb; }
+/* 3 פודיום */
+.pod { display: flex; align-items: flex-end; justify-content: center; gap: 8px; padding: 20px 16px 0; } .pod > div { width: 104px; text-align: center; } .pod .g { margin: 0 auto; } .pod b { font-size: 14px; font-weight: 800; display: block; margin-top: 6px; } .pod small { font-size: 12px; color: var(--sub); font-weight: 700; } .pod .blk { margin-top: 8px; border-radius: 18px 18px 6px 6px; display: grid; place-items: start center; padding-top: 10px; font: 400 36px/1 'Suez One'; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 12px 24px rgba(80,60,120,.15); }
+.weak { margin: 12px 12px 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 22px; background: #fff; box-shadow: 0 8px 18px rgba(80,60,120,.07); } .weak .t { flex: 1; } .weak b { font-size: 14.5px; font-weight: 800; display: block; } .weak small { font-size: 12px; color: var(--sub); }
+.tl { padding: 8px 16px 8px; } .tl .it { display: flex; gap: 12px; align-items: center; padding: 7px 0; position: relative; } .tl .it::before { content: ''; position: absolute; right: 15px; top: 34px; bottom: -8px; width: 2px; background: #ebe8f3; } .tl .it:last-child::before { display: none; } .tl .t { flex: 1; } .tl b { font-size: 14.5px; font-weight: 800; display: block; } .tl small { font-size: 12px; color: var(--sub); }
+/* 4 בנטו */
+.ph.bn { background: #f4f2f8 !important; }
+.bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 82px; gap: 8px; margin: 12px 12px 0; } .bento > div { border-radius: 22px; background: #fff; box-shadow: 0 8px 18px rgba(80,60,120,.06); padding: 12px; position: relative; overflow: hidden; }
+.bento .sc { grid-column: span 2; grid-row: span 2; color: #fff; background: radial-gradient(80% 60% at 100% 0%, #ff9ec0, transparent 60%), linear-gradient(150deg, #7a5cff, #5b4bff 45%, #ff3d71) !important; display: flex; flex-direction: column; justify-content: space-between; } .bento .sc b { font: 400 72px/1 'Suez One'; } .bento .sc span { font-size: 13px; font-weight: 800; opacity: .9; } .bento .sc em { font-style: normal; font-size: 12px; font-weight: 800; background: rgba(255,255,255,.2); padding: 4px 10px; border-radius: 10px; align-self: flex-start; }
+.bento .num b { font: 400 30px/1 'Suez One'; display: block; } .bento .num small { font-size: 11.5px; color: var(--sub); font-weight: 700; display: block; margin-top: 6px; }
+.bento .ph2 { grid-column: span 2; grid-row: span 2; padding: 0; } .bento .ph2 img { width: 100%; height: 100%; object-fit: cover; } .bento .ph2 span { position: absolute; inset: auto 0 0 0; padding: 30px 12px 11px; color: #fff; background: linear-gradient(0deg, rgba(0,0,0,.6), transparent); } .bento .ph2 small { font-size: 11px; font-weight: 800; opacity: .85; display: block; } .bento .ph2 b { font-size: 16px; font-weight: 900; }
+.bento .dm { display: flex; flex-direction: column; justify-content: space-between; } .bento .dm b { font: 400 24px/1 'Suez One'; } .bento .dm .g { width: 28px; height: 28px; box-shadow: none; } .bento .dm .g svg { width: 14px; height: 14px; } .bento .dm small { font-size: 10.5px; color: var(--sub); font-weight: 700; }
+.bento .wide { grid-column: span 4; display: flex; align-items: center; gap: 12px; } .bento .wide .t { flex: 1; } .bento .wide small { font-size: 11px; color: var(--sub); font-weight: 700; display: block; } .bento .wide b { font-size: 15px; font-weight: 800; display: block; margin-top: 2px; }
+.bento .ppl3 { grid-column: span 2; display: flex; flex-direction: column; justify-content: space-between; } .bento .ppl3 div { display: flex; } .bento .ppl3 img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2.5px solid #fff; } .bento .ppl3 img + img { margin-right: -10px; } .bento .ppl3 small { font-size: 11.5px; color: var(--sub); font-weight: 700; }
+/* 5 קבלה */
+.rc { margin: 16px 18px 0; background: #fff; position: relative; padding: 22px 20px 26px; box-shadow: 0 16px 34px rgba(80,60,120,.12); font-variant-numeric: tabular-nums; }
+.rc::before, .rc::after { content: ''; position: absolute; left: 0; right: 0; height: 12px; background: linear-gradient(135deg, transparent 6px, #fff 6px) 0 0/12px 12px repeat-x, linear-gradient(225deg, transparent 6px, #fff 6px) 0 0/12px 12px repeat-x; } .rc::before { top: -12px; transform: rotate(180deg); } .rc::after { bottom: -12px; }
+.rc .hdr { text-align: center; } .rc .hdr b { font: 400 26px 'Suez One'; display: block; } .rc .hdr small { font-size: 12px; color: var(--sub); font-weight: 600; display: block; margin-top: 2px; }
+.rc .dash { border-top: 2px dashed #e2dfea; margin: 14px 0 10px; } .rc h5 { font-size: 11.5px; font-weight: 900; color: var(--sub); letter-spacing: 1px; margin-bottom: 4px; }
+.rc .ln { display: flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 600; padding: 4px 0; } .rc .ln i { flex: 1; border-bottom: 1.5px dotted #d9d5e3; transform: translateY(-4px); } .rc .ln b { font-weight: 800; direction: ltr; } .rc .ln .p { color: #0f7d36; } .rc .ln .m { color: #c2410c; } .rc .ln .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; align-self: center; }
+.rc .tot { display: flex; align-items: center; justify-content: space-between; } .rc .tot span { font-size: 16px; font-weight: 900; } .rc .tot b { font: 400 44px/1 'Suez One'; }
+.rc .bar { height: 46px; margin-top: 14px; background: repeating-linear-gradient(90deg, #1b1730 0 2px, transparent 2px 4px, #1b1730 4px 7px, transparent 7px 9px, #1b1730 9px 10px, transparent 10px 13px); } .rc .thx { text-align: center; font-size: 12.5px; color: var(--sub); font-weight: 700; margin-top: 8px; }
 </style>
 </head>
 <body>
 <div id="root" style="display:contents"></div>
 <script type="module">
 import { SVG } from './js/icons.js';
-const C = { purple: ['#9a8fff', '#5b4bff'], pink: ['#ff8fb0', '#ff3d71'], orange: ['#ffae8a', '#ff6a3d'], sky: ['#7fd8ff', '#0891c9'], teal: ['#6fe0d2', '#0e9f9a'], gold: ['#ffd36b', '#f0a500'], green: ['#8fe39b', '#3fb950'] };
-const G = (k, c) => `<span class="g" style="background:linear-gradient(150deg,${C[c][0]},${C[c][1]})"><svg viewBox="0 0 24 24">${SVG[k] || ''}</svg></span>`;
-const SB = c => `<div class="isl"></div><div class="sb" style="color:${c || '#111'};position:absolute;top:0;left:0;right:0;z-index:12"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
-const H = a => `img/hero/f_${a}.webp`, P = (g, n) => `img/people/${g}/${n}.webp`;
-const col = (inner, n, s, light) => `<div class="col"><div class="ph">${inner}${SB(light)}<span class="hb" style="${light ? 'background:#fff;' : ''}z-index:13"></span></div><div class="lbl">${n}<small>${s}</small></div></div>`;
-const TOC = [['הצבא', 18], ['דרום אמריקה עם טל', 22], ['עומר', 29], ['יעל ואיתי', 34], ['המשבר', 41], ['הסטודיו', 48], ['הנכדים', 67], ['הפרק האחרון', 80]];
-const A = col(`<div class="scr Ab"><div class="book"><div class="ov"><img src="${H(78)}"></div><div class="t1">החיים<br>של נועה</div><div class="t2">ספר בשמונה פרקים</div></div>
-  <div class="toc"><h4>תוכן העניינים</h4>${TOC.map(t => `<div>${t[0]}<i></i><em>גיל ${t[1]}</em></div>`).join('')}</div>
-  <div class="cta" style="background:#3f1d4f;color:#f3d9a4">לפתוח את הספר</div></div>`, 'א׳ · ספר החיים', 'החיים כספר עם כריכה. כל פרק נפתח לעמוד עם התמונות והאנשים');
-const PO = [[18, 'הצבא', 40, 210, -6], [22, 'דרום אמריקה', 152, 196, 4], [26, 'התואר', 262, 214, -3], [30, 'עומר', 30, 368, 5], [35, 'אמא', 144, 352, -4], [48, 'הסטודיו', 256, 372, 6], [66, 'סבתא', 86, 520, -3], [78, 'בת 86', 204, 512, 3]];
-const B = col(`<div class="scr Bb"><div class="ttl">החיים של נועה</div><div class="sub">86 שנים, 8 פרקים</div>
-  ${PO.map(p => `<div class="pol" style="left:${p[2]}px;top:${p[3]}px;transform:rotate(${p[4]}deg)"><img src="${H(p[0])}"><b>${p[1]}</b></div><span class="tape" style="left:${p[2] + 30}px;top:${p[3] - 8}px;transform:rotate(${-p[4] * 1.5}deg)"></span>`).join('')}
-  <div class="ppl2">${[[P('a80', 'm_005'), 'עומר'], [P('a45', 'f_014'), 'יעל'], [P('a45', 'm_020'), 'איתי'], [P('a80', 'f_040'), 'טל']].map(p => `<div><img src="${p[0]}"><b>${p[1]}</b></div>`).join('')}</div>
-  <div class="cta" style="background:#2a2118;color:#fff">לדפדף באלבום</div></div>`, 'ב׳ · האלבום', 'נועה בכל גיל, כפולארואידים עם שם הפרק. למטה האנשים שלה');
-const ST = [['briefcase-business', 'purple', '80', 'קריירה'], ['house', 'teal', '72', 'מגורים'], ['heart', 'pink', '92', 'אהבה'], ['hand-heart', 'orange', '88', 'משפחה'], ['users', 'green', '76', 'חברים'], ['heart-pulse', 'sky', '64', 'בריאות'], ['piggy-bank', 'gold', '70', 'כסף'], ['trophy', 'gold', '41', 'הישגים']];
-const Cc = col(`<div class="scr Cb"><div class="card"><div class="in"><div class="pic"><img src="${H(78)}"><span class="rar">חיים נדירים</span></div><div class="nm">נועה כהן</div><div class="tl">האמא שתמיד חזרה</div>
-  <div class="stats">${ST.map(s => `<div>${G(s[0], s[1])}<b>${s[2]}</b><small>${s[3]}</small></div>`).join('')}</div><div class="ft">חיים טובים יותר מ-82% מהשחקנים</div></div></div>
-  <div class="cta" style="background:#fff;color:#9a5a00;z-index:3">לחיות חיים חדשים</div></div>`, 'ג׳ · קלף הדמות', 'סיכום כמו קלף אספנות בזהב: הדמות, הכינוי שלה, וכל תחום במספר', 1);
-document.getElementById('root').outerHTML = [A, B, Cc].join('');
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const C = { purple: ['#9a8fff', '#5b4bff'], pink: ['#ff8fb0', '#ff3d71'], orange: ['#ffae8a', '#ff6a3d'], sky: ['#7fd8ff', '#0891c9'], teal: ['#6fe0d2', '#0e9f9a'], gold: ['#ffd36b', '#f0a500'], green: ['#8fe39b', '#3fb950'], money: ['#ffe08a', '#d9a400'] };
+const G = (k, c, cl = '') => `<span class="g ${cl}" style="background:linear-gradient(150deg,${C[c][0]},${C[c][1]})"><svg viewBox="0 0 24 24">${SVG[k] || ''}</svg></span>`;
+const SB = () => `<div class="isl"></div><div class="sb" style="position:relative;z-index:12"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const STAR = c => `<svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" fill="${c}"/></svg>`;
+const ME = 'img/hero/f_78.webp', P = (g, n) => `img/people/${g}/${n}.webp`;
+const TOP = `<div class="top"><img src="${ME}"><div><b>סיכום החיים</b><small>נועה · 86 שנים</small></div></div>`;
+const D = [['heart', 'pink', 'אהבה', 92], ['hand-heart', 'orange', 'משפחה', 88], ['briefcase-business', 'purple', 'קריירה', 80], ['users', 'green', 'חברים', 76], ['house', 'teal', 'מגורים', 72], ['piggy-bank', 'money', 'כסף', 70], ['heart-pulse', 'sky', 'בריאות', 64]];
+const MOM = [['plane', 'sky', 'דרום אמריקה עם טל', 'חצי שנה, 6 מדינות', 22], ['heart', 'pink', 'החתונה עם עומר', '180 אורחים בקיסריה', 31], ['baby', 'orange', 'יעל נולדה', 'הילדה הראשונה', 34], ['store', 'purple', 'הסטודיו נפתח', 'עסק משלה', 48], ['cake', 'orange', 'הנכד הראשון', 'נועם, הבן של יעל', 62]];
+const DEC = [['לכתוב לטל ראשונה', 'חברות לכל החיים', 'חברים +22', 'p', 29], ['לא לוותר על עומר', '56 שנה ביחד', 'אהבה +30', 'p', 41], ['לעזוב את נובה', 'הסטודיו שלה', 'קריירה +18', 'p', 48], ['לדחות את הבדיקות', 'ניתוח בגיל 58', 'בריאות −15', 'm', 55]];
+const SH = (t, s = '') => `<div class="sh"><h3>${t}</h3>${s ? `<span>${s}</span>` : ''}</div>`;
+const col = (cls, inner, n, s) => `<div class="col"><div class="ph ${cls}">${SB()}${inner}<span class="hb"></span></div><div class="lbl">${n}<small>${s}</small></div></div>`;
+
+// 1 סמל
+const emb = (() => { const cx = 150, cy = 150, R = 118, n = 7, gap = 6, seg = 360 / n; let s = '', ic = '';
+  const pol = (a, r) => [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
+  const arc = (a0, a1, r) => { const [x0, y0] = pol(a0, r), [x1, y1] = pol(a1, r); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+  D.forEach((d, i) => { const a0 = -(i + 1) * seg + gap / 2, a1 = -i * seg - gap / 2, full = a1 - a0, a1v = a0 + full * d[3] / 100;
+    s += `<path d="${arc(a0, a1, R)}" stroke="${C[d[1]][1]}" stroke-opacity=".14" stroke-width="18" fill="none" stroke-linecap="round"/><path d="${arc(a1 - full * d[3] / 100, a1, R)}" stroke="url(#e${i})" stroke-width="18" fill="none" stroke-linecap="round"/><defs><linearGradient id="e${i}"><stop offset="0" stop-color="${C[d[1]][0]}"/><stop offset="1" stop-color="${C[d[1]][1]}"/></linearGradient></defs>`;
+    const [x, y] = pol((a0 + a1) / 2, R); ic += `<span class="ico" style="left:${x}px;top:${y}px">${G(d[0], d[1])}</span>`; });
+  return `<div class="emb"><svg viewBox="0 0 300 300">${s}</svg>${ic}<div class="ctr"><b>82</b><span>ציון החיים</span><em>חיים מלאים</em></div></div>`; })();
+const V1 = col('pa', `${TOP}${emb}${SH('הרגעים הגדולים')}<div class="w">${MOM.slice(0, 4).map(m => `<div class="r3">${G(m[0], m[1], 'sm')}<div class="t"><b>${m[2]}</b><small>${m[3]}</small></div><span class="age">גיל ${m[4]}</span></div>`).join('')}</div>
+  ${SH('ההחלטות שעשו את החיים')}<div class="w">${DEC.map(d => `<div class="r3"><div class="t"><b>${d[0]}</b><small>${d[1]}</small></div><span class="fx ${d[3]}">${d[2]}</span></div>`).join('')}</div><div class="cta">לחיות חיים חדשים</div>`,
+  '1. הסמל', 'כל תחום הוא קשת בצבע שלו סביב הציון. ככל שהקשת מלאה, התחום הצליח');
+// 2 דירוג
+const V2 = col('pa', `${TOP}<div class="grade"><div class="stars">${STAR('#f0a500')}${STAR('#f0a500')}${STAR('#e6e2ee')}</div><div class="L">A</div><h2>חיים מצוינים</h2><p>ציון 82 · טובים מ-82% מהשחקנים</p></div>
+  <div class="dt7">${D.map(d => `<div>${G(d[0], d[1])}<b>${d[3]}</b><i>${[0, 1, 2].map(k => STAR(k < (d[3] >= 85 ? 3 : d[3] >= 70 ? 2 : 1) ? C[d[1]][1] : '#e6e2ee')).join('')}</i></div>`).join('')}</div>
+  ${SH('הרגעים הגדולים')}<div class="chips2">${MOM.map(m => `<span>${G(m[0], m[1], 'sm')}${m[2]}<em>${m[4]}</em></span>`).join('')}</div>
+  ${SH('ההחלטות')}<div class="dec2">${DEC.slice(0, 3).map(d => `<div><div class="a"><small>בחרת, בגיל ${d[4]}</small><b>${d[0]}</b></div><span class="ar"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span><div class="b"><small style="font-size:11px;font-weight:700;color:var(--sub);display:block">וזה הוביל ל</small><b style="font-size:14px;font-weight:800">${d[1]}</b></div></div>`).join('')}</div><div class="cta">לחיות חיים חדשים</div>`,
+  '2. הדירוג', 'ציון במכתב וכוכבים, כמו בסוף שלב במשחק. כל תחום מקבל 1 עד 3 כוכבים');
+// 3 פודיום
+const PD = [[D[1], 2, 118], [D[0], 1, 150], [D[2], 3, 92]];
+const V3 = col('pa', `${TOP}${SH('איפה הצלחת הכי הרבה')}<div class="pod">${PD.map(p => `<div>${G(p[0][0], p[0][1])}<b>${p[0][2]}</b><small>${p[0][3]}</small><div class="blk" style="height:${p[2]}px;background:linear-gradient(180deg,${C[p[0][1]][0]},${C[p[0][1]][1]})">${p[1]}</div></div>`).join('')}</div>
+  <div class="weak">${G('heart-pulse', 'sky')}<div class="t"><b>איפה היה קשה: בריאות 64</b><small>הבדיקות שנדחו בגיל 55 גבו מחיר</small></div></div>
+  ${SH('הרגעים הגדולים', 'לפי הסדר')}<div class="w tl">${MOM.map(m => `<div class="it">${G(m[0], m[1], 'sm')}<div class="t"><b>${m[2]}</b><small>${m[3]}</small></div><span class="age">גיל ${m[4]}</span></div>`).join('')}</div>
+  ${SH('ההחלטות')}<div class="w">${DEC.slice(0, 3).map(d => `<div class="r3"><div class="t"><b>${d[0]}</b><small>${d[1]}</small></div><span class="fx ${d[3]}">${d[2]}</span></div>`).join('')}</div><div class="cta">לחיות חיים חדשים</div>`,
+  '3. הפודיום', 'שלושת התחומים הכי חזקים על פודיום, והתחום הכי קשה לידם');
+// 4 בנטו
+const V4 = col('bn', `${TOP}<div class="bento">
+  <div class="sc"><em>חיים מלאים</em><div><b>82</b><span>ציון החיים</span></div></div>
+  <div class="num"><b>86</b><small>שנים</small></div><div class="num"><b>41</b><small>הישגים</small></div>
+  <div class="num"><b>14</b><small>אהבות וחברויות</small></div><div class="num"><b>23</b><small>מדינות</small></div>
+  ${D.slice(0, 4).map(d => `<div class="dm">${G(d[0], d[1])}<div><b>${d[3]}</b><small>${d[2]}</small></div></div>`).join('')}
+  <div class="ph2"><img src="img/life/love_chuppah.webp"><span><small>הרגע הגדול</small><b>החתונה עם עומר</b></span></div>
+  ${D.slice(4).slice(0, 2).map(d => `<div class="dm">${G(d[0], d[1])}<div><b>${d[3]}</b><small>${d[2]}</small></div></div>`).join('')}
+  <div class="ppl3"><div>${[P('a80', 'm_005'), P('a45', 'f_014'), P('a45', 'm_020'), P('a80', 'f_040')].map(s => `<img src="${s}">`).join('')}</div><small>עומר, יעל, איתי וטל</small></div>
+  ${DEC.slice(0, 2).map(d => `<div class="wide">${G(d[3] === 'p' ? 'sparkles' : 'heart-pulse', d[3] === 'p' ? 'gold' : 'sky')}<div class="t"><small>החלטה · גיל ${d[4]}</small><b>${d[0]}</b></div><span class="fx ${d[3]}">${d[2]}</span></div>`).join('')}
+  <div class="wide"><span class="g" style="background:linear-gradient(150deg,${C.sky[0]},${C.sky[1]})"><svg viewBox="0 0 24 24">${SVG['heart-pulse']}</svg></span><div class="t"><small>הכי קשה · בריאות 64</small><b>לדחות את הבדיקות</b></div><span class="fx m">בריאות −15</span></div>
+  </div><div class="cta">לחיות חיים חדשים</div>`,
+  '4. הבנטו', 'הכל בפסיפס אחד: ציון ענק, מספרים, תחומים, רגע אחד בתמונה, אנשים והחלטות');
+// 5 קבלה
+const V5 = col('pa', `${TOP}<div class="rc"><div class="hdr"><b>מסלול</b><small>קבלה על החיים של נועה</small></div><div class="dash"></div>
+  <h5>תחומים</h5>${D.map(d => `<div class="ln"><span class="dot" style="background:${C[d[1]][1]}"></span>${d[2]}<i></i><b>${d[3]}</b></div>`).join('')}<div class="dash"></div>
+  <h5>רגעים גדולים</h5>${MOM.slice(0, 4).map(m => `<div class="ln">${m[2]}<i></i><b style="color:var(--sub);font-weight:700">גיל ${m[4]}</b></div>`).join('')}<div class="dash"></div>
+  <h5>החלטות</h5>${DEC.map(d => `<div class="ln">${d[0]}<i></i><b class="${d[3]}">${d[2]}</b></div>`).join('')}<div class="dash"></div>
+  <div class="tot"><span>ציון החיים</span><b>82</b></div><div class="bar"></div><div class="thx">תודה שחיית איתנו · 86 שנים</div></div><div class="cta">לחיות חיים חדשים</div>`,
+  '5. הקבלה', 'החיים כקבלה מודפסת: כל תחום, רגע והחלטה בשורה, והציון בסוף');
+document.getElementById('root').outerHTML = [V1, V2, V3, V4, V5].join('');
 document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 1200));
 </script>
 </body>
