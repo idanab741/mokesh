@@ -1574,6 +1574,19 @@ img { display: block; max-width: 100%; }
 .dm .dm-tiles > * { grid-column: span 2; }
 .dm .dm-tiles.r2 > :nth-last-child(-n+2) { grid-column: span 3; }
 .dm .dm-tiles.r1 > :last-child { grid-column: span 6; flex-direction: row; gap: 12px; min-height: 76px; }
+
+/* כרטיס פירוט לאריח שנבחר */
+.dm-det { margin-top: 12px; background: #fff; color: #1b1730; border-radius: 22px; padding: 14px 14px 12px; box-shadow: 0 12px 28px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 10px; animation: bubin .25s ease-out both; }
+.dt-hd { display: flex; align-items: center; gap: 12px; }
+.dt-hd .emc { width: 46px; height: 46px; } .dt-hd .emc svg { width: 23px; height: 23px; }
+.dt-hd b { display: block; font-size: 17px; font-weight: 800; line-height: 1.2; } .dt-hd small { display: block; font-size: 12.5px; color: #6f6a85; margin-top: 2px; line-height: 1.35; }
+.dt-ch { display: flex; flex-wrap: wrap; gap: 6px; }
+.dt-ch span { font-size: 12.5px; font-weight: 700; color: #4b3fbf; background: #f1effc; border-radius: 99px; padding: 5px 11px; }
+.dt-st { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.dt-st div { background: #f6f5fa; border-radius: 14px; padding: 8px 6px; text-align: center; }
+.dt-st em { display: block; font-style: normal; font-size: 11.5px; color: #8a85a0; } .dt-st strong { font-size: 16px; font-weight: 800; color: #1b1730; }
+.dm-det .fx { margin: 0; }
+.dm-det .fx .p { background: #eafaf0; color: #0f7d36; } .dm-det .fx .m { background: #fff1e8; color: #d9480f; } .dm-det .fx .n { background: #efedff; color: var(--a); }
 </style>
 </head>
 <body>

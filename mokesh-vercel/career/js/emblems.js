@@ -27,3 +27,10 @@ export function unitBadge(corpsId, text, gender) {
   const key = u[0].split('/')[0], s = U[key] || U[u[0]], base = CC[c.id];
   return shield(s ? s[0] : base[0], s ? s[1] : base[1], (s && s[2]) || TYPE[u[1]] || base[2], u[3] === 'elite');
 }
+
+// היחידה עצמה (שם, סוג שירות, תיאור), לכרטיס הפירוט
+export function unitOf(corpsId, text, gender) {
+  const c = CORPS.find(x => x.id === corpsId); if (!c) return null;
+  return c.units.find(x => unitName(x[0], gender) === text || x[0] === text) || null;
+}
+export function corpsOf(name) { return CORPS.find(x => x.n === name) || null; }

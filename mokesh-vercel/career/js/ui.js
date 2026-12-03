@@ -11,7 +11,8 @@ import { insignia, INSIGNIA_DEFS } from './insignia.js';
 import { countCareers, DOMAINS, QUALS, SECTORS, ROLES, ARMY_RANKS, CLUSTERS, clusterOf, clusterImg, HOBBIES } from './careers.js';
 import { REGIONS } from './events.js';
 import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
-import { corpsBadge, unitBadge } from './emblems.js';
+import { corpsBadge, unitBadge, unitOf, corpsOf } from './emblems.js';
+import { unitName } from './army.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -665,6 +666,20 @@ function dmHero(v, small) {
   return `<div class="dm-ic">${ICO(TH_COL[v._th][5], '#ffffffaa', '#ffffff33', 'dg')}</div>`;
 }
 const emblem = (v, x) => v.id === 'service' ? corpsBadge(x.t) : v.id === 'service_unit' ? unitBadge(S._corps, x.t, S.gender) : '';
+// כרטיס הפירוט של אריח שנבחר: אייקון, שם ותיאור, ואז מה זה נותן בפועל
+function tileDetail(v, c) {
+  const pills = choicePills(c, v.data).filter(([t]) => t !== 'בלי שינוי גדול' && !(v.id === 'service_unit' && /₪/.test(t)));
+  let sub = c.hint, chips = '', stats = '';
+  if (v.id === 'service') {
+    const k = corpsOf(c.t);
+    sub = k ? `${k.units.length} יחידות לבחירה` : '';
+    chips = k ? `<div class="dt-ch">${k.units.map(u => `<span>${esc(unitName(u[0], S.gender))}</span>`).join('')}</div>` : '';
+  } else if (v.id === 'service_unit') {
+    const u = unitOf(S._corps, c.t, S.gender), pay = u && E.RELEASE_PAY[u[1]];
+    if (pay) stats = `<div class="dt-st"><div><em>מענק שחרור</em><strong>${K(pay[0])}</strong></div><div><em>פיקדון</em><strong>${K(pay[1])}</strong></div>${u[3] ? '<div><em>יחידה</em><strong>מובחרת</strong></div>' : ''}</div>`;
+  }
+  return `<div class="dm-det"><div class="dt-hd">${emblem(v, c) || ''}<div><b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>${chips}${stats}${pills.length ? PILLS(pills) : ''}</div>`;
+}
 function sheetView() {
   const sc = S.screen;
   let v = V.last;
@@ -690,7 +705,7 @@ function sheetView() {
     const c = sel != null ? v.choices[sel] : null;
     const opts = tiles
       ? `<div class="dm-tiles r${v.choices.length % 3}">${v.choices.map((x, i) => `<button class="dm-tile ${emblem(v, x) ? 'emt' : ''} ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}>${emblem(v, x) || `<span class="te">${x.e || ''}</span>`}<b>${esc(x.t)}</b>${x.off ? `<em>${esc(x.need)}</em>` : ''}</button>`).join('')}</div>
-        ${v.grid ? '' : c ? `<div class="dm-ch on"><b>${esc(c.t)}</b>${c.hint ? `<small>${esc(c.hint)}</small>` : ''}${PILLS(choicePills(c, v.data))}</div>` : `<p class="dm-hint">${G('בחר', 'בחרי')} אחת כדי לראות מה היא נותנת</p>`}`
+        ${v.grid ? '' : c ? tileDetail(v, c) : `<p class="dm-hint">${G('בחר', 'בחרי')} אחת כדי לראות מה היא נותנת</p>`}`
       : v.choices.map((x, i) => `<button class="dm-ch ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}><b>${esc(x.t)}</b>${x.hint ? `<small>${esc(x.hint)}</small>` : ''}${PILLS(choicePills(x, v.data))}</button>`).join('');
     // שיחה: מי מדבר, מה נאמר, ואז הבחירות (לפי הסקיצה של מסך ההחלטה עם שיחה)
     const chat = v.lines ? `<div class="dm-spk">${v.who && v.who.img ? `<img src="${IMG(v.who.img)}" alt="">` : ''}<div><b>${esc(v.who ? v.who.name : '')}</b>${v.sub ? `<small>${esc(v.sub)}</small>` : ''}</div></div>` : '';
