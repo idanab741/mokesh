@@ -1,1 +1,108 @@
-/* lotto: עיצוב לפי הסקיצה המאושרת */
+/* lotto: עיצוב לפי הסקיצה המאושרת (sketch_lotto.html) */
+.lo { --ink: #1b1730; --sub: #6f6a85; --rd: #c8102e; --rdd: #7a0020; --gd: #f5b800; color: var(--ink);
+  background: radial-gradient(70% 18% at 90% 0%, #ffd9c2 0%, transparent 70%), radial-gradient(60% 16% at 0% 40%, #ffe6b8 0%, transparent 70%), radial-gradient(70% 14% at 90% 85%, #ffd6dd 0%, transparent 70%), #fbf6f1; }
+.lo .status { background: none; color: var(--ink); }
+.lo .lo-scroll { flex: 1; min-height: 0; overflow-y: auto; display: block; padding: 0 0 112px; gap: 0; scrollbar-width: none; }
+.lo .lo-scroll::-webkit-scrollbar { display: none; }
+
+/* כותרת: לוגו, לוטו, יתרה */
+.lo .lo-hdr { gap: 10px; padding: 4px 16px 0; }
+.lo .lo-hdr img { width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(120,0,30,.25)); flex: none; }
+.lo .lo-hdr h1 { font-size: 26px; font-weight: 900; letter-spacing: 0; flex: none; }
+.lo .lo-bal { margin-right: auto; font-size: 13px; font-weight: 700; color: var(--sub); background: rgba(255,255,255,.85); padding: 6px 12px; border-radius: 14px; white-space: nowrap; }
+.lo .lo-bal b { color: var(--ink); direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+/* כדור */
+.lo .ball { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 15px; font-weight: 900; color: var(--ink); background: radial-gradient(circle at 35% 30%, #fff 0 22%, transparent 23%), radial-gradient(circle at 40% 35%, #fff, var(--c) 75%); box-shadow: inset 0 -3px 5px rgba(0,0,0,.18), 0 4px 10px rgba(0,0,0,.15); }
+.lo .ball.g { --c: #f5b800; }
+.lo .ball.e { background: #f1ece6; box-shadow: inset 0 0 0 2px #e2d9cf; color: #b8a99a; }
+
+/* 1. טופס */
+.lo .lo-jack { margin: 12px 12px 0; border-radius: 26px; padding: 14px 16px; color: #fff; background: url(../img/ui/lotto_bg.webp) left center/cover; min-height: 128px; box-shadow: 0 14px 30px rgba(200,16,46,.3); }
+.lo .lo-jack small { font-size: 12px; font-weight: 700; color: #ffe08a; }
+.lo .lo-jk { display: flex; align-items: baseline; gap: 6px; font-size: 40px; font-weight: 900; line-height: 1; margin-top: 4px; background: linear-gradient(180deg, #fff6c2, #ffd23f 50%, #f0a000); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lo .lo-jk span { font-size: 15px; }
+.lo .lo-jack p { font-size: 12.5px; margin-top: 8px; opacity: .92; }
+.lo .lo-sh { display: flex; justify-content: space-between; align-items: baseline; padding: 0 20px 8px; margin-top: 14px; }
+.lo .lo-sh.in { margin-top: 0; padding: 2px 12px 8px; }
+.lo .lo-sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); margin: 0; font-family: 'Heebo', sans-serif; letter-spacing: 0; }
+.lo .lo-sh button { font-size: 12.5px; font-weight: 800; color: var(--rd); padding: 0; }
+.lo .lo-w { margin: 0 12px; border-radius: 24px; background: rgba(255,255,255,.9); box-shadow: inset 0 1px 1px #fff, 0 10px 26px rgba(120,40,30,.07); }
+.lo .lo-nums { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; padding: 12px; direction: ltr; }
+.lo .lo-nums button { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; text-align: center; font-size: 13.5px; font-weight: 800; background: #f6f1ec; color: #6b5a50; transition: transform .15s; }
+.lo .lo-nums button:active { transform: scale(.9); }
+.lo .lo-nums button.on { color: #fff; background: radial-gradient(circle at 35% 30%, #ff7a8a, var(--rd) 70%); box-shadow: 0 3px 8px rgba(200,16,46,.35); }
+.lo .lo-strong { display: flex; gap: 8px; padding: 0 12px 12px; direction: ltr; }
+.lo .lo-strong button { flex: 1; height: 38px; border-radius: 12px; display: grid; place-items: center; text-align: center; font-size: 14px; font-weight: 800; background: #f6f1ec; color: #6b5a50; }
+.lo .lo-strong button.on { background: linear-gradient(180deg, #ffe680, var(--gd)); color: var(--rdd); box-shadow: 0 3px 8px rgba(240,160,0,.35); }
+.lo .lo-tabs { display: flex; gap: 6px; padding: 14px 12px 0; }
+.lo .lo-tabs button { height: 32px; padding: 0 14px; border-radius: 16px; font-size: 13px; font-weight: 800; color: var(--sub); background: rgba(255,255,255,.85); white-space: nowrap; }
+.lo .lo-tabs button.ok { color: var(--ink); }
+.lo .lo-tabs button.on { color: #fff; background: linear-gradient(150deg, #e2263f, var(--rdd)); }
+.lo .lo-tabs button.x { margin-right: auto; background: none; color: var(--rd); padding: 0 6px; }
+.lo .lo-scr { display: flex; align-items: center; gap: 8px; margin: 12px 12px 0; width: calc(100% - 24px); padding: 12px 16px; border-radius: 20px; background: rgba(255,255,255,.7); font-size: 13px; color: var(--sub); white-space: nowrap; }
+.lo .lo-scr b { color: var(--ink); font-size: 14px; font-weight: 800; }
+.lo .lo-scr span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lo .lo-scr svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: scaleX(-1); }
+
+/* כפתורים למטה */
+.lo .lo-cta { position: absolute; left: 12px; right: 12px; bottom: 28px; display: flex; gap: 8px; z-index: 9; }
+.lo .lo-cta button { flex: 1; height: 54px; border-radius: 27px; display: grid; place-items: center; text-align: center; font-size: 16px; font-weight: 900; white-space: nowrap; }
+.lo .lo-cta .a { background: rgba(255,255,255,.95); color: var(--ink); flex: .7; box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+.lo .lo-cta .b { background: linear-gradient(150deg, #e2263f, var(--rdd)); color: #fff; box-shadow: 0 10px 22px rgba(200,16,46,.35); }
+.lo .lo-cta button:disabled { opacity: .45; box-shadow: none; cursor: default; }
+
+/* 2. ההגרלה: תוף בתוך הכרזה */
+.lo .lo-stage { margin: 12px 12px 0; border-radius: 30px; padding: 16px 14px 18px; color: #fff; text-align: center; background: linear-gradient(180deg, rgba(90,0,30,.25), rgba(60,0,20,.55)), url(../img/ui/lotto_bg.webp) center/cover; box-shadow: 0 16px 34px rgba(200,16,46,.3); }
+.lo .lo-stage .top3 { display: flex; align-items: center; justify-content: space-between; }
+.lo .lo-stage .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; background: rgba(0,0,0,.28); padding: 5px 11px; border-radius: 12px; }
+.lo .lo-stage .tag i { width: 7px; height: 7px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 0 3px rgba(255,59,59,.35); animation: lo-live 1.2s ease-in-out infinite; }
+@keyframes lo-live { 50% { opacity: .35; } }
+.lo .lo-stage .jk { font-size: 12.5px; font-weight: 800; color: #ffe08a; }
+.lo .lo-stage h2 { font-size: 22px; font-weight: 900; margin-top: 8px; text-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.lo .lo-stage p { font-size: 13px; opacity: .9; }
+.lo .lo-drum { position: relative; width: 220px; height: 220px; margin: 14px auto 0; border-radius: 50%; background: radial-gradient(circle at 40% 30%, rgba(255,255,255,.35), rgba(255,255,255,.06) 60%); box-shadow: inset 0 0 0 3px rgba(255,255,255,.25), inset 0 -20px 40px rgba(0,0,0,.25), 0 20px 40px rgba(0,0,0,.35); overflow: hidden; }
+.lo .lo-drum .ball { position: absolute; width: 36px; height: 36px; font-size: 12px; animation: lo-tumble 1.6s ease-in-out var(--d, 0s) infinite alternate; transition: transform .5s ease-in, opacity .5s ease-in; }
+.lo .lo-drum .ball.out { animation: none; transform: translateY(140px) scale(.3); opacity: 0; }
+@keyframes lo-tumble { 0% { transform: translate(0, 0) rotate(0); } 35% { transform: translate(14px, -18px) rotate(40deg); } 70% { transform: translate(-12px, 10px) rotate(-30deg); } 100% { transform: translate(8px, 16px) rotate(20deg); } }
+.lo .lo-drawn { display: flex; justify-content: center; gap: 6px; margin-top: 16px; direction: ltr; }
+.lo .lo-drawn .ball { width: 38px; height: 38px; }
+.lo .lo-drawn .ball.e { background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 2px rgba(255,255,255,.3); color: rgba(255,255,255,.55); }
+.lo .lo-drawn .ball.in { animation: lo-pop .55s cubic-bezier(.3,1.6,.5,1) both; }
+.lo .lo-drawn .ball.hit { box-shadow: 0 0 0 3px #fff, 0 0 18px 4px rgba(255,220,100,.8); }
+@keyframes lo-pop { 0% { transform: translateY(-60px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.lo .lo-mine { margin: 12px 12px 0; border-radius: 22px; background: rgba(255,255,255,.92); padding: 12px 14px; box-shadow: inset 0 1px 1px #fff, 0 10px 26px rgba(120,40,30,.07); }
+.lo .lo-mine h4 { font-size: 13px; font-weight: 800; color: var(--sub); display: flex; justify-content: space-between; }
+.lo .lo-mine h4 span:last-child { color: var(--rd); }
+.lo .lo-row { display: flex; gap: 6px; margin-top: 10px; direction: ltr; justify-content: center; }
+.lo .lo-row span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 14px; font-weight: 800; background: #f6f1ec; color: #6b5a50; transition: background .3s, color .3s, transform .3s; }
+.lo .lo-row span.hit { color: #fff; background: radial-gradient(circle at 35% 30%, #ff7a8a, var(--rd) 70%); box-shadow: 0 3px 8px rgba(200,16,46,.35); animation: lo-lit .6s ease both; }
+.lo .lo-row span.st { background: linear-gradient(180deg, #ffe680, var(--gd)); color: var(--rdd); }
+.lo .lo-row span.st.hit { box-shadow: 0 0 0 3px #fff, 0 0 14px 3px rgba(240,160,0,.7); }
+@keyframes lo-lit { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+
+/* 3א. זכייה */
+.lo .lo-sel { display: flex; justify-content: center; gap: 6px; padding: 12px; direction: ltr; }
+.lo .lo-win { margin: 12px 12px 0; border-radius: 30px; padding: 26px 16px 22px; color: #fff; text-align: center; background: linear-gradient(180deg, rgba(90,0,30,.15), rgba(60,0,20,.5)), url(../img/ui/lotto_bg.webp) center/cover; box-shadow: 0 16px 34px rgba(200,16,46,.3); }
+.lo .lo-win .big { font-size: 13.5px; font-weight: 800; color: #ffe08a; }
+.lo .lo-win h2 { font-size: 34px; font-weight: 900; margin-top: 4px; text-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.lo .lo-win .sum { font-size: 54px; font-weight: 900; margin-top: 8px; line-height: 1; background: linear-gradient(180deg, #fff6c2, #ffd23f 50%, #f0a000); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 var(--rdd)) drop-shadow(0 8px 18px rgba(0,0,0,.3)); direction: ltr; unicode-bidi: isolate; white-space: nowrap; animation: lo-sum .8s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes lo-sum { 0% { transform: scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.lo .lo-win .lo-sel { padding: 16px 0 0; }
+.lo .lo-fx { display: flex; gap: 8px; margin: 12px 12px 0; }
+.lo .lo-fx div { flex: 1; border-radius: 18px; background: rgba(255,255,255,.92); padding: 10px 12px; text-align: center; box-shadow: inset 0 1px 1px #fff, 0 8px 20px rgba(120,40,30,.06); }
+.lo .lo-fx em { font-style: normal; font-size: 12px; color: var(--sub); display: block; }
+.lo .lo-fx strong { font-size: 18px; font-weight: 800; color: #0f7d36; direction: ltr; unicode-bidi: isolate; display: block; }
+.lo .lo-note { margin: 12px 12px 0; font-size: 14px; line-height: 1.5; color: #4a4560; text-align: center; }
+
+/* 3ב. הפסד */
+.lo .lo-lose { text-align: center; padding: 30px 20px 0; color: var(--ink); }
+.lo .lo-lose .lo-sel { padding: 0; }
+.lo .lo-lose h2 { font-size: 26px; font-weight: 900; margin-top: 14px; }
+.lo .lo-lose p { font-size: 14.5px; color: var(--sub); margin-top: 6px; line-height: 1.5; }
+.lo .lo-stat { margin: 18px 12px 0; }
+.lo .lo-stat .r { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-size: 14px; position: relative; }
+.lo .lo-stat .r + .r::before { content: ''; position: absolute; top: 0; right: 16px; left: 16px; height: 1px; background: rgba(27,23,48,.07); }
+.lo .lo-stat .r b { font-weight: 800; direction: ltr; unicode-bidi: isolate; }
+.lo .lo-stat .r b.m { color: var(--rd); }
+.lo .lo-warn { margin: 12px 12px 0; padding: 12px 14px; border-radius: 18px; background: #fff3e6; color: #9a4a0a; font-size: 13px; line-height: 1.45; font-weight: 600; }

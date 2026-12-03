@@ -183,8 +183,9 @@ const NIC = { insta: 'ig', news: 'news', match: 'match', lotto: 'luck', bank: 'b
 function notifList() {
   const N = (S.notifs || []).filter(n => !n.read && n.age >= S.age - 1).slice(-6).reverse();
   if (S.track && SO.matchOpen(S) && !S.people.partner) N.push({ id: 'match_' + S.age, app: 'match', t: 'Match', x: 'יש לך 2 התאמות חדשות. מישהו כבר כתב לך', live: true });
-  if (S.track && !(S.acts && S.acts.bets) && AP.gambleLeft(S)) N.push({ id: 'lotto_' + S.age, app: 'lotto', t: 'לוטו', x: 'הגרלה ביום שלישי: 12 מיליון ש״ח. עוד לא מילאת טופס', live: true });
-  if (S.lastLotto && S.lastLotto.age === S.age && !S.lastLotto.seen) N.push({ id: 'lres_' + S.age, app: 'lotto', t: 'תוצאות הלוטו', x: S.lastLotto.prize ? `פגעת ב-${S.lastLotto.hit} מספרים: ${K(S.lastLotto.prize)}!` : `פגעת ב-${S.lastLotto.hit} מספרים. לא הפעם`, lres: true });
+  if (S.track && !(S.acts && S.acts.bets) && AP.gambleLeft(S)) N.push({ id: 'lotto_' + S.age, app: 'lotto', t: 'לוטו', x: `ההגרלה הערב ב-22:00, ${AP.LOTTO_JACKPOT / 1e6} מיליון ₪. עוד לא מילאת טופס`, live: true });
+  // הטופס נשלח וההגרלה עוד לא נצפתה: התראה שפותחת את ההגרלה בשידור חי
+  if (S.lastLotto && S.lastLotto.age === S.age && !S.lastLotto.seen && S.lastLotto.tix) { const nt = S.lastLotto.tix.length; N.push({ id: 'lres_' + S.age + '_' + S.lastLotto.id, app: 'lotto', t: 'לוטו · ההגרלה בשידור חי', x: `ההגרלה מתחילה. יש לך ${nt === 1 ? 'טופס אחד' : nt + ' טפסים'} בפנים, בהצלחה`, lres: true }); }
   return N;
 }
 function openNotif(id) {
@@ -192,8 +193,7 @@ function openNotif(id) {
   if (!n) return;
   const st = (S.notifs || []).find(x => x.id === id);
   if (st) st.read = true;
-  if (n.lres) S.lastLotto.seen = true;
-  if (n.app === 'lotto' && n.lres) V = { app: 'lotto', lt: 'lotto' };
+  if (n.app === 'lotto' && n.lres) V = { app: 'lotto', lv: 'draw', lstep: 0 };
   else if (n.story != null && (S.stories || [])[n.story]) V = { app: 'igstory', s: n.story, p: 0 };
   else V = { app: n.app };
   (S.pushSeen ||= []).push(id);
@@ -568,27 +568,109 @@ function flightsView() {
     ${!S.abroad && S.seen.ab_dream == null && S.age >= 24 ? '<button class="ghost" data-abroad="1">🌍 לעזוב הכול ולעבור לגור בחו"ל</button>' : ''}</div></div>`;
 }
 
-// ---------- הימורים ----------
+// ---------- הימורים: לוטו (sketch_lotto.html) וחישגד ----------
+const LO_COL = ['#ff7a5a', '#ff9f1c', '#ffd23f', '#5fd38a', '#5aa9ff', '#b48cff'];
+const LO_ORD = ['הראשון', 'השני', 'השלישי', 'הרביעי', 'החמישי', 'השישי'];
+const loBall = (n, i, cls = '') => `<span class="ball ${cls}" style="--c:${LO_COL[i % 6]}">${n}</span>`;
+const loHits = (k, sh) => (k === 0 ? (sh ? 'רק החזק' : 'עוד אין פגיעות') : (k === 1 ? 'פגיעה אחת' : `${k} פגיעות`) + (sh ? ' + החזק' : ''));
+const loTix = () => { if (!Array.isArray(V.tix) || !V.tix.length) { V.tix = [{ n: [], s: 0 }]; V.ti = 0; } V.ti = Math.min(V.ti || 0, V.tix.length - 1); return V.tix; };
+let loTimer = null;
 function lottoView() {
-  const left = AP.gambleLeft(S), tab = V.lt || 'scratch';
-  const head = `<div class="ltabs"><button class="${tab === 'scratch' ? 'on' : ''}" data-lt="scratch">🎟️ חישגד</button><button class="${tab === 'lotto' ? 'on' : ''}" data-lt="lotto">🎱 לוטו</button></div><div class="lstat"><span>הוצאת השנים: <b class="num">${K(S.gambled || 0)}</b></span><span>זכית: <b class="num">${K(S.won || 0)}</b></span><span>${left ? `עוד ${left} השנה` : 'די להשנה'}</span></div>`;
-  let body = '';
-  if (tab === 'scratch') {
-    const c = V.card;
-    if (c) {
-      const done = c.rev.every(Boolean);
-      body = `<div class="scard"><div class="sgrid">${c.cells.map((x, i) => `<div class="scell ${c.rev[i] ? 'rev' : ''}" data-scr="${i}">${c.rev[i] ? raw(x) : ''}</div>`).join('')}</div>
-        <p class="shint">${done ? (c.prize ? `<b class="win">זכית ב-${K(c.prize)}! 🎉</b>` : 'לא הפעם. שלושה זהים זה זכייה.') : 'לגרד עם האצבע: שלושה זהים זוכים'}</p>
-        ${done ? `<button class="cta" data-card="0">עוד כרטיס</button>` : ''}</div>`;
-    } else body = `<div class="sbuy">${[10, 20, 50].map(p => `<button data-buy="${p}" ${left && E.canAfford(S, p) ? '' : 'disabled'}><span>🎟️</span><b class="num">₪${p}</b><small>עד ${K({ 10: 100000, 20: 500000, 50: 1500000 }[p])}</small></button>`).join('')}</div><p class="sub">חישגד: קונים כרטיס, מגרדים, ומקווים. ממוצע ההחזר כ-60% ממה שמשקיעים.</p>`;
+  const L = S.lastLotto;
+  if (V.lt === 'scratch') return scratchView();
+  if (!V.lv && L && !L.seen && L.age === S.age) { V.lv = 'draw'; V.lstep = 0; }
+  if (V.lv && !(L && L.tix)) V.lv = null;
+  const pend = V.lv === 'draw' && L && !L.seen ? L.prize : 0;
+  const hdr = `<div class="ap-nav lo-hdr"><button class="ap-bk" data-go="home" aria-label="חזרה">${CHEV}</button><img src="img/ui/lotto_logo.webp" alt=""><h1>לוטו</h1><span class="lo-bal">בחשבון: <b>${E.shekel(S.money - pend)}</b></span></div>`;
+  const jack = `<b class="lo-jk">${AP.LOTTO_JACKPOT / 1e6}<span>מיליון ₪</span></b>`;
+  let body = '', cta = '';
+  if (V.lv === 'draw') {
+    const step = V.lstep || 0, drawnSet = L.order.slice(0, Math.min(step, 6));
+    const decoys = Array.from({ length: 37 }, (_, i) => i + 1).filter(x => !L.order.includes(x)).sort((a, b) => ((a * 7 + L.id * 5) % 37) - ((b * 7 + L.id * 5) % 37)).slice(0, 6);
+    const drum = [...L.order, ...decoys].sort((a, b) => ((a * 11) % 37) - ((b * 11) % 37));
+    const POS = [[22, 30], [130, 22], [78, 70], [160, 96], [34, 132], [104, 150], [166, 166], [60, 176], [122, 104], [14, 82], [176, 40], [92, 14]];
+    const slots = L.order.map((x, i) => (i < step ? loBall(x, i, L.tix.some(t => t.n.includes(x)) ? 'hit in' : 'in') : '<span class="ball e">?</span>')).join('') + (step > 6 ? `<span class="ball g in ${L.tix.some(t => t.sh) ? 'hit' : ''}" style="--c:#f5b800">${L.ds}</span>` : '<span class="ball g e">?</span>');
+    const done = step > 6;
+    body = `<div class="lo-stage" id="lo-draw" data-id="${L.id}"><div class="top3"><span class="tag"><i></i>שידור חי</span><span class="jk">פרס גדול: ${AP.LOTTO_JACKPOT / 1e6} מיליון ₪</span></div>
+      <h2 id="lo-h">${done ? 'ההגרלה הסתיימה' : step ? 'ההגרלה בעיצומה' : 'ההגרלה מתחילה'}</h2><p id="lo-p">${done ? 'רגע, בודקים את הטופס' : step < 6 ? `הכדור ${LO_ORD[step]} בדרך...` : 'והמספר החזק...'}</p>
+      <div class="lo-drum">${drum.map((x, i) => `<span class="ball ${drawnSet.includes(x) ? 'out' : ''}" data-dn="${x}" style="--c:${LO_COL[i % 6]};left:${POS[i][0]}px;top:${POS[i][1]}px;--d:${(i * 0.37) % 1.6}s">${x}</span>`).join('')}</div>
+      <div class="lo-drawn" id="lo-drawn">${slots}</div></div>
+      ${L.tix.map((t, k) => { const hits = t.n.filter(x => drawnSet.includes(x)).length, sh = done && t.sh; return `<div class="lo-mine"><h4><span>${L.tix.length > 1 ? `טופס ${k + 1}` : 'הטופס שלך'}</span><span data-lh="${k}">${loHits(hits, sh)}</span></h4><div class="lo-row">${[...t.n].sort((a, b) => a - b).map(x => `<span class="${drawnSet.includes(x) ? 'hit' : ''}" data-tn="${x}">${x}</span>`).join('')}<span class="st ${sh ? 'hit' : ''}" data-ts="${t.s}">${t.s}</span></div></div>`; }).join('')}`;
+  } else if (V.lv === 'res') {
+    const st = AP.lottoStats(S), left = AP.gambleLeft(S), paused = AP.lottoPaused(S);
+    const sel = `<div class="lo-sel">${L.draw.map((x, i) => loBall(x, i)).join('')}${loBall(L.ds, 0, 'g')}</div>`;
+    if (L.prize) {
+      const note = L.prize >= 1000000 ? 'החיים שלך השתנו הרגע.<br>אולי כדאי לדבר עם יועץ לפני שקונים יאכטה' : L.prize >= 6000 ? 'לא המיליונים, אבל חופשה ביוון<br>יכולה להיות על חשבון הלוטו' : L.prize >= 200 ? 'ארוחה טובה בחוץ<br>על חשבון הלוטו' : 'לא משנה חיים, אבל הטופס<br>החזיר את עצמו';
+      body = `<div class="lo-win"><div class="big">${L.hit} מספרים${L.sh ? ' והמספר החזק' : ''}</div><h2>זכית!</h2><div class="sum">${E.shekel(L.prize)}</div>${sel}</div>
+        <div class="lo-fx"><div><em>נכנס לחשבון</em><strong>+${E.shekel(L.prize)}</strong></div><div><em>אושר</em><strong>+${L.hap}</strong></div></div>
+        <p class="lo-note">${note}</p>`;
+      cta = `<div class="lo-cta"><button class="a" data-lshare="1" ${L.shared ? 'disabled' : ''}>${L.shared ? 'שיתפת' : 'לשתף'}</button><button class="b" data-lbank="1">להעביר לחשבון</button></div>`;
+    } else {
+      const heavy = st.tickets >= 6 || L.tix.length >= 3, broke = S.money < 0;
+      const warn = broke ? `${G('אתה', 'את')} במינוס, וכל טופס מעמיק אותו. הלוטו הוא בשביל הכיף, לא דרך לצאת מחובות.` : heavy ? `שמנו לב ש${G('אתה ממלא', 'את ממלאת')} יותר טפסים מהרגיל. הלוטו הוא בשביל הכיף, לא תוכנית חיסכון.` : '';
+      body = `<div class="lo-lose">${sel}<h2>הפעם לא</h2><p>${L.hit === 0 ? 'אף מספר לא פגע' : L.hit === 1 ? 'פגעת במספר אחד' : `פגעת ב-${L.hit} מספרים`}${L.sh ? ' ובמספר החזק' : ''}. צריך לפחות 3 כדי לזכות</p></div>
+        <div class="lo-w lo-stat"><div class="r"><span>הוצאת על לוטו החודש</span><b class="m">−${E.shekel(st.month)}</b></div><div class="r"><span>מתחילת השנה</span><b class="m">−${E.shekel(st.year)}</b></div><div class="r"><span>זכית מתחילת השנה</span><b>${E.shekel(st.wonYear)}</b></div></div>
+        ${warn ? `<div class="lo-warn">${warn}</div>` : ''}`;
+      cta = `<div class="lo-cta"><button class="a" data-lpause="1" ${paused ? 'disabled' : ''}>להפסיק לחודש</button><button class="b" data-lnew="1" ${left && !paused ? '' : 'disabled'}>טופס חדש · ₪${AP.LOTTO_PRICE}</button></div>`;
+    }
   } else {
-    const n = V.ln || [], st = V.ls || 0, r = V.lres;
-    if (r) body = `<div class="lres"><small>תוצאות ההגרלה</small><div class="balls">${r.draw.map(x => `<i class="${n.includes(x) ? 'hit' : ''}">${x}</i>`).join('')}<i class="strong ${r.sh ? 'hit' : ''}">${r.ds}</i></div><p>${r.hit} מספרים${r.sh ? ' + החזק' : ''}. ${r.prize ? `<b class="win">זכית ב-${K(r.prize)}!</b>` : 'לא זכית הפעם.'}</p><button class="cta" data-lclr="1">טופס חדש</button></div>`;
-    else body = `<h3>${G('בחר', 'בחרי')} 6 מספרים <small>${n.length}/6</small></h3><div class="lnums">${Array.from({ length: 37 }, (_, i) => i + 1).map(x => `<button class="${n.includes(x) ? 'on' : ''}" data-ln="${x}">${x}</button>`).join('')}</div>
-      <h3>מספר חזק</h3><div class="lnums strong">${Array.from({ length: 7 }, (_, i) => i + 1).map(x => `<button class="${st === x ? 'on' : ''}" data-ls="${x}">${x}</button>`).join('')}</div>
-      <div class="lrow"><button class="ghost" data-lauto="1">🎲 מילוי אוטומטי</button><button class="cta" id="lplay" ${n.length === 6 && st && left ? '' : 'disabled'}>לשלוח טופס · ₪6</button></div>`;
+    const tix = loTix(), t = tix[V.ti], left = AP.gambleLeft(S), paused = AP.lottoPaused(S);
+    const ready = tix.every(x => x.n.length === 6 && x.s), cost = AP.LOTTO_PRICE * tix.length;
+    const can = ready && left >= tix.length && !paused && E.canAfford(S, cost), more = !paused && tix.length < Math.min(3, left);
+    const block = paused ? 'לקחת חודש הפסקה מהלוטו. אפשר לחזור אחרי ההחלטה הבאה' : !left ? 'מילאת את כל הטפסים של השנה. נתראה בשנה הבאה' : !E.canAfford(S, cost) ? 'אין מספיק כסף בחשבון לטופס' : '';
+    const weeks = 2 + ((S.age * 5) % 7);
+    body = `<div class="lo-jack"><small>ההגרלה הערב · 22:00</small>${jack}<p>אף אחד לא זכה כבר ${weeks} שבועות</p></div>
+      ${tix.length > 1 ? `<div class="lo-tabs">${tix.map((x, i) => `<button class="${i === V.ti ? 'on' : ''} ${x.n.length === 6 && x.s ? 'ok' : ''}" data-lti="${i}">טופס ${i + 1}</button>`).join('')}<button class="x" data-ldel="1">להסיר</button></div>` : ''}
+      <div class="lo-sh"><h3>${G('בחר', 'בחרי')} 6 מספרים</h3><button data-lauto="1">מילוי אוטומטי</button></div>
+      <div class="lo-w"><div class="lo-nums">${Array.from({ length: 37 }, (_, i) => i + 1).map(x => `<button class="${t.n.includes(x) ? 'on' : ''}" data-ln="${x}">${x}</button>`).join('')}</div>
+        <div class="lo-sh in"><h3>המספר החזק</h3></div><div class="lo-strong">${[1, 2, 3, 4, 5, 6, 7].map(x => `<button class="${t.s === x ? 'on' : ''}" data-ls="${x}">${x}</button>`).join('')}</div></div>
+      ${block ? `<div class="lo-warn">${block}</div>` : ''}
+      <button class="lo-scr" data-lt="scratch"><b>חישגד</b><span>כרטיסי גירוד מ-₪10, עד ${K(1500000)}</span>${CHEV}</button>`;
+    cta = `<div class="lo-cta"><button class="a" data-lmore="1" ${more ? '' : 'disabled'}>${tix.length > 1 ? `${tix.length} טפסים` : 'עוד טופס'}</button><button class="b" id="lplay" ${can ? '' : 'disabled'}>${tix.length > 1 ? `לשלוח ${tix.length} טפסים` : 'לשלוח טופס'} · ₪${cost}</button></div>`;
   }
-  return `<div class="screen lotto home2 ap lt">${statusbar()}${bar('🍀 מזל', 'lt')}<div class="scroll">${head}${body}</div></div>`;
+  return `<div class="screen lotto home2 lo">${statusbar()}${hdr}<div class="scroll lo-scroll">${body}</div>${cta}</div>`;
+}
+// ההגרלה: כדור אחרי כדור, בלי לבנות את המסך מחדש. הכדורים שפגעו נדלקים בטופס
+function lottoAnim() {
+  clearTimeout(loTimer);
+  const L = S.lastLotto, el = $('#lo-draw');
+  if (!L || !el || V.lv !== 'draw') return;
+  const id = String(L.id);
+  const tick = () => {
+    const box = $('#lo-draw');
+    if (!box || box.dataset.id !== id || V.app !== 'lotto' || V.lv !== 'draw') return;
+    const step = V.lstep || 0;
+    if (step > 6) { L.seen = true; V.lv = 'res'; save(); render(); return; }
+    const slots = box.querySelectorAll('#lo-drawn .ball');
+    if (step < 6) {
+      const x = L.order[step], hit = L.tix.some(t => t.n.includes(x));
+      const db = box.querySelector(`[data-dn="${x}"]`); if (db) db.classList.add('out');
+      slots[step].outerHTML = loBall(x, step, hit ? 'hit in' : 'in');
+      const drawn = L.order.slice(0, step + 1);
+      app.querySelectorAll('.lo-mine').forEach((m, k) => { m.querySelectorAll(`[data-tn="${x}"]`).forEach(s => s.classList.add('hit')); m.querySelector('[data-lh]').textContent = loHits(L.tix[k].n.filter(n => drawn.includes(n)).length, false); });
+      $('#lo-h').textContent = 'ההגרלה בעיצומה';
+      $('#lo-p').textContent = step < 5 ? `הכדור ${LO_ORD[step + 1]} בדרך...` : 'והמספר החזק...';
+    } else {
+      slots[6].outerHTML = `<span class="ball g in ${L.tix.some(t => t.sh) ? 'hit' : ''}" style="--c:#f5b800">${L.ds}</span>`;
+      app.querySelectorAll('.lo-mine').forEach((m, k) => { const t = L.tix[k]; if (t.sh) m.querySelector('.st').classList.add('hit'); m.querySelector('[data-lh]').textContent = loHits(t.hit, t.sh); });
+      $('#lo-h').textContent = 'ההגרלה הסתיימה';
+      $('#lo-p').textContent = 'רגע, בודקים את הטופס';
+    }
+    V.lstep = step + 1;
+    loTimer = setTimeout(tick, step < 6 ? 1500 : 2000);
+  };
+  loTimer = setTimeout(tick, (V.lstep || 0) ? 900 : 1600);
+}
+function scratchView() {
+  const left = AP.gambleLeft(S), c = V.card;
+  let body;
+  if (c) {
+    const done = c.rev.every(Boolean);
+    body = `<div class="scard"><div class="sgrid">${c.cells.map((x, i) => `<div class="scell ${c.rev[i] ? 'rev' : ''}" data-scr="${i}">${c.rev[i] ? raw(x) : ''}</div>`).join('')}</div>
+      <p class="shint">${done ? (c.prize ? `<b class="win">זכית ב-${K(c.prize)}!</b>` : 'לא הפעם. שלושה זהים זה זכייה.') : 'לגרד עם האצבע: שלושה זהים זוכים'}</p>
+      ${done ? `<button class="cta" data-card="0">עוד כרטיס</button>` : ''}</div>`;
+  } else body = `<div class="sbuy">${[10, 20, 50].map(p => `<button data-buy="${p}" ${left && E.canAfford(S, p) ? '' : 'disabled'}><b class="num">₪${p}</b><small>עד ${K({ 10: 100000, 20: 500000, 50: 1500000 }[p])}</small></button>`).join('')}</div><p class="sub">חישגד: קונים כרטיס, מגרדים, ומקווים. ממוצע ההחזר כ-60% ממה שמשקיעים. ${left ? `עוד ${left} הימורים השנה` : 'די להשנה'}</p>`;
+  return `<div class="screen lotto home2 ap lt">${statusbar()}${bar('חישגד', 'lt', 'lotto')}<div class="scroll">${body}</div></div>`;
 }
 
 // ---------- מפגשים ----------
@@ -1432,11 +1514,20 @@ function bind() {
   on('[data-buy]', b => { const r = AP.scratch(S, +b.dataset.buy); if (r) { V.card = { ...r, rev: r.cells.map(() => false) }; save(); render(); } });
   on('[data-card]', () => { V.card = null; render(); });
   app.querySelectorAll('[data-scr]').forEach(el => { const go = () => { const i = +el.dataset.scr; if (V.card && !V.card.rev[i]) { V.card.rev[i] = true; render(); } }; el.onpointerdown = go; el.onpointerenter = ev => { if (ev.buttons) go(); }; });
-  on('[data-ln]', b => { const x = +b.dataset.ln; const n = V.ln || []; V.ln = n.includes(x) ? n.filter(y => y !== x) : n.length < 6 ? [...n, x] : n; render(); });
-  on('[data-ls]', b => { V.ls = +b.dataset.ls; render(); });
-  on('[data-lauto]', () => { const p = Array.from({ length: 37 }, (_, i) => i + 1).sort(() => Math.random() - 0.5); V.ln = p.slice(0, 6); V.ls = 1 + Math.floor(Math.random() * 7); render(); });
-  const lp = $('#lplay'); if (lp) lp.onclick = () => { const r = AP.lotto(S, V.ln, V.ls); if (r) { V.lres = r; S.lastLotto = { age: S.age, hit: r.hit, prize: r.prize, seen: true }; save(); render(); } };
-  on('[data-lclr]', () => { V.lres = null; V.ln = []; V.ls = 0; render(); });
+  // לוטו: כמה טפסים, הגרלה, תוצאה
+  const loT = () => loTix()[V.ti];
+  on('[data-ln]', b => { const x = +b.dataset.ln, t = loT(); t.n = t.n.includes(x) ? t.n.filter(y => y !== x) : t.n.length < 6 ? [...t.n, x] : t.n; render(); });
+  on('[data-ls]', b => { loT().s = +b.dataset.ls; render(); });
+  on('[data-lauto]', () => { const t = loT(), p = Array.from({ length: 37 }, (_, i) => i + 1).sort(() => Math.random() - 0.5); t.n = p.slice(0, 6); t.s = 1 + Math.floor(Math.random() * 7); render(); });
+  on('[data-lti]', b => { V.ti = +b.dataset.lti; render(); });
+  on('[data-lmore]', () => { const tix = loTix(); if (tix.length < Math.min(3, AP.gambleLeft(S))) { tix.push({ n: [], s: 0 }); V.ti = tix.length - 1; } render(); });
+  on('[data-ldel]', () => { const tix = loTix(); if (tix.length > 1) { tix.splice(V.ti, 1); V.ti = Math.max(0, V.ti - 1); } render(); });
+  const lp = $('#lplay'); if (lp) lp.onclick = () => { const r = AP.lottoDraw(S, loTix()); if (r) { V.tix = null; V.ti = 0; V.lv = 'draw'; V.lstep = 0; save(); render(); } };
+  on('[data-lshare]', () => { if (AP.lottoShare(S)) { save(); render(); } });
+  on('[data-lbank]', () => { V = { app: 'bank' }; save(); render(); });
+  on('[data-lnew]', () => { V.lv = null; V.tix = null; save(); render(); });
+  on('[data-lpause]', () => { AP.lottoPause(S); V.lv = null; V.tix = null; save(); render(); });
+  if ($('#lo-draw')) lottoAnim();
   // מפגשים
   on('[data-mp]', b => { const r = b.dataset.mp, m = V.mp || []; V.mp = m.includes(r) ? m.filter(x => x !== r) : [...m, r].slice(-4); render(); });
   on('[data-ma]', b => { V.ma = b.dataset.ma; render(); });
