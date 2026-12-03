@@ -1633,7 +1633,50 @@ img { display: block; max-width: 100%; }
 .dm-face b { font-size: 14px; font-weight: 800; opacity: .9; }
 .dm-face + h2 { text-align: center; }
 .dm-face ~ p:not(.dm-recall) { text-align: center; }
+
+/* ערימת ההודעות והעדכונים בבית (sketch_msgs2) */
+.stk { margin: 0 14px; position: relative; display: flex; flex-direction: column; }
+.stk.open { gap: 8px; }
+.stk .n { position: relative; display: flex; gap: 11px; padding: 14px; border-radius: 26px; color: #fff; background: linear-gradient(160deg, #3ee27a, #16ad4b); box-shadow: 0 12px 28px rgba(22,173,75,.28), inset 0 1px 1px rgba(255,255,255,.4); cursor: pointer; text-align: right; z-index: 3; }
+.stk .n.call { background: linear-gradient(160deg, #6fb6ff, #2f7bff); box-shadow: 0 12px 28px rgba(47,123,255,.28); }
+.stk .ai { width: 42px; height: 42px; flex: none; position: relative; }
+.stk .ai > img, .stk .ai > .ini { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,.9); display: grid; place-items: center; background: rgba(255,255,255,.25); font-weight: 800; }
+.stk .ai > img.appic { border-radius: 12px; border: 0; }
+.stk .ai .bdg { position: absolute; bottom: -3px; left: -3px; width: 19px; height: 19px; border-radius: 6px; border: 2px solid #fff; object-fit: cover; }
+.stk .t { flex: 1; min-width: 0; } .stk .t .h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.stk .t b { font-size: 15.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stk .t time { font-size: 12px; opacity: .85; margin-left: 32px; white-space: nowrap; flex: none; }
+.stk .t p { font-size: 15px; line-height: 1.35; margin: 2px 0 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.stk .chev { position: absolute; top: 13px; left: 12px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; }
+.stk .chev svg, .stk-more svg, .stk-tg svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.stk .qr { display: flex; gap: 6px; margin-top: 11px; flex-wrap: wrap; }
+.stk .q { height: 34px; padding: 0 13px; border-radius: 17px; display: inline-flex; align-items: center; gap: 5px; font: 800 13.5px 'Heebo', sans-serif; background: #fff; color: #0f7d36; border: 0; box-shadow: 0 3px 8px rgba(10,80,35,.18); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stk .q.hrt { width: 40px; padding: 0; justify-content: center; } .stk .q.hrt svg { width: 16px; height: 16px; fill: #ff3d71; stroke: none; }
+.stk .n.sm { background: #fff; color: var(--hk); box-shadow: 0 6px 18px rgba(80,60,120,.08), inset 0 0 0 1px rgba(22,173,75,.18); padding: 12px 14px; }
+.stk .n.sm .ai > img { border-color: #fff; } .stk .n.sm .ai > .ini { background: #eefaf2; color: #0f7d36; } .stk .n.sm p { color: #4a4560; font-size: 14.5px; } .stk .n.sm time { color: var(--hs); opacity: 1; }
+.stk .n.sm .chev { background: #eefaf2; color: #0f7d36; }
+.stk .n .un { position: absolute; top: 40px; left: 16px; min-width: 18px; height: 18px; border-radius: 9px; background: #16ad4b; color: #fff; font-size: 10.5px; font-style: normal; font-weight: 800; display: grid; place-items: center; padding: 0 5px; }
+.stk-more { position: relative; margin: -14px 18px 0; height: 46px; border-radius: 0 0 22px 22px; border: 0; background: linear-gradient(160deg, #8ef0b0, #4ccf7c); z-index: 2; display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding-bottom: 7px; box-shadow: 0 8px 18px rgba(22,173,75,.18); font: 800 12.5px 'Heebo', sans-serif; color: #0b5e28; cursor: pointer; }
+.stk-more::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: -10px; height: 40px; border-radius: 0 0 20px 20px; background: #c9f3d7; z-index: -1; }
+.stk-more .avs { display: flex; } .stk-more .mav img, .stk-more .mav .ini { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; border: 1.5px solid #fff; display: grid; place-items: center; font-size: 10px; background: #eefaf2; }
+.stk-more .mav + .mav { margin-right: -8px; }
+.stk-tg { align-self: center; margin-top: 2px; display: flex; align-items: center; gap: 6px; font: 800 13px 'Heebo', sans-serif; color: #0f7d36; background: #fff; padding: 7px 14px; border-radius: 99px; border: 0; box-shadow: 0 2px 8px rgba(22,173,75,.15); cursor: pointer; }
+.h-st .cnt.all { background: #fff; padding: 5px 12px 5px 6px; border-radius: 99px; box-shadow: 0 2px 8px rgba(22,173,75,.15); cursor: pointer; white-space: nowrap; }
+.stk .ai > .ini.grp svg, .stk-more .ini.grp svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .stk-more .ini.grp svg { width: 12px; height: 12px; }
+/* עדכונים: הכרטיס העליון בצבע של האפליקציה */
+.stk-upd .n.top.app-match { background: linear-gradient(160deg, #ff7a8a, #ff2d6f); box-shadow: 0 12px 28px rgba(255,45,111,.28); }
+.stk-upd .n.top.app-insta { background: linear-gradient(150deg, #ffb347, #ff4f7d 45%, #a64dff); box-shadow: 0 12px 28px rgba(166,77,255,.25); }
+.stk-upd .n.top.app-news { background: linear-gradient(160deg, #ff4b4b, #c8102e); box-shadow: 0 12px 28px rgba(200,16,46,.28); }
+.stk-upd .n.top.app-lotto { background: linear-gradient(160deg, #e0233f, #8e0b2a); box-shadow: 0 12px 28px rgba(142,11,42,.3); }
+.stk-upd .n.top.app-bank { background: linear-gradient(160deg, #23c48e, #0b7a5a); }
+.stk-upd .n.top.app-work, .stk-upd .n.top.app-flights { background: linear-gradient(160deg, #6aa8ff, #3b5bff); }
+.stk-upd .stk-more { background: linear-gradient(160deg, #e9e4ff, #cfc6ff); color: #3b2f8f; } .stk-upd .stk-more::after { background: #ece8ff; }
+.stk-upd .n.sm { box-shadow: 0 6px 18px rgba(80,60,120,.08), inset 0 0 0 1px rgba(91,75,255,.14); } .stk-upd .n.sm .chev { background: #f0edff; color: #5b4bff; } .stk-upd .n .un { background: #5b4bff; }
+.stk-upd .stk-tg, .stk-upd ~ * .stk-tg { color: #5b4bff; }
 </style>
+<link rel="stylesheet" href="css/apps.css">
+<link rel="stylesheet" href="css/bank.css">
+<link rel="stylesheet" href="css/lotto.css">
+<link rel="stylesheet" href="css/pixgram.css">
 </head>
 <body>
 <main id="app"></main>

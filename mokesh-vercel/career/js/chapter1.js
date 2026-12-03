@@ -3,7 +3,7 @@
 // פגישה בבנק, היום הראשון בעבודה או בכיתה, הזדמנות שמגיעה דרך חבר, מישהו שפגשת, ואח או אחות שצריכים משהו.
 // כל סצנה היא שיחה של כמה סבבים: בחירה עם go ממשיכה לשורה הבאה באותה שיחה.
 // מה שבחרת נשמר ב-S.ch1.f ומשנה את מה שקורה אחר כך. הסצנה הבאה נפתחת רק כשהקודמת נגמרת.
-import { pick, ri, kshekel, newPerson, remember, notify } from './engine.js';
+import { pick, ri, kshekel, newPerson, remember, notify, onClose } from './engine.js';
 import { makePartner } from './life.js';
 import { pickFace, faceImg } from './faces.js';
 
@@ -23,6 +23,7 @@ const SEQ = {
   psycho: ['c1_grp', 'c1_party', 'c1_bank', 'c1_class', ...TAIL],
   study: ['c1_grp', 'c1_party', 'c1_bank', 'c1_campus', ...TAIL],
   work: ['c1_grp', 'c1_party', 'c1_first', 'c1_bank', ...TAIL],
+  rest: ['c1_grp', 'c1_party', 'c1_bank', 'c1_rest', 'c1_pick'],
 };
 const READY = {
   c1_flat: S => F(S).home === 'out',
@@ -38,9 +39,19 @@ function nextUp(S) {
   const c = C(S), seq = SEQ[c.path] || SEQ.work;
   while (c.i < seq.length) {
     const id = seq[c.i++];
+    if ((c.skip || []).includes(id)) continue;
     if (!READY[id] || READY[id](S)) { S.queue.unshift(id); return; }
   }
 }
+// אחרי "עוד לא להחליט": הבחירה המאוחרת ממשיכה את הפרק במסלול שנבחר, מהסצנה של המסלול עצמו
+export function ch1Resume(S, p) {
+  const c = C(S); c.path = p;
+  if (p === 'trip') { c.i = SEQ.trip.length; return; }
+  const seq = SEQ[p] || SEQ.work;
+  // ממשיכים רק כשהבחירה נסגרה (אחרי שנבחרה עבודה או תואר), כדי שהסצנה של המסלול תמצא אותם
+  c.skip = ['c1_grp', 'c1_party', 'c1_bank']; c.i = 0; c.resume = true;
+}
+onClose(S => { if (S.ch1 && S.ch1.resume) { S.ch1.resume = false; nextUp(S); } });
 // נקרא מאירוע השחרור, אחרי הבחירה "מה הלאה"
 export function ch1Start(S, p) {
   S.ch1 = { path: p, i: 0, f: {} };
@@ -456,6 +467,27 @@ export const CH1 = [
       choices: [
         { t: 'להמשיך בדיוק בדרך הזאת', eff: { stress: -3 }, do: S => closeHalf(S), text: 'אבא הרים כוסית. אמא צילמה. חצי שנה ראשונה מאחוריך.', mem: 'חצי שנה ראשונה באזרחות' },
         { t: 'לחשוב מחדש על הכיוון', eff: { happiness: -1 }, do: S => { closeHalf(S); S.tags.push('rethink'); }, text: 'שקט ליד השולחן. אחר כך אבא אמר: "מותר להתחרט. אסור לשבת בלי לזוז."', mem: 'חצי שנה ראשונה באזרחות' },
+      ] },
+  }),
+
+  // ---- עוד לא להחליט: כמה שבועות בבית, ורק אז הבחירה ----
+  ...scene('c1_rest', { thread: 'self', e: '🌿', who: () => 'mom', msg: 'השעה אחת בצהריים. {אתה|את} {ער|ערה}?' }, {
+    a: { title: 'בלי תוכניות',
+      lines: S => [['them', 'השעה אחת בצהריים. {אתה|את} {ער|ערה}?'], ['them', 'אבא אומר שזה בסדר לנוח קצת. אני רק שואלת עד מתי'], ['nar', 'שבוע שלישי בבית. אין שעון מעורר, אין מפקד, ואין תשובה לשאלה "אז מה עכשיו?"']],
+      choices: [
+        { t: 'ים כל בוקר, בלי לחשוב על כלום', hint: 'הגוף נח, הראש עוד לא', say: 'אני בים. נדבר בערב', eff: { happiness: 6, stress: -8, health: 2 }, do: S => { F(S).rest = 'sea'; }, go: 'b' },
+        { t: 'לישון עד הצהריים, סדרות וטלפון', hint: 'מגיע לך. אבל זה מתחיל להימאס', say: 'עוד חמש דקות', eff: { stress: -6, health: -2, close: { mom: -3 } }, do: S => { F(S).rest = 'couch'; }, go: 'b' },
+        { t: 'לעזור לאבא בעבודה בינתיים', hint: 'קצת כסף, הרבה שיחות באוטו', say: 'אני יוצא{|ת} עם אבא היום', eff: { money: 2500, close: { dad: 10 } }, do: S => { F(S).rest = 'dad'; }, go: 'b' },
+        { t: 'לשבת עם מחברת ולחשוב מה אני באמת רוצה', hint: 'לכתוב הכול, גם את מה שמפחיד', say: 'אני חושב{|ת}. באמת', eff: { stress: 2, happiness: 3 }, do: S => { F(S).rest = 'think'; S.tags.push('reflective'); }, go: 'b' },
+        { t: 'להתנדב כמה ימים בשבוע', hint: 'לעשות משהו בשביל מישהו אחר', say: 'מצאתי עמותה ליד הבית', eff: { happiness: 5, network: 3, reputation: 2 }, do: S => { F(S).rest = 'vol'; }, go: 'b' },
+      ] },
+    b: { who: () => 'friend',
+      lines: S => [['them', F(S).rest === 'sea' ? 'ראיתי סטורי מהים. שוב. את{ה} בחופש נצחי?' : F(S).rest === 'dad' ? 'שמעתי שאת{ה} עובד{|ת} עם אבא שלך. איך זה?' : 'נו, מה איתך? כולם כבר מתחילים משהו'],
+        ['them', '[friend:אני|אני] התחלתי לעבוד. ו@buddy2 כבר נרשמ[buddy2:|ה] לפסיכומטרי']],
+      choices: [
+        { t: 'להגיד את האמת: אין לי מושג', say: 'האמת? אין לי מושג מה אני רוצה', eff: { close: { friend: 6 }, stress: -2 }, text: '@friend [friend:שתק|שתקה] רגע, ואז [friend:כתב|כתבה]: "גם לי לא היה. פשוט התחלתי משהו." זה עזר יותר משחשבת.' },
+        { t: 'להגיד שיש לי תוכנית (אין)', say: 'יש לי כמה כיוונים, אני סוגר{|ת} השבוע', eff: { stress: 4 }, text: 'שלחת אימוג׳י של שריר. אחרי זה בהית בתקרה שעה.' },
+        { t: 'לשאול איך [friend:הוא|היא] החליט[friend:|ה]', say: 'איך ידעת מה לבחור?', eff: { close: { friend: 4 }, network: 2 }, text: '"לא ידעתי. בחרתי את מה שפחות הפחיד אותי." @friend [friend:שלח|שלחה] לך קישור למשרות, ועוד אחד לטיסות.' },
       ] },
   }),
 ];
