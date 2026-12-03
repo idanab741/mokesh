@@ -270,11 +270,7 @@ function home() {
   const upd = NL.length ? `<div class="h-st"><h3>עדכונים</h3><span class="cnt"><i class="num">${NL.length}</i>${NL.length === 1 ? 'חדש' : 'חדשים'}</span></div>
     <div class="h-msgs h-upd">${NL.slice(0, 5).map(n => `<button class="n sm" data-notif="${n.id}"><span class="ai"><img src="${n.img ? IMG(n.img) : `img/ui/ic_${NIC[n.app] || 'apps'}.webp`}" alt=""></span><span class="t"><span class="h"><b>${esc(n.t)}</b><time>${n.live ? 'השבוע' : 'עכשיו'}</time></span><p>${esc(n.x)}</p></span></button>`).join('')}</div>` : '';
   // 5. בנק
-  const dm = ys.cash != null ? S.money - ys.cash : null, neg = S.money < 0;
-  const bank = `<div class="h-st"><h3>בנק</h3><a data-app="bank">לאפליקציה ‹</a></div>
-    <button class="h-bank ${neg ? 'neg' : ''}" data-app="bank"><small>יתרה בעו״ש</small><span class="bn num">${neg ? '−' : ''}₪${Math.abs(Math.round(S.money)).toLocaleString('he-IL')}</span>
-      ${dm ? `<span class="u">${dm > 0 ? '▲' : '▼'} <span class="num">₪${Math.abs(Math.round(dm)).toLocaleString('he-IL')}</span> השנה</span>` : ''}
-      <span class="bk"><span>מסגרת <b class="num">${K(E.creditLimit(S))}</b></span><span>שווי נקי <b class="num">${K(E.netWorth(S))}</b></span></span></button>`;
+  const bank = bankCard();
   // 6. בקרוב: הפרק הבא בחיים, ומה אפשר לעשות השנה
   // עכשיו בחיים: הסצנות שמחכות לך. נפתחות רק כשבוחרים
   const scenes = (S.inbox || []).map((it, i) => ({ it, i })).filter(x => !SOCIAL.includes(x.it.kind));
@@ -1152,18 +1148,126 @@ function bankView() {
       <button class="lp-go" data-mort="0" ${m.ok ? '' : 'disabled'}>לחתום על המשכנתא</button><button class="lp-ghost" data-mort="1">לא עכשיו</button>`);
   }
   if (sc && sc.kind === 'outcome' && V.app === 'bank') return lpage('bk', 'בנק', lightResult(sc, `<div class="bk-card" style="--bg:url(img/ui/${S.money < 0 ? 'bank_bg_red' : 'bank_bg'}.webp)"><small>עו״ש</small><b>${K(S.money)}</b></div>`));
-  const b = S.lastBudget, lim = E.creditLimit(S), neg = S.money < 0, used = neg ? Math.min(100, Math.round(-S.money / Math.max(1, lim) * 100)) : 0;
-  const st = !neg ? ['יציב', 'bank_bg'] : used < 50 ? ['לחוץ', 'bank_bg_orange'] : ['במינוס', 'bank_bg_red'];
-  const inc = b ? (b.salary || 0) + (b.side || 0) + (b.partner || 0) + (b.other || 0) : 0, out = b ? (b.housing || 0) + (b.living || 0) + (b.tuition || 0) : 0;
-  const tx = (ic, c1, c2, n, s, v) => `<div class="ap-row">${ICO(ic, c1, c2)}<span class="t"><b>${n}</b><small>${s}</small></span><b class="num ${v < 0 ? '' : 'up'}">${v < 0 ? '−' : '+'}${K(Math.abs(v))}</b></div>`;
-  const rows = b ? [b.salary && tx('briefcase-business', '#a99bff', '#6b5bff', 'משכורת', S.job ? esc(S.job.company) : 'שנה שעברה', b.salary), b.side && tx('coins', '#ffd36b', '#f0a020', S.study ? 'עבודה בזמן לימודים' : 'עבודות מזדמנות', 'שנה שעברה', b.side), b.partner && tx('heart', '#ff9ab8', '#e8336f', 'הכנסה של בן או בת הזוג', 'שנה שעברה', b.partner), b.other && tx('piggy-bank', '#8fd8ff', '#178fd0', 'פנסיה, תוכן והכנסות צד', 'שנה שעברה', b.other), tx('house', '#7fe0d6', '#0f9a92', 'דיור', HOME_N[S.home] || '', -b.housing), tx('shopping-cart', '#ffae8a', '#ff6a3d', 'מחיה', E.LIFESTYLE[S.plan.life].n, -b.living), b.tuition && tx('graduation-cap', '#d9b36a', '#9a7428', 'שכר לימוד', '', -b.tuition)].filter(Boolean).join('') : '';
-  return `<div class="screen home2 ap bk">${statusbar()}<div class="ap-nav"><button class="ap-bk" data-go="home" aria-label="חזרה">${CHEV}</button><img class="jb-ic" src="img/ui/ic_bank.webp" alt=""><div class="bk-hi"><h1>בנק</h1><small>שלום, ${esc(firstName())}</small></div></div><div class="h-scroll lp">
-    <div class="bk-card" style="--bg:url(img/ui/${st[1]}.webp)"><span class="bk-st">${st[0]}</span><small>עו״ש</small><b>${neg ? '−' : ''}${K(Math.abs(S.money))}</b>${neg ? `<span>ניצלת ${used}% ממסגרת האשראי</span><i class="bk-bar"><u style="width:${used}%"></u></i>` : `<span>${b ? `השנה: +${K(inc)} · −${K(out)}` : `מסגרת ${K(lim)}`}</span>`}</div>
-    ${neg ? proCard('banker', `"${S.name}, החשבון במינוס. ${G('בוא', 'בואי')} נמצא פתרון לפני שזה מסתבך."`, true) : b && b.salary ? proCard('banker', '"המשכורת נכנסה. אולי כדאי להעביר משהו לחיסכון?"') : proCard('banker', '"אני כאן אם צריך משהו."')}
-    <div class="ap-card bk-sum"><div><em>שווי נקי</em><b>${K(E.netWorth(S))}</b></div>${S.deposit ? `<div><em>פיקדון</em><b>${K(S.deposit)}</b></div>` : `<div><em>מסגרת</em><b>${K(lim)}</b></div>`}<div><em>רמת חיים</em><b>${E.LIFESTYLE[S.plan.life].n}</b></div></div>
-    <div class="ap-sh"><h3>תנועות השנה שעברה</h3></div>${rows ? `<div class="ap-card">${rows}</div>` : '<p class="ap-empty">עוד אין תנועות.</p>'}
-    ${S.property ? `<div class="ap-sh"><h3>נכסים</h3></div><div class="ap-card">${tx('house', '#7fe0d6', '#0f9a92', 'דירה', 'שווי', S.property)}${tx('landmark', '#c2bfcf', '#8e8aa0', 'משכנתא', 'יתרה', -S.mortgage)}${tx('calendar', '#c2bfcf', '#8e8aa0', 'החזר חודשי', '', -S.mortgagePay)}</div>` : ''}
+  bankFlip = false;
+  const B = bankData();
+  if (V.bk === 'chat') return bankChatView(B);
+  const P = CAST.banker, say = bankSay(B), L = E.LIFESTYLE[(S.plan || E.DEFAULT_PLAN).life], lb = S.lastBudget;
+  const card = `<div class="bka-card ${B.tone}"><div class="bka-row"><small>עו״ש</small><span class="bka-st">${B.st}</span></div><strong class="num">${B.neg ? '−' : ''}${NIS(B.m)}</strong>
+    <div class="bka-lim">${B.neg ? `${-B.m > B.lim ? `חרגת מהמסגרת ב־<span class="num">${NIS(-B.m - B.lim)}</span>` : `ניצלת <span class="num">${B.used}%</span> ממסגרת האשראי`}<i class="bka-bar"><u style="width:${B.used}%"></u></i>` : `החודש: <span class="num">+${NIS(B.inM)}</span> · <span class="num">−${NIS(B.outM)}</span>`}</div></div>`;
+  const rot = `<button class="bka-rot ${say.urg ? 'urg' : ''}" data-bkchat="1"><img src="${IMG(P.img)}" alt=""><span class="t"><b>${say.urg ? `${esc(P.name)} רוצה לדבר איתך` : `${esc(P.name)} · ${esc(P.title)}`}</b><p>"${esc(say.line)}"</p></span><span class="go">${say.urg ? 'לדבר' : 'לענות'}</span></button>`;
+  const qa = `<div class="bka-qa">${BK_QA.map(q => `<button class="${V.bkt === q[0] ? 'on' : ''}" data-bkt="${q[0]}">${ICO(q[1], q[2], q[3], 'bka-g')}<span>${q[4]}</span></button>`).join('')}</div>`;
+  const kv = (n, s, v, cls = '') => `<div class="bka-kv"><span class="t"><b>${n}</b>${s ? `<small>${s}</small>` : ''}</span><strong class="num ${cls}">${v}</strong></div>`;
+  const yrs = n => n === 1 ? 'שנה אחרונה' : `עוד ${n} שנים`;
+  const loans = [S.mortgage > 0 && kv('משכנתא', `החזר של ${NIS(S.mortgagePay)} בחודש`, '−' + NIS(S.mortgage), 'dn'), S.loanYears > 0 && kv('הלוואת סטודנט', yrs(S.loanYears), '−' + NIS(S.loanPerYear * S.loanYears), 'dn')].filter(Boolean);
+  const PAN = {
+    fixed: ['הוראות קבע · כל חודש', bankRows(B.fixed, false)],
+    loan: ['הלוואות ואשראי', kv('מסגרת אשראי', B.neg ? `ניצלת ${B.used}%` : 'לא בשימוש', NIS(B.lim)) + (loans.join('') || '<p class="bka-empty">אין הלוואות פתוחות.</p>')],
+    save: ['חיסכון ונכסים', [S.deposit && kv('פיקדון מהצבא', 'נשמר בצד עד שמשתחרר', NIS(S.deposit)), S.property && kv('דירה', 'שווי מוערך', NIS(S.property)), kv('שווי נקי', 'כל מה שיש, פחות חובות', SNIS(E.netWorth(S)), E.netWorth(S) < 0 ? 'dn' : ''), kv('נשאר כל חודש', 'הכנסות פחות הוצאות קבועות', SNIS(B.net), B.net < 0 ? 'dn' : 'up')].filter(Boolean).join('')],
+    list: ['השנה שעברה', lb ? [kv('הכנסות', 'כל מה שנכנס', '+' + NIS(lb.income), 'up'), kv('דיור', HOME_N[S.home] || '', '−' + NIS(lb.housing)), kv('מחיה', `רמת חיים ${L.n}`, '−' + NIS(lb.living)), lb.tuition && kv('שכר לימוד', '', '−' + NIS(lb.tuition))].filter(Boolean).join('') : '<p class="bka-empty">עוד אין שנה סגורה.</p>'],
+  };
+  const pan = PAN[V.bkt] ? `<div class="bka-sh"><h3>${PAN[V.bkt][0]}</h3></div><div class="bka-w">${PAN[V.bkt][1]}</div>` : '';
+  const rows = bankRows([...B.ev, ...B.fixed], false);
+  const txl = `<div class="bka-sh"><h3>תנועות אחרונות</h3><span>${B.ev.length ? 'השנה וכל חודש' : 'כל חודש'}</span></div>${rows ? `<div class="bka-w">${rows}</div>` : '<p class="bka-empty">עוד אין תנועות.</p>'}`;
+  return `<div class="screen home2 ap bka">${statusbar()}<div class="bka-hd"><button class="ap-bk" data-go="home" aria-label="חזרה">${CHEV}</button><img class="bka-lg" src="img/ui/ic_bank.webp" alt=""><h1>בנק<small>שלום, ${esc(firstName())}</small></h1><img class="bka-me" src="${IMG(S.img)}" alt=""></div><div class="h-scroll lp">
+    ${card}${say.urg ? rot + qa : qa + rot}${pan}${txl}
     <p class="ap-note">את רמת החיים אפשר לשנות בתכנון השנה.</p></div></div>`;
+}
+// ---------- בנק: כרטיס מתהפך בבית, אפליקציה ושיחה עם רותם. הכל מחושב מהמצב החי ----------
+let bankFlip = false, bankChat = [];
+const NIS = n => '₪' + Math.abs(Math.round(n)).toLocaleString('he-IL');
+const SNIS = n => (n < 0 ? '−' : '+') + NIS(n);
+const BK_CAT = { salary: ['briefcase-business', '#8fe39b', '#16a34a'], side: ['coins', '#ffd36b', '#f0a020'], partner: ['heart', '#ff9ab8', '#e8336f'], other: ['piggy-bank', '#8fd8ff', '#178fd0'],
+  housing: ['house', '#7fe0d6', '#0f9a92'], living: ['shopping-cart', '#ffc58a', '#ff9500'], tuition: ['graduation-cap', '#d9b36a', '#9a7428'], loan: ['landmark', '#c2bfcf', '#8e8aa0'] };
+const BK_QA = [['fixed', 'repeat', '#4fd69a', '#0f8a5f', 'הוראות קבע'], ['loan', 'landmark', '#ffd36b', '#f0a500', 'הלוואות'], ['save', 'piggy-bank', '#ff8fb0', '#ff3d71', 'חיסכון'], ['list', 'receipt', '#7fb4ff', '#2f7bff', 'פירוט']];
+const BK_FLIP = '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>';
+const BK_HOUSE = { own: 'משכנתא', rent: 'שכירות', shared: 'שכירות בדירת שותפים', parents: 'השתתפות בבית' };
+// יתרה, מגמה (יתרת פתיחה של כל שנה), תקציב חודשי ותנועות השנה מתוך הפרקים
+function bankData() {
+  const ys = S.yearStart || {}, m = S.money, lim = E.creditLimit(S), neg = m < 0;
+  const hist = (S.bankHist ||= {});
+  if (ys.cash != null) hist[S.age] = Math.round(ys.cash);
+  const pts = [...Object.keys(hist).map(Number).filter(a => a <= S.age).sort((a, b) => a - b).slice(-9).map(a => hist[a]), m];
+  const prev = hist[S.age - 1], ref = prev ?? ys.cash, refLbl = prev != null ? 'מלפני שנה' : 'השנה';
+  const dm = ref != null ? m - ref : 0, pct = ref > 0 && m >= 0 ? Math.round(dm / ref * 100) : null;
+  const bu = E.yearBudget(S), L = E.LIFESTYLE[(S.plan || E.DEFAULT_PLAN).life], part = S.people && S.people.partner, mo = v => Math.round((v || 0) / 12);
+  const fixed = [
+    ['salary', 'משכורת', S.job ? S.job.company : 'כל חודש', mo(bu.salary)],
+    ['side', S.study ? 'עבודה בזמן הלימודים' : 'עבודות מזדמנות', 'כל חודש', mo(bu.side)],
+    ['partner', part ? `ההכנסה של ${part.name}` : 'הכנסה של בן או בת הזוג', 'כל חודש', mo(bu.partner)],
+    ['other', 'פנסיה והכנסות צד', 'כל חודש', mo(bu.other)],
+    ['housing', BK_HOUSE[S.home] || 'דיור', REGIONS[S.region] ? REGIONS[S.region].n : 'כל חודש', -mo(bu.housing)],
+    ['living', 'מחיה', `רמת חיים ${L.n}`, -mo(bu.living)],
+    ['tuition', 'שכר לימוד', S.study ? QUALS[S.study.q].s : 'כל חודש', -mo(bu.tuition)],
+    ['loan', 'החזר הלוואת סטודנט', S.loanYears === 1 ? 'שנה אחרונה' : `עוד ${S.loanYears} שנים`, S.loanYears > 0 ? -mo(S.loanPerYear) : 0],
+  ].filter(r => r[3]).map(([k, n, s, v]) => ({ ic: BK_CAT[k][0], c1: BK_CAT[k][1], c2: BK_CAT[k][2], n, s, v }));
+  const ev = (S.beats || []).filter(b => b.d && b.d.money).slice(-12).reverse().map(b => {
+    const th = E.threadOf(b.id), c = TH_COL[th] || TH_COL.self;
+    return { ic: c[5], c1: c[2], c2: c[4], n: b.title, s: (E.THREADS[th] || {}).n || 'השנה', v: b.d.money, ev: 1 };
+  });
+  const inM = fixed.reduce((a, t) => a + Math.max(0, t.v), 0), outM = -fixed.reduce((a, t) => a + Math.min(0, t.v), 0), net = inM - outM;
+  const drop = dm < -Math.max(3000, Math.abs(ref || 0) * 0.1), tight = net < inM * 0.08;
+  const tone = neg || drop ? 'red' : tight || dm < 0 ? 'or' : 'gr';
+  const used = neg ? Math.min(100, Math.round(-m / Math.max(1, lim) * 100)) : 0;
+  const st = neg ? 'במינוס' : tone === 'red' ? 'בירידה' : tone === 'or' ? 'לחוץ' : 'יציב';
+  return { m, lim, neg, used, pts, dm, pct, refLbl, fixed, ev, inM, outM, net, tone, tight, st };
+}
+// גרף המגמה: מימין הישן, משמאל היום (כמו בסקיצה)
+function bankLine(pts, w = 338, h = 70) {
+  if (pts.length < 2) pts = [pts[0], pts[0]];
+  const lo = Math.min(...pts), hi = Math.max(...pts), X = i => w - 4 - i * ((w - 8) / (pts.length - 1)), Y = v => (hi === lo ? h / 2 : 8 + (hi - v) / (hi - lo) * (h - 16));
+  const d = pts.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+  return `<svg class="hbk-l" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d} L4 ${h} L${w - 4} ${h}Z" fill="rgba(255,255,255,.12)"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="${Y(pts.at(-1)).toFixed(1)}" r="4.5" fill="#fff"/></svg>`;
+}
+// שורות תנועה: בכרטיס (סמל בצבע הקטגוריה) או באפליקציה (עיגול צבעוני)
+function bankRows(list, card) {
+  return list.map(t => card
+    ? `<div class="hbk-r ${t.v > 0 ? 'in' : ''}"><span class="hbk-ic" style="--k:${t.c2}"><svg viewBox="0 0 24 24">${SVG[t.ic] || SVG.sparkles}</svg></span><span class="hbk-t"><b>${esc(t.n)}</b><small>${esc(t.s)}</small></span><em class="num">${SNIS(t.v)}</em></div>`
+    : `<div class="bka-tx">${ICO(t.ic, t.c1, t.c2, 'bka-g')}<span class="t"><b>${esc(t.n)}</b><small>${esc(t.ev ? 'השנה · ' + t.s : t.s)}</small></span><strong class="num ${t.v > 0 ? 'up' : ''}">${SNIS(t.v)}</strong></div>`).join('');
+}
+// הכרטיס בבית: שני ריבועים, לחיצה הופכת אותו (ראו bind)
+function bankCard() {
+  const B = bankData();
+  const pill = B.dm ? `<span class="hbk-u">${B.dm > 0 ? '▲' : '▼'} <span class="num">${B.pct != null && Math.abs(B.pct) <= 300 ? Math.abs(B.pct) + '%' : NIS(B.dm)}</span> ${B.refLbl}</span>` : `<span class="hbk-u">${B.st}</span>`;
+  const grp = (h, a) => a.length ? `<div class="hbk-g"><div class="hbk-day"><span>${h}</span></div>${bankRows(a, true)}</div>` : '';
+  const front = `<div class="hbk-face hbk-front ${B.tone}"><span class="hbk-tap">${BK_FLIP}</span><small>יתרה בעו״ש</small><span class="hbk-n num">${B.neg ? '−' : ''}${NIS(B.m)}</span>${pill}${bankLine(B.pts)}</div>`;
+  const back = `<div class="hbk-face hbk-back" data-f="all"><div class="hbk-hd"><b>החודש</b><div class="hbk-seg">${[['all', 'הכל'], ['in', 'הכנסות'], ['out', 'הוצאות']].map((x, i) => `<button data-bkf="${x[0]}" class="${i ? '' : 'on'}">${x[1]}</button>`).join('')}</div></div>
+    <div class="hbk-sum"><div class="hbk-in"><small>נכנס</small><b class="num">+${NIS(B.inM)}</b></div><button class="hbk-to" data-app="bank">לבנק ‹</button><div class="hbk-out"><small>יוצא</small><b class="num">−${NIS(B.outM)}</b></div><div class="hbk-bal"><i style="flex:${B.inM || 1}"></i><i style="flex:${B.outM || 1}"></i></div></div>
+    <div class="hbk-list">${grp('השנה', B.ev)}${grp('כל חודש', B.fixed)}</div></div>`;
+  return `<div class="h-st"><h3>בנק</h3><a data-app="bank">לאפליקציה ‹</a></div>
+    <div class="hbk-scene" role="button" tabindex="0" aria-label="כרטיס הבנק, לחיצה הופכת"><div class="hbk-flip ${bankFlip ? 'on' : ''}">${front}${back}</div></div>`;
+}
+// מה רותם אומרת עכשיו, לפי מצב החשבון
+function bankSay(B) {
+  const fn = firstName();
+  if (B.neg) return { urg: 1, line: `${fn}, החשבון במינוס. ${G('בוא', 'בואי')} נמצא פתרון לפני שזה מסתבך` };
+  if (B.tone === 'red') return { urg: 1, line: `${fn}, היתרה ירדה ב־${NIS(B.dm)} ${B.refLbl}. ${G('בוא', 'בואי')} נעבור על ההוצאות` };
+  if (B.net < 0) return { line: `כל חודש יוצאים ${NIS(-B.net)} יותר ממה שנכנס. כדאי לעצור את זה עכשיו` };
+  if (B.tight) return { line: `נשארים לך רק ${NIS(B.net)} בחודש. אין הרבה מקום לטעויות` };
+  if (B.dm < 0) return { line: `היתרה ירדה קצת ${B.refLbl}. כדאי לשים עין על ההוצאות` };
+  if (S.job) return { line: `המשכורת נכנסה. נשארים לך ${NIS(B.net)} בחודש, אולי כדאי להעביר חלק לחיסכון?` };
+  return { line: `נשארים לך ${NIS(B.net)} בחודש. אני כאן אם צריך משהו` };
+}
+// שאלות לרותם ותשובות מהמספרים האמיתיים
+function bankQs(B) {
+  const half = Math.round(B.net / 2 / 100) * 100, top = [...B.fixed].filter(t => t.v < 0).sort((a, b) => a.v - b.v)[0], life = (S.plan || E.DEFAULT_PLAN).life;
+  const loans = [S.mortgage > 0 && `משכנתא של ${NIS(S.mortgage)}, ${NIS(S.mortgagePay)} בחודש`, S.loanYears > 0 && `הלוואת סטודנט, ${S.loanYears === 1 ? 'בשנה האחרונה שלה' : `עוד ${S.loanYears} שנים`}`].filter(Boolean);
+  return [
+    [`איך אני ${G('עומד', 'עומדת')}?`, `${B.neg ? `יש לך מינוס של ${NIS(B.m)} בעו״ש, ומסגרת האשראי שלך ${NIS(B.lim)}` : `יש לך ${NIS(B.m)} בעו״ש`}. כל חודש נכנסים ${NIS(B.inM)} ויוצאים ${NIS(B.outM)}, ${B.net >= 0 ? `כלומר נשארים לך ${NIS(B.net)}.` : `כלומר חסרים לך ${NIS(-B.net)}.`}`],
+    ['כדאי לי לחסוך?', B.neg ? 'קודם סוגרים את המינוס. עליו משלמים 8% בשנה, והכסף בעו״ש מרוויח רק 2.5%.' : half >= 100 ? `כן. אם ${G('תשים', 'תשימי')} בצד ${NIS(half)} כל חודש, בעוד שנה יהיו לך עוד ${NIS(half * 12)}.` : 'כרגע אין ממה. קודם צריך שיישאר משהו בסוף החודש.'],
+    ['מה עם הלוואות?', loans.length ? `יש לך ${loans.join(', ו')}. מסגרת האשראי שלך ${NIS(B.lim)}${B.neg ? `, וניצלת ${B.used}% ממנה` : ''}.` : `אין לך הלוואות פתוחות. מסגרת האשראי שלך ${NIS(B.lim)}${B.neg ? `, וניצלת ${B.used}% ממנה` : ''}.`],
+    [`איך ${G('אני מוריד', 'אני מורידה')} הוצאות?`, top ? `ההוצאה הכי גדולה שלך היא ${top.n}, ${NIS(top.v)} בחודש. ${life > 0 ? `גם רמת חיים ${E.LIFESTYLE[life].n} עולה, ואפשר להוריד אותה בתכנון השנה.` : 'רמת החיים כבר חסכונית, אז הדיור הוא המקום לבדוק.'}` : 'אין לך כמעט הוצאות קבועות. יפה.'],
+  ];
+}
+function bankChatView(B) {
+  const P = CAST.banker, say = bankSay(B), Q = bankQs(B);
+  const th = [`<div class="bkc-bb them">${esc(say.line)}</div>`,
+    `<div class="bkc-offer"><b>המצב החודשי</b><div class="kv"><div><em>נכנס</em><strong class="num">${NIS(B.inM)}</strong></div><div><em>יוצא</em><strong class="num">${NIS(B.outM)}</strong></div><div><em>מצב</em><strong class="${B.tone}">${B.st}</strong></div></div></div>`,
+    ...bankChat.map(i => `<div class="bkc-bb me">${esc(Q[i][0])}</div><div class="bkc-bb them">${esc(Q[i][1])}</div>`)].join('');
+  const left = Q.map((q, i) => [q, i]).filter(([, i]) => !bankChat.includes(i)).slice(0, 3);
+  const SEND = '<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+  return `<div class="screen home2 ap bka bkc">${statusbar()}<div class="bkc-top"><button class="ap-bk" data-bkchat="0" aria-label="חזרה">${CHEV}</button><img class="bkc-av" src="${IMG(P.img)}" alt=""><span><b>${esc(P.name)} · ${esc(P.title)}</b><small>מחוברת</small></span></div>
+    <div class="bkc-th" id="thread">${th}</div>
+    <div class="bkc-dock"><div class="h">תשובה ל${esc(P.name)}</div>${left.map(([q, i]) => `<button class="o" data-bkq="${i}"><span>${esc(q[0])}</span><i>${SEND}</i></button>`).join('')}<button class="o" data-bkchat="0"><span>תודה, ${esc(P.name)}</span><i>${SEND}</i></button></div></div>`;
 }
 function galleryView() {
   const m = [...S.memories].reverse();
@@ -1468,6 +1572,19 @@ function bind() {
   on('[data-down]', b => { draft.down = Math.max(25, Math.min(70, (draft.down || 25) + +b.dataset.down)); render(); });
   on('[data-years]', b => { draft.years = +b.dataset.years; render(); });
   on('[data-mort]', b => { memBefore = S.memories.length; E.choose(S, +b.dataset.mort, draft); draft = null; V = { app: 'bank' }; save(); render(); });
+  // בנק: הכרטיס בבית מתהפך בלי לרנדר מחדש (אנימציה ב-CSS), הלשוניות מאחור מסננות; באפליקציה לשוניות ושיחה עם רותם
+  app.querySelectorAll('.hbk-scene').forEach(c => {
+    c.onclick = e => {
+      const f = e.target.closest('[data-bkf]');
+      if (f) { c.querySelector('.hbk-back').dataset.f = f.dataset.bkf; c.querySelectorAll('[data-bkf]').forEach(x => x.classList.toggle('on', x === f)); return; }
+      if (e.target.closest('[data-app]')) return;
+      bankFlip = !bankFlip; c.querySelector('.hbk-flip').classList.toggle('on', bankFlip);
+    };
+    c.onkeydown = e => { if (e.target === c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } };
+  });
+  on('[data-bkt]', b => { V.bkt = V.bkt === b.dataset.bkt ? null : b.dataset.bkt; render(); });
+  on('[data-bkchat]', b => { V.bk = b.dataset.bkchat === '1' ? 'chat' : null; bankChat = []; save(); render(); });
+  on('[data-bkq]', b => { bankChat.push(+b.dataset.bkq); render(); });
   // פעולות יזומות
   on('[data-call]', b => { const r = E.callPerson(S, b.dataset.call); if (r) toast = `📞 ${r.name}: ${r.line}  ❤️+${r.gain}`; save(); render(); });
   on('[data-trip]', b => { draft.trip = b.dataset.trip; render(); });
