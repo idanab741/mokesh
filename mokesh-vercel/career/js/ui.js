@@ -372,7 +372,7 @@ function apxBadges() {
 const APX_N = { match: 'טינגל', insta: 'פיקסגרם', phone: 'טלפון', flights: 'טיסות', meet: 'מפגשים', gps: 'ניווט', calendar: 'יומן', gallery: 'גלריה', bank: 'בנק', work: 'קריירה', lotto: 'לוטו', news: 'חדשות', trophies: 'הישגים', whatsapp: 'צ׳אטים' };
 const apxIcons = (ks, bd = {}) => `<div class="apx-grid">${ks.map(k => `<button class="app" data-${k === 'lotto' ? 'apx' : 'app'}="${k}"><img src="img/ui/ic_${APPIC[k]}.webp" alt="">${bd[k] ? `<em class="num">${bd[k]}</em>` : ''}<b>${APX_N[k]}</b></button>`).join('')}</div>`;
 function apxLotto() {
-  const jp = 8 + Math.floor(sr(S.year * 3 + 1) * 31), done = S.lastLotto && S.lastLotto.age === S.age, left = AP.gambleLeft(S);
+  const jp = AP.LOTTO_JACKPOT / 1e6, done = S.lastLotto && S.lastLotto.age === S.age, left = AP.gambleLeft(S);
   const foot = done ? `<span class="lbtn">${S.lastLotto.prize ? `זכית ב-${K(S.lastLotto.prize)}` : 'מילאת טופס'}</span><span class="tm">${S.lastLotto.hit === 1 ? 'פגעת במספר אחד' : `פגעת ב-${S.lastLotto.hit} מספרים`}</span>`
     : left ? `<span class="lbtn">למלא טופס · ₪6</span><span class="tm">נסגר ב-21:45</span>` : `<span class="lbtn">די להשנה</span><span class="tm">ההגרלה הבאה בשנה הבאה</span>`;
   return `<button class="gw wide lotto" data-apx="lotto"><span class="lhd"><img src="img/ui/lotto_logo.webp" alt=""><span>לוטו</span></span>
@@ -724,7 +724,7 @@ function lottoView() {
     const done = step > 6;
     body = `<div class="lo-stage" id="lo-draw" data-id="${L.id}"><div class="top3"><span class="tag"><i></i>שידור חי</span><span class="jk">פרס גדול: ${AP.LOTTO_JACKPOT / 1e6} מיליון ₪</span></div>
       <h2 id="lo-h">${done ? 'ההגרלה הסתיימה' : step ? 'ההגרלה בעיצומה' : 'ההגרלה מתחילה'}</h2><p id="lo-p">${done ? 'רגע, בודקים את הטופס' : step < 6 ? `הכדור ${LO_ORD[step]} בדרך...` : 'והמספר החזק...'}</p>
-      <div class="lo-drum">${drum.map((x, i) => `<span class="ball ${drawnSet.includes(x) ? 'out' : ''}" data-dn="${x}" style="--c:${LO_COL[i % 6]};left:${POS[i][0]}px;top:${POS[i][1]}px;--d:${(i * 0.37) % 1.6}s">${x}</span>`).join('')}</div>
+      <div class="lo-spot" id="lo-spot">${step && step <= 6 ? loBall(L.order[step - 1], step - 1, 'big') : '<span class="ball big e">?</span>'}</div>
       <div class="lo-drawn" id="lo-drawn">${slots}</div></div>
       ${L.tix.map((t, k) => { const hits = t.n.filter(x => drawnSet.includes(x)).length, sh = done && t.sh; return `<div class="lo-mine"><h4><span>${L.tix.length > 1 ? `טופס ${k + 1}` : 'הטופס שלך'}</span><span data-lh="${k}">${loHits(hits, sh)}</span></h4><div class="lo-row">${[...t.n].sort((a, b) => a - b).map(x => `<span class="${drawnSet.includes(x) ? 'hit' : ''}" data-tn="${x}">${x}</span>`).join('')}<span class="st ${sh ? 'hit' : ''}" data-ts="${t.s}">${t.s}</span></div></div>`; }).join('')}`;
   } else if (V.lv === 'res') {
@@ -775,13 +775,14 @@ function lottoAnim() {
     const slots = box.querySelectorAll('#lo-drawn .ball');
     if (step < 6) {
       const x = L.order[step], hit = L.tix.some(t => t.n.includes(x));
-      const db = box.querySelector(`[data-dn="${x}"]`); if (db) db.classList.add('out');
+      const sp = box.querySelector('#lo-spot'); if (sp) sp.innerHTML = loBall(x, step, 'big drop' + (hit ? ' hit' : ''));
       slots[step].outerHTML = loBall(x, step, hit ? 'hit in' : 'in');
       const drawn = L.order.slice(0, step + 1);
       app.querySelectorAll('.lo-mine').forEach((m, k) => { m.querySelectorAll(`[data-tn="${x}"]`).forEach(s => s.classList.add('hit')); m.querySelector('[data-lh]').textContent = loHits(L.tix[k].n.filter(n => drawn.includes(n)).length, false); });
       $('#lo-h').textContent = 'ההגרלה בעיצומה';
       $('#lo-p').textContent = step < 5 ? `הכדור ${LO_ORD[step + 1]} בדרך...` : 'והמספר החזק...';
     } else {
+      { const sp = box.querySelector('#lo-spot'); if (sp) sp.innerHTML = `<span class="ball g big drop" style="--c:#f5b800">${L.ds}</span>`; }
       slots[6].outerHTML = `<span class="ball g in ${L.tix.some(t => t.sh) ? 'hit' : ''}" style="--c:#f5b800">${L.ds}</span>`;
       app.querySelectorAll('.lo-mine').forEach((m, k) => { const t = L.tix[k]; if (t.sh) m.querySelector('.st').classList.add('hit'); m.querySelector('[data-lh]').textContent = loHits(t.hit, t.sh); });
       $('#lo-h').textContent = 'ההגרלה הסתיימה';

@@ -106,3 +106,10 @@
 .lo .lo-stat .r b { font-weight: 800; direction: ltr; unicode-bidi: isolate; }
 .lo .lo-stat .r b.m { color: var(--rd); }
 .lo .lo-warn { margin: 12px 12px 0; padding: 12px 14px; border-radius: 18px; background: #fff3e6; color: #9a4a0a; font-size: 13px; line-height: 1.45; font-weight: 600; }
+
+/* במקום תוף הזכוכית: הכדור האחרון נוחת גדול באמצע הכרזה */
+.lo .lo-spot { height: 200px; display: grid; place-items: center; margin-top: 6px; }
+.lo .lo-spot .ball.big { width: 128px; height: 128px; font-size: 46px; font-weight: 900; box-shadow: 0 18px 40px rgba(0,0,0,.35), inset 0 -10px 18px rgba(0,0,0,.18); }
+.lo .lo-spot .ball.big.e { background: rgba(255,255,255,.12); color: rgba(255,255,255,.7); border: 2px dashed rgba(255,255,255,.4); box-shadow: none; }
+.lo .lo-spot .ball.drop { animation: lo-drop .7s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes lo-drop { 0% { transform: translateY(-160px) scale(.4) rotate(-120deg); opacity: 0; } 70% { opacity: 1; } 100% { transform: none; } }
