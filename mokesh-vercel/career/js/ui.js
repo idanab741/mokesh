@@ -328,12 +328,6 @@ function sentChips(r) {
   if (r.cost) out.push(`<span class="d down">💳 -${K(r.cost)}</span>`);
   return out.length ? `<div class="dls">${out.join('')}</div>` : '';
 }
-function newMsgView() {
-  const left = SO.msgsLeft(S);
-  const rows = SO.contacts(S).map(k => ({ k, p: personByKey(k) })).filter(x => x.p);
-  return `<div class="screen list">${statusbar()}${bar('הודעה חדשה', 'wa', 'whatsapp', `<small class="cnt">${left ? `נשארו ${left} השנה` : 'נגמרו להשנה'}</small>`)}
-    <div class="rows">${rows.map(({ k, p }) => { const d = SO.sentTo(S, k); return `<button class="row" data-chat="${k}">${av(p)}<span><b>${esc(p.name)}</b><small>${esc(relOf(p, k))}${d ? ' · ✓ כבר כתבת השנה' : ''}</small></span><em>✏️</em></button>`; }).join('')}</div></div>`;
-}
 function matchView() {
   if (V.dres) { const r = V.dres; return `<div class="screen match">${statusbar()}${bar('Match 🔥', 'match')}<div class="mover ${r.ok ? '' : 'sad'}"><span class="mbig">${r.ok ? '💘' : '☕'}</span><h2>${r.ok ? 'זה עבד!' : 'לא הפעם'}</h2><img class="msolo" src="${IMG(r.m.img)}" alt=""><p>${esc(r.text)}</p><button class="mbtn" data-mclose="1">${r.ok ? 'יש! ←' : 'ממשיכים ←'}</button></div></div>`; }
   if (S.age < 18) return `<div class="screen list">${statusbar()}${bar('Match 🔥', 'match')}<div class="scroll"><div class="matchempty"><span>💘</span><b>${S.people.partner ? `${G('אתה', 'את')} בזוגיות עם ${esc(S.people.partner.name)}` : 'עוד מוקדם'}</b><small>${S.people.partner ? 'האפליקציה מחכה בצד.' : 'Match פתוחה מגיל 18'}</small></div></div></div>`;
@@ -356,8 +350,8 @@ function chatView() {
   const key = V.key, p = personByKey(key) || S.people.ex || S.people.oldfriend || { name: '?' };
   const sc = S.screen, live = !V.readonly && sc;
   let foot = '';
-  if (live && sc.kind === 'story' && !typing) foot = `<div class="replies">${choiceBtns('reply')}</div>`;
-  else if (live && sc.kind === 'outcome' && !typing) foot = `<div class="replies"><button class="cta" data-next="1">סגור ←</button></div>`;
+  if (live && sc.kind === 'story' && !typing) foot = `<div class="replies"><small class="cmph">תשובה ל${esc(p.name)}</small>${choiceBtns('reply')}</div>`;
+  else if (live && sc.kind === 'outcome' && !typing) foot = `<div class="replies"><button class="cta" data-next="1">לסגור</button></div>`;
   const pi = (S.pings || []).findIndex(x => x.key === key);
   if (!foot && pi >= 0) foot = `<div class="replies quick">${S.pings[pi].r.map((r, k) => `<button class="reply" data-pr="${pi}:${k}">${raw(esc(r))}</button>`).join('')}</div>`;
   // הודעה יזומה: מה אפשר לכתוב לאדם הזה השנה
@@ -371,20 +365,10 @@ function chatView() {
   const secret = S.affair && S.affair.key === key && chat(key).some(m => m.secret);
   const sbar = secret ? `<div class="secretbar"><span>🤫 ${esc(S.people.partner ? S.people.partner.name : '')} ${S.people.partner && S.people.partner.g === 'f' ? 'יודעת' : 'יודע'} את הקוד של הטלפון. ההודעות האלה עדיין כאן.</span><button data-wipe="${key}">🗑️ למחוק את הצ׳אט</button></div>` : '';
   const members = p.group ? E.GROUPS[key.slice(4)].members.map(r => S.people[r]).filter(Boolean).map(x => x.name).join(', ') : '';
-  return `<div class="screen chat">${statusbar()}<div class="bar wa"><button class="back" data-go="${V.readonly ? 'whatsapp' : 'home'}">→</button>${av(p)}
-    <span class="who"><b>${esc(p.name)}</b><small>${typing ? 'מקליד/ה...'.replace('/ה', p.g === 'f' ? 'ה' : '') : p.group ? esc(members) : (p.g === 'f' ? 'מחוברת' : 'מחובר')}</small></span></div>
+  return `<div class="screen chat cv2">${statusbar()}<div class="cv-hd"><button class="ap-bk" data-go="${V.readonly ? 'whatsapp' : 'home'}" aria-label="חזרה">${CHEV}</button>
+    <span class="cv-who">${avg(p)}<b>${esc(p.name)}</b><small class="${typing ? 'ty' : ''}">${typing ? (p.g === 'f' ? 'מקלידה...' : 'מקליד...') : p.group ? esc(members) : (p.g === 'f' ? 'מחוברת' : 'מחובר')}</small></span><span class="cv-ic">${SV('phone')}${SV('video')}</span></div>
     ${sbar}<div class="thread" id="thread">${bubbles(key)}${S.affair && S.affair.key === key && S.affair.wiped === S.age && !chat(key).some(m => m.secret) ? `<div class="note">🗑️ הצ׳אט נמחק. ${esc(S.people.partner ? S.people.partner.name : '')} לא ${S.people.partner && S.people.partner.g === 'f' ? 'תראה' : 'יראה'} כלום. בינתיים.</div>` : ''}${typing ? '<div class="msg them typing"><i></i><i></i><i></i></div>' : ''}</div>${foot}</div>`;
 }
-function whatsappList() {
-  const waiting = (S.inbox || []).map((it, i) => ({ it, i })).filter(x => x.it.kind === 'chat');
-  const rows = Object.entries(S.chats).filter(([, m]) => m.length).map(([k, m]) => ({ k, p: personByKey(k) || S.people.oldfriend || S.people.ex || { name: '?' }, last: m[m.length - 1] })).sort((a, b) => b.last.a - a.last.a);
-  return `<div class="screen list">${statusbar()}${bar('וואטסאפ', 'wa')}
-    <button class="newmsg" data-app="newmsg">✏️ הודעה חדשה <small>${SO.msgsLeft(S) ? `עוד ${SO.msgsLeft(S)} השנה` : 'נגמרו להשנה'}</small></button>
-    <div class="rows">${(S.pings || []).map((p, i) => { const w = personByKey(p.key) || { name: '?' }; return `<button class="row unread" data-ping="${i}">${w.group ? '<span class="av">👥</span>' : av(w)}<span><b>${esc(w.name)}</b><small>${raw(esc(p.x))}</small></span><em class="dot">1</em></button>`; }).join('')}${waiting.map(({ it, i }) => { const inf = itemInfo(it); return `<button class="row unread" data-open="${i}">${av(inf.who)}<span><b>${esc(inf.from)}</b><small>${inf.chat ? raw(esc(inf.text)) : esc(inf.text)}</small></span><em class="dot">1</em></button>`; }).join('')}
-    ${rows.map(r => `<button class="row" data-chat="${r.k}">${av(r.p)}<span><b>${esc(r.p.name)}</b><small>${raw(esc(r.last.x))}</small></span><em class="num">${r.last.a}</em></button>`).join('')}
-    ${!rows.length && !waiting.length && !(S.pings || []).length ? '<p class="empty">עוד אין שיחות.</p>' : ''}</div></div>`;
-}
-
 // ---------- טלפון ----------
 function incomingView() {
   const v = E.storyView(S), c = v.caller;
@@ -445,23 +429,60 @@ function gpsView() {
 // ---------- אנשי קשר ----------
 const TRAIT_TXT = { loyal: ['קשה לך עם מחויבות', 'נאמנות היא ערך עליון'], ambition: ['לא רודף/ת אחרי קריירה', 'שאפתן/ית'], social: ['אוהב/ת שקט', 'חברותי/ת מאוד'], risk: ['זהיר/ה', 'אוהב/ת סיכונים'], creative: ['מעשי/ת', 'יצירתי/ת'] };
 const gs = t => t.replace(/(\S+)\/(ת|ית|ה)/g, (m, a, b) => (S.gender === 'f' ? (b === 'ה' ? a + 'ה' : b === 'ית' ? a + 'ית' : a + 'ת') : a));
+// ---------- מסגרת לאפליקציות בהירות: כותרת גדולה, כרטיסים לבנים ושורה תחתונה ----------
+const SV = n => `<svg viewBox="0 0 24 24">${SVG[n] || ''}</svg>`;
+const CHEV = '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
+function dockBar(active) {
+  return `<div class="h-dock">${DOCK.map(([k, ic, n]) => `<button class="tab ${k === active ? 'on' : ''}" data-app="${k === active ? 'home' : k}"><span class="ti"><img src="img/ui/ic_${ic}.webp" alt=""></span>${n}</button>`).join('')}</div>`;
+}
+const apHead = (title, sub, act = '', subCls = '') => `<div class="ap-hd"><div><h1>${title}</h1>${sub ? `<small class="${subCls}">${sub}</small>` : ''}</div>${act}</div>`;
+const whenAge = a => (a == null ? '' : a >= S.age ? 'השנה' : E.agoText(S.age - a));
+const avg = (p, cls = '') => p && p.group ? `<span class="av grp ${cls}">${SV('users')}</span>` : av(p, cls);
+function whatsappList() {
+  const waiting = (S.inbox || []).map((it, i) => ({ it, i })).filter(x => x.it.kind === 'chat');
+  const pings = S.pings || [];
+  const rows = Object.entries(S.chats).filter(([, m]) => m.length).map(([k, m]) => ({ k, p: personByKey(k) || S.people.oldfriend || S.people.ex || { name: '?' }, last: m[m.length - 1] })).sort((a, b) => b.last.a - a.last.a);
+  const nNew = waiting.length + pings.length, left = SO.msgsLeft(S);
+  const row = (attr, p, rel, text, when, unread) => `<button class="ap-row" ${attr}>${avg(p)}<span class="t"><b>${esc(p.name)}${rel ? ` <i>· ${esc(rel)}</i>` : ''}</b><small class="${unread ? 'ty' : ''}">${text}</small></span><span class="m"><time class="${unread ? 'g' : ''}">${when}</time>${unread ? '<em>1</em>' : ''}</span></button>`;
+  const fresh = [...pings.map((pg, i) => { const w = personByKey(pg.key) || { name: '?' }; return row(`data-ping="${i}"`, w, w.group ? 'קבוצה' : relOf(w, pg.key), raw(esc(pg.x)), 'עכשיו', 1); }),
+    ...waiting.map(({ it, i }) => { const inf = itemInfo(it); return row(`data-open="${i}"`, inf.who || { name: inf.from }, '', inf.chat ? raw(esc(inf.text)) : esc(inf.text), 'עכשיו', 1); })].join('');
+  const me = G('אתה', 'את');
+  const old = rows.map(r => row(`data-chat="${r.k}"`, r.p, r.p.group ? 'קבוצה' : relOf(r.p, r.k), raw(esc((r.last.f === 'm' ? me + ': ' : '') + r.last.x)), whenAge(r.last.a), 0)).join('');
+  return `<div class="screen home2 ap">${statusbar()}${apHead('צ׳אטים', nNew ? `${nNew} ${nNew === 1 ? 'הודעה חדשה' : 'הודעות חדשות'}` : 'אין הודעות חדשות', `<button class="ap-act" data-app="newmsg" aria-label="הודעה חדשה">${SV('pen-line')}</button>`, nNew ? 'g' : '')}
+    <div class="h-scroll">${fresh ? `<div class="ap-sh"><h3>מחכות לתשובה</h3></div><div class="ap-card">${fresh}</div>` : ''}
+      <div class="ap-sh"><h3>שיחות אחרונות</h3><span>${left ? `עוד ${left} הודעות יזומות השנה` : 'נגמרו ההודעות היזומות לשנה'}</span></div>
+      ${old ? `<div class="ap-card">${old}</div>` : '<p class="ap-empty">עוד אין שיחות.</p>'}</div>${dockBar('whatsapp')}</div>`;
+}
+function newMsgView() {
+  const left = SO.msgsLeft(S);
+  const rows = SO.contacts(S).map(k => ({ k, p: personByKey(k) })).filter(x => x.p);
+  return `<div class="screen home2 ap">${statusbar()}<div class="ap-nav"><button class="ap-bk" data-go="whatsapp" aria-label="חזרה">${CHEV}</button><h1>הודעה חדשה</h1></div>
+    <div class="h-scroll"><div class="ap-sh"><h3>למי לכתוב?</h3><span>${left ? `נשארו ${left} השנה` : 'נגמרו להשנה'}</span></div>
+    <div class="ap-card">${rows.map(({ k, p }) => { const d = SO.sentTo(S, k); return `<button class="ap-row" data-chat="${k}">${avg(p)}<span class="t"><b>${esc(p.name)} <i>· ${esc(relOf(p, k))}</i></b><small>${d ? G('כבר כתבת השנה', 'כבר כתבת השנה') : 'לכתוב משהו'}</small></span><span class="ap-pill ${d ? 'off' : ''}">${d ? 'נשלח' : 'לכתוב'}</span></button>`; }).join('')}</div></div>${dockBar('whatsapp')}</div>`;
+}
+// ---------- אנשי קשר: לאחרונה, ואז כולם לפי קבוצות ----------
+const closeWord = c => c >= 80 ? ['קרובים מאוד', 'up'] : c >= 60 ? ['קרובים', 'up'] : c >= 40 ? ['בסדר', ''] : ['מתרחקים', 'dn'];
 function contactsView() {
-  const left = E.actionsLeft(S);
-  const sec = (title, arr) => arr.length ? `<h3>${title}</h3>${arr.map(p => {
-    const called = (S.acts.calls || []).includes(p.key);
-    return `<div class="contact">${av(p)}<div class="ci"><b>${esc(p.name)}</b><small>${esc(relOf(p, p.key))}${p.age ? ' · ' + (p.key.startsWith('kid') ? E.kidAge(S, p) : p.age) : ''}${p.loc ? ' · ' + esc(regionName(p.loc)) : ''}</small><i class="heart"><u style="width:${Math.round(p.close)}%"></u></i></div>
-      ${p.role !== 'pet' ? `<button class="callbtn" data-call="${p.key}" ${called || !left ? 'disabled' : ''}>${called ? '✓' : '📞'}</button>` : ''}</div>`; }).join('')}` : '';
-  const P = S.people;
+  const left = E.actionsLeft(S), P = S.people;
   const fam = ['mom', 'dad', 'sib'].map(k => P[k] && P[k].alive !== false ? { key: k, ...P[k] } : null).filter(Boolean).concat(S.children.map((k, i) => ({ key: 'kid' + i, ...k })));
   const love = P.partner ? [{ key: 'partner', ...P.partner }] : [];
   const fr = ['friend', 'buddy2', 'buddy3'].map(k => P[k] && P[k].alive !== false ? { key: k, ...P[k] } : null).filter(Boolean);
   const work = ['boss', 'coworker'].map(k => P[k] ? { key: k, ...P[k] } : null).filter(Boolean);
+  const all = [...love, ...fam, ...fr, ...work];
+  const lastA = k => { const m = S.chats[k] || []; return m.length ? m[m.length - 1].a : -1; };
+  const recent = [...all].sort((a, b) => lastA(b.key) - lastA(a.key)).slice(0, 5);
+  const sec = (title, arr) => arr.length ? `<div class="ap-sh"><h3>${title}</h3><span>${arr.length}</span></div><div class="ap-card">${arr.map(p => {
+    const called = (S.acts.calls || []).includes(p.key), [w, cl] = closeWord(p.close || 0);
+    const age = p.key.startsWith('kid') ? E.kidAge(S, p) : p.age;
+    return `<div class="ap-row"><button class="ap-who" data-chat="${p.key}">${av(p)}<span class="t"><b>${esc(p.name)} <i>· ${esc(relOf(p, p.key))}</i></b><small><span class="${cl}">${w}</span>${age ? ` · גיל ${age}` : ''}${p.loc && p.loc !== S.region ? ' · ' + esc(regionName(p.loc)) : ''}</small></span></button>
+      ${p.role !== 'pet' ? `<button class="ap-call ${called ? 'done' : ''}" data-call="${p.key}" ${called || !left ? 'disabled' : ''} aria-label="להתקשר">${SV(called ? 'check' : 'phone')}</button>` : ''}</div>`; }).join('')}</div>` : '';
   const traits = Object.entries(S.traits || {}).map(([k, v]) => gs(TRAIT_TXT[k][v >= 55 ? 1 : 0]));
-  return `<div class="screen contacts">${statusbar()}${bar('אנשי קשר', '', 'home', `<small class="cnt">${left ? `📞 עוד ${left} שיחות השנה` : 'אין זמן לעוד שיחות השנה'}</small>`)}
-    <div class="scroll"><div class="mecard"><img class="av big" src="${IMG(S.img)}" alt=""><div><b>${esc(S.fullName)}</b><small>${traits.join(' · ')}</small>${S.hobby ? `<small>${HOBBIES[S.hobby].e} ${HOBBIES[S.hobby].n}</small>` : ''}</div></div>
-      ${toast ? `<div class="toastline">${esc(toast)}</div>` : ''}
+  return `<div class="screen home2 ap">${statusbar()}${apHead('אנשי קשר', `${all.length} אנשים בחיים שלך · ${left ? `עוד ${left} שיחות השנה` : 'אין זמן לעוד שיחות השנה'}`)}
+    <div class="h-scroll">${toast ? `<div class="ap-toast">${esc(toast)}</div>` : ''}
+      ${recent.length ? `<div class="ap-sh"><h3>לאחרונה</h3></div><div class="ap-card ap-rec">${recent.map(p => `<button data-chat="${p.key}">${av(p)}<b>${esc(p.name)}</b><small>${lastA(p.key) >= 0 ? whenAge(lastA(p.key)) : relOf(p, p.key)}</small></button>`).join('')}</div>` : ''}
       ${sec('זוגיות', love)}${sec('משפחה', fam)}${sec('חברים', fr)}${sec('עבודה', work)}
-      <p class="sub">כל שיחה מקרבת. כמה שיחות יש בשנה תלוי בזמן שהקדשת למשפחה ולחברים בהעדפות.</p></div></div>`;
+      <div class="ap-sh"><h3>${G('אני', 'אני')}</h3></div><div class="ap-card"><div class="ap-row">${av({ img: S.img })}<span class="t"><b>${esc(S.fullName)}</b><small>${esc(traits.join(' · '))}${S.hobby ? ' · ' + HOBBIES[S.hobby].n : ''}</small></span></div></div>
+      <p class="ap-note">כל שיחה מקרבת. כמה שיחות יש בשנה תלוי בזמן שהקדשת למשפחה ולחברים.</p></div>${dockBar('contacts')}</div>`;
 }
 
 // ---------- טיסות ----------
