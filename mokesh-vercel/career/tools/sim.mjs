@@ -1,0 +1,81 @@
+// סימולטור: מריץ חיים שלמים במנוע של "מסלול" בלי ממשק, עם בחירות אקראיות,
+// ומחפש קריסות, מקומות שנתקעים, וטקסט שבור (תבניות שלא הוחלפו, undefined, NaN).
+// הרצה: node tools/sim.mjs <מספר חיים> [seed] > out.json
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+
+const N = +(process.argv[2] || 200);
+let seed = +(process.argv[3] || Date.now() % 1e9);
+// אקראיות שאפשר לשחזר: אותו seed נותן את אותם חיים
+Math.random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+const E = await import(pathToFileURL(resolve('js/engine.js')).href);
+
+const BAD = [/\{[^{}]*\|[^{}]*\}/, /\[\w+:[^\]]*\]/, /@[a-z]\w*/, /%\w+%/, /undefined/, /\bNaN\b/, /\bnull\b/, /\[object/];
+const R = { gender: { f: { lives: 0, choices: 0, ages: [], paths: {} }, m: { lives: 0, choices: 0, ages: [], paths: {} } }, genderText: {}, lives: 0, ended: {}, crashes: {}, stuck: {}, badText: {}, events: {}, choicesMade: 0, ch1: {}, ages: [], paths: {}, careers: new Set(), money: [] };
+const bump = (o, k, ex) => { const x = (o[k] ||= { n: 0, ex: ex || '' }); x.n += 1; if (!x.ex && ex) x.ex = ex; };
+// לשון: לדמות אישה פונים ב"את", לא ב"אתה" (בדיקה גסה, מסמנת לבדיקה ידנית)
+let curG = 'm';
+const gcheck = (where, t) => { if (curG === 'f' && typeof t === 'string' && /(^|[\s"׳(])אתה([\s,.?!"]|$)/.test(t)) bump(R.genderText, where, t.slice(0, 160)); };
+const check = (where, t) => { gcheck(where, t); if (typeof t !== 'string') return; for (const re of BAD) if (re.test(t)) { bump(R.badText, where + ' :: ' + re.source, t.slice(0, 160)); return; } };
+
+function pickIdx(n) { return Math.floor(Math.random() * n); }
+
+function live(i) {
+  const gender = Math.random() < 0.5 ? 'f' : 'm';
+  const S = E.createCharacter({ name: gender === 'f' ? 'נועה כהן' : 'איתי לוי', gender, region: ['center', 'sharon', 'jlm', 'haifa', 'north', 'south'][pickIdx(6)] });
+  curG = gender;
+  let steps = 0, sameSince = 0, lastSig = '', ch1n = 0;
+  while (!S.ended && steps < 6000) {
+    steps++;
+    const sc = S.screen;
+    const sig = (sc ? sc.kind + ':' + (sc.id || '') : 'none') + '|' + S.age + '|' + (S.inbox || []).length;
+    if (sig === lastSig) { if (++sameSince > 40) { bump(R.stuck, sig, `age ${S.age}`); break; } } else { sameSince = 0; lastSig = sig; }
+    try {
+      if (!sc) {
+        if ((S.inbox || []).length) { E.openItem(S, 0); continue; }
+        E.endTurn(S); continue;
+      }
+      if (sc.kind === 'story') {
+        const v = E.storyView(S);
+        bump(R.events, sc.id);
+        check('title:' + sc.id, v.title); check('text:' + sc.id, v.text);
+        (v.lines || []).forEach(([, t]) => check('line:' + sc.id, t));
+        v.choices.forEach(c => { check('choice:' + sc.id, c.t); if (c.hint) check('hint:' + sc.id, c.hint); });
+        const ok = v.choices.map((c, k) => [c, k]).filter(([c]) => !c.off);
+        if (!ok.length) { bump(R.stuck, 'no-choices:' + sc.id, `age ${S.age}`); break; }
+        if (/^c1_/.test(sc.id)) ch1n++;
+        E.choose(S, ok[pickIdx(ok.length)][1]);
+        R.choicesMade++; R.gender[gender].choices++;
+        if (S.screen && S.screen.kind === 'outcome') check('outcome:' + sc.id, S.screen.text);
+        continue;
+      }
+      if (sc.kind === 'outcome' || sc.kind === 'recap') { E.choose(S, 0); continue; }
+      if (sc.kind === 'plan') { E.setPlan(S, S.plan); S.screen = null; continue; }
+      if (sc.kind === 'offers') { E.choose(S, pickIdx(sc.offers.length + 1)); R.choicesMade++; continue; }
+      if (sc.kind === 'negotiate') { E.choose(S, pickIdx(2), pickIdx(30)); R.choicesMade++; continue; }
+      if (sc.kind === 'study') { E.choose(S, pickIdx((sc.options || []).length + 1)); R.choicesMade++; continue; }
+      if (sc.kind === 'mortgage') { E.choose(S, pickIdx(2), { down: 25 + pickIdx(30), years: 20 + pickIdx(11) }); R.choicesMade++; continue; }
+      if (sc.kind === 'end') break;
+      bump(R.stuck, 'unknown-screen:' + sc.kind, `age ${S.age}`); break;
+    } catch (err) {
+      bump(R.crashes, (sc ? sc.kind + ':' + (sc.id || '') : 'none') + ' :: ' + err.message, (err.stack || '').split('\n').slice(1, 3).join(' | '));
+      break;
+    }
+  }
+  R.lives++; R.gender[gender].lives++; R.gender[gender].ages.push(S.age); if (S.ch1) R.gender[gender].paths[S.ch1.path] = (R.gender[gender].paths[S.ch1.path] || 0) + 1;
+  R.ended[S.ended ? (S.endReason || 'ended') : 'not-ended'] = (R.ended[S.ended ? (S.endReason || 'ended') : 'not-ended'] || 0) + 1;
+  R.ages.push(S.age); R.money.push(Math.round(E.netWorth(S)));
+  if (S.ch1) { R.paths[S.ch1.path] = (R.paths[S.ch1.path] || 0) + 1; (R.ch1[S.ch1.path] ||= []).push(ch1n); }
+  for (const j of [...(S.jobsHeld || []), ...(S.job ? [S.job] : [])]) R.careers.add(`${j.d}|${j.spec}|${j.sector}`);
+}
+
+for (let i = 0; i < N; i++) live(i);
+const avg = a => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
+const top = (o, n = 40) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1].n - a[1].n).slice(0, n));
+console.log(JSON.stringify({
+  lives: R.lives, choicesMade: R.choicesMade, perLife: Math.round(R.choicesMade / R.lives), ended: R.ended, avgEndAge: avg(R.ages),
+  medianNetWorth: R.money.sort((a, b) => a - b)[Math.floor(R.money.length / 2)], distinctCareers: R.careers.size, distinctEvents: Object.keys(R.events).length,
+  paths: R.paths, ch1Decisions: Object.fromEntries(Object.entries(R.ch1).map(([k, a]) => [k, avg(a)])),
+  byGender: Object.fromEntries(Object.entries(R.gender).map(([k, v]) => [k, { lives: v.lives, choicesPerLife: Math.round(v.choices / Math.max(1, v.lives)), avgEndAge: avg(v.ages), paths: v.paths }])), genderText: top(R.genderText, 60),
+  crashes: top(R.crashes), stuck: top(R.stuck), badText: top(R.badText, 80),
+}, null, 1));
