@@ -458,6 +458,8 @@ const LIFE_FX = {
   sm_stay: S => set(S, 'sib', { crashing: false }), dad_forget: S => set(S, 'dad', { dementia: true }),
 };
 function set(S, r, o) { const p = S.people[r]; if (p) Object.assign(p, o); }
+// סצנה שנפתחת מתוך אפליקציה (למשל דייט מ-Match): נכנסת לתיבה ומחזירה את המקום שלה
+export function pushStory(S, id) { const e = storyById(id); if (!e) return -1; pushItem(S, e); return S.inbox.map(it => it.id).lastIndexOf(id); }
 function pushItem(S, e) {
   if (LIFE_FX[e.id]) LIFE_FX[e.id](S);
   const data = initData(S, e);
@@ -564,6 +566,18 @@ function lifeClock(S) {
   else if (S.married && S.kids === 0 && S.age < 43 && S.age - (C.wed ?? S.age) >= 1 && ready('baby')) { C.baby = S.age; q('baby_talk'); }
   else if (S.married && S.kids > 0 && S.kids < 3 && S.age < 42 && ready('baby', 3) && rnd() < 0.6) { C.baby = S.age; q('baby_talk'); }
 }
+// התראות בטלפון: אינסטגרם, חדשות, Match, לוטו. מופיעות בבית וכפוש
+export function notify(S, n) {
+  (S.notifs ||= []).push({ id: (n.app || 'n') + '_' + S.age + '_' + S.notifs.length, age: S.age, read: false, ...n });
+  if (S.notifs.length > 40) S.notifs = S.notifs.slice(-40);
+}
+const NEWS_FEED = [
+  'בנק ישראל הותיר את הריבית ללא שינוי', 'מחירי הדירות עלו ב-6% בשנה האחרונה', 'גל חום: עד 40 מעלות בסוף השבוע',
+  'הקו הסגול של הרכבת הקלה נפתח לנוסעים', 'מחקר: צעירים בישראל עוזבים את בית ההורים מאוחר יותר', 'השקל התחזק מול הדולר',
+  'חברת סייבר ישראלית נמכרה ב-2 מיליארד דולר', 'שביתה בנתב״ג: עיכובים בטיסות', 'הגשם הראשון של העונה: פקקים בכל הארץ',
+  'שכר המינימום יעלה בחודש הבא', 'מחסור בעובדים בהייטק ובבנייה', 'הנבחרת העפילה לטורניר הגדול', 'ירידות חדות בבורסה בתל אביב',
+  'פסטיבל האוכל חוזר לנמל', 'מחיר הדלק יעלה הלילה ב-20 אגורות', 'דוח: יותר ישראלים עובדים מהבית',
+];
 export function startYear(S) {
   if (S.deposit && S.releaseAge != null && S.age - S.releaseAge >= 5) { const n = S.deposit; S.money += n; S.deposit = 0; addLog(S, `הפיקדון מהצבא שוחרר: ${kshekel(n)}`); }
   S.inbox = [];
@@ -576,6 +590,9 @@ export function startYear(S) {
   if (S.affair && S.affair.age < S.age && S.people.partner) affairMsgs(S);
   drainQueue(S);
   if (!S.track) return;
+  // הטלפון לא שותק: כותרת חדשות, ובקשת עקיבה באינסטגרם
+  notify(S, { app: 'news', t: 'חדשות', x: pick(NEWS_FEED) });
+  if (rnd() < 0.7) { const p = newPerson(S, 'igreq', null, {}); notify(S, { app: 'insta', t: 'Pixgram', x: `${p.name} ${p.g === 'f' ? 'שלחה' : 'שלח'} לך בקשת עקיבה`, req: { name: p.name, g: p.g } }); }
   sagaSync(S);
   lifeClock(S);
   drainQueue(S);
@@ -640,6 +657,8 @@ export function openDating(S) {
 export function openItem(S, idx) {
   const it = S.inbox[idx];
   if (!it) return;
+  // סצנה שהשחקן יצא ממנה באמצע: חוזרים בדיוק לאותה נקודה
+  if (S.paused && S.paused.itemId === it.id) { S.screen = { ...S.paused, item: idx }; delete S.screen.itemId; S.paused = null; return; }
   if (it.kind === 'plan') { S.screen = { kind: 'plan', item: idx }; return; }
   S.screen = { kind: 'story', id: it.id, data: it.data, item: idx };
 }
@@ -787,7 +806,7 @@ export function viewOf(S, e, data) {
       let off = c.off ? c.off(S, data) : false, need = off && c.need ? c.need : '';
       const cost = c.cost || (c.eff && typeof c.eff === 'object' && c.eff.money < 0 ? -c.eff.money : 0);
       if (!off && cost && !canAfford(S, cost)) { off = true; need = 'אין מסגרת'; }
-      return { ...c, t: g(S, c.t), say: e.say && e.say[c.t] ? g(S, V_(S, e.say[c.t], data)) : '', hint: c.hint ? g(S, V_(S, c.hint, data)) : '', off, need, p: c.chance != null ? V_(S, c.chance, data) : null, cost };
+      return { ...c, t: g(S, c.t), say: e.say && e.say[c.t] ? g(S, V_(S, e.say[c.t], data)) : c.say ? g(S, V_(S, c.say, data)) : '', hint: c.hint ? g(S, V_(S, c.hint, data)) : '', off, need, p: c.chance != null ? V_(S, c.chance, data) : null, cost };
     });
   // כשאין כסף לאף אפשרות: תמיד יש דרך לוותר
   if (choices.length && choices.every(c => c.off)) choices.push({ e: '🤷', t: 'אין כסף לזה כרגע', eff: { happiness: -3 }, text: 'לא הפעם. זה כאב.', off: false, need: '', p: null, cost: 0, hint: '' });
@@ -810,6 +829,16 @@ export function viewOf(S, e, data) {
   return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, g: w.g, key } : (key ? { name: GROUPS[V_(S, e.group, data)]?.n || '', key, group: true } : null), moment: !!e.m, caller, group: e.group ? V_(S, e.group, data) : null,
            id: e.id, img, msg: e.msg ? g(S, V_(S, e.msg, data)) : '', data,
            title: g(S, V_(S, e.title, data)), text: g(S, V_(S, e.text, data) || ''), recall: g(S, V_(S, e.recall, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
+}
+// יציאה לבית באמצע סצנה: ההתקדמות נשמרת, והסצנה מחכה בבית
+export function pauseScreen(S) {
+  const sc = S.screen;
+  if (!sc) return;
+  if (sc.kind === 'outcome') { choose(S, 0); return; }
+  if (sc.kind === 'recap' || sc.kind === 'end') return;
+  const it = sc.item != null ? S.inbox[sc.item] : null;
+  if (it) S.paused = { ...sc, itemId: it.id };
+  S.screen = null;
 }
 export function storyView(S) {
   const v = viewOf(S, storyById(S.screen.id), S.screen.data), h = S.screen.hist;

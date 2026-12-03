@@ -9,6 +9,7 @@ let seed = +(process.argv[3] || Date.now() % 1e9);
 // אקראיות שאפשר לשחזר: אותו seed נותן את אותם חיים
 Math.random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 const E = await import(pathToFileURL(resolve('js/engine.js')).href);
+const SO = await import(pathToFileURL(resolve('js/social.js')).href);
 
 const BAD = [/\{[^{}]*\|[^{}]*\}/, /\[\w+:[^\]]*\]/, /@[a-z]\w*/, /%\w+%/, /undefined/, /\bNaN\b/, /\bnull\b/, /\[object/];
 const R = { gender: { f: { lives: 0, choices: 0, ages: [], paths: {} }, m: { lives: 0, choices: 0, ages: [], paths: {} } }, genderText: {}, lives: 0, ended: {}, crashes: {}, stuck: {}, badText: {}, events: {}, choicesMade: 0, ch1: {}, ages: [], paths: {}, careers: new Set(), money: [] };
@@ -32,6 +33,12 @@ function live(i) {
     if (sig === lastSig) { if (++sameSince > 40) { bump(R.stuck, sig, `age ${S.age}`); break; } } else { sameSince = 0; lastSig = sig; }
     try {
       if (!sc) {
+        // לפעמים: לפתוח את Match, להחליק, ולצאת לדייט (סצנה שלמה)
+        if (S.age >= 18 && S.age <= 40 && Math.random() < 0.08 && SO.matchOpen(S)) {
+          const D = SO.matchDeck(S); for (let k = 0; k < 4 && D.list[D.i]; k++) SO.swipe(S, Math.random() < 0.7);
+          const mi = D.matches.findIndex(m => !m.done);
+          if (mi >= 0 && D.dated < 2) { const r = SO.dateMatch(S, mi); if (r && r.scene != null) { R.dates = (R.dates || 0) + 1; E.openItem(S, r.scene); continue; } }
+        }
         if ((S.inbox || []).length) { E.openItem(S, 0); continue; }
         E.endTurn(S); continue;
       }
@@ -73,7 +80,7 @@ for (let i = 0; i < N; i++) live(i);
 const avg = a => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
 const top = (o, n = 40) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1].n - a[1].n).slice(0, n));
 console.log(JSON.stringify({
-  lives: R.lives, choicesMade: R.choicesMade, perLife: Math.round(R.choicesMade / R.lives), ended: R.ended, avgEndAge: avg(R.ages),
+  lives: R.lives, dates: R.dates || 0, choicesMade: R.choicesMade, perLife: Math.round(R.choicesMade / R.lives), ended: R.ended, avgEndAge: avg(R.ages),
   medianNetWorth: R.money.sort((a, b) => a - b)[Math.floor(R.money.length / 2)], distinctCareers: R.careers.size, distinctEvents: Object.keys(R.events).length,
   paths: R.paths, ch1Decisions: Object.fromEntries(Object.entries(R.ch1).map(([k, a]) => [k, avg(a)])),
   byGender: Object.fromEntries(Object.entries(R.gender).map(([k, v]) => [k, { lives: v.lives, choicesPerLife: Math.round(v.choices / Math.max(1, v.lives)), avgEndAge: avg(v.ages), paths: v.paths }])), genderText: top(R.genderText, 60),
