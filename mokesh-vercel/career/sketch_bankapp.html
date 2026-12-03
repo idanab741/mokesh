@@ -122,6 +122,7 @@ img { display: block; }
 .cth { display: flex; flex-direction: column; gap: 6px; padding: 14px 12px; } .cb { max-width: 82%; padding: 10px 14px; border-radius: 20px; font-size: 14.5px; line-height: 1.42; } .cb.them { align-self: flex-start; background: #fff; border-top-right-radius: 6px; box-shadow: 0 1px 3px rgba(40,80,60,.08); } .cb.me { align-self: flex-end; background: var(--bk); color: #fff; border-top-left-radius: 6px; }
 .offer { align-self: flex-start; width: 86%; border-radius: 20px; background: #fff; padding: 12px 14px; box-shadow: inset 0 0 0 1.5px rgba(15,138,95,.3); } .offer b { font-size: 14.5px; font-weight: 800; display: block; } .offer .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; } .offer .kv div { background: #f1f7f3; border-radius: 12px; padding: 6px 8px; } .offer em { font-style: normal; font-size: 10.5px; color: var(--sub); display: block; } .offer strong { font-size: 14px; font-weight: 800; direction: ltr; display: block; text-align: right; }
 .cdock { position: absolute; left: 10px; right: 10px; bottom: 28px; border-radius: 26px; padding: 10px; background: rgba(255,255,255,.8); box-shadow: inset 0 1px 1px #fff, 0 10px 30px rgba(40,80,60,.1); } .cdock .h { font-size: 12.5px; font-weight: 800; color: var(--sub); padding: 0 6px 8px; } .cdock .o { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 6px 6px 6px 14px; border-radius: 15px; background: #fff; font-size: 14.5px; margin-bottom: 6px; } .cdock .o i { width: 32px; height: 32px; border-radius: 50%; background: #e2f5ec; display: grid; place-items: center; } .cdock .o i svg { width: 16px; height: 16px; fill: none; stroke: var(--bk); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+img.av { object-fit: cover; object-position: 50% 20%; padding: 0; }
 </style>
 </head>
 <body>
@@ -142,7 +143,7 @@ const TX = (a) => `<div class="w">${a.map(t => `<div class="tx">${G(t[0], t[1])}
 
 // 1. הבית של הבנק, מצב רגיל
 const S1 = col(`${HDR}<div class="bank gr"><div class="row"><small>עו״ש</small><span class="st2">יציב</span></div><strong>₪12,480</strong><div class="lim">החודש: +₪18,240 · −₪15,960</div></div>${QA}
-  <div class="bkr"><span class="av">רו</span><div class="t"><b>רותם · הבנקאית שלך</b><p>"המשכורת נכנסה. רוצה שנעביר ₪1,000 לחיסכון?"</p></div><span class="go">לענות</span></div>
+  <div class="bkr"><img class="av" src="img/pros/banker.webp" alt=""><div class="t"><b>רותם · הבנקאית שלך</b><p>"המשכורת נכנסה. רוצה שנעביר ₪1,000 לחיסכון?"</p></div><span class="go">לענות</span></div>
   <div class="sh"><h3>תנועות אחרונות</h3><span>הכל</span></div>${TX([['briefcase-business', 'purple', 'משכורת · נובה', 'היום', '+₪18,240'], ['house', 'teal', 'שכירות', 'אתמול', '−₪6,200']])}`,
   '1. אפליקציית הבנק', 'בנק עם שם, לוגו ובנקאית שמדברת איתך. כאן מגיעות כל ההתראות');
 
@@ -156,12 +157,12 @@ const S2 = col(`<div class="bh"><span class="bk" style="width:36px;height:36px;b
 
 // 3. הבנק במינוס
 const S3 = col(`${HDR}<div class="bank"><div class="row"><small>עו״ש</small><span class="st2">במינוס</span></div><strong>−₪3,240</strong><div class="lim">ניצלת 87% ממסגרת האשראי<div class="bar"><u></u></div></div></div>
-  <div class="bkr urg"><span class="av">רו</span><div class="t"><b>רותם רוצה לדבר איתך</b><p>"נועה, השכירות חזרה. בואי נמצא פתרון לפני שזה מסתבך"</p></div><span class="go" style="background:#ffe4e8!important;color:var(--dn)!important">לדבר</span></div>
+  <div class="bkr urg"><img class="av" src="img/pros/banker.webp" alt=""><div class="t"><b>רותם רוצה לדבר איתך</b><p>"נועה, השכירות חזרה. בואי נמצא פתרון לפני שזה מסתבך"</p></div><span class="go" style="background:#ffe4e8!important;color:var(--dn)!important">לדבר</span></div>
   ${QA}<div class="sh"><h3>תנועות אחרונות</h3></div>${TX([['house', 'teal', 'שכירות · מרץ', 'חזר · אין כיסוי', '−₪6,200', 1], ['wallet', 'orange', 'כרטיס אשראי', 'חיוב חודשי', '−₪2,340']])}`,
   '3. כשנכנסים למינוס', 'אותו מסך, הכרטיס אדום, ורותם פונה אלייך בעצמה');
 
 // 4. שיחה עם הבנקאית
-const S4 = col(`<div class="ctop"><span class="bk" style="border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center">${I('chev')}</span><span class="av">רו</span><div><b>רותם · הבנקאית שלך</b><small>מחוברת</small></div></div>
+const S4 = col(`<div class="ctop"><span class="bk" style="border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center">${I('chev')}</span><img class="av" src="img/pros/banker.webp" alt=""><div><b>רותם · הבנקאית שלך</b><small>מחוברת</small></div></div>
   <div class="cth"><div class="cb them">נועה, ראיתי שהשכירות חזרה. את בסדר?</div><div class="cb me">לא ממש. החודש היה יקר מדי</div><div class="cb them">יש לי שתי הצעות בשבילך:</div>
     <div class="offer"><b>פריסת החוב ל-12 תשלומים</b><div class="kv"><div><em>בחודש</em><strong>₪290</strong></div><div><em>ריבית</em><strong>6%</strong></div><div><em>מצב</em><strong style="color:var(--wr)">לחוץ</strong></div></div></div></div>
   <div class="cdock"><div class="h">תשובה לרותם</div>${['לפרוס ל-12 תשלומים', 'מה ההצעה השנייה?', 'אני אסתדר לבד'].map(o => `<div class="o"><span>${o}</span><i><svg viewBox="0 0 24 24">${SVG.send2}</svg></i></div>`).join('')}</div>`,

@@ -74,13 +74,13 @@ const RW = (k, c, t, s, right) => `<div class="r">${G(k, c)}<div class="t"><b>${
 const LAD = [['done', 'מתמחה', 'נובה · 2024', '₪9K'], ['done', 'מנהלת מוצר זוטרה', 'נובה · 2025', '₪14K'], ['now', 'מנהלת מוצר', 'עכשיו', '₪18K'], ['next', 'מנהלת מוצר בכירה', 'הצעד הבא', '₪25K'], ['next', 'ראש תחום מוצר', '', '₪34K']];
 const A = col(`${JOB}<div class="sh"><h3>הסולם שלך</h3><span>שלב 3 מתוך 6</span></div>
   <div class="w"><div class="lad">${LAD.map(s => `<div class="st ${s[0]}"><span class="d"></span><div><b>${s[1]}</b>${s[2] ? `<small>${s[2]}</small>` : ''}</div><span class="sal">${s[3]}</span></div>`).join('')}</div>
-    <div class="req"><h4>מה חסר לקידום<span>66%</span></h4><div class="bar"><u></u></div><div class="q"><i>✓</i>שנתיים בתפקיד</div><div class="q"><i>✓</i>הובלת השקה גדולה</div><div class="q no"><i></i>יחסים טובים עם אבי (55/70)</div></div></div>`,
+    <div class="req"><h4>מה חסר לקידום<span>66%</span></h4><div class="bar"><u></u></div><div class="q"><i>✓</i>שנתיים בתפקיד</div><div class="q"><i>✓</i>הובלת השקה גדולה</div><div class="q no"><i></i>יחסים טובים עם גיל (55/70)</div></div></div>`,
   'א. סולם הקריירה', 'איפה את בסולם, כמה מרוויחים בכל שלב, ומה חסר לקידום הבא');
 
 // ב: טבעות + פעולות
 const ring = (v, c) => { const R = 33, L = 2 * Math.PI * R; return `<svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="${R}" fill="none" stroke="${c}" stroke-opacity=".15" stroke-width="7"/><circle cx="39" cy="39" r="${R}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - v / 100)}" transform="rotate(-90 39 39)"/></svg>`; };
 const B0 = col(`${JOB.replace(/<div class="nums">[\s\S]*?<\/div><\/div><\/div>$/, '</div>')}
-  <div class="w rings" style="margin-top:12px">${[[68, '#5b4bff', 'סיפוק', 'אוהבת את הצוות'], [72, '#e8590c', 'לחץ', 'השקה בעוד שבוע'], [55, '#12a58a', 'הבוס', 'אבי מרוצה חלקית']].map(r => `<div class="rg"><div class="o">${ring(r[0], r[1])}<b>${r[0]}</b></div><span>${r[2]}</span><small>${r[3]}</small></div>`).join('')}</div>
+  <div class="w rings" style="margin-top:12px">${[[68, '#5b4bff', 'סיפוק', 'אוהבת את הצוות'], [72, '#e8590c', 'לחץ', 'השקה בעוד שבוע'], [55, '#12a58a', 'הבוס', 'גיל מרוצה חלקית']].map(r => `<div class="rg"><div class="o">${ring(r[0], r[1])}<b>${r[0]}</b></div><span>${r[2]}</span><small>${r[3]}</small></div>`).join('')}</div>
   <div class="sh"><h3>מה אפשר לעשות</h3></div><div class="acts">${[['trending-up', 'green', 'לבקש העלאה'], ['search', 'blue', 'לחפש עבודה'], ['graduation-cap', 'brown', 'ללמוד קורס'], ['door-open', 'gray', 'להתפטר']].map(a => `<div>${G(a[0], a[1])}${a[2]}</div>`).join('')}</div>
   <div class="sh"><h3>הצעות עבודה</h3><span>מקריירה</span></div><div class="w">${RW('rocket', 'purple', 'מנהלת מוצר בכירה · פייקס', '₪26,000 · מתאים לך 92%', '<span class="go">לראות</span>')}${RW('building-2', 'teal', 'מוצר · בנק לאומי־טק', '₪21,500 · יציב, פחות לחץ', '<span class="go">לראות</span>')}</div>`,
   'ב. איך העבודה מרגישה', 'שלוש טבעות: סיפוק, לחץ והבוס. פעולות מהירות, והצעות עבודה');
@@ -89,15 +89,16 @@ const B0 = col(`${JOB.replace(/<div class="nums">[\s\S]*?<\/div><\/div><\/div>$/
 const CV = [['briefcase-business', 'purple', 'מנהלת מוצר · נובה', 'קידום אחרי שנתיים', '2025–', 1], ['briefcase-business', 'blue', 'מתמחה במוצר · נובה', 'העבודה הראשונה בהייטק', '2024'], ['graduation-cap', 'brown', 'תואר ראשון · כלכלה', 'אוניברסיטת תל אביב', '2020–23'], ['shield', 'green', 'צבא · מש״קית חינוך', 'שנתיים', '2016–18']];
 const Cc = col(`${JOB}<div class="sh"><h3>קורות החיים</h3></div>
   <div class="w"><div class="cv">${CV.map(c => `<div class="it ${c[5] ? 'now' : ''}">${G(c[0], c[1])}<div class="t"><b>${c[2]}</b><small>${c[3]}</small></div><time>${c[4]}</time></div>`).join('')}</div></div>
-  <div class="sh"><h3>הבוס</h3></div><div class="w boss"><img src="img/boss_m.webp"><div class="t"><b>אבי · ראש תחום</b><small>מרוצה ממך, רוצה יותר יוזמה</small></div><span class="go">לכתוב</span></div>`,
+  <div class="sh"><h3>הבוס</h3></div><div class="w boss"><img src="img/pros/boss.webp"><div class="t"><b>גיל · ראש תחום</b><small>מרוצה ממך, רוצה יותר יוזמה</small></div><span class="go">לכתוב</span></div>`,
   'ג. קורות חיים', 'כל הדרך המקצועית כציר, ולמטה היחסים עם הבוס');
 
 // שילוב א+ב
 const AB = col => `${SB}${NAV}${JOB.replace(/<div class="nums">[\s\S]*?<\/div><\/div><\/div>$/, '</div>')}
-  <div class="w rings" style="margin-top:12px">${[[68, '#5b4bff', 'סיפוק', 'אוהבת את הצוות'], [72, '#e8590c', 'לחץ', 'השקה בעוד שבוע'], [55, '#12a58a', 'הבוס', 'אבי מרוצה חלקית']].map(r => `<div class="rg"><div class="o">${ring(r[0], r[1])}<b>${r[0]}</b></div><span>${r[2]}</span><small>${r[3]}</small></div>`).join('')}</div>
+  <div class="w rings" style="margin-top:12px">${[[68, '#5b4bff', 'סיפוק', 'אוהבת את הצוות'], [72, '#e8590c', 'לחץ', 'השקה בעוד שבוע'], [55, '#12a58a', 'הבוס', 'גיל מרוצה חלקית']].map(r => `<div class="rg"><div class="o">${ring(r[0], r[1])}<b>${r[0]}</b></div><span>${r[2]}</span><small>${r[3]}</small></div>`).join('')}</div>
   <div class="sh"><h3>הסולם שלך</h3><span>שלב 3 מתוך 6</span></div>
   <div class="w"><div class="lad">${LAD.map(s => `<div class="st ${s[0]}"><span class="d"></span><div><b>${s[1]}</b>${s[2] ? `<small>${s[2]}</small>` : ''}</div><span class="sal">${s[3]}</span></div>`).join('')}</div>
-    <div class="req"><h4>מה חסר לקידום<span>66%</span></h4><div class="bar"><u></u></div><div class="q"><i>✓</i>שנתיים בתפקיד</div><div class="q"><i>✓</i>הובלת השקה גדולה</div><div class="q no"><i></i>יחסים טובים עם אבי (55/70)</div></div></div>
+    <div class="req"><h4>מה חסר לקידום<span>66%</span></h4><div class="bar"><u></u></div><div class="q"><i>✓</i>שנתיים בתפקיד</div><div class="q"><i>✓</i>הובלת השקה גדולה</div><div class="q no"><i></i>יחסים טובים עם גיל (55/70)</div></div></div>
+  <div class="sh"><h3>הבוס</h3></div><div class="w boss"><img src="img/pros/boss.webp"><div class="t"><b>גיל · ראש תחום</b><small>מרוצה ממך, רוצה יותר יוזמה</small></div><span class="go">לכתוב</span></div>
   <div class="sh"><h3>מה אפשר לעשות</h3></div><div class="acts">${[['trending-up', 'green', 'לבקש העלאה'], ['search', 'blue', 'לחפש עבודה'], ['graduation-cap', 'brown', 'ללמוד קורס'], ['door-open', 'gray', 'להתפטר']].map(a => `<div>${G(a[0], a[1])}${a[2]}</div>`).join('')}</div>
   <div class="sh"><h3>הצעות עבודה</h3><span>מקריירה</span></div><div class="w">${RW('rocket', 'purple', 'מנהלת מוצר בכירה · פייקס', '₪26,000 · מתאים לך 92%', '<span class="go">לראות</span>')}${RW('building-2', 'teal', 'מוצר · בנק לאומי־טק', '₪21,500 · יציב, פחות לחץ', '<span class="go">לראות</span>')}</div><span class="hb"></span>`;
 const FULL = `<div class="col"><div class="ph" style="height:auto;padding-bottom:40px">${AB()}</div><div class="lbl">שילוב א׳ + ב׳<small>העמוד המלא: כרטיס, טבעות, סולם, פעולות והצעות</small></div></div><div class="col"><div class="ph">${AB()}</div><div class="lbl">המסך הראשון<small>מה רואים כשנכנסים</small></div></div>`;

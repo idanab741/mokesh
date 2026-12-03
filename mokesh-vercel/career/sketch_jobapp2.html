@@ -43,6 +43,7 @@ img { display: block; }
 .at em { position: absolute; top: -4px; left: calc(50% - 20px); min-width: 18px; height: 18px; border-radius: 9px; background: #e11d48; color: #fff; font-style: normal; font-size: 10.5px; font-weight: 800; display: grid; place-items: center; padding: 0 4px; box-shadow: 0 0 0 2px #fff; }
 .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(180deg, rgba(240,244,252,0), rgba(240,244,252,.96) 55%); z-index: 7; }
 .jc .ft .ap .ic { width: 15px; height: 15px; } .jc .ft .ap { white-space: nowrap; } .jc .ft .sv { white-space: nowrap; }
+.pro { display:flex; align-items:center; gap:12px; margin:12px 12px 0; padding:12px 14px; border-radius:24px; background:#fff; box-shadow:0 10px 26px rgba(40,60,120,.08); } .pro img { width:50px; height:50px; border-radius:50%; object-fit:cover; object-position:50% 20%; flex:none; box-shadow:0 0 0 3px #fff,0 5px 12px rgba(0,0,0,.15); } .pro .t { flex:1; min-width:0; } .pro b { font-size:14.5px; font-weight:800; display:block; } .pro p { font-size:13px; color:#4a4560; margin-top:1px; line-height:1.35; } .pro .go2 { font-size:13px; font-weight:800; padding:7px 12px; border-radius:14px; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -67,6 +68,7 @@ const PAGE = `${SB}<div class="brand"><span class="lg"><img src="img/ui/ic_job.w
   <div class="hero"><span class="k">המשרה של היום · מתאים לך 92%</span><div class="hd">${LOGO('pykes').replace('class="co"', 'class="co" ')}<div><h2>מנהלת מוצר בכירה</h2><p>פייקס · פינטק · הרצליה · היברידי</p></div></div>
     <div class="nums"><div><em>שכר</em><strong>₪26,000</strong></div><div><em>ממה שיש לך</em><strong class="up">+₪7,760</strong></div><div><em>נסיעה</em><strong>40 דק׳</strong></div></div>
     <div class="bt"><span class="p">להגיש מועמדות</span><span>לפרטים</span></div></div>
+  <div class="pro"><img src="img/pros/recruiter.webp" alt=""><div class="t"><b>מאיה · מגייסת בנובה</b><p>"ראיתי את הפרופיל שלך. יש לנו משרה שנראית תפורה עלייך"</p></div><span class="go2" style="background:#e6efff;color:#1d5bd8">לענות</span></div>
   <div class="chips"><span class="on">בשבילך</span><span>${I('pin')}קרוב לבית</span><span>שכר גבוה</span><span>היברידי</span></div>
   <div class="sh"><h3>עוד משרות בשבילך</h3><span>הכל</span></div>${J.map(JC).join('')}${AT}`;
 document.getElementById('root').outerHTML = `<div class="col"><div class="ph">${PAGE}</div><div class="lbl">העמוד המלא<small>ג'ובאין בשפה שלנו</small></div></div><div class="col"><div class="ph view">${PAGE}</div><div class="lbl">המסך הראשון<small>מה רואים כשנכנסים</small></div></div>`;

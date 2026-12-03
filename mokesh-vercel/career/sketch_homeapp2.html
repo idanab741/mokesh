@@ -99,6 +99,7 @@ img { display: block; }
 .warn { margin: 12px 12px 0; border-radius: 24px; padding: 14px; background: #fff; box-shadow: inset 0 0 0 2px rgba(225,29,72,.3), 0 10px 26px rgba(225,29,72,.1); } .warn .hd { display: flex; align-items: center; gap: 10px; } .warn .hd b { font-size: 16px; font-weight: 800; color: var(--dn); display: block; } .warn .hd small { font-size: 12.5px; color: var(--sub); }
 .warn .ln { display: flex; justify-content: space-between; font-size: 14px; padding: 8px 0; border-top: 1px solid rgba(0,0,0,.06); margin-top: 8px; } .warn .ln + .ln { margin-top: 0; } .warn .ln span { color: #4a4560; } .warn .ln b { font-weight: 800; direction: ltr; } .warn .ln b.r { color: var(--dn); }
 .cta3 { position: absolute; left: 12px; right: 12px; bottom: 28px; display: flex; gap: 8px; z-index: 9; } .cta3 span { flex: 1; height: 52px; border-radius: 26px; display: grid; place-items: center; font-size: 15px; font-weight: 800; } .cta3 .a { background: #fff; color: var(--ink); box-shadow: 0 6px 16px rgba(0,0,0,.1); } .cta3 .b { background: var(--dn); color: #fff; box-shadow: 0 10px 22px rgba(225,29,72,.3); }
+.pro { display:flex; align-items:center; gap:12px; margin:12px 12px 0; padding:12px 14px; border-radius:24px; background:#fff; box-shadow:0 10px 26px rgba(40,60,120,.08); } .pro img { width:50px; height:50px; border-radius:50%; object-fit:cover; object-position:50% 20%; flex:none; box-shadow:0 0 0 3px #fff,0 5px 12px rgba(0,0,0,.15); } .pro .t { flex:1; min-width:0; } .pro b { font-size:14.5px; font-weight:800; display:block; } .pro p { font-size:13px; color:#4a4560; margin-top:1px; line-height:1.35; } .pro .go2 { font-size:13px; font-weight:800; padding:7px 12px; border-radius:14px; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -124,6 +125,7 @@ const S1 = col(`${SB()}<div class="tb"><span class="bk">${I('chev')}</span><h1>�
 const L = [['house', 'teal', '3 חדרים · פלורנטין', 'קומה 2 · 75 מ״ר · מרפסת', '₪6,400', 'ok2', 'בתקציב', ['מעלית', 'מרפסת']], ['trees', 'green', '4 חדרים · גבעתיים', 'דירת גן · 95 מ״ר', '₪7,200', 'mid2', 'גבולי', ['גינה', 'שקט', 'בעלי חיים']], ['building-2', 'red', 'פנטהאוז · הצפון הישן', '5 חדרים · 140 מ״ר · נוף לים', '₪13,500', 'over2', 'מעל התקציב', ['מרפסת גג', 'חניה', 'ג׳קוזי'], 1]];
 const S2 = col(`${SB()}<div class="tb"><span class="bk">${I('chev')}</span><h1>34 דירות</h1><span class="rs">מפה</span></div>
   <div class="bdg">${G('wallet', 'green')}<div>התקציב שלך: <b>עד ₪6,800</b> לחודש · 37% מההכנסה</div></div>
+  <div class="pro"><img src="img/pros/agent.webp" alt=""><div class="t"><b>אלון · המתווך שלך</b><p>"יש לי בפלורנטין דירה שעוד לא עלתה לאתר. רוצה לראות מחר?"</p></div><span class="go2" style="background:#e2f5ec;color:#0f8a5f">לענות</span></div>
   ${L.map(l => `<div class="lc ${l[8] ? 'over' : ''}"><div class="hd">${G(l[0], l[1])}<div class="t"><b>${l[2]}</b><small>${l[3]}</small></div><div class="pr"><strong>${l[4]}</strong><em class="${l[5]}">${l[6]}</em></div></div><div class="tags">${l[7].map(t => `<span>${t}</span>`).join('')}</div></div>`).join('')}`,
   '2. תוצאות', 'כל דירה מסומנת: בתקציב, גבולי או מעל התקציב. אפשר ללחוץ על כולן');
 
