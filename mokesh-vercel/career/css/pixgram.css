@@ -179,3 +179,10 @@
 .pxs.full.y-open .ys-toc { margin-top: 14px; gap: 6px; }
 .pxs.full.y-open .ys-toc li { font-size: 24px; }
 .pxs.full .ys-big { text-shadow: 0 4px 18px rgba(0,0,0,.5); }
+/* סטורי עם סקר (sketch_pixgram, מסך 4) */
+.pxs-q { align-self: center; margin-top: 46%; background: #fff; color: #1b1730; font-size: 19px; font-weight: 900; padding: 8px 16px; border-radius: 12px; transform: rotate(-4deg); box-shadow: 0 8px 20px rgba(0,0,0,.25); position: relative; z-index: 1; }
+.pxs-poll { margin: -6px 0 0; background: #fff; color: #1b1730; border-radius: 20px; padding: 12px; text-align: center; box-shadow: 0 10px 26px rgba(0,0,0,.3); }
+.pxs-poll b { font-size: 15px; font-weight: 800; display: block; margin: 6px 0 8px; }
+.pxs-poll div { display: flex; gap: 8px; }
+.pxs-poll button { flex: 1; height: 40px; border-radius: 12px; background: #f3eef7 !important; display: grid; place-items: center; font-size: 14px; font-weight: 800; color: #1b1730 !important; }
+.pxs-poll p { font-size: 13.5px; font-weight: 700; color: #6f6a85; margin: 0; }

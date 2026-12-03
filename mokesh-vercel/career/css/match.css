@@ -1,0 +1,25 @@
+/* טינגל: It's a Match, לפי sketch_tingle_match4 */
+.screen.match .mfull { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; padding: 56px 20px 22px; color: #fff; font-family: 'Heebo', var(--body);
+  background: radial-gradient(70% 40% at 100% 0%, #ffb38a 0%, transparent 70%), radial-gradient(70% 45% at 0% 70%, #c8105a 0%, transparent 70%), linear-gradient(170deg, #ff7a5a, #ff3d71 45%, #9c1450); overflow: hidden; animation: mfIn .35s ease-out; }
+@keyframes mfIn { from { opacity: 0; transform: scale(1.04); } }
+.mfull .spk { position: absolute; border-radius: 50%; background: #fff; opacity: .5; }
+.mfull .duo { position: relative; width: 270px; height: 176px; margin-top: 18px; flex: none; }
+.mfull .duo img { position: absolute; top: 8px; width: 156px; height: 156px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 5px rgba(255,255,255,.9), 0 18px 40px rgba(80,0,30,.35); }
+.mfull .duo img.a { right: 8px; transform: rotate(5deg); z-index: 1; animation: mfA .6s cubic-bezier(.3,.8,.2,1.1); }
+.mfull .duo img.b { left: 8px; transform: rotate(-5deg); animation: mfB .6s cubic-bezier(.3,.8,.2,1.1); }
+@keyframes mfA { from { transform: translateX(60px) rotate(15deg); opacity: 0; } } @keyframes mfB { from { transform: translateX(-60px) rotate(-15deg); opacity: 0; } }
+.mfull .tn { direction: ltr; font: 400 60px/1.1 'Damion', cursive; color: #fff; white-space: nowrap; text-shadow: 0 4px 18px rgba(120,0,40,.35); margin-top: 14px; }
+.mfull p.s { font-size: 15px; opacity: .92; margin: 14px 0 0; text-align: center; }
+.mfull .mblk { margin-top: auto; margin-bottom: 18px; display: flex; flex-direction: column; align-items: center; }
+.mfull .pct { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 18px; border-radius: 22px; background: #fff; color: #e0245e; box-shadow: 0 10px 24px rgba(120,0,40,.25); }
+.mfull .pct b { font: 800 24px/1 'Heebo', sans-serif; letter-spacing: -1px; } .mfull .pct span { font-size: 14px; font-weight: 800; color: #9c1450; }
+.mfull .hob { display: flex; gap: 22px; margin-top: 16px; }
+.mfull .hob div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.mfull .hob .gc { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.2); box-shadow: inset 0 1px 2px rgba(255,255,255,.5), 0 0 0 1px rgba(255,255,255,.25); }
+.mfull .hob .gc svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mfull .first { width: 100%; display: flex; flex-direction: column; }
+.mfull .first .h { font-size: 12.5px; font-weight: 800; opacity: .85; margin-bottom: 8px; }
+.mfull .first .o { background: rgba(255,255,255,.95) !important; color: #1b1730 !important; border-radius: 16px; padding: 12px 14px; font-size: 14.5px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: right; width: 100%; }
+.mfull .first .o i { width: 30px; height: 30px; border-radius: 50%; background: #ffe6ee; display: grid; place-items: center; flex: none; }
+.mfull .first .o i svg { width: 15px; height: 15px; fill: none; stroke: #ff3d71; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mfull .later { margin-top: 6px; font-size: 14px; font-weight: 700; opacity: .9; text-align: center; color: #fff !important; background: none !important; padding: 6px; }
