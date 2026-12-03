@@ -1,6 +1,7 @@
 // הטיול הגדול אחרי הצבא: יעד, הרפתקה, אנשים, תקלה, ואז "להמשיך או לחזור?"
 import { clamp, pick, ri, kshekel, newPerson, avatarFor, remember } from './engine.js';
 import { pickFace, faceImg } from './faces.js';
+import { breakUp } from './life.js';
 
 const T = S => (S.bigTrip ||= { months: 0, spent: 0, stories: [] });
 const D = S => DESTS[T(S).dest] || DESTS.sa;
@@ -34,7 +35,7 @@ export const DESTS = {
       ['life/trip_tajmahal', 'הטאג׳ מהאל', 'הגעת בחמש בבוקר כדי לראות אותו לבד. היו שם עוד אלף איש, ועדיין זה עצר לך את הנשימה.', 'הטאג׳ מהאל בזריחה'],
       ['life/trip_jaisalmer', 'המדבר בג׳ייסלמר', 'שני לילות על גמל, ושמיים עם יותר כוכבים ממה שראית בכל החיים ביחד.', 'לילה על גמל במדבר'],
       ['life/trip_manali', 'מנאלי', 'בית הארחה עם תנור עצים, צ׳אי בכל שעה, וישראלים שנתקעו פה כבר חצי שנה.', 'החורף במנאלי']],
-    city: 'מנאלי', img2: 'life/trip_manali', bus: 'לדאק', host: ['m', 33, 'ראג׳', 'מדריך טרקים במנאלי'], job: ['יש לי קבוצה של יפנים שצריכים מישהו עם אנגלית לטרק של שבועיים.', 'אני משלם, ואת[ה] הולך{|ת} בחינם בהרים הכי יפים בעולם.'], jobT: 'להדריך שבועיים עם ראג׳', jobPay: 2500, jobText: 'שבועיים בשלג עם שישה יפנים מנומסים מדי. בערב האחרון הם שרו לך שיר תודה, וראג׳ אמר שאם ת{חזור|חזרי} יש לך עבודה.', n: 'הודו ונפאל', e: '🕉️', img: 'm_trip', perMonth: 2500, flight: 3800, where: 'הימלאיה, גואה ורישיקש', vibe: 'צבעים, ריחות, רכבות מלאות עד הגג, וטרקים בשלג',
+    city: 'מנאלי', img2: 'life/trip_manali', bus: 'לדאק', host: ['m', 33, 'ראג׳', 'מדריך טרקים במנאלי'], job: ['יש לי קבוצה של יפנים שצריכים מישהו עם אנגלית לטרק של שבועיים.', 'אני משלם, ואת[ה] {הולך|הולכת} בחינם בהרים הכי יפים בעולם.'], jobT: 'להדריך שבועיים עם ראג׳', jobPay: 2500, jobText: 'שבועיים בשלג עם שישה יפנים מנומסים מדי. בערב האחרון הם שרו לך שיר תודה, וראג׳ אמר שאם ת{חזור|חזרי} יש לך עבודה.', n: 'הודו ונפאל', e: '🕉️', img: 'm_trip', perMonth: 2500, flight: 3800, where: 'הימלאיה, גואה ורישיקש', vibe: 'צבעים, ריחות, רכבות מלאות עד הגג, וטרקים בשלג',
     adv: [['🏔️', 'טרק סובב אנאפורנה', 'שלושה שבועות ברגל, מעבר בגובה 5,400 מטר, ותה חם בבקתות עם שרפה שסיפר על אוורסט. הרגליים לא שכחו.', 'מעבר תורונג לה'],
       ['🐄', 'חודש בגואה', 'חוף, ערסל, קונצרט טראנס, ופרה שישנה כל לילה ליד הצימר שלך. קראת שישה ספרים.', 'גואה'],
       ['🕯️', 'טקס בגנגס ברישיקש', 'אלפי נרות על הנהר, תפילות בשקיעה, וזקן הודי שאמר לך משהו בשפה שלא הבנת, אבל הבנת.', 'הגנגס']] },
@@ -50,7 +51,7 @@ export const DESTS = {
       ['feed/stadium', 'משחק בניו יורק', 'כרטיסים ביציע העליון, נקניקייה של 12 דולר, וקהל שצעק כל הזמן. לא הבנת את החוקים ונהנית מכל רגע.', 'המשחק בניו יורק'],
       ['feed/concert', 'פסטיבל במדבר', 'שלושה ימים של מוזיקה, אבק בכל מקום, ואוהל שכנים מקנדה שאימץ אותך.', 'הפסטיבל במדבר'],
       ['feed/pier', 'סנטה מוניקה', 'השקיעה מהמזח בסוף הכביש. היבשה נגמרה פה, וגם הטיול כמעט.', 'סוף הכביש בסנטה מוניקה']],
-    city: 'ניו יורק', img2: 'feed/road_trip', bus: 'לוס אנג\'לס', host: ['f', 26, 'דנה', 'ישראלית עם קרוואן'], job: ['אני נוסעת בקרוואן לאורך כביש 1 ומחפשת שותפ{|ה} לדלק ולנהיגה.', 'שלושה שבועות, מסן פרנסיסקו ועד סן דייגו. בא{|ה}?'], jobT: 'שלושה שבועות בקרוואן עם דנה', jobPay: -2500, jobText: 'אוקיינוס משמאל, סקויות מימין, ופלייליסט שבניתן ביחד. דנה מכירה כל מקום שאין עליו שלט.', n: 'ארה"ב לאורך ולרוחב', e: '🚐', img: 'm_airport', perMonth: 7000, flight: 5500, where: 'ניו יורק, הגרנד קניון ולוס אנג\'לס', vibe: 'קרוואן שכור, כביש 66, ודיינרים בשלוש בלילה',
+    city: 'ניו יורק', img2: 'feed/road_trip', bus: 'לוס אנג\'לס', host: ['f', 26, 'דנה', 'ישראלית עם קרוואן'], job: ['אני נוסעת בקרוואן לאורך כביש 1 ומחפשת {שותף|שותפה} לדלק ולנהיגה.', 'שלושה שבועות, מסן פרנסיסקו ועד סן דייגו. בא{|ה}?'], jobT: 'שלושה שבועות בקרוואן עם דנה', jobPay: -2500, jobText: 'אוקיינוס משמאל, סקויות מימין, ופלייליסט שבניתן ביחד. דנה מכירה כל מקום שאין עליו שלט.', n: 'ארה"ב לאורך ולרוחב', e: '🚐', img: 'm_airport', perMonth: 7000, flight: 5500, where: 'ניו יורק, הגרנד קניון ולוס אנג\'לס', vibe: 'קרוואן שכור, כביש 66, ודיינרים בשלוש בלילה',
     adv: [['🏜️', 'שקיעה בגרנד קניון', 'ישבת על הקצה עם בירה חמה והסתכלת איך הסלעים מחליפים צבע. אף מצלמה לא הצליחה לתפוס את זה.', 'הגרנד קניון'],
       ['🎰', 'סופ"ש בלאס וגאס', 'הפסדת 300 דולר בבלאק ג\'ק ב-12 דקות, ואז ניצחת 900 במכונה של חתולים. עזבת בזמן. כמעט.', 'לאס וגאס'],
       ['🌉', 'כביש 1 לאורך קליפורניה', 'אוקיינוס משמאל, יערות סקויה מימין, ופלייליסט שבנית במיוחד. החופש הכי טהור שהרגשת.', 'כביש 1']] },
@@ -65,25 +66,60 @@ const short = a => a[1];
 const stopsLeft = S => (D(S).stops || []).filter(x => !T(S).stories.includes(x[3]));
 // אחרי ההצעה: לבחור לאן ממשיכים. התמונה של התחנה מופיעה בסצנה הבאה, לא בכפתור
 const goStop = S => { T(S).after = S.people.partner ? 'bt_call' : 'bt_bus'; S.queue.unshift('bt_stop'); };
+const fem = S => S.gender === 'f';
+const toOffer = S2 => { month(S2); S2.queue.unshift('bt_offer'); };
+// הבחירה ביעד: כרטיס, חבר לדרך, והלילה הראשון
+const fly = (S, k) => { const d = DESTS[k], t = T(S); t.dest = k; t.months = 0; t.pic = d.img2; pay(S, d.flight + 2500); S.tags.push('traveled');
+  const b = newPerson(S, 'tripbuddy', null, { img: null, close: 35, age: S.age + ri(0, 3), loc: pick(['center', 'sharon', 'jlm', 'haifa']) }); b.face = pickFace(S, b.g, b.age); S.people.tripbuddy = b;
+  S.queue.unshift('bt_arrive'); return `כרטיס לכיוון אחד ל${d.city}. אמא קנתה לך תרופות לכל מחלה אפשרית, ו@friend כתב[friend:|ה]: "תביא{|י} לי משהו מגניב".`; };
+// רומן באוטובוס: מה קורה כשזה עובד, וכשלא
+const busWin = (S2, d2) => { story(S2, `${d2.p.name} מהאוטובוס`); T(S2).romance = d2.p.name; S2.people.triplove = { ...d2.p, role: 'triplove', loc: 'abroad', since: S2.age }; month(S2); S2.queue.unshift('bt_trouble'); };
+const busOn = S2 => { month(S2); S2.queue.unshift('bt_trouble'); };
+const toDecide = S2 => { month(S2); S2.queue.unshift('bt_decide'); };
+const goHome = S2 => { (S2.later ||= []).push('crossroads'); remember(S2, D(S2).e, `הטיול הגדול: ${D(S2).n}`, D(S2).img2); };
 
 export const TRIP = [
   { id: 'bt_where', forced: true, e: '🎒', tone: 'life', who: () => 'friend', title: 'לאן טסים?', sub: 'הודעה · 23:40', msg: 'נו, אז לאן טסים?',
-    lines: S => [['them', 'נו, אז לאן טסים? אני סוגר[friend:|ת] כרטיס השבוע'], ['them', 'יש לי חבר שכבר חודשיים בדרום אמריקה ואומר שזה החיים. אבל אמרו לי שהודו זה משהו אחר'], ['me', `יש לי ${kshekel(S.money)} ואפס תוכניות. תני לי לחשוב`.replace('תני לי', S.people.friend && S.people.friend.g === 'f' ? 'תני לי' : 'תן לי')]],
+    lines: S => [['them', 'נו, אז לאן טסים? אני סוגר[friend:|ת] כרטיס השבוע'], ['them', 'יש לי חבר שכבר חודשיים בדרום אמריקה ואומר שזה החיים. אבל אמרו לי שהודו זה משהו אחר'], ['me', `יש לי ${kshekel(S.money)} ואפס תוכניות. [friend:תן|תני] לי לחשוב`]],
     text: 'כל העולם פתוח. היעד קובע הכול: כמה זה עולה, מה עושים שם, ואת מי פוגשים.',
-    choices: () => Object.entries(DESTS).map(([k, d]) => ({ e: d.e, t: d.n, hint: `${d.where}. ${d.vibe}.`, cost: d.flight + 2500,
-      do: S => { const t = T(S); t.dest = k; t.months = 0; t.pic = d.img2; pay(S, d.flight + 2500); S.tags.push('traveled');
-        const b = newPerson(S, 'tripbuddy', null, { img: null, close: 35, age: S.age + ri(0, 3), loc: pick(['center', 'sharon', 'jlm', 'haifa']) }); b.face = pickFace(S, b.g, b.age); S.people.tripbuddy = b;
-        S.queue.unshift('bt_arrive'); return `כרטיס לכיוון אחד ל${d.city}. אמא קנתה לך תרופות לכל מחלה אפשרית, ו@friend כתב[friend:|ה]: "תביא{|י} לי משהו מגניב".`; } })) },
+    choices: () => [
+      ...Object.entries(DESTS).map(([k, d]) => ({ e: d.e, t: d.n, hint: `${d.where}. ${d.vibe}.`, say: `${d.n}. סגרתי`, cost: d.flight + 2500, do: S => fly(S, k) })),
+      { e: '🌍', t: 'לסובב גלובוס ולטוס לאן שהאצבע נוחתת', hint: 'בלי לחשוב. מה שייצא', say: 'סובבתי גלובוס. רגע...', cost: DESTS.india.flight + 2500,
+        do: S => { const ks = Object.keys(DESTS).filter(k => DESTS[k].flight + 2500 <= S.money); const k = ks.length ? pick(ks) : 'india'; return `האצבע נחתה על ${DESTS[k].n}. ${fly(S, k)}`; } },
+    ] },
 
   { id: 'bt_arrive', forced: true, e: '🌙', tone: 'life', who: () => 'tripbuddy', title: S => `הלילה הראשון ב${D(S).city}`, sub: S => `במיטה ממול בהוסטל · ${D(S).city}`,
-    lines: S => { const b = buddy(S); return [['pic', D(S).img2], ['nar', `נחתת ב${D(S).city}. חם, רועש, ואף אחד לא מחכה לך.`], ['them', `${GP(S, 'ישראלי', 'ישראלית')}? סוף סוף. אני ${b.name}, ${GP(b, 'הגעתי', 'הגעתי')} לפני שבוע`], ['them', `אנחנו יוצאים מחר בחמש בבוקר ל${short(D(S).adv[0])}. יש מקום אחד בג'יפ`], ['them', `ואם לא, יש הלילה מסיבה על הגג. ${GP(b, 'תחליט', 'תחליט')}`.replace('תחליט', S.gender === 'f' ? 'תחליטי' : 'תחליט')]]; },
+    lines: S => { const b = buddy(S); return [['pic', D(S).img2], ['nar', `נחתת ב${D(S).city}. חם, רועש, ואף אחד לא מחכה לך.`], ['them', `${GP(S, 'ישראלי', 'ישראלית')}? סוף סוף. אני ${b.name}, הגעתי לפני שבוע`], ['them', `אנחנו יוצאים מחר בחמש בבוקר ל${short(D(S).adv[0])}. יש מקום אחד בג'יפ`], ['them', `ואם לא, יש הלילה מסיבה על הגג. ${S.gender === 'f' ? 'תחליטי' : 'תחליט'}`]]; },
     choices: S => [
-      { e: '⛰️', t: `לקום בחמש ולצאת עם ${buddy(S).name}`, hint: D(S).adv[0][1], eff: { happiness: 8, stress: -6, health: 2, close: { tripbuddy: 25 } },
+      { e: '⛰️', t: `לקום בחמש ולצאת עם ${buddy(S).name}`, hint: D(S).adv[0][1], say: 'שים לי שעון לחמש'.replace('שים', GP(buddy(S), 'שים', 'שימי')), eff: { happiness: 8, stress: -6, health: 2, close: { tripbuddy: 25 } },
         do: S2 => { month(S2); story(S2, D(S2).adv[0][3]); T(S2).pic = D(S2).pics[0]; S2.queue.unshift('bt_offer'); return D(S2).adv[0][2] + ` ו${buddy(S2).name} כבר לא סתם מישהו מההוסטל.`; } },
-      { e: '🎶', t: 'לרדת למסיבה על הגג', hint: 'עשר מדינות, מוזיקה עד הזריחה, ואף אחד לא מכיר אותך', eff: { happiness: 7, health: -3, money: -600, network: 3 },
+      { e: '🎶', t: 'לרדת למסיבה על הגג', hint: 'עשר מדינות, מוזיקה עד הזריחה, ואף אחד לא מכיר אותך', say: 'גג. עכשיו', eff: { happiness: 7, health: -3, money: -600, network: 3 },
         do: S2 => { month(S2); story(S2, 'המסיבה על הגג'); T(S2).party = true; T(S2).pic = 'life/trip_hostel'; S2.queue.unshift('bt_offer'); return 'רקדת עד הזריחה עם שוודים, ארגנטינאים ובחורה מקוריאה שלימדה אותך לספור עד עשר. את הטרק פספסת, ולא היה אכפת לך.'; } },
-      { e: '📞', t: 'לישון 14 שעות ולהתקשר הביתה', hint: 'ג׳ט לג, כביסה, ושיחה ארוכה עם אמא', eff: { stress: -10, health: 4, close: { mom: 6 } },
-        do: S2 => { month(S2); S2.queue.unshift('bt_offer'); return 'אמא ענתה אחרי צלצול חצי. "את[ה] אוכל[ת]? יש לך מעיל?" דיברתם שעה. בפעם הראשונה הרגשת כמה רחוק הבית.'.replace('את[ה] אוכל[ת]', S2.gender === 'f' ? 'את אוכלת' : 'אתה אוכל'); } },
+      { e: '💬', t: `לשאול את ${buddy(S).name} מה ${GP(buddy(S), 'הוא', 'היא')} עושה פה בעצם`, hint: 'יש לזה פרצוף של מי שבורח ממשהו', say: 'ומה הסיפור שלך?', eff: { close: { tripbuddy: 8 } }, go: 'bt_arrive_b' },
+      fem(S)
+        ? { e: '💃', t: 'לרדת למסיבה עם שתי ההולנדיות מהחדר', hint: 'ביחד נכנסים, ביחד יוצאים', say: 'בנות, אני איתכן', eff: { happiness: 7, health: -2, money: -500, network: 4 },
+          do: S2 => { month(S2); story(S2, 'המסיבה על הגג'); T(S2).party = true; T(S2).pic = 'life/trip_hostel'; S2.queue.unshift('bt_offer'); return 'סיכמתן כלל אחד: אף אחת לא חוזרת לבד. רקדתן עד הזריחה, ובבוקר אכלתן פנקייקים על המדרגות. עד היום יש לכן קבוצה בשם "החדר של הגג".'; } }
+        : { e: '⚽', t: 'להצטרף לכדורגל ברחוב עם ילדים מקומיים', hint: 'שפה משותפת אחת', say: 'אפשר להצטרף?', eff: { happiness: 6, health: 2, network: 2 },
+          do: S2 => { month(S2); story(S2, 'כדורגל ברחוב'); S2.queue.unshift('bt_offer'); return 'הפסדתם 7:3 לקבוצה של ילדים בני עשר. אחר כך אמא של אחד מהם הזמינה אותך לאכול, ולא הבנת מילה ממה שהיא אמרה. היה טעים.'; } },
+      { e: '🗺️', t: 'לסדר סים, כסף מקומי ומפה', hint: 'קודם לוגיסטיקה, אחר כך הרפתקאות', say: 'קודם סים וכסף. אחר כך נראה', eff: { stress: -4, money: -200 },
+        do: S2 => { month(S2); S2.queue.unshift('bt_offer'); return 'מצאת את הקיוסק עם הסים הכי זול בעיר, את הכספומט שלא גובה עמלה, ואת המקום עם הקפה הכי טוב. ביום השלישי כבר שאלו אותך איך מגיעים לכל דבר.'; } },
+      { e: '📞', t: 'לישון 14 שעות ולהתקשר הביתה', hint: 'ג׳ט לג, כביסה, ושיחה ארוכה עם אמא', say: 'אני מת{|ה}. לילה', eff: { stress: -10, health: 4, close: { mom: 6 } },
+        do: S2 => { month(S2); S2.queue.unshift('bt_offer'); return `אמא ענתה אחרי חצי צלצול. "${S2.gender === 'f' ? 'את אוכלת' : 'אתה אוכל'}? יש לך מעיל?" דיברתם שעה. בפעם הראשונה הרגשת כמה רחוק הבית.`; } },
+    ] },
+
+  { id: 'bt_arrive_b', forced: true, e: '🌙', tone: 'life', who: () => 'tripbuddy', title: S => `${buddy(S).name}`, sub: S => `במיטה ממול בהוסטל · ${D(S).city}`,
+    lines: S => GP(buddy(S),
+      [['them', 'ברחתי, האמת. אבא שלי רצה שאכנס לעסק המשפחתי יום אחרי השחרור'], ['them', 'אמרתי לו שאני צריך חצי שנה. הוא לא מדבר איתי מאז'], ['them', 'אני שולח לו תמונה כל יום בכל זאת. הוא רואה ולא עונה']],
+      [['them', 'נפרדתי ממישהו שבוע לפני הטיסה. שלוש שנים ביחד'], ['them', 'קניתי כרטיס ברגע של עצבים, בשתיים בלילה'], ['them', 'ועכשיו אני פה. ואני דווקא שמחה, וזה הכי מפחיד']]),
+    choices: S => [
+      { e: '⛰️', t: `לבוא עם ${buddy(S).name} לג׳יפ מחר`, hint: D(S).adv[0][1], say: 'אני בא{|ה} איתך מחר', eff: { happiness: 8, stress: -5, close: { tripbuddy: 25 } },
+        do: S2 => { month(S2); story(S2, D(S2).adv[0][3]); T(S2).pic = D(S2).pics[0]; S2.queue.unshift('bt_offer'); return D(S2).adv[0][2] + ` בדרך חזרה ${buddy(S2).name} ${GP(buddy(S2), 'שלח', 'שלחה')} תמונה הביתה, וחייכ${GP(buddy(S2), '', 'ה')} לטלפון.`; } },
+      { e: '🤝', t: 'לספר את הסיפור שלך בחזרה', hint: 'לילה, חושך, ושני זרים. הכי קל לספר', say: 'גם לי יש סיפור', eff: { happiness: 4, close: { tripbuddy: 18 }, stress: -3 },
+        do: S2 => { toOffer(S2); return `דיברתם עד שהאורות בחדר כבו ומישהו מהמיטה העליונה ביקש שקט. מאז ${buddy(S2).name} ${GP(buddy(S2), 'קורא', 'קוראת')} לך "${GP(S2, 'אח', 'אחות')} מהמיטה ממול".`; } },
+      { e: '🎶', t: 'להציע לרדת ביחד למסיבה ולשכוח מהכול', say: 'בוא{|י} נרד לגג. עכשיו'.replace('{|י}', GP(buddy(S), '', 'י')), eff: { happiness: 7, health: -3, money: -600, close: { tripbuddy: 12 } },
+        do: S2 => { month(S2); story(S2, 'המסיבה על הגג'); T(S2).party = true; T(S2).pic = 'life/trip_hostel'; S2.queue.unshift('bt_offer'); return `רקדתם עד הזריחה. בחמש בבוקר ${buddy(S2).name} ${GP(buddy(S2), 'צעק', 'צעקה')} לשמיים משהו שלא שמעת, ואחר כך ${GP(buddy(S2), 'צחק', 'צחקה')} חצי שעה.`; } },
+      { e: '😴', t: 'להגיד לילה טוב', hint: 'זה הסיפור [tripbuddy:שלו|שלה], לא שלך', say: '{מבין|מבינה}. לילה טוב', eff: { close: { tripbuddy: 4 }, health: 2 },
+        do: S2 => { toOffer(S2); return 'נרדמת לקול המאוורר. בבוקר מצאת על המיטה שלך בננה ופתק: "תודה שהקשבת".'; } },
     ] },
 
   { id: 'bt_offer', forced: true, e: '✨', tone: 'life', title: 'הזדמנות', sub: S => host(S).sub,
@@ -91,80 +127,124 @@ export const TRIP = [
     lines: S => [...(T(S).pic ? [['pic', T(S).pic]] : []), ...D(S).job.map(t => ['them', t.replace('את[ה]', S.gender === 'f' ? 'את' : 'אתה')])],
     text: S => `חודש שני. ${T(S).party ? 'מאז המסיבה על הגג כולם בהוסטל מכירים אותך.' : `עם ${buddy(S).name} עברתם כבר שלוש עיירות.`} בחשבון ${kshekel(S.money)}.`,
     choices: S => [
-      { e: '🤝', t: D(S).jobT, hint: D(S).jobPay > 0 ? `מרוויחים ${kshekel(D(S).jobPay)} ומאריכים את הטיול` : `עולה ${kshekel(-D(S).jobPay)} על דלק, אבל חוויה שאין במדריך`, eff: { money: D(S).jobPay, happiness: 6, network: 4, stress: 2 },
+      { e: '🤝', t: D(S).jobT, hint: D(S).jobPay > 0 ? `מרוויחים ${kshekel(D(S).jobPay)} ומאריכים את הטיול` : `עולה ${kshekel(-D(S).jobPay)} על דלק, אבל חוויה שאין במדריך`, say: 'סגור. מתי מתחילים?', eff: { money: D(S).jobPay, happiness: 6, network: 4, stress: 2 },
         do: S2 => { T(S2).months += 1; story(S2, D(S2).jobT.replace(/^(לעבוד|להדריך) /, '')); S2.tags.push('trip_worked'); goStop(S2); return D(S2).jobText.replace('את[ה]', S2.gender === 'f' ? 'את' : 'אתה'); } },
-      { e: '🧭', t: D(S).adv[1][1], hint: 'במקום לעבוד, לראות עוד', eff: { happiness: 8, stress: -5 },
+      ...(D(S).jobPay > 0 ? [{ e: '💵', t: 'להתמקח על התנאים', hint: 'עוד קצת כסף, או שהעבודה תלך למישהו אחר', say: 'ואם עוד שלושים אחוז?', chance: 0.5,
+        win: { eff: { money: Math.round(D(S).jobPay * 1.3), happiness: 6, network: 4, stress: 2 }, do: S2 => { T(S2).months += 1; story(S2, D(S2).jobT.replace(/^(לעבוד|להדריך) /, '')); S2.tags.push('trip_worked'); goStop(S2); return `${host(S2).name} ${GP(host(S2), 'צחק', 'צחקה')}: "ישראלים." אבל ${GP(host(S2), 'הסכים', 'הסכימה')}. ` + D(S2).jobText.replace('את[ה]', S2.gender === 'f' ? 'את' : 'אתה'); } },
+        lose: { eff: { happiness: -2 }, do: S2 => { month(S2); goStop(S2); return `${host(S2).name} ${GP(host(S2), 'משך', 'משכה')} בכתפיים ונתן${GP(host(S2), '', 'ה')} את העבודה לאוסטרלי שלא התמקח. המשכת הלאה, עם קצת פחות כסף ועם שיעור.`; } } }] : []),
+      { e: '🧭', t: D(S).adv[1][1], hint: 'במקום לעבוד, לראות עוד', say: 'תודה, אבל אני {ממשיך|ממשיכה} לטייל', eff: { happiness: 8, stress: -5 },
         do: S2 => { month(S2); story(S2, D(S2).adv[1][3]); T(S2).pic = D(S2).pics[1]; goStop(S2); return D(S2).adv[1][2]; } },
-      { e: '🚌', t: `להמשיך עם ${buddy(S).name} ל${D(S).bus}`, hint: 'לא נשארים במקום אחד. אוטובוס הלילה יוצא בתשע', eff: { close: { tripbuddy: 10 }, happiness: 4 },
+      { e: '🚌', t: `להמשיך עם ${buddy(S).name} ל${D(S).bus}`, hint: 'לא נשארים במקום אחד. אוטובוס הלילה יוצא בתשע', say: `${buddy(S).name} ואני ממשיכים`, eff: { close: { tripbuddy: 10 }, happiness: 4 },
         do: S2 => { month(S2); goStop(S2); return `קניתם כרטיסים ברגע האחרון, ${buddy(S2).name} שכח[tripbuddy:|ה] את המטען בהוסטל, ורצתם חזרה. האוטובוס חיכה. בקושי.`; } },
+      { e: '🏫', t: 'להתנדב שבוע בבית ספר מקומי', hint: 'ללמד אנגלית בכיתה עם גג פח', say: 'יש פה בית ספר שצריך עזרה?', eff: { happiness: 7, network: 2, stress: -2 },
+        do: S2 => { pay(S2, Math.round(D(S2).perMonth / 4)); story(S2, 'שבוע בבית הספר'); goStop(S2); return 'שלושים ילדים, לוח אחד, וגיר שנגמר ביום השני. ביום האחרון הם שרו לך שיר באנגלית שבורה, ואת{ה} בכית מאחורי משקפי השמש.'; } },
+      { e: '☕', t: `לשאול את ${host(S).name} על החיים ${GP(host(S), 'שלו', 'שלה')}`, hint: 'לפני שעונים, להכיר', say: 'ואיך הגעת לכאן?', eff: { network: 3, happiness: 3 },
+        do: S2 => { month(S2); story(S2, `הערב עם ${host(S2).name}`); goStop(S2); return `${host(S2).name} ${GP(host(S2), 'סיפר', 'סיפרה')} עד חצות: על המשפחה, על התיירים שבאים והולכים, ועל ישראלי אחד שבא לשבוע ונשאר שנתיים. "את{ה} לא ${GP(S2, 'הוא', 'היא')}," ${GP(host(S2), 'אמר', 'אמרה')} בסוף. "את{ה} עוד ${S2.gender === 'f' ? 'מחפשת' : 'מחפש'}." למחרת המשכת הלאה.`; } },
     ] },
-
 
   { id: 'bt_stop', forced: true, e: '🗺️', tone: 'life', title: 'לאן עכשיו?', who: S => (buddy(S) && !T(S).solo ? 'tripbuddy' : null),
     speaker: S => (buddy(S) && !T(S).solo ? null : host(S)), sub: S => `מפה פתוחה על המיטה · ${D(S).city}`,
     lines: S => [...(T(S).pic ? [['pic', T(S).pic]] : []), ...(buddy(S) && !T(S).solo
-      ? [['them', `${GP(buddy(S), 'בדקתי', 'בדקתי')} אוטובוסים. יש ${stopsLeft(S).length > 2 ? 'כמה' : 'שתי'} אפשרויות מכאן`], ['them', `אני ${GP(buddy(S), 'הולך', 'הולכת')} איתך לאן ש{תחליט|תחליטי}`]]
+      ? [['them', `בדקתי אוטובוסים. יש ${stopsLeft(S).length > 2 ? 'כמה' : 'שתי'} אפשרויות מכאן`], ['them', `אני ${GP(buddy(S), 'הולך', 'הולכת')} איתך לאן ש{תחליט|תחליטי}`]]
       : [['them', `לאן ממשיכים? אני מכיר${host(S).g === 'f' ? 'ה' : ''} פה את כל הדרכים`]])],
     text: S => `${T(S).months} חודשים בדרך. בחשבון ${kshekel(S.money)}.`,
     choices: S => [
-      ...stopsLeft(S).slice(0, 3).map(x => ({ e: '📍', t: x[1], hint: x[2].split('. ')[0] + '.', eff: { happiness: 6, stress: -3 },
+      ...stopsLeft(S).slice(0, 3).map(x => ({ e: '📍', t: x[1], hint: x[2].split('. ')[0] + '.', say: `${x[1]}. סגרתי`, eff: { happiness: 6, stress: -3 },
         do: S2 => { month(S2); story(S2, x[3]); T(S2).pic = x[0]; S2.queue.unshift(T(S2).after || 'bt_bus'); remember(S2, '📍', x[3], x[0]); return x[2]; } })),
-      { e: '🛌', t: 'להישאר עוד שבוע במקום', hint: 'בלי לזוז. ספר, ערסל, ואנשים חדשים בהוסטל', eff: { stress: -8, health: 3 },
+      ...(stopsLeft(S).length > 1 ? [{ e: '🎲', t: 'לעלות על האוטובוס הראשון שיוצא', hint: 'שהדרך תחליט', say: 'הראשון שיוצא. לא משנה לאן', eff: { happiness: 5, stress: -2 },
+        do: S2 => { const x = pick(stopsLeft(S2)); month(S2); story(S2, x[3]); T(S2).pic = x[0]; S2.queue.unshift(T(S2).after || 'bt_bus'); remember(S2, '📍', x[3], x[0]); return `האוטובוס הראשון נסע ל${x[1]}. ${x[2]}`; } }] : []),
+      { e: '🛌', t: 'להישאר עוד שבוע במקום', hint: 'בלי לזוז. ספר, ערסל, ואנשים חדשים בהוסטל', say: 'אני נשאר{|ת} עוד שבוע', eff: { stress: -8, health: 3 },
         do: S2 => { pay(S2, Math.round(D(S2).perMonth / 4)); S2.queue.unshift(T(S2).after || 'bt_bus'); return 'שבוע שלם בלי תוכנית. למדת לשחק שש בש עם בעל ההוסטל, וגילית שאפשר לא לעשות כלום ולהיות מאושר{|ת}.'; } },
-      ...(buddy(S) && !T(S).solo ? [{ e: '🚶', t: `להיפרד מ${buddy(S).name} ולהמשיך לבד`, hint: 'לפעמים צריך את הדרך לבד', eff: { happiness: 2, stress: 3, close: { tripbuddy: -6 } },
+      ...(buddy(S) && !T(S).solo ? [{ e: '🚶', t: `להיפרד מ${buddy(S).name} ולהמשיך לבד`, hint: 'לפעמים צריך את הדרך לבד', say: 'אני {צריך|צריכה} קצת לבד', eff: { happiness: 2, stress: 3, close: { tripbuddy: -6 } },
         do: S2 => { T(S2).solo = true; month(S2); story(S2, 'הדרך לבד'); S2.queue.unshift(T(S2).after || 'bt_bus'); return `חיבוק ארוך בתחנה. ${buddy(S2).name} כתב[tripbuddy:|ה] לך על היד "לא לשכוח לאכול". נשארתם בקשר.`; } }] : []),
     ] },
+
   { id: 'bt_bus', forced: true, e: '🌌', tone: 'love', title: 'אוטובוס הלילה', sub: S => `במושב ליד · בדרך ל${D(S).bus}`,
     init: S => { const want = S.attract && S.attract !== 'b' ? S.attract : S.gender === 'f' ? 'm' : 'f'; const p = newPerson(S, 'triplove', want, { img: null, age: S.age + ri(-1, 3), close: 70 }); p.face = pickFace(S, p.g, p.age); p.img = faceImg(p.g, p.face, p.age); p.from = pick(['ארגנטינה', 'הולנד', 'קנדה', 'תל אביב', 'ספרד', 'אוסטרליה']); return { p }; },
     speaker: (S, d) => ({ name: d.p.name, img: d.p.img, g: d.p.g }),
     lines: (S, d) => [...(T(S).pic ? [['pic', T(S).pic], ['nar', 'אוטובוס לילה. 14 שעות, וכל התחנות נראות אותו דבר בחושך.']] : []), ['them', `סליחה, זה המושב שלך? ${GP(d.p, 'אני לא מצליח', 'אני לא מצליחה')} לישון באוטובוסים האלה`], ['them', `אני ${d.p.name}, ${d.p.from === 'תל אביב' ? 'מתל אביב, מה הסיכוי' : 'מ' + d.p.from + '. אבא שלי ישראלי, אז קצת עברית'}`], ['them', 'עוד 14 שעות. אכפת לך אם נדבר קצת?']],
     choices: (S, d) => [
-      { e: '💬', t: 'לדבר כל הלילה', hint: `ואולי לרדת באותה תחנה עם ${d.p.name}`, chance: 0.75,
-        win: { eff: { happiness: 12, stress: -6 }, do: (S2, api, d2) => { story(S2, `${d2.p.name} מהאוטובוס`); T(S2).romance = d2.p.name; S2.people.triplove = { ...d2.p, role: 'triplove', loc: 'abroad', since: S2.age }; month(S2); S2.queue.unshift('bt_trouble'); },
+      { e: '💬', t: 'לדבר כל הלילה', hint: `ואולי לרדת באותה תחנה עם ${d.p.name}`, say: 'בכלל לא. ספר{|י} לי הכול'.replace('ספר{|י}', GP(d.p, 'ספר', 'ספרי')), chance: 0.75,
+        win: { eff: { happiness: 12, stress: -6 }, do: (S2, api, d2) => busWin(S2, d2),
           text: (S2, d2) => `דיברתם עד הזריחה, על הבית, על ההורים ועל מה רוצים להיות. בתחנה ירדתם ביחד. שלושה שבועות של שקיעות, אוטובוסים ונשיקות על גגות של הוסטלים, ו${d2.p.name} לימד${d2.p.g === 'f' ? 'ה' : ''} אותך לרקוד.`, mem: 'רומן של טיול', me: '💋' },
-        lose: { eff: { happiness: 3 }, do: S2 => { month(S2); S2.queue.unshift('bt_trouble'); }, text: (S2, d2) => `שעתיים של צחוקים, משחק קלפים על הברכיים, ואז "יש לי מישהו בבית". ${d2.p.name} נרדמ${d2.p.g === 'f' ? 'ה' : ''} לך על הכתף. קלאסי.` } },
-      { e: '🎧', t: 'אוזניות, ולישון', hint: 'שקט, נוף בחלון, ובוקר רענן', eff: { health: 3, stress: -4 },
+        lose: { eff: { happiness: 3 }, do: S2 => busOn(S2), text: (S2, d2) => `שעתיים של צחוקים, משחק קלפים על הברכיים, ואז "יש לי מישהו בבית". ${d2.p.name} נרדמ${d2.p.g === 'f' ? 'ה' : ''} לך על הכתף. קלאסי.` } },
+      { e: '🃏', t: 'להוציא חפיסת קלפים', hint: 'משחק, הימור קטן, ולראות לאן זה מתגלגל', say: 'יודע{|ת} לשחק יניב?'.replace('יודע{|ת}', GP(d.p, 'יודע', 'יודעת')), chance: 0.55,
+        win: { eff: { happiness: 11, stress: -4 }, do: (S2, api, d2) => busWin(S2, d2), text: (S2, d2) => `${d2.p.name} ${GP(d2.p, 'הפסיד', 'הפסידה')} שלוש פעמים ביניב ודרש${GP(d2.p, '', 'ה')} משחק חוזר בתחנה הבאה. ומשחק חוזר בעיר אחרי. שלושה שבועות של משחקים חוזרים, ואף אחד כבר לא ספר נקודות.`, mem: 'רומן של טיול', me: '💋' },
+        lose: { eff: { happiness: 4 }, do: S2 => busOn(S2), text: (S2, d2) => `${d2.p.name} ניצח${GP(d2.p, '', 'ה')} בכל משחק ולקח${GP(d2.p, '', 'ה')} לך את כל החטיפים. בתחנה נפרדתם עם לחיצת יד וצחוק. חבר${GP(d2.p, '', 'ה')} טוב${GP(d2.p, '', 'ה')} לאוטובוס אחד.` } },
+      { e: '🎧', t: 'לחלוק אוזניות ופלייליסט', hint: 'בלי הרבה מילים', say: 'רוצה אוזנייה אחת?', chance: 0.6,
+        win: { eff: { happiness: 11, stress: -5 }, do: (S2, api, d2) => busWin(S2, d2), text: (S2, d2) => `אוזנייה אחת לכל אחד, ושיר אחרי שיר בלי לדבר. באיזשהו שלב ${d2.p.name} ${GP(d2.p, 'הניח', 'הניחה')} ראש על הכתף שלך ולא ${GP(d2.p, 'הזיז', 'הזיזה')}. ירדתם באותה תחנה.`, mem: 'רומן של טיול', me: '💋' },
+        lose: { eff: { happiness: 3, stress: -3 }, do: S2 => busOn(S2), text: (S2, d2) => `${d2.p.name} ${GP(d2.p, 'נרדם', 'נרדמה')} אחרי שני שירים, עם האוזנייה שלך. החזרת אותה רק בבוקר. כנראה שהמוזיקה שלך מרגיעה מדי.` } },
+      fem(S)
+        ? { e: '📍', t: 'לדבר, אבל לשלוח מיקום ל@tripbuddy', hint: 'לפתוח את הלב, אבל עם עין פתוחה', say: 'רק שנייה, הודעה לחברה. אז?', chance: 0.7,
+          win: { eff: { happiness: 11, stress: -5 }, do: (S2, api, d2) => busWin(S2, d2), text: (S2, d2) => `שלחת מיקום, ואז שכחת מהטלפון לגמרי. ${d2.p.name} ${GP(d2.p, 'היה', 'הייתה')} מצחיק${GP(d2.p, '', 'ה')}, עדין${GP(d2.p, '', 'ה')}, ו${GP(d2.p, 'שאל', 'שאלה')} שאלות אמיתיות. בתחנה ירדתם ביחד. @tripbuddy [tripbuddy:קיבל|קיבלה] רק "אני בסדר. יותר מבסדר".`, mem: 'רומן של טיול', me: '💋' },
+          lose: { eff: { happiness: 2 }, do: S2 => busOn(S2), text: (S2, d2) => `אחרי שעה ${d2.p.name} התחיל${GP(d2.p, '', 'ה')} לספר על ${GP(d2.p, 'החברה', 'החבר')} שמחכה ${GP(d2.p, 'לו', 'לה')} בבית. טוב שהמיקום נשלח. גם טוב שלא היה בו צורך.` } }
+        : { e: '🧥', t: 'להציע את הסוודר, המזגן פה קפוא', hint: 'מחווה קטנה. אולי גדולה', say: 'קר? קח{|י} את הסוודר'.replace('קח{|י}', GP(d.p, 'קח', 'קחי')), chance: 0.65,
+          win: { eff: { happiness: 11, stress: -5 }, do: (S2, api, d2) => busWin(S2, d2), text: (S2, d2) => `${d2.p.name} ${GP(d2.p, 'לבש', 'לבשה')} את הסוודר ולא ${GP(d2.p, 'החזיר', 'החזירה')} אותו שלושה שבועות. ירדתם באותה תחנה, ומאז זה הסוודר ${GP(d2.p, 'שלו', 'שלה')}.`, mem: 'רומן של טיול', me: '💋' },
+          lose: { eff: { happiness: 2, health: -1 }, do: S2 => busOn(S2), text: (S2, d2) => `${d2.p.name} ${GP(d2.p, 'הודה', 'הודתה')} ונרדמ${GP(d2.p, '', 'ה')} בסוודר שלך. בבוקר ${GP(d2.p, 'ירד', 'ירדה')} בתחנה מוקדמת והשאיר${GP(d2.p, '', 'ה')} אותו מקופל על המושב, עם פתק תודה. רעדת כל הלילה.` } },
+      { e: '🗒️', t: 'לבקש טיפים על המקום הבא', hint: 'מעשי. בלי רומנטיקה', say: 'מכיר{|ה} את המקום הבא?'.replace('מכיר{|ה}', GP(d.p, 'מכיר', 'מכירה')), eff: { network: 2, stress: -2 },
+        do: S2 => { story(S2, 'טיפים מאוטובוס הלילה'); busOn(S2); return 'קיבלת רשימה בכתב יד: איפה לישון, איפה לא לאכול, ונהג טוק טוק אחד שלא מרמה. הרשימה הצילה לך שבועיים.'; } },
+      { e: '🎧', t: 'אוזניות, ולישון', hint: 'שקט, נוף בחלון, ובוקר רענן', say: 'אני חייב{|ת} לישון. סליחה', eff: { health: 3, stress: -4 },
         do: S2 => { month(S2); story(S2, 'שבועיים לבד'); S2.queue.unshift('bt_trouble'); return 'ישנת עשר שעות, והתעוררת מול רכס מושלג. שבועיים אחר כך טיילת לבד, ולמדת ש{אתה מסתדר|את מסתדרת} עם עצמך יותר טוב משחשבת.'; } },
     ] },
 
   { id: 'bt_call', forced: true, e: '📱', tone: 'love', who: () => 'partner', title: 'שיחת וידאו מהבית', sub: 'שיחת וידאו · 02:10 אצלך',
-    lines: S => [['them', 'ראיתי את התמונות. נראה מטורף שם'], ['them', 'אני מתגעגע[partner:|ת]. כל יום שישי אצל ההורים שלך שואלים עליך'], ['them', 'מתי את[ה] חוזר[ת]?'.replace('את[ה] חוזר[ת]', S.gender === 'f' ? 'את חוזרת' : 'אתה חוזר')]],
+    lines: S => [['them', 'ראיתי את התמונות. נראה מטורף שם'], ['them', 'אני מתגעגע[partner:|ת]. כל יום שישי אצל ההורים שלך שואלים עליך'], ['them', S.gender === 'f' ? 'מתי את חוזרת?' : 'מתי אתה חוזר?']],
     choices: S => [
-      { e: '✈️', t: 'להזמין את @partner להצטרף', hint: 'שלושה שבועות ביחד בדרך. טיסה עולה', eff: { money: -5000, happiness: 10, close: { partner: 14 } },
+      { e: '✈️', t: 'להזמין את @partner להצטרף', hint: 'שלושה שבועות ביחד בדרך. טיסה עולה', say: '[partner:בוא|בואי] לפה. אני {רציני|רצינית}', eff: { money: -5000, happiness: 10, close: { partner: 14 } },
         do: S2 => { month(S2); story(S2, 'שלושה שבועות עם @partner'); S2.queue.unshift('bt_trouble'); return '@partner נחת[partner:|ה] עם תרמיל חדש ופרצוף מבוהל. אחרי יומיים זה כבר היה הטיול של שניכם.'; } },
-      { e: '🗓️', t: 'להבטיח לחזור בעוד חודש', hint: 'היחסים נשמרים, הטיול מתקצר', eff: { close: { partner: 8 }, stress: 3 },
-        do: S2 => { month(S2); T(S2).promised = true; S2.queue.unshift('bt_trouble'); return 'ציירת על הקיר בהוסטל לוח שנה וסימנת איקסים. @partner שולח[partner:|ת] כל בוקר תמונה של הים בתל אביב.'; } },
-      { e: '🤷', t: 'להגיד שעוד לא יודע{|ת}', hint: 'אמת, אבל לא נעים', eff: { close: { partner: -10 }, happiness: 3 },
-        do: S2 => { month(S2); S2.queue.unshift('bt_trouble'); return 'שקט ארוך בקו. "טוב. תעדכן[{|י}]." השיחה הבאה הייתה קצרה יותר.'.replace('[{|י}]', S2.gender === 'f' ? 'י' : ''); } },
+      { e: '🗓️', t: 'להבטיח לחזור בעוד חודש', hint: 'היחסים נשמרים, הטיול מתקצר', say: 'עוד חודש. מבטיח{|ה}', eff: { close: { partner: 8 }, stress: 3 },
+        do: S2 => { month(S2); T(S2).promised = true; S2.queue.unshift('bt_trouble'); return 'ציירת על הקיר בהוסטל לוח שנה וסימנת איקסים. @partner [partner:שולח|שולחת] כל בוקר תמונה של הים בתל אביב.'; } },
+      { e: '🫶', t: 'לשאול אם @partner באמת בסדר', hint: 'משהו בקול [partner:שלו|שלה] עייף', say: 'רגע. את{ה} באמת בסדר?'.replace('את{ה}', '[partner:אתה|את]'), eff: { close: { partner: 7 }, stress: 1 },
+        do: S2 => { month(S2); S2.queue.unshift('bt_trouble'); return '@partner שתק[partner:|ה], ואז [partner:סיפר|סיפרה]: עבודה קשה, אמא חולה, ואף אחד לדבר איתו בערב.'.replace('איתו', '[partner:איתו|איתה]') + ' דיברתם עד שהסוללה נגמרה. מאז אתם מדברים כל לילה, גם כשאין מה להגיד.'; } },
+      { e: '✉️', t: 'לשלוח מכתב אמיתי, בדואר', hint: 'יגיע בעוד שלושה שבועות. זה העניין', say: 'תבדוק{|י} את תיבת הדואר'.replace('תבדוק{|י}', '[partner:תבדוק|תבדקי]'), eff: { close: { partner: 10 }, money: -50 },
+        do: S2 => { month(S2); S2.queue.unshift('bt_trouble'); return 'ארבעה עמודים בכתב יד, עם בול מקומי וכתם קפה. @partner [partner:שלח|שלחה] תמונה של המכתב תלוי על המקרר, ליד המגנט של ההורים.'; } },
+      { e: '🤷', t: 'להגיד שעוד לא יודע{|ת}', hint: 'אמת, אבל לא נעים', say: 'עוד לא יודע{|ת}', eff: { close: { partner: -10 }, happiness: 3 },
+        do: S2 => { month(S2); S2.queue.unshift('bt_trouble'); return `שקט ארוך בקו. "טוב. ${S2.gender === 'f' ? 'תעדכני' : 'תעדכן'}." השיחה הבאה הייתה קצרה יותר.`; } },
+      { e: '💔', t: 'להציע להיפרד, כדי לא לסחוב', hint: 'אולי זה הוגן. אולי זו בריחה', say: 'אולי עדיף שניפרד עכשיו', eff: { happiness: -6, stress: 4 },
+        do: S2 => { month(S2); breakUp(S2); S2.queue.unshift('bt_trouble'); return 'הבכי בצד השני של המסך נשמע גם דרך האינטרנט הגרוע. סגרת את הטלפון, ויצאת לשבת על המדרגות של ההוסטל עד הזריחה.'; } },
     ] },
 
   { id: 'bt_trouble', forced: true, e: '⚠️', tone: 'crisis', title: 'כשהכול משתבש', who: S => (buddy(S) ? 'tripbuddy' : 'mom'), sub: S => (buddy(S) ? 'הודעה · 06:12' : 'הודעה מאמא'), msg: 'הכול בסדר? לא ענית יומיים',
     init: S => ({ k: ri(0, 2) }),
     lines: (S, d) => buddy(S) ? [
       [['them', 'קמתי והתרמיל שלך פתוח על הרצפה'], ['them', 'הדרכון והארנק לא שם. הטלפון? יש לך את הטלפון?'], ['me', 'רק את הטלפון. אני מת{|ה}']],
-      [['them', 'את[ה] עדיין עם חום? הבאתי מים ובננות'.replace('את[ה]', S.gender === 'f' ? 'את' : 'אתה')], ['them', 'המקומיים אומרים שזה מהדוכן ההוא. כולם חטפו'], ['me', 'שלושה ימים במיטה. לא יכול{|ה} יותר']],
+      [['them', S.gender === 'f' ? 'את עדיין עם חום? הבאתי מים ובננות' : 'אתה עדיין עם חום? הבאתי מים ובננות'], ['them', 'המקומיים אומרים שזה מהדוכן ההוא. כולם חטפו'], ['me', 'שלושה ימים במיטה. לא יכול{|ה} יותר']],
       [['them', `בדקת כמה נשאר לך בחשבון? ${kshekel(S.money)}`], ['them', 'זה שבועיים, אם אוכלים רק אורז'], ['me', 'אני יודע{|ת}. אני לא רוצה לחזור עכשיו']]][d.k]
       : [['them', 'הכול בסדר? לא ענית יומיים'], ['me', 'קרה משהו קטן. אני בסדר, באמת']],
     choices: S => [
-      ...(buddy(S) ? [{ e: '🤝', t: `לסמוך על ${buddy(S).name}`, hint: 'לחלוק חדר, אוכל וכסף עד שזה עובר', eff: { close: { tripbuddy: 20 }, money: -800, stress: -2 },
-        do: S2 => { month(S2); S2.queue.unshift('bt_decide'); story(S2, `${buddy(S2).name}, החבר[tripbuddy:|ה] מהטיול`); return `${buddy(S2).name} סידר[tripbuddy:|ה] הכול: שגרירות, מרק, וכרטיס לאוטובוס הבא. ככה נוצרות חברויות לכל החיים.`; } }] : []),
-      { e: '📞', t: 'להתקשר לאמא', hint: 'היא תעביר כסף. והיא תזכיר את זה', eff: { close: { mom: 6 }, money: 4000 },
-        do: S2 => { month(S2); S2.queue.unshift('bt_decide'); return 'היא ענתה בשלוש לפנות בוקר בצלצול הראשון. "אני מעבירה לך עכשיו. ואל תגיד{|י} לאבא."'; } },
-      { e: '💪', t: 'להסתדר לבד', hint: 'עבודה תמורת מיטה, טפסים, וסבלנות', eff: { stress: 6, happiness: 3 },
-        do: S2 => { month(S2); S2.queue.unshift('bt_decide'); S2.tags.push('resilient'); return 'שבוע של עבודה בהוסטל תמורת מיטה ואוכל, ושגרירות שנפתחת רק בימי שלישי. יצאת מזה {חזק|חזקה} יותר.'; } },
+      ...(buddy(S) ? [{ e: '🤝', t: `לסמוך על ${buddy(S).name}`, hint: 'לחלוק חדר, אוכל וכסף עד שזה עובר', say: 'אני {צריך|צריכה} אותך עכשיו', eff: { close: { tripbuddy: 20 }, money: -800, stress: -2 },
+        do: S2 => { toDecide(S2); story(S2, `${buddy(S2).name}, החבר[tripbuddy:|ה] מהטיול`); return `${buddy(S2).name} סידר[tripbuddy:|ה] הכול: שגרירות, מרק, וכרטיס לאוטובוס הבא. ככה נוצרות חברויות לכל החיים.`; } }] : []),
+      { e: '📞', t: 'להתקשר לאמא', hint: 'היא תעביר כסף. והיא תזכיר את זה', say: 'אמא? אל תיבהלי', eff: { close: { mom: 6 }, money: 4000 },
+        do: S2 => { toDecide(S2); return 'היא ענתה בשלוש לפנות בוקר בצלצול הראשון. "אני מעבירה לך עכשיו. ואל תגיד{|י} לאבא."'; } },
+      { e: '📞', t: 'להתקשר דווקא לאבא', hint: 'הוא לא ייבהל. או שכן', say: 'אבא, רק אל תספר לאמא', eff: { close: { dad: 7 }, money: 3000, stress: -1 },
+        do: S2 => { toDecide(S2); return fem(S2) ? 'אבא שתק שנייה, ואז שאל רק שאלה אחת: "את בטוחה עכשיו?" אחרי שעה הכסף היה בחשבון, ואחרי שעתיים אמא כבר ידעה הכול.' : 'אבא צחק. "גם לי גנבו פעם ארנק באילת." הכסף הגיע בתוך שעה, עם הודעה: "ועכשיו תשמור על התרמיל כמו על נשק."'; } },
+      { e: '🕍', t: 'ללכת לבית חב״ד המקומי', hint: 'בכל עיר בעולם יש אחד', say: 'יש פה בית חב״ד?', eff: { happiness: 4, stress: -4, network: 2 },
+        do: S2 => { toDecide(S2); story(S2, 'שבת בבית חב״ד'); return 'ארוחת שישי עם שלושים ישראלים, מיטה לשלושה לילות, ורב שמכיר את הקונסול בשמו הפרטי. בסוף אפילו שרת בקול.'; } },
+      { e: '📢', t: 'לפרסם בקבוצת המטיילים הישראלים', hint: 'אלפי אנשים באותו מצב בדיוק', say: 'פרסמתי בקבוצה. מקווה', eff: { network: 4, money: 1500, stress: 2 },
+        do: S2 => { toDecide(S2); return 'תוך שעה: שלושה ישראלים מאותה עיר, אחד שהלווה לך מזומן, ואחת שהכירה מישהו בשגרירות. אחרי חצי שנה עוד החזרת לו את הכסף בביט.'; } },
+      { e: '💪', t: 'להסתדר לבד', hint: 'עבודה תמורת מיטה, טפסים, וסבלנות', say: 'אני אסתדר', eff: { stress: 6, happiness: 3 },
+        do: S2 => { toDecide(S2); S2.tags.push('resilient'); return 'שבוע של עבודה בהוסטל תמורת מיטה ואוכל, ושגרירות שנפתחת רק בימי שלישי. יצאת מזה {חזק|חזקה} יותר.'; } },
+      ...(!buddy(S) ? [{ e: '🙂', t: 'לכתוב לכולם שהכול בסדר', hint: 'לא להדאיג אף אחד. גם לא את עצמך', say: 'הכול טוב! סתם עמוס', eff: { stress: 8, happiness: -2 },
+        do: S2 => { toDecide(S2); return 'העלית סטורי מחייך מהגג. בפועל אכלת אורז שבוע ולא ישנת. אף אחד לא ידע, וזה היה בדיוק הפחד.'; } }] : []),
     ] },
 
   { id: 'bt_decide', forced: true, e: '🤔', tone: 'life', who: () => 'mom', title: 'להמשיך, או לחזור?', sub: 'אמא · ווטסאפ', msg: S => `נו? כבר ${T(S).months} חודשים`,
-    lines: S => [['them', `נו? כבר ${T(S).months} חודשים`], ['them', 'שלח{|י} לי תמונה, אני רוצה לראות איפה {אתה|את}'], ...(T(S).pic ? [['pic', T(S).pic], ['them', 'וואו. אבא אומר שזה נראה כמו מהסרטים']] : []), ['them', `@friend כבר עובד[friend:|ת], ואבא שואל אם את[ה] בא[ה] לחג`.replace('את[ה] בא[ה]', S.gender === 'f' ? 'את באה' : 'אתה בא')], ...(T(S).romance ? [['them', `ומי זה ${T(S).romance} בתמונות?`]] : [])],
+    lines: S => [['them', `נו? כבר ${T(S).months} חודשים`], ['them', 'שלח{|י} לי תמונה, אני רוצה לראות איפה {אתה|את}'], ...(T(S).pic ? [['pic', T(S).pic], ['them', 'וואו. אבא אומר שזה נראה כמו מהסרטים']] : []), ['them', `@friend כבר עובד[friend:|ת], ואבא שואל אם ${S.gender === 'f' ? 'את באה' : 'אתה בא'} לחג`], ...(T(S).romance ? [['them', `ומי זה ${T(S).romance} בתמונות?`]] : [])],
     text: S => `${T(S).stories.slice(-3).join(', ')}. בחשבון ${kshekel(S.money)}.`,
     choices: S => [
-      { e: '🌏', t: 'להמשיך עוד קצת', if: () => T(S).months < 9 && stopsLeft(S).length > 0, off: S2 => S2.money < D(S2).perMonth, need: 'אין מספיק כסף', cost: D(S).perMonth, hint: 'עוד תחנה, עוד אנשים, פחות כסף', eff: { happiness: 4, stress: -3 },
+      { e: '🌏', t: 'להמשיך עוד קצת', if: () => T(S).months < 9 && stopsLeft(S).length > 0, off: S2 => S2.money < D(S2).perMonth, need: 'אין מספיק כסף', cost: D(S).perMonth, hint: 'עוד תחנה, עוד אנשים, פחות כסף', say: 'עוד קצת, אמא', eff: { happiness: 4, stress: -3 },
         do: S2 => { T(S2).after = 'bt_decide'; S2.queue.unshift('bt_stop'); return 'כתבת לאמא "עוד קצת", והיא שלחה אימוג׳י של עיניים מגולגלות ולב.'; } },
-      { e: '💼', t: 'למצוא עבודה פה ולהישאר', if: () => !T(S).stayWork && T(S).months < 9, hint: 'עוד חודשיים, אבל הפעם עם משכורת קטנה', eff: { money: 3000, happiness: 3, network: 3 },
-        do: S2 => { T(S2).stayWork = true; T(S2).months += 2; story(S2, `לעבוד ב${D(S2).city}`); S2.queue.unshift('bt_decide'); return `מצאת עבודה בהוסטל ב${D(S2).city}: קבלה בבוקר, בר בערב. אחרי חודשיים כבר {הכרת|הכרת} את כל נהגי הטוק טוק בשמם.`; } },
-      ...(S.people.triplove ? [{ e: '💌', t: `לנסוע אחרי ${S.people.triplove.name}`, hint: 'עוד חודש ביחד, ואז נראה', eff: { happiness: 10, money: -4000, stress: 4 },
-        do: S2 => { pay(S2, 4000); T(S2).months += 1; story(S2, `חודש עם ${S2.people.triplove.name}`); (S2.later ||= []).push('crossroads'); remember(S2, '💌', `${S2.people.triplove.name}, הרומן מהטיול`, D(S2).img2); return `${S2.people.triplove.name} חיכה{|} בתחנה עם שלט מצחיק. חודש אחד, שהרגיש כמו שנה. בשדה התעופה הבטחתם להישאר בקשר.`.replace('חיכה{|}', S2.people.triplove.g === 'f' ? 'חיכתה' : 'חיכה'); } }] : []),
-      { e: '🏠', t: 'לחזור הביתה', hint: 'שזוף, שבור מכסף, ועם סיפורים לכל החיים', eff: { happiness: 4 },
-        do: S2 => { (S2.later ||= []).push('crossroads'); remember(S2, D(S2).e, `הטיול הגדול: ${D(S2).n}`, D(S2).img2); }, text: S2 => `${T(S2).months} חודשים, ${T(S2).stories.length} סיפורים, ותרמיל שמריח כמו כל ההוסטלים ביחד. אמא חיכתה בשדה עם שלט.` },
+      { e: '🙏', t: 'לבקש מההורים כסף כדי להמשיך', if: () => T(S).months < 9 && stopsLeft(S).length > 0 && S.money < D(S).perMonth * 2 && !T(S).begged, hint: 'הם יעזרו. ויזכירו את זה בכל חג', say: 'אמא... אפשר הלוואה קטנה?', eff: { money: 4000, close: { mom: -1, dad: -2 }, stress: 2 },
+        do: S2 => { T(S2).begged = true; T(S2).after = 'bt_decide'; S2.queue.unshift('bt_stop'); return 'אבא כתב "בפעם האחרונה". אמא העבירה עוד חמש מאות בצד, עם לב. ממשיכים.'; } },
+      { e: '💼', t: 'למצוא עבודה פה ולהישאר', if: () => !T(S).stayWork && T(S).months < 9, hint: 'עוד חודשיים, אבל הפעם עם משכורת קטנה', say: 'מצאתי פה עבודה, אל תכעסי', eff: { money: 3000, happiness: 3, network: 3 },
+        do: S2 => { T(S2).stayWork = true; T(S2).months += 2; story(S2, `לעבוד ב${D(S2).city}`); S2.queue.unshift('bt_decide'); return `מצאת עבודה בהוסטל ב${D(S2).city}: קבלה בבוקר, בר בערב. אחרי חודשיים כבר הכרת את כל נהגי הטוק טוק בשמם.`; } },
+      ...(S.people.triplove ? [{ e: '💌', t: `לנסוע אחרי ${S.people.triplove.name}`, hint: 'עוד חודש ביחד, ואז נראה', say: `${S.people.triplove.name}. אני אספר לך אחר כך`, eff: { happiness: 10, money: -4000, stress: 4 },
+        do: S2 => { const tl = S2.people.triplove; pay(S2, 4000); T(S2).months += 1; story(S2, `חודש עם ${tl.name}`); (S2.later ||= []).push('crossroads'); remember(S2, '💌', `${tl.name}, הרומן מהטיול`, D(S2).img2); return `${tl.name} ${tl.g === 'f' ? 'חיכתה' : 'חיכה'} בתחנה עם שלט מצחיק. חודש אחד, שהרגיש כמו שנה. בשדה התעופה הבטחתם להישאר בקשר.`; } }] : []),
+      { e: '🏠', t: 'לחזור הביתה', hint: 'שזוף, שבור מכסף, ועם סיפורים לכל החיים', say: 'אני חוזר{|ת}. תכיני שניצל', eff: { happiness: 4 },
+        do: S2 => goHome(S2), text: S2 => `${T(S2).months} חודשים, ${T(S2).stories.length} סיפורים, ותרמיל שמריח כמו כל ההוסטלים ביחד. אמא חיכתה בשדה עם שלט.` },
+      { e: '🤫', t: 'לחזור בהפתעה, בלי להגיד לאף אחד', hint: 'לדפוק בדלת בשישי בערב', say: 'עוד לא יודע{|ת}, אמא', eff: { happiness: 6, close: { mom: 4, dad: 4 } },
+        do: S2 => goHome(S2), text: S2 => `דפקת בדלת בשישי בשמונה, עם ${T(S2).months} חודשים של זקן או שיער פרוע ותרמיל על הגב. אמא צרחה, אבא הפיל את הסלט, ו${S2.people.sib ? '@sib [sib:צילם|צילמה]' : 'השכנה צילמה'} הכול. הסרטון כבר בקבוצה המשפחתית.`.replace('זקן או שיער פרוע', S2.gender === 'f' ? 'שיער פרוע' : 'זקן') },
+      { e: '🏝️', t: 'לחזור, אבל לעצור לשבוע ביוון', hint: 'עוד קצת חופש לפני הבית', say: 'חוזר{|ת}! דרך יוון', cost: 2500, eff: { happiness: 7, money: -2500, stress: -4 },
+        do: S2 => { story(S2, 'שבוע ביוון בדרך הביתה'); goHome(S2); }, text: S2 => `שבוע על אי קטן, שקיעות ומוסקה, ושנ"צ על החוף כדי לעכל ${T(S2).months} חודשים. נחתת בבית רגוע{|ה} יותר ממה שהיית כשיצאת.` },
     ] },
 ];
