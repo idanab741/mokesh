@@ -3,6 +3,7 @@
 // הרצה: node tools/sim.mjs <מספר חיים> [seed] > out.json
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { existsSync } from 'node:fs';
 
 const N = +(process.argv[2] || 200);
 let seed = +(process.argv[3] || Date.now() % 1e9);
@@ -12,10 +13,12 @@ const E = await import(pathToFileURL(resolve('js/engine.js')).href);
 const SO = await import(pathToFileURL(resolve('js/social.js')).href);
 
 const BAD = [/[{}]/, /\[\w+:[^\]]*\]/, /@[a-z]\w*/, /%\w+%/, /undefined/, /\bNaN\b/, /\bnull\b/, /\[object/];
-const R = { gender: { f: { lives: 0, choices: 0, ages: [], paths: {} }, m: { lives: 0, choices: 0, ages: [], paths: {} } }, genderText: {}, lives: 0, ended: {}, crashes: {}, stuck: {}, badText: {}, events: {}, choicesMade: 0, ch1: {}, ages: [], paths: {}, careers: new Set(), money: [] };
+const R = { missingPic: {}, longSay: {}, trip: [], rest: [], gender: { f: { lives: 0, choices: 0, ages: [], paths: {} }, m: { lives: 0, choices: 0, ages: [], paths: {} } }, genderText: {}, lives: 0, ended: {}, crashes: {}, stuck: {}, badText: {}, events: {}, choicesMade: 0, ch1: {}, ages: [], paths: {}, careers: new Set(), money: [] };
 const bump = (o, k, ex) => { const x = (o[k] ||= { n: 0, ex: ex || '' }); x.n += 1; if (!x.ex && ex) x.ex = ex; };
 // לשון: לדמות אישה פונים ב"את", לא ב"אתה" (בדיקה גסה, מסמנת לבדיקה ידנית)
 let curG = 'm';
+// תמונות בשורות ['pic', ...] חייבות להיות קיימות ב-img/
+const picCheck = (where, t) => { if (typeof t === 'string' && !existsSync(resolve('img', t + '.webp'))) bump(R.missingPic, where, t); };
 const gcheck = (where, t) => { if (curG === 'f' && typeof t === 'string' && /(^|[\s"׳(])אתה([\s,.?!"]|$)/.test(t)) bump(R.genderText, where, t.slice(0, 160)); };
 const check = (where, t) => { gcheck(where, t); if (typeof t !== 'string') return; for (const re of BAD) if (re.test(t)) { bump(R.badText, where + ' :: ' + re.source, t.slice(0, 160)); return; } };
 
@@ -25,7 +28,7 @@ function live(i) {
   const gender = Math.random() < 0.5 ? 'f' : 'm';
   const S = E.createCharacter({ name: gender === 'f' ? 'נועה כהן' : 'איתי לוי', gender, region: ['center', 'sharon', 'jlm', 'haifa', 'north', 'south'][pickIdx(6)] });
   curG = gender;
-  let steps = 0, sameSince = 0, lastSig = '', ch1n = 0;
+  let steps = 0, sameSince = 0, lastSig = '', ch1n = 0, tripn = 0, restn = 0;
   while (!S.ended && steps < 6000) {
     steps++;
     const sc = S.screen;
@@ -46,11 +49,14 @@ function live(i) {
         const v = E.storyView(S);
         bump(R.events, sc.id);
         check('title:' + sc.id, v.title); check('text:' + sc.id, v.text);
-        (v.lines || []).forEach(([, t]) => check('line:' + sc.id, t));
-        v.choices.forEach(c => { check('choice:' + sc.id, c.t); if (c.hint) check('hint:' + sc.id, c.hint); });
+        (v.lines || []).forEach(([w, t]) => (w === 'pic' ? picCheck('pic:' + sc.id, t) : check('line:' + sc.id, t)));
+        v.choices.forEach(c => { check('choice:' + sc.id, c.t); if (c.hint) check('hint:' + sc.id, c.hint); if (c.say && /^(bt_|c1_rest)/.test(sc.id) && c.say.length > 32) bump(R.longSay, sc.id, c.say); });
         const ok = v.choices.map((c, k) => [c, k]).filter(([c]) => !c.off);
         if (!ok.length) { bump(R.stuck, 'no-choices:' + sc.id, `age ${S.age}`); break; }
-        if (/^c1_/.test(sc.id)) ch1n++;
+        // הפרק הראשון: סצנות c1_, וגם הטיול הגדול (bt_) כשזה המסלול
+        if (/^(c1_|bt_)/.test(sc.id)) ch1n++;
+        if (/^bt_/.test(sc.id)) tripn++;
+        if (/^c1_(rest|pick)/.test(sc.id)) restn++;
         E.choose(S, ok[pickIdx(ok.length)][1]);
         R.choicesMade++; R.gender[gender].choices++;
         if (S.screen && S.screen.kind === 'outcome') check('outcome:' + sc.id, S.screen.text);
@@ -72,6 +78,8 @@ function live(i) {
   R.lives++; R.gender[gender].lives++; R.gender[gender].ages.push(S.age); if (S.ch1) R.gender[gender].paths[S.ch1.path] = (R.gender[gender].paths[S.ch1.path] || 0) + 1;
   R.ended[S.ended ? (S.endReason || 'ended') : 'not-ended'] = (R.ended[S.ended ? (S.endReason || 'ended') : 'not-ended'] || 0) + 1;
   R.ages.push(S.age); R.money.push(Math.round(E.netWorth(S)));
+  if (tripn) R.trip.push(tripn);
+  if (restn) R.rest.push(restn);
   if (S.ch1) { R.paths[S.ch1.path] = (R.paths[S.ch1.path] || 0) + 1; (R.ch1[S.ch1.path] ||= []).push(ch1n); }
   for (const j of [...(S.jobsHeld || []), ...(S.job ? [S.job] : [])]) R.careers.add(`${j.d}|${j.spec}|${j.sector}`);
 }
@@ -82,7 +90,7 @@ const top = (o, n = 40) => Object.fromEntries(Object.entries(o).sort((a, b) => b
 console.log(JSON.stringify({
   lives: R.lives, dates: R.dates || 0, choicesMade: R.choicesMade, perLife: Math.round(R.choicesMade / R.lives), ended: R.ended, avgEndAge: avg(R.ages),
   medianNetWorth: R.money.sort((a, b) => a - b)[Math.floor(R.money.length / 2)], distinctCareers: R.careers.size, distinctEvents: Object.keys(R.events).length,
-  restPath: { rest: R.events.c1_rest ? R.events.c1_rest.n : 0, pick: R.events.c1_pick ? R.events.c1_pick.n : 0 }, paths: R.paths, ch1Decisions: Object.fromEntries(Object.entries(R.ch1).map(([k, a]) => [k, avg(a)])),
+  restPath: { rest: R.events.c1_rest ? R.events.c1_rest.n : 0, pick: R.events.c1_pick ? R.events.c1_pick.n : 0 }, paths: R.paths, ch1Decisions: Object.fromEntries(Object.entries(R.ch1).map(([k, a]) => [k, avg(a)])), restDecisions: { lives: R.rest.length, avg: avg(R.rest) }, tripDecisions: { lives: R.trip.length, avg: avg(R.trip), min: Math.min(...R.trip), max: Math.max(...R.trip) },
   byGender: Object.fromEntries(Object.entries(R.gender).map(([k, v]) => [k, { lives: v.lives, choicesPerLife: Math.round(v.choices / Math.max(1, v.lives)), avgEndAge: avg(v.ages), paths: v.paths }])), genderText: top(R.genderText, 60),
-  crashes: top(R.crashes), stuck: top(R.stuck), badText: top(R.badText, 80),
+  missingPic: top(R.missingPic), longSay: top(R.longSay), crashes: top(R.crashes), stuck: top(R.stuck), badText: top(R.badText, 80),
 }, null, 1));
