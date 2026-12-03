@@ -14,6 +14,7 @@ import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
 import { corpsBadge, unitBadge, unitOf, corpsOf } from './emblems.js';
 import { unitName } from './army.js';
 import * as FX from './sfx.js';
+import * as RP from './replies.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -303,8 +304,8 @@ function home() {
   const ppl = `<div class="h-st"><h3>האנשים בחיים ${G('שלך', 'שלך')}</h3><a>השנה</a></div>
     <div class="h-w h-ppl">${PPL.map(x => `<button class="pp" data-app="${x[7]}"><span class="pr"><svg viewBox="0 0 96 96">${RING(48, 44, 6, x[1], x[2])}</svg><span class="in" style="background:linear-gradient(150deg,${x[3]},${x[2]})"><svg viewBox="0 0 24 24">${SVG[x[4]]}</svg></span></span><b><span class="num">${Math.round(x[1])}</span>${DLT(x[5])}</b><span class="nm">${x[0]}</span><small>${esc(x[6])}</small></button>`).join('')}</div>`;
   // 4. הודעות
-  const MS = [...pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return { attr: `data-ping="${i}"`, who, name: who.name, text: raw(esc(p.x)), qr: (p.r || []).map((r, k) => ({ attr: `data-pr="${i}:${k}"`, t: chipT(r) })).filter(q => q.t).slice(0, 2), key: p.key }; }),
-    ...items.map(({ i, it, info }) => ({ attr: `data-open="${i}"`, who: info.who, name: info.from || '', text: info.chat ? raw(esc(info.text)) : esc(info.text), call: info.call, qr: it.kind === 'chat' ? quickReplies(it, i) : [], key: info.who && info.who.key }))];
+  const MS = [...pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return { attr: `data-ping="${i}"`, who, name: who.name, text: raw(esc(p.x)), qr: [], key: p.key }; }),
+    ...items.map(({ i, it, info }) => ({ attr: `data-open="${i}"`, who: info.who, name: info.from || '', text: info.chat ? raw(esc(info.text)) : esc(info.text), call: info.call, qr: [], key: info.who && info.who.key }))];
   // הסתרת תצוגות מקדימות (או צ'אט סודי נעול): רק מי כתב
   MS.forEach(m => { if (!m.call && hideTxt(m.key)) { m.text = 'הודעה חדשה'; m.qr = []; } });
   // קבוצה: התמונה של מי שכתב אחרון (כמו בסקיצה), לא אייקון כללי
@@ -566,6 +567,70 @@ function bubbles(key) {
 function choiceBtns(cls) {
   return E.storyView(S).choices.map((c, i) => `<button class="${cls}" data-i="${i}" ${c.off ? 'disabled' : ''}>${cls === 'reply' ? '' : (c.e || '')} ${cls === 'reply' && c.say ? raw(esc(c.say)) : esc(c.t)}${c.off ? ` <em class="pill">${esc(c.need)}</em>` : c.p != null && cfg().hints ? ` <em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">סיכוי ${Math.round(c.p * 100)}%</em>` : c.cost ? ` <em class="pill">${K(c.cost)}</em>` : ''}</button>`).join('');
 }
+// ---------- הקלדה חופשית בצ׳אט: js/replies.js מסווג את הטקסט ומתאים אותו לבחירה כתובה ----------
+let cmpDraft = '', cmpFocus = false;
+// מקלדת בטלפון: המסך מתכווץ לגובה הנראה (visualViewport), כך ששדה ההקלדה תמיד גלוי
+function vvFit() {
+  const vv = window.visualViewport, ph = app.querySelector('.phone');
+  if (!vv || !ph) return;
+  const kb = document.activeElement && document.activeElement.id === 'cmsg' && vv.height < window.innerHeight - 60;
+  document.documentElement.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+  ph.classList.toggle('kb', !!kb);
+  if (kb) { window.scrollTo(0, 0); const th = document.getElementById('thread'); if (th) th.scrollTop = th.scrollHeight; }
+}
+if (typeof window !== 'undefined' && window.visualViewport) { window.visualViewport.addEventListener('resize', () => vvFit()); window.visualViewport.addEventListener('scroll', () => vvFit()); }
+const SEND_IC = '<svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 4.5-4.5"/></svg>';
+const cmpBar = () => `<form class="cmp-bar" id="cmpf" autocomplete="off"><input id="cmsg" type="text" enterkeyhint="send" dir="auto" maxlength="240" placeholder="הודעה" aria-label="הודעה"><button type="submit" class="cmp-send" aria-label="שליחה">${SEND_IC}</button></form>`;
+// אחרי בחירה כתובה שהופעלה מהקלדה: בהיסטוריה של הסצנה הבאה רואים את מה שבאמת נכתב
+function genHist(said, mine, theirs) {
+  const h = S.screen && S.screen.hist;
+  if (!h) return;
+  for (let j = h.length - 1; j >= 0; j--) if (h[j][0] === 'me' && h[j][1] === said) { h.splice(j, 1, ...mine, ...theirs); break; }
+  S.screen.hist = h.slice(-12);
+}
+const later = (key, lines, ms = 850) => { typing = true; save(); render(); setTimeout(() => { typing = false; lines.forEach(t => pushMsg(key, 't', t)); save(); render(); }, cfgMs(ms)); };
+function sendTyped(raw0) {
+  const text = String(raw0 || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+  if (!text || typing) return;
+  const key = V.key, sc = S.screen, live = !V.readonly && sc;
+  cmpDraft = ''; cfgTick(); memBefore = S.memories.length;
+  pushMsg(key, 'm', text);
+  // סצנה: הבחירה עם הציון הכי גבוה רצה (eff/go/chance), אבל הבועה היא מה שהוקלד
+  if (live && sc.kind === 'story') {
+    const view = E.storyView(S), m = RP.matchText(S, view, text);
+    const go = i => { const ch = view.choices[i]; return chatAfter(i, ch.say || ch.t, [['me', text]], []); };
+    if (m.i >= 0) return go(m.i);
+    sc.unclear = (sc.unclear || 0) + 1;
+    if (sc.unclear >= 2) return go(RP.neutralChoice(S, view));
+    return later(key, RP.clarify(S, RP.ctxOf(S, key, { view }), text));
+  }
+  // הודעה שמחכה לתשובה (ping): ההקלדה עונה עליה
+  const pi = (S.pings || []).findIndex(x => x.key === key);
+  if (pi >= 0) { const P0 = S.pings[pi], b = RP.bestOf(text, (P0.r || []).map(t => ({ t }))); E.answerPing(S, pi, Math.max(0, b.i)); chat(key).pop(); }
+  // הודעה יזומה כתובה (SO.composeFor) שמתאימה למה שנכתב: נשלחת עם ההשפעות שלה, בטקסט שלך
+  const p = personByKey(key);
+  if (p && p.group !== true && SO.msgsLeft(S) > 0 && !SO.sentTo(S, key)) {
+    const opts = SO.composeFor(S, key), b = RP.bestOf(text, opts.map(o => ({ t: cmpText(o.t, p) })));
+    if (b.clear && b.sc >= 3) {
+      chat(key).pop();
+      const n0 = chat(key).length, r = SO.sendMsg(S, key, b.i);
+      if (r) {
+        const L = chat(r.key), added = L.splice(n0);
+        const mine = added.find(x => x.f === 'm' || x.f === 'n');
+        L.push(mine && mine.f === 'n' ? mine : { f: 'm', x: text, a: S.age });
+        const rest = added.filter(x => x !== mine && x.f === 't').map(x => x.x);
+        if (r.note || sentChips(r)) rest.push(null);
+        typing = true; save(); render();
+        setTimeout(() => { typing = false; rest.forEach(t => (t == null ? pushMsg(r.key, 'n', r.note || 'נשלח', { d: sentChips(r) }) : pushMsg(r.key, 't', t))); save(); render(); }, cfgMs(850));
+        return;
+      }
+      pushMsg(key, 'm', text);
+    }
+  }
+  // צ׳אט חופשי: תגובה באופי, בלי סוף
+  const out = RP.freeChat(S, RP.ctxOf(S, key, { mode: 'free', last: text }), text);
+  later(key, out.lines);
+}
 const cmpText = (t, p) => E.g(S, t.replace(/\[p:([^|\]]*)\|([^\]]*)\]/g, (_, a, b) => (p.g === 'f' ? b : a)).replace(/@p\b/g, p.name));
 const EFN = { close: '❤️', happiness: '😊', stress: '🔥', money: '💳', reputation: '⭐', health: '💪' };
 function sentChips(r) {
@@ -613,19 +678,10 @@ function chatView() {
   const key = V.key, p = personByKey(key) || S.people.ex || S.people.oldfriend || { name: '?' };
   if (isLocked(key)) return lockView(key, p);
   const sc = S.screen, live = !V.readonly && sc;
+  // בצ׳אט עונים בהקלדה חופשית. רק סגירת תוצאה נשארת כפתור
   let foot = '';
-  if (live && sc.kind === 'story' && !typing) foot = `<div class="replies"><small class="cmph">תשובה ל${esc(p.name)}</small>${choiceBtns('reply')}</div>`;
-  else if (live && sc.kind === 'outcome' && !typing) foot = `<div class="replies"><button class="cta" data-next="1">לסגור</button></div>`;
-  const pi = (S.pings || []).findIndex(x => x.key === key);
-  if (!foot && pi >= 0) foot = `<div class="replies quick">${S.pings[pi].r.map((r, k) => `<button class="reply" data-pr="${pi}:${k}">${raw(esc(r))}</button>`).join('')}</div>`;
-  // הודעה יזומה: מה אפשר לכתוב לאדם הזה השנה
-  if (!foot && !live && !(p.group === true) && !typing) {
-    const opts = SO.composeFor(S, key), left = SO.msgsLeft(S), done = SO.sentTo(S, key);
-    if (V.sent) foot = `<div class="replies"><div class="sentnote">${V.sent.note ? `<b>${esc(V.sent.note)}</b>` : ''}${sentChips(V.sent)}</div>${(V.sent.fu || []).map((f, i) => `<button class="reply" data-fu="${i}">💬 ${esc(f.t)}</button>`).join('')}${!(V.sent.fu || []).length && !done && left ? '<button class="reply ghosty" data-more="1">✏️ לכתוב עוד משהו</button>' : ''}</div>`;
-    else if (opts.length && done) foot = `<div class="replies"><p class="cmpnote">כבר ${G('כתבת', 'כתבת')} ל${esc(p.name)} השנה</p></div>`;
-    else if (opts.length && !left) foot = `<div class="replies"><p class="cmpnote">נגמרו ההודעות לשנה הזאת</p></div>`;
-    else if (opts.length) foot = `<div class="replies compose"><small class="cmph">✏️ מה לכתוב ל${esc(p.name)}? · נשארו ${left} הודעות השנה</small>${opts.map((o, i) => `<button class="reply" data-cm="${i}">${o.e} ${esc(cmpText(o.t, p))}${o.cost ? ` <em class="pill">${K(o.cost)}</em>` : o.chance != null && cfg().hints ? ` <em class="pill ${o.chance >= 0.6 ? 'good' : o.chance >= 0.4 ? 'mid' : 'bad'}">סיכוי ${Math.round(o.chance * 100)}%</em>` : ''}${o.flirt ? ' <em class="pill bad">סיכון</em>' : ''}</button>`).join('')}</div>`;
-  }
+  if (live && sc.kind === 'outcome') foot = typing ? '' : `<div class="replies"><button class="cta" data-next="1">לסגור</button></div>`;
+  else if (p.role !== 'pet' && (personByKey(key) || (live && sc.kind === 'story'))) foot = cmpBar();
   const secret = S.affair && S.affair.key === key && chat(key).some(m => m.secret);
   const sbar = secret ? `<div class="secretbar"><span>🤫 ${esc(S.people.partner ? S.people.partner.name : '')} ${S.people.partner && S.people.partner.g === 'f' ? 'יודעת' : 'יודע'} את הקוד של הטלפון. ההודעות האלה עדיין כאן.</span><button data-wipe="${key}">🗑️ למחוק את הצ׳אט</button></div>` : '';
   const members = p.group === true ? ((E.GROUPS[key.slice(4)] || { members: [] }).members).map(r => S.people[r]).filter(Boolean).map(x => x.name).join(', ') : '';
@@ -2221,17 +2277,26 @@ function act(i) {
     const c = E.storyView(S).choices[i];
     if (!c || c.off) return;
     pushMsg(V.key, 'm', c.say || c.t);
-    E.choose(S, i);
-    if (S.screen && S.screen.kind === 'story' && S.screen.hist) {
-      const nv = E.storyView(S), own = (nv.lines || []).slice(nv.histN || 0), last = S.screen.hist[S.screen.hist.length - 1];
-      if (last && last[0] === 'nar') pushMsg(V.key, 'n', last[1]);
-      typing = true; save(); render();
-      setTimeout(() => { typing = false; own.forEach(([w, t]) => w === 'pic' ? pushMsg(V.key, 'p', '', { img: t }) : pushMsg(V.key, w === 'me' ? 'm' : w === 'nar' ? 'n' : 't', t)); save(); render(); }, cfgMs(750));
-      return;
-    }
-    if (S.screen && S.screen.kind === 'outcome') { typing = true; render(); setTimeout(() => { typing = false; const o = S.screen; pushMsg(V.key, 'n', o.text || '👍', { d: deltas(o.before) + achToast() }); save(); render(); }, cfgMs(650)); return; }
-    routeAfter(); save(); return render();
+    return chatAfter(i);
   }
+  chatOther(i);
+}
+// בחירה בצ׳אט: הסצנה ממשיכה בשיחה. said/mine/theirs: כשהבחירה הופעלה מהקלדה (sendTyped)
+function chatAfter(i, said, mine, theirs) {
+  E.choose(S, i);
+  if (said) genHist(said, mine, theirs);
+  if (S.screen && S.screen.kind === 'story' && S.screen.hist) {
+    const nv = E.storyView(S), own = (nv.lines || []).slice(nv.histN || 0), last = S.screen.hist[S.screen.hist.length - 1];
+    if (last && last[0] === 'nar') pushMsg(V.key, 'n', last[1]);
+    typing = true; save(); render();
+    setTimeout(() => { typing = false; own.forEach(([w, t]) => w === 'pic' ? pushMsg(V.key, 'p', '', { img: t }) : pushMsg(V.key, w === 'me' ? 'm' : w === 'nar' ? 'n' : 't', t)); save(); render(); }, cfgMs(750));
+    return;
+  }
+  if (S.screen && S.screen.kind === 'outcome') { typing = true; render(); setTimeout(() => { typing = false; const o = S.screen; pushMsg(V.key, 'n', o.text || '👍', { d: deltas(o.before) + achToast() }); save(); render(); }, cfgMs(650)); return; }
+  routeAfter(); save(); return render();
+}
+function chatOther(i) {
+  const sc = S.screen;
   if (V.app === 'call' && sc.kind === 'story') {
     const c = E.storyView(S).choices[i];
     S.callLog.unshift({ name: V.caller.name, img: V.caller.img, icon: V.caller.icon, age: S.age, out: false, line: c ? c.t : '' });
@@ -2281,6 +2346,7 @@ function render() {
   const sig = (V.app || '') + '|' + (sc ? sc.kind + (sc.id || '') : '');
   const scEl = app.querySelector('.scroll, .homescroll, .h-scroll, .dm-body, .pl-scroll');
   const keep = scEl && render._sig === sig ? scEl.scrollTop : 0;
+  cmpFocus = !!(document.activeElement && document.activeElement.id === 'cmsg');
   app.innerHTML = iconize(`<div class="phone">${html}${lightbox != null ? lightboxHtml() : ''}</div>`);
   render._sig = sig;
   const scEl2 = app.querySelector('.scroll, .homescroll, .h-scroll, .dm-body, .pl-scroll'); if (scEl2 && keep) scEl2.scrollTop = keep;
@@ -2321,6 +2387,15 @@ function bind() {
   on('[data-pr]', b => { const [i, k] = b.dataset.pr.split(':').map(Number); const key = V.key; E.answerPing(S, i, k); save(); render(); setTimeout(() => { if (V.app === 'chat' && V.key === key && !S.screen) { V = { app: 'home' }; render(); } }, 900); });
   app.querySelectorAll('.stk .q[data-pr]').forEach(b => { const f = b.onclick; b.onclick = ev => { ev.stopPropagation(); f(); }; });
   on('[data-i]', b => act(+b.dataset.i));
+  const cf = $('#cmpf'), ci = $('#cmsg');
+  if (cf && ci) {
+    ci.value = cmpDraft;
+    ci.oninput = () => { cmpDraft = ci.value; };
+    ci.onfocus = vvFit; ci.onblur = () => setTimeout(vvFit, 60);
+    cf.onsubmit = ev => { ev.preventDefault(); const t = ci.value; if (!t.trim()) return; ci.value = ''; cmpDraft = ''; sendTyped(t); };
+    if (cmpFocus) ci.focus({ preventScroll: true });
+    vvFit();
+  }
   on('[data-next]', next);
   on('[data-sel]', b => { const i = +b.dataset.sel; if (E.storyView(S).grid) return act(i); sel = sel === i ? null : i; render(); });
   const dec = $('#decide'); if (dec) dec.onclick = () => { if (sel != null) act(sel); };
