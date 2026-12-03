@@ -50,7 +50,7 @@ function av(p, cls = '') {
 }
 function personByKey(key) {
   if (!key) return null;
-  if (key.startsWith('grp_')) { const g = E.GROUPS[key.slice(4)]; return g ? { name: g.n, group: true, icon: '👥' } : null; }
+  if (key.startsWith('grp_')) { const g = E.GROUPS[key.slice(4)]; return g ? { name: g.n, group: true, icon: '👥', gid: key.slice(4) } : null; }
   if (key.startsWith('kid')) return S.children[+key.slice(3)] || null;
   return S.people[key] || null;
 }
@@ -72,7 +72,7 @@ function itemInfo(it) {
   const e = E.storyById(it.id);
   const v = E.viewOf(S, e, it.data);
   // הודעה בצ'אט: הטקסט הוא ההודעה עצמה, ואם אין, השורה הראשונה שנאמרה בשיחה (בקבוצה: עם שם הכותב)
-  if (it.kind === 'chat') { const first = (v.lines || []).find(l => l[0] === 'them'); return { who: v.who && !v.who.group ? v.who : { name: v.who.name, group: true }, from: v.who.name, text: v.msg || (first ? first[1] : ''), app: 'whatsapp', chat: true }; }
+  if (it.kind === 'chat') { const first = (v.lines || []).find(l => l[0] === 'them'); return { who: v.who && !v.who.group ? v.who : { name: v.who.name, group: true, gid: v.group }, from: v.who.name, text: v.msg || (first ? first[1] : ''), app: 'whatsapp', chat: true }; }
   if (it.kind === 'call') return { who: v.caller.img ? v.caller : { name: v.caller.name, icon: v.caller.icon }, from: (it.missed ? '📵 שיחה שלא נענתה · ' : '📞 ') + v.caller.name, text: it.missed ? 'כדאי לחזור' : 'שיחה נכנסת', app: 'phone', call: true };
   if (it.kind === 'insta') return { icon: '📸', from: 'Instagram', text: v.title, app: 'insta' };
   if (v.id === 'dating') return { icon: '💘', from: 'טינגל', text: 'יש לך התאמות חדשות', app: 'match' };
@@ -309,7 +309,7 @@ function home() {
   MS.forEach(m => { if (!m.call && hideTxt(m.key)) { m.text = 'הודעה חדשה'; m.qr = []; } });
   // קבוצה: התמונה של מי שכתב אחרון (כמו בסקיצה), לא אייקון כללי
   const lastSender = m => { const nm = String(m.text || '').replace(/<[^>]*>/g, '').split(':')[0].trim(); return Object.values(S.people).find(x => x && x.name === nm && x.img) || (nm === 'אמא' && S.people.mom) || (nm === 'אבא' && S.people.dad) || null; };
-  MS.forEach(m => { if (m.who && m.who.group === true && !m.who.img) { const ls = lastSender(m); if (ls && ls.img) m.who = { ...m.who, img: ls.img }; } });
+  MS.forEach(m => { if (m.who && m.who.group === true && !m.who.img) { const ls = lastSender(m); const mem = ls && ls.img ? ls : Object.values(S.people).find(x => x && x.img && x.alive !== false && m.who.gid && x.group === m.who.gid); if (mem) m.who = { ...m.who, img: mem.img }; } });
   const mav = w => w && w.img ? `<img src="${IMG(w.img)}" alt="">` : w && w.group ? `<span class="ini grp"><svg viewBox="0 0 24 24">${SVG.users}</svg></span>` : `<span class="ini">${esc(((w && w.name) || '?')[0])}</span>`;
   const msgs = stackBlock('msgs', 'הודעות', MS.map(m => ({ attr: m.attr, av: mav(m.who), badge: m.call ? 'phone' : 'wa', name: m.name, text: m.text, qr: m.qr || [], cls: m.call ? 'call' : '' })), ['חדשה', 'חדשות'], 'whatsapp', 'לכל הצ׳אטים');
   // 4ב. עדכונים מהאפליקציות
