@@ -131,7 +131,7 @@ function crossroads(S, release) {
   return [
     { e: '🎖️', t: 'לחתום קבע', if: () => release && !t.noKeva, hint: `${t.keva}. בערך ${shekel(kevaNet)} נטו בחודש מהיום, ביטחון תעסוקתי, ופנסיה כבר בגיל 45.`,
       do: (S, api) => { api.setJob(S, kevaJob); return `{חתמת|חתמת} קבע ב${t.keva}. משכורת ראשונה: ${shekel(netOf(S.job.salary))} נטו. חוזה ראשון לשלוש שנים, ואחריו מחליטים אם ממשיכים.`; } },
-    { e: '🎒', t: 'טיול גדול', if: S => !S.tags.includes('traveled'), off: S => S.money < 12000, need: 'צריך ₪12K', hint: 'דרום אמריקה, המזרח, הודו, אוסטרליה או ארה"ב. בוחרים יעד, חווים, ומחליטים בדרך מתי חוזרים.',
+    { e: '🎒', t: release && S.people.friend ? 'לטוס עם @friend' : 'טיול גדול', if: S => !S.tags.includes('traveled'), off: S => S.money < 12000, need: 'צריך ₪12K', hint: 'דרום אמריקה, המזרח, הודו, אוסטרליה או ארה"ב. בוחרים יעד, חווים, ומחליטים בדרך מתי חוזרים.',
       do: S => { S.happiness = clamp(S.happiness + 6); S.stress = clamp(S.stress - 10); S.queue.unshift('bt_where'); return 'קנית כרטיס לכיוון אחד. הכרטיס חזרה? נראה בדרך.'; }, img: 'm_trip' },
     { e: '💰', t: 'עבודה וחיסכון', if: () => release, hint: 'שנה כ{מאבטח|מאבטחת} עם מענק עבודה מועדפת. בערך ₪7K נטו בחודש, ואחר כך מחליטים עם כסף ביד.',
       do: (S, api) => { api.setJob(S, { d: 'security', spec: 'הגנת מתקנים', role: 'pro', lvl: 0, sector: 'small', bonus: 0.85, like: -6, company: 'חברת אבטחה' }); S.money += 11000; (S.later ||= []).push('end_temp'); return `{התחלת|התחלת} לעבוד באבטחה: ${shekel(netOf(S.job.salary))} נטו בחודש, ועוד ₪11K מענק עבודה מועדפת. בעוד שנה מחליטים מה הלאה.`; } },
@@ -146,9 +146,11 @@ function crossroads(S, release) {
 
 // ---------- האירועים ----------
 const CORE = [
-  { id: 'service', forced: true, e: '🪖', tone: 'life', title: 'איפה {שירתת|שירתת}?', text: 'קודם החיל, אחר כך היחידה. המקום שבו {שירתת|שירתת} קובע עם מה {יוצא|יוצאת} לחיים: חברים, מיומנויות וקשרים.',
+  { id: 'service', forced: true, e: '🪖', tone: 'life', sub: 'בקו"ם · יום הגיוס', speaker: { name: 'הסמלת במיון', img: 'pros/army_officer_f', g: 'f', sub: 'בקו"ם · יום הגיוס' },
+    lines: [['them', 'בוקר טוב, %name%. ברוכ{|ה} הבא{|ה} לצה"ל'], ['them', 'יש לך פרופיל, יש ציונים, ויש לך גם מה להגיד. אז איפה {היית רוצה|היית רוצה} לשרת?']], title: 'איפה {שירתת|שירתת}?', text: 'קודם החיל, אחר כך היחידה. המקום שבו {שירתת|שירתת} קובע עם מה {יוצא|יוצאת} לחיים: חברים, מיומנויות וקשרים.',
     choices: CORPS.map(c => ({ e: c.e, t: c.n, hint: c.units.map(u => u[0].split('/')[0]).join(' · '), stay: true, do: S => { S._corps = c.id; S.queue.unshift('service_unit'); return ''; } })) },
-  { id: 'service_unit', forced: true, e: '🎖️', tone: 'life', title: S => `${(CORPS.find(c => c.id === S._corps) || CORPS[0]).n}: באיזו יחידה?`, text: 'היחידה היא החברים, הסיפורים והקשרים שילוו אותך הרבה אחרי השחרור.',
+  { id: 'service_unit', forced: true, e: '🎖️', tone: 'life', speaker: { name: 'הסמלת במיון', img: 'pros/army_officer_f', g: 'f', sub: 'בקו"ם · יום הגיוס' },
+    lines: S => [['them', `${(CORPS.find(c => c.id === S._corps) || CORPS[0]).n}. בחירה טובה`], ['them', 'עכשיו היחידה. שם {תכיר|תכירי} את האנשים שיהיו איתך כל החיים']], title: S => `${(CORPS.find(c => c.id === S._corps) || CORPS[0]).n}: באיזו יחידה?`, text: 'היחידה היא החברים, הסיפורים והקשרים שילוו אותך הרבה אחרי השחרור.',
     init: S => ({ corps: S._corps || 'inf' }),
     choices: (S, d) => (CORPS.find(c => c.id === d.corps) || CORPS[0]).units.map(u => ({ e: (CORPS.find(c => c.id === d.corps) || CORPS[0]).e, t: unitName(u[0], S.gender), hint: unitName(u[2], S.gender), stay: true,
       do: S2 => { applyTrack(S2, u[1]); S2.unit = unitName(u[0], S2.gender); if (u[3]) { S2.tags.push('elite'); S2.network = clamp(S2.network + 8); S2.reputation += 5; } S2.queue.unshift('dream', 'release'); return ''; } })) },

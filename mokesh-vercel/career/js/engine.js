@@ -787,6 +787,14 @@ export function viewOf(S, e, data) {
   if (!img && e.tone === 'life' && !e.m) img = REGIONS[S.region].img;
   const cn = e.via === 'call' && !w ? g(S, V_(S, e.caller, data) || '') : '', cp = PR.callerPro(cn);
   const caller = e.via === 'call' ? (w ? { name: w.name, img: w.img } : cp ? { name: `${cp.name} · ${cp.title}`, img: cp.img } : { name: cn, icon: e.e }) : null;
+  // מי מדבר במסך: דמות מהאירוע (speaker) או מהאנשים בחיים, ושורות שיחה (lines)
+  const sp = e.speaker ? V_(S, e.speaker, data) : null;
+  const lines = e.lines ? (V_(S, e.lines, data) || []).map(([s, t]) => [s, g(S, t)]) : null;
+  const sub = e.sub ? g(S, V_(S, e.sub, data) || '') : '';
+  if (sp) return { e: e.e || '✨', who: { name: g(S, sp.name), img: sp.img, g: sp.g, sub: sp.sub || '', key: 'sp' }, lines, sub: sub || sp.sub || '', moment: !!e.m, caller: null, group: null, id: e.id, img: null, msg: '', data,
+    title: g(S, V_(S, e.title, data)), text: g(S, V_(S, e.text, data) || ''), recall: '', tone: e.tone || 'career', grid: !!e.grid, choices };
+  if (lines) return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, g: w.g, key } : null, lines, sub, moment: !!e.m, caller: null, group: null, id: e.id, img: null, msg: '', data,
+    title: g(S, V_(S, e.title, data)), text: g(S, V_(S, e.text, data) || ''), recall: '', tone: e.tone || 'career', grid: !!e.grid, choices };
   return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, g: w.g, key } : (key ? { name: GROUPS[V_(S, e.group, data)]?.n || '', key, group: true } : null), moment: !!e.m, caller, group: e.group ? V_(S, e.group, data) : null,
            id: e.id, img, msg: e.msg ? g(S, V_(S, e.msg, data)) : '', data,
            title: g(S, V_(S, e.title, data)), text: g(S, V_(S, e.text, data) || ''), recall: g(S, V_(S, e.recall, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };

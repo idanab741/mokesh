@@ -12,7 +12,6 @@ import { countCareers, DOMAINS, QUALS, SECTORS, ROLES, ARMY_RANKS, CLUSTERS, clu
 import { REGIONS } from './events.js';
 import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
 import { corpsBadge, unitBadge } from './emblems.js';
-import { DESTS } from './trip.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -589,7 +588,7 @@ function statusLine() {
   return `<div class="nowline"><span>${esc(w)}</span>${p ? `<span>${esc(p)}</span>` : ''}<span class="num ${S.money < 0 ? 'neg' : ''}">💳 ${K(S.money)}</span></div>`;
 }
 // בחירות פתיחה (צבא, חלום, שחרור): אריחים קטנים, והפרטים רק של מה שנבחר
-const TILES = ['service', 'service_unit', 'bt_where', 'dream', 'release', 'crossroads', 'end_temp'];
+const TILES = ['service', 'service_unit', 'dream', 'end_temp'];
 function tilesView(v) {
   const c = sel != null ? v.choices[sel] : null;
   return `<div class="ctiles">${v.choices.map((x, i) => `<button class="ctile ${sel === i ? 'sel' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}><span class="te">${x.e || '•'}</span><b>${esc(x.t)}</b>${x.off ? `<em>${esc(x.need)}</em>` : ''}</button>`).join('')}</div>
@@ -604,7 +603,7 @@ const TH_COL = {
   self: ['#1aa6dc', '#0b3f78', '#8fd8ff', '#0e5ea6', '#178fd0', 'sprout'],
   fail: ['#5a2a4a', '#1e0c1a', '#a0587f', '#3a1430', '#c0396b', 'heart-crack'],
 };
-const PRE_IDS = ['service', 'service_unit', 'dream', 'release', 'bt_where', 'bt_adv', 'bt_people', 'bt_trouble', 'bt_decide'];
+const PRE_IDS = ['service', 'service_unit', 'dream', 'release', 'bt_where', 'bt_arrive', 'bt_offer', 'bt_bus', 'bt_call', 'bt_trouble', 'bt_decide'];
 const HOME_N = { parents: 'אצל ההורים', shared: 'דירת שותפים', rent: 'שכירות', own: 'דירה משלך' };
 const sgn = n => (n > 0 ? '+' : '−') + Math.abs(Math.round(n));
 // מה צפוי מבחירה, כתגיות קצרות: [טקסט, p טוב / m רע / n ניטרלי]
@@ -665,25 +664,11 @@ function dmHero(v, small) {
   if (who) return `<img class="dm-av ${small ? 'sm' : ''}" src="${IMG(who.img)}" alt="">`;
   return `<div class="dm-ic">${ICO(TH_COL[v._th][5], '#ffffffaa', '#ffffff33', 'dg')}</div>`;
 }
-// תמונות לבחירות הגדולות: השחרור, הטיול הגדול ומה עושים בו
-const DEST_IMG = { sa: 'life/trip_machu_picchu', asia: 'life/trip_thailand', india: 'life/trip_varanasi', oz: 'feed/beach', usa: 'feed/road_trip' };
-const CH_IMG = [['דרום אמריקה', 'life/trip_patagonia'], ['המזרח הרחוק', 'life/trip_halong'], ['הודו ונפאל', 'life/trip_tajmahal'], ['אוסטרליה', 'feed/beach'], ['ארה"ב', 'feed/road_trip'],
-  ['שביל האינקה', 'life/trip_machu_picchu'], ['מדבר המלח', 'life/trip_uyuni'], ['האמזונס', 'life/trip_amazon'], ['הא-ג', 'life/trip_vietnam'], ['ירח מלא', 'life/trip_thailand'], ['לאוס', 'life/trip_bangkok'],
-  ['אנאפורנה', 'life/trip_nepal'], ['בגואה', 'life/trip_goa'], ['בגנגס', 'life/trip_varanasi'], ['שונית', 'feed/pool'], ['קטיף', 'feed/kibbutz'], ['צניחה', 'feed/hiking'], ['גרנד קניון', 'feed/ramon'], ['לאס וגאס', 'feed/lottery'], ['כביש 1', 'feed/road_trip'],
-  ['לחבורה הישראלית', 'life/trip_hostel'], ['רומן של טיול', 'feed/bonfire'], ['לבד, לגמרי', 'life/trip_ladakh'], ['להמשיך עוד', 'life/trip_iguazu'], ['לחזור הביתה', 'feed/airport'],
-  ['טיול גדול', 'life/army_trip_ready'], ['עבודה וחיסכון', 'life/job_first_day'], ['פסיכומטרי', 'life/uni_psychometric'], ['ללמוד', 'life/uni_campus'], ['הייטק', 'life/job_startup_night'], ['לעבוד', 'life/job_apply'], ['לחתום קבע', 'life/army_base_night']];
-const choiceImg = c => (CH_IMG.find(([k]) => (c.t || '').includes(k)) || [])[1];
-const HERO_IMG = { service: 'life/army_uniform', service_unit: 'life/army_base_night', release: 'life/army_release', bt_where: 'life/army_trip_ready' };
-function heroFor(v) {
-  if (HERO_IMG[v.id]) return HERO_IMG[v.id];
-  if (/^bt_/.test(v.id) && S.bigTrip && DEST_IMG[S.bigTrip.dest]) return v.id === 'bt_people' ? 'life/trip_hostel' : DEST_IMG[S.bigTrip.dest];
-  return v.img;
-}
 const emblem = (v, x) => v.id === 'service' ? corpsBadge(x.t) : v.id === 'service_unit' ? unitBadge(S._corps, x.t, S.gender) : '';
 function sheetView() {
   const sc = S.screen;
   let v = V.last;
-  if (sc.kind === 'story') { v = E.storyView(S); v = { ...v, img: heroFor(v) }; V.last = { e: v.e, img: v.img, title: v.title, text: v.text, tone: v.tone, id: v.id, who: v.who && !v.who.group ? { name: v.who.name, img: v.who.img } : null }; }
+  if (sc.kind === 'story') { v = E.storyView(S); V.last = { e: v.e, img: v.img, title: v.title, text: v.text, tone: v.tone, id: v.id, who: v.who && !v.who.group ? { name: v.who.name, img: v.who.img } : null }; }
   v = v || { title: '', e: '', choices: [] };
   const fail = ['bankruptcy', 'collapse', 'health_crisis', 'debt', 'partner_cheated', 'depression'].includes(v.id);
   const th = v.id ? E.threadOf(v.id) : 'career', pre = PRE_IDS.includes(v.id);
@@ -701,22 +686,24 @@ function sheetView() {
     if (BANK_IDS.includes(v.id) || v.choices.some(c => c.cost)) ctx.push(`בחשבון ${K(S.money)} · מסגרת ${K(E.creditLimit(S))}`);
     const TL = S.track && (S.threads || {})[th] && S.threads[th].last;
     const prev = TL && !pre ? `<div class="dm-prev"><small>בפרק הקודם · ${TL.age < S.age ? E.agoText(S.age - TL.age) : 'השנה'}</small><b>${esc(TL.title)}</b><span>${esc(short((TL.chose ? G('בחרת', 'בחרת') + ': ' + TL.chose + '. ' : '') + (TL.text || ''), 90))}</span></div>` : '';
-    const pics = v.choices.length >= 2 && v.choices.every(x => choiceImg(x));
-    const tiles = !pics && (TILES.includes(v.id) || v.grid);
+    const tiles = TILES.includes(v.id) || v.grid;
     const c = sel != null ? v.choices[sel] : null;
-    const detail = c ? `<div class="dm-ch on"><b>${esc(c.t)}</b>${c.hint ? `<small>${esc(c.hint)}</small>` : ''}${PILLS(choicePills(c, v.data))}</div>` : `<p class="dm-hint">${G('בחר', 'בחרי')} אחת כדי לראות מה היא נותנת</p>`;
-    const opts = pics ? `<div class="dm-pics ${v.choices.length % 2 ? 'odd' : ''}">${v.choices.map((x, i) => `<button class="dm-pic ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''} style="--bg:url('${IMG(choiceImg(x))}')"><b>${esc(x.t)}</b>${x.off ? `<em>${esc(x.need)}</em>` : ''}</button>`).join('')}</div>${v.grid ? '' : detail}`
-      : tiles
+    const opts = tiles
       ? `<div class="dm-tiles">${v.choices.map((x, i) => `<button class="dm-tile ${emblem(v, x) ? 'emt' : ''} ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}>${emblem(v, x) || `<span class="te">${x.e || ''}</span>`}<b>${esc(x.t)}</b>${x.off ? `<em>${esc(x.need)}</em>` : ''}</button>`).join('')}</div>
         ${v.grid ? '' : c ? `<div class="dm-ch on"><b>${esc(c.t)}</b>${c.hint ? `<small>${esc(c.hint)}</small>` : ''}${PILLS(choicePills(c, v.data))}</div>` : `<p class="dm-hint">${G('בחר', 'בחרי')} אחת כדי לראות מה היא נותנת</p>`}`
       : v.choices.map((x, i) => `<button class="dm-ch ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}><b>${esc(x.t)}</b>${x.hint ? `<small>${esc(x.hint)}</small>` : ''}${PILLS(choicePills(x, v.data))}</button>`).join('');
-    body = `<div class="dm-body">${prev}${dmHero(v)}<h2>${esc(v.title)}</h2>${v.recall ? `<p class="dm-recall">${esc(v.recall)}</p>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="dm-ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
+    // שיחה: מי מדבר, מה נאמר, ואז הבחירות (לפי הסקיצה של מסך ההחלטה עם שיחה)
+    const chat = v.lines ? `<div class="dm-spk">${v.who && v.who.img ? `<img src="${IMG(v.who.img)}" alt="">` : ''}<div><b>${esc(v.who ? v.who.name : '')}</b>${v.sub ? `<small>${esc(v.sub)}</small>` : ''}</div></div>` : '';
+    const bubbles = v.lines ? `<div class="dm-bub">${v.lines.map(([w, t]) => `<p class="${w === 'me' ? 'me' : 'th'}">${esc(t)}</p>`).join('')}</div>` : '';
+    if (v.lines) body = `<div class="dm-body talk">${prev}${chat}<h2>${esc(v.title)}</h2>${bubbles}${v.text ? `<p class="dm-nar">${esc(v.text)}</p>` : ''}${cands}<div class="dm-opts">${opts}</div></div>
+      ${v.grid ? '' : `<button class="dm-go" id="decide" ${sel == null ? 'disabled' : ''}>${sel == null ? G('בחר', 'בחרי') + ' אפשרות' : 'להחליט'}</button>`}`;
+    else body = `<div class="dm-body">${prev}${dmHero(v)}<h2>${esc(v.title)}</h2>${v.recall ? `<p class="dm-recall">${esc(v.recall)}</p>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="dm-ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
       <div class="dm-opts">${opts}</div></div>
       ${v.grid ? '' : `<button class="dm-go" id="decide" ${sel == null ? 'disabled' : ''}>${sel == null ? G('בחר', 'בחרי') + ' אפשרות' : 'להחליט'}</button>`}`;
   } else {
     const cells = effCells(sc.before);
     body = `<div class="dm-body res">${dmHero(v, true)}<h2 class="q2">${esc(v.title)}</h2>
-      <div class="dm-res"><div class="hd">${ICO(fail ? 'heart-crack' : TH_COL[v._th][5], c3, acc, 'hg')}<p>${esc(sc.text)}</p></div>
+      <div class="dm-res"><div class="hd">${ICO(fail ? 'heart-crack' : /^bt_/.test(v.id || '') ? 'plane' : /^service/.test(v.id || '') ? 'shield' : TH_COL[v._th][5], c3, acc, 'hg')}<p>${esc(sc.text)}</p></div>
       ${cells.length ? `<div class="eff">${cells.map(([l, val, cl, p]) => `<div>${p ? av(p, 'xs') : ''}<em>${esc(l)}</em><strong class="${cl}">${esc(val)}</strong></div>`).join('')}</div>` : ''}
       ${memToast()}${achToast()}<button class="dm-go" data-next="1">להמשיך</button></div></div>`;
   }

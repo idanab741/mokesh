@@ -1,4 +1,4 @@
-// סמלים מקוריים ליחידות ולחילות: מגן בצבע, ואייקון קו לבן במרכז. לא העתקה של סמלים רשמיים.
+// אייקון לכל חיל ויחידה: צבע ואייקון קו משלו. לא העתקה של סמלים רשמיים.
 import { SVG } from './icons.js';
 import { CORPS, unitName } from './army.js';
 
@@ -13,14 +13,9 @@ const U = {
   'ממר"ם': ['#6a8cff', '#2a3fb0', 'monitor'], 'תלפיות': ['#b08aff', '#4a2ab0', 'flask-conical'], 'גלי צה"ל': ['#ffb45a', '#c2501a', 'radio'], 'דובר צה"ל': ['#ff8a6a', '#b03a2a', 'megaphone'],
   'לוגיסטיקה': ['#c0a070', '#6a4a20', 'truck'],
 };
-let n = 0;
+// באותה שפה של שאר המשחק: עיגול בגרדיאנט עם אייקון קו לבן, וכוכב קטן ליחידות מובחרות
 function shield(c1, c2, icon, star) {
-  const id = 'em' + (n++);
-  return `<svg class="emb" viewBox="0 0 64 72" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-    <path d="M32 3 59 12v23c0 17-12 27-27 34C17 62 5 52 5 35V12Z" fill="url(#${id})" stroke="#fff" stroke-width="2.5"/>
-    <path d="M32 9 53 16v19c0 13-9 21-21 27C20 56 11 48 11 35V16Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/>
-    <g transform="translate(18 ${star ? 22 : 19}) scale(1.17)" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${SVG[icon] || SVG.shield}</g>
-    ${star ? '<path d="M32 9.5l2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7Z" fill="#ffd85a"/>' : ''}</svg>`;
+  return `<span class="emc" style="background:linear-gradient(150deg,${c1},${c2})"><svg viewBox="0 0 24 24" aria-hidden="true">${SVG[icon] || SVG.shield}</svg>${star ? '<i class="st"></i>' : ''}</span>`;
 }
 export function corpsBadge(name) {
   const c = CORPS.find(x => x.n === name); if (!c) return '';
