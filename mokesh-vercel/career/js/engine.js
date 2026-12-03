@@ -721,8 +721,9 @@ export function startYear(S) {
   if (!S.inbox.some(isMain)) { const r = threadPick(S); if (r) pushItem(S, r.e); }
   if (!S.inbox.some(isMain)) pushItem(S, storyById('quiet_year'));
   S.yearTotal = S.inbox.filter(isMain).length;
-  S.pingQ = makePings(S, 1 + Math.floor(rnd() * 2));
-  releasePing(S);
+  // הודעות קטנות מחברים ומשפחה: כמה בשנה, ושתיים כבר בהתחלה כדי שהווטסאפ בבית יהיה חי
+  S.pingQ = makePings(S, 3 + Math.floor(rnd() * 3));
+  releasePing(S); releasePing(S);
   if (S.age >= END_AGE) endGame(S, 'retire');
 }
 
@@ -828,6 +829,12 @@ function releasePing(S) {
   const x = g(S, typeof p.t === 'function' ? p.t(S) : p.t), r = p.r.map(t => g(S, t));
   (S.chats[p.key] ||= []).push({ f: 't', x, a: S.age });
   (S.pings ||= []).push({ key: p.key, x, r, kid: S._kid });
+}
+// משלים הודעות קטנות כשהבית שקט מדי (פעם אחת לכל גיל)
+export function topUpPings(S, n) {
+  const add = makePings(S, n);
+  S.pingQ = [...add, ...(S.pingQ || [])];
+  for (let k = 0; k < add.length; k++) releasePing(S);
 }
 export function answerPing(S, i, ri) {
   const p = (S.pings || [])[i];

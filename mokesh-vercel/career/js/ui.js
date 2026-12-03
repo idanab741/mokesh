@@ -34,7 +34,7 @@ function iconize(html) {
   return html.split(/(<!--raw-->[\s\S]*?<!--\/raw-->)/).map(part => part.startsWith('<!--raw-->') ? part : part.split(/(<[^>]*>)/).map(t => (t.startsWith('<') ? t : t.replace(EMO_RE, icon))).join('')).join('');
 }
 const raw = t => `<!--raw-->${t}<!--/raw-->`;
-const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = t => noEmo(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const K = n => E.kshekel(n);
 const G = (a, b) => (S && S.gender === 'f' ? b : a);
 const IMG = k => `img/${k}.webp`;
@@ -235,11 +235,13 @@ function pushBanner() {
 // ---------- ערימת התראות בבית (לפי הסקיצה המאושרת: כרטיס עליון צבעוני, "עוד N" שנפתח, ושעות) ----------
 const STK = { msgs: false, upd: false };
 const clockAt = k => { const m = ((S.age * 37 + k * 53) % 60 + 60) % 60, h = Math.max(7, 21 - k * 2); return `${h}:${String(m).padStart(2, '0')}`; };
+// תווית קצרה לצ'יפ (נשלחת התשובה המלאה): עד 14 תווים, או המשפט הראשון
+const chipT = t => { t = noEmo(String(t || '')).trim(); if (t.length <= 14) return t; const m = t.match(/^[^.,!?]{2,15}[.!?]?/); return m && m[0].length <= 15 ? m[0].replace(/[,.]$/, '') : null; };
 // תשובות מהירות להודעה בצ'אט: התשובות הקצרות מתוך השיחה עצמה
 function quickReplies(it, i) {
   const sv = S.screen; let out = [];
   S.screen = { kind: 'story', id: it.id, data: it.data };
-  try { const v = E.storyView(S); out = v.choices.map((c, k) => ({ c, k })).filter(({ c }) => !c.off && (c.say || c.t).length <= 26).slice(0, 2).map(({ c, k }) => ({ attr: `data-qr="${i}:${k}"`, t: c.say || c.t })); } catch (e) { out = []; }
+  try { const v = E.storyView(S); out = v.choices.map((c, k) => ({ c, k, t: chipT(c.say || c.t) })).filter(({ c, t }) => !c.off && t && !c.chance).slice(0, 2).map(({ k, t }) => ({ attr: `data-qr="${i}:${k}"`, t })); } catch (e) { out = []; }
   S.screen = sv; return out;
 }
 function stackBlock(key, title, cards, word, app, allTxt) {
@@ -262,6 +264,7 @@ function home() {
   const R = REGIONS[S.region], ys = S.yearStart || {};
   const SOCIAL = ['chat', 'call', 'insta'];
   const items = (S.inbox || []).map((it, i) => ({ it, i, info: itemInfo(it) })).filter(x => SOCIAL.includes(x.it.kind));
+  if (items.length + (S.pings || []).length < 3 && S.pingTop !== S.age) { S.pingTop = S.age; E.topUpPings(S, 3 - items.length - (S.pings || []).length); save(); }
   const pings = S.pings || [];
   const chatsN = items.filter(x => x.it.kind === 'chat').length + pings.length;
   const f = S.gender === 'f', P = S.people;
@@ -300,10 +303,13 @@ function home() {
   const ppl = `<div class="h-st"><h3>האנשים בחיים ${G('שלך', 'שלך')}</h3><a>השנה</a></div>
     <div class="h-w h-ppl">${PPL.map(x => `<button class="pp" data-app="${x[7]}"><span class="pr"><svg viewBox="0 0 96 96">${RING(48, 44, 6, x[1], x[2])}</svg><span class="in" style="background:linear-gradient(150deg,${x[3]},${x[2]})"><svg viewBox="0 0 24 24">${SVG[x[4]]}</svg></span></span><b><span class="num">${Math.round(x[1])}</span>${DLT(x[5])}</b><span class="nm">${x[0]}</span><small>${esc(x[6])}</small></button>`).join('')}</div>`;
   // 4. הודעות
-  const MS = [...pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return { attr: `data-ping="${i}"`, who, name: who.name, text: raw(esc(p.x)), qr: (p.r || []).slice(0, 2).map((r, k) => ({ attr: `data-pr="${i}:${k}"`, t: r })), key: p.key }; }),
+  const MS = [...pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return { attr: `data-ping="${i}"`, who, name: who.name, text: raw(esc(p.x)), qr: (p.r || []).map((r, k) => ({ attr: `data-pr="${i}:${k}"`, t: chipT(r) })).filter(q => q.t).slice(0, 2), key: p.key }; }),
     ...items.map(({ i, it, info }) => ({ attr: `data-open="${i}"`, who: info.who, name: info.from || '', text: info.chat ? raw(esc(info.text)) : esc(info.text), call: info.call, qr: it.kind === 'chat' ? quickReplies(it, i) : [], key: info.who && info.who.key }))];
   // הסתרת תצוגות מקדימות (או צ'אט סודי נעול): רק מי כתב
   MS.forEach(m => { if (!m.call && hideTxt(m.key)) { m.text = 'הודעה חדשה'; m.qr = []; } });
+  // קבוצה: התמונה של מי שכתב אחרון (כמו בסקיצה), לא אייקון כללי
+  const lastSender = m => { const nm = String(m.text || '').replace(/<[^>]*>/g, '').split(':')[0].trim(); return Object.values(S.people).find(x => x && x.name === nm && x.img) || (nm === 'אמא' && S.people.mom) || (nm === 'אבא' && S.people.dad) || null; };
+  MS.forEach(m => { if (m.who && m.who.group === true && !m.who.img) { const ls = lastSender(m); if (ls && ls.img) m.who = { ...m.who, img: ls.img }; } });
   const mav = w => w && w.img ? `<img src="${IMG(w.img)}" alt="">` : w && w.group ? `<span class="ini grp"><svg viewBox="0 0 24 24">${SVG.users}</svg></span>` : `<span class="ini">${esc(((w && w.name) || '?')[0])}</span>`;
   const msgs = stackBlock('msgs', 'הודעות', MS.map(m => ({ attr: m.attr, av: mav(m.who), badge: m.call ? 'phone' : 'wa', name: m.name, text: m.text, qr: m.qr || [], cls: m.call ? 'call' : '' })), ['חדשה', 'חדשות'], 'whatsapp', 'לכל הצ׳אטים');
   // 4ב. עדכונים מהאפליקציות
@@ -1270,7 +1276,7 @@ function tileDetail(v, c) {
   if (!cfg().hints) return `<div class="dm-det"><div class="dt-hd">${emblem(v, c) || ''}<div><b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>${chips}</div>`;
   return `<div class="dm-det"><div class="dt-hd">${emblem(v, c) || ''}<div><b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>${chips}${stats}${pills.length ? PILLS(pills) : ''}</div>`;
 }
-const noEmo = t => String(t || '').replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu, '').replace(/\s+([?!.,])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+const noEmo = t => String(t ?? '').replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu, '').replace(/\s+([?!.,])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 function sheetView() {
   const sc = S.screen;
   let v = V.last;
