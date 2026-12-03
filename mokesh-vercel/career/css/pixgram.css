@@ -1,1 +1,181 @@
-/* pixgram: עיצוב לפי הסקיצה המאושרת */
+/* pixgram: עיצוב לפי הסקיצה המאושרת (sketch_pixgram.html) */
+.screen.pxg { --pk: #0c0c10; --ps: #6f6a85; --pg: #c13584; --phr: rgba(27,23,48,.07); color: #1b1730; position: relative;
+  background: radial-gradient(70% 14% at 95% 0%, #f3d6ff 0%, transparent 70%), radial-gradient(60% 12% at 0% 30%, #ffdfe9 0%, transparent 70%), radial-gradient(70% 12% at 85% 65%, #ffe0ec 0%, transparent 70%), radial-gradient(70% 10% at 10% 95%, #d4f5e0 0%, transparent 70%), #f8f6f3; }
+.pxg svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.pxg button { cursor: pointer; }
+
+/* כותרת: הלוגו באמצע, לב משמאל, חזרה מימין */
+.pxg-h { flex: none; position: relative; height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 2px 16px 0; direction: ltr; }
+.pxg-h .hi { width: 36px; height: 36px; display: grid; place-items: center; position: relative; color: var(--pk); }
+.pxg-h .hi svg { width: 27px; height: 27px; }
+.pxg-h .hi em { position: absolute; top: 4px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #ff3040; box-shadow: 0 0 0 2px #fff; }
+.pxg-h .bk svg { width: 24px; height: 24px; stroke-width: 2.2; }
+.pxg-wm { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -46%); height: 38px; width: auto; max-width: none; pointer-events: none; }
+
+.pxg-scroll { padding: 0 0 130px; gap: 0; scrollbar-width: none; }
+.pxg-scroll::-webkit-scrollbar { display: none; }
+.pxg-toast { align-self: center; margin: 6px 0 4px; background: #0c0c10; color: #fff; font-size: 13px; font-weight: 700; padding: 6px 14px; border-radius: 14px; }
+
+/* טבעת סטורי בצבעי Pixgram */
+.pxg-ring { display: inline-block; padding: 2.5px; border-radius: 50%; background: conic-gradient(from 200deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75); flex: none; }
+.pxg-ring.seen { background: #d6d3de; }
+.pxg-ring img { width: 62px; height: 62px; border-radius: 50%; border: 2.5px solid #fff; object-fit: cover; display: block; }
+
+/* שורת הסטוריז */
+.pxg-strow { display: flex; gap: 10px; padding: 8px 12px 8px; overflow-x: auto; scrollbar-width: none; flex: none; }
+.pxg-strow::-webkit-scrollbar { display: none; }
+.pxg-strow button { flex: none; width: 70px; text-align: center; position: relative; padding: 0; }
+.pxg-strow b { display: block; margin-top: 4px; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1b1730; }
+.pxg-strow .me i { position: absolute; top: 46px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #0c0c10; color: #fff; font: 800 16px/17px Heebo, sans-serif; font-style: normal; border: 2.5px solid #fff; text-align: center; }
+
+/* בקשות מעקב בראש הפיד */
+.pxg-rq { flex: none; display: flex; align-items: center; gap: 10px; margin: 4px 12px 0; padding: 9px 12px; border-radius: 20px; background: rgba(255,255,255,.88); box-shadow: inset 0 1px 1px #fff, 0 8px 20px rgba(120,40,120,.07); text-align: right; }
+.pxg-rq > span:not(.lt) { flex: 1; min-width: 0; } .pxg-rq b { display: block; font-size: 14px; font-weight: 800; } .pxg-rq small { font-size: 12.5px; color: var(--ps); }
+.pxg-rq em { font-style: normal; min-width: 22px; height: 22px; border-radius: 11px; background: #ff3040; color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 6px; }
+.pxg .lt { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 16px; background: linear-gradient(150deg, #fa7e1e, #d62976 55%, #962fbf); }
+.pxg .lt svg { width: 19px; height: 19px; stroke-width: 2.2; }
+
+/* פוסט */
+.pxg-post { flex: none; margin: 8px 12px 0; border-radius: 26px; background: rgba(255,255,255,.92); box-shadow: inset 0 1px 1px #fff, 0 10px 26px rgba(120,40,120,.08); overflow: hidden; }
+.pxg-ph { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.pxg-ph .pxg-ring img { width: 36px; height: 36px; border-width: 2px; }
+.pxg-ph .t { flex: 1; min-width: 0; } .pxg-ph b { font-size: 14px; font-weight: 800; display: block; } .pxg-ph small { font-size: 11.5px; color: var(--ps); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pxg-ph .dots { color: var(--ps); font-weight: 900; letter-spacing: 1px; }
+.pxg-im { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+.pxg-ac { display: flex; align-items: center; gap: 14px; padding: 10px 14px 4px; color: var(--pk); }
+.pxg-ac button, .pxg-ac .sv { width: 26px; height: 26px; padding: 0; display: grid; place-items: center; }
+.pxg-ac svg { width: 25px; height: 25px; }
+.pxg-ac .lk.on { color: #ff3040; } .pxg-ac .lk.on svg { fill: #ff3040; animation: pxpop .35s ease-out; }
+.pxg-ac .sv { margin-right: auto; }
+@keyframes pxpop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.pxg-tx { padding: 0 14px 12px; font-size: 13.5px; line-height: 1.45; } .pxg-tx b { font-weight: 800; }
+.pxg-tx .likes { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.pxg-tx .likes img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; margin-left: -10px; flex: none; }
+.pxg-tx .likes img:first-child { margin-left: 0; }
+.pxg-tx .likes span { min-width: 0; }
+.pxg-tx .cm { color: var(--ps); margin-top: 2px; font-size: 12.5px; }
+.pxg-rel { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 8px; margin-top: 6px; background: rgba(193,53,132,.1); color: #c13584; }
+.pxg-rel.ex { background: rgba(232,89,12,.1); color: #e8590c; }
+.pxg-empty { padding: 30px 24px; text-align: center; color: var(--ps); font-size: 14px; }
+
+/* פרופיל */
+.pxg-prof { padding: 6px 16px 0; flex: none; }
+.pxg-prof .top { display: flex; align-items: center; gap: 18px; }
+.pxg-prof .big img { width: 86px; height: 86px; }
+.pxg-prof .nums { flex: 1; display: flex; justify-content: space-around; text-align: center; }
+.pxg-prof .nums b { font-size: 18px; font-weight: 800; display: block; } .pxg-prof .nums small { font-size: 12px; color: var(--ps); }
+.pxg-prof h2 { font-size: 16px; font-weight: 800; margin-top: 10px; } .pxg-prof p { font-size: 13.5px; color: #4a4560; margin-top: 2px; line-height: 1.4; }
+.pxg-prof .bt { display: flex; gap: 8px; margin-top: 12px; }
+.pxg-prof .bt button { flex: 1; height: 36px; border-radius: 12px; background: rgba(255,255,255,.9); font-size: 13.5px; font-weight: 800; box-shadow: inset 0 0 0 1px var(--phr); text-align: center; }
+.pxg-hl { display: flex; gap: 14px; padding: 14px 16px 6px; overflow-x: auto; scrollbar-width: none; flex: none; }
+.pxg-hl button { flex: none; width: 62px; text-align: center; padding: 0; }
+.pxg-hl img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #d6d3de; margin: 0 auto; }
+.pxg-hl b { font-size: 11.5px; font-weight: 600; display: block; margin-top: 4px; }
+.pxg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 10px; flex: none; }
+.pxg-grid span { position: relative; display: block; }
+.pxg-grid img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+.pxg-grid i { position: absolute; bottom: 5px; right: 6px; display: flex; align-items: center; gap: 3px; color: #fff; font-style: normal; font-size: 11.5px; font-weight: 800; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.pxg-grid i svg { width: 13px; height: 13px; fill: #fff; stroke: #fff; }
+.pxg-none { margin: 22px 16px 0; padding: 22px; border-radius: 24px; background: rgba(255,255,255,.88); text-align: center; flex: none; }
+.pxg-none b { display: block; font-size: 16px; font-weight: 800; } .pxg-none small { display: block; color: var(--ps); font-size: 13px; margin-top: 2px; }
+.pxg-none button { margin-top: 12px; height: 40px; padding: 0 18px; border-radius: 12px; background: #0095f6; color: #fff; font-weight: 800; font-size: 14px; }
+
+/* פוסט חדש */
+.pxg-new { padding: 4px 12px 0; display: flex; flex-direction: column; gap: 10px; flex: none; }
+.pxg-new h2, .pxg-t { font-size: 22px; font-weight: 800; letter-spacing: -.4px; padding: 2px 4px 0; }
+.pxg-t { padding: 4px 16px 6px; flex: none; }
+.pxg-new .pv { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 22px; box-shadow: 0 12px 28px rgba(120,40,120,.14); }
+.pxg-new .picks { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.pxg-new .picks button { flex: none; width: 60px; height: 60px; border-radius: 14px; overflow: hidden; padding: 0; opacity: .75; }
+.pxg-new .picks button.on { opacity: 1; box-shadow: inset 0 0 0 3px #0c0c10; }
+.pxg-new .picks img { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: -1; }
+.pxg-new .picks button { position: relative; isolation: isolate; }
+.pxg-new .types { display: flex; flex-wrap: wrap; gap: 6px; }
+.pxg-new .types button { height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13.5px; font-weight: 700; background: rgba(255,255,255,.9); box-shadow: inset 0 1px 1px #fff, 0 4px 12px rgba(80,60,120,.06); white-space: nowrap; }
+.pxg-new .types button.on { background: #0c0c10; color: #fff; }
+.pxg-new .lft { font-size: 12.5px; color: var(--ps); padding: 0 4px; }
+.pxg-new .go { height: 48px; border-radius: 14px; background: #0095f6; color: #fff; font-size: 16px; font-weight: 800; text-align: center; }
+.pxg-new .go:disabled { opacity: .45; }
+
+/* רשימות: הודעות והתראות */
+.pxg-s { font-size: 13.5px; font-weight: 800; color: var(--ps); padding: 12px 18px 6px; flex: none; }
+.pxg-list { margin: 0 12px; border-radius: 24px; background: rgba(255,255,255,.88); box-shadow: inset 0 1px 1px #fff, 0 10px 26px rgba(120,40,120,.07); overflow: hidden; flex: none; }
+.pxg-list .r { display: flex; align-items: center; gap: 12px; padding: 10px 14px; width: 100%; text-align: right; position: relative; }
+.pxg-list .r + .r::before { content: ''; position: absolute; top: 0; right: 66px; left: 14px; height: 1px; background: var(--phr); }
+.pxg-list .r > img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; }
+.pxg-list .r .pxg-ring img { width: 40px; height: 40px; border-width: 2px; }
+.pxg-list .r img.th { width: 44px; height: 44px; border-radius: 8px; }
+.pxg-list .t { flex: 1; min-width: 0; } .pxg-list .t b { display: block; font-size: 14.5px; font-weight: 800; }
+.pxg-list .t small { display: block; font-size: 12.5px; color: var(--ps); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pxg-list .r em { width: 9px; height: 9px; border-radius: 50%; background: #0095f6; flex: none; }
+.pxg-list .ok, .pxg-list .no { flex: none; height: 32px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 800; background: #efeff2; }
+.pxg-list .ok { background: #0095f6; color: #fff; }
+
+/* סרגל תחתון */
+.pxg-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(180deg, rgba(248,246,243,0), rgba(248,246,243,.95) 60%); z-index: 4; pointer-events: none; }
+.pxg-tabs { position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; direction: ltr; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; z-index: 6;
+  background: rgba(255,255,255,.82); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1px 1px #fff, 0 0 0 .5px rgba(0,0,0,.08), 0 10px 28px rgba(0,0,0,.12); }
+.pxg-tabs button { width: 60px; height: 50px; border-radius: 25px; display: grid; place-items: center; color: #0c0c10; position: relative; padding: 0; }
+.pxg-tabs button.on:not(.av) { width: 84px; background: rgba(0,0,0,.06); }
+.pxg-tabs svg { width: 27px; height: 27px; }
+.pxg-tabs button > i { position: absolute; top: 9px; right: 16px; width: 8px; height: 8px; border-radius: 50%; background: #ff3040; box-shadow: 0 0 0 1.5px #fff; }
+.pxg-tabs .av img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+.pxg-tabs .av.on img { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #0c0c10; }
+
+/* ===== סטורי במסך מלא ===== */
+.screen.pxs { background: #000; color: #fff; position: relative; }
+.pxs .status { position: relative; z-index: 3; background: none; }
+.pxs svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.pxs-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.pxs-bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(22px) saturate(1.3); transform: scale(1.2); opacity: .55; mix-blend-mode: luminosity; }
+.pxs-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), transparent 20%, transparent 70%, rgba(0,0,0,.45)); }
+.pxs-full { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; z-index: 0; }
+.pxs-sh { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,.45), transparent 22%, transparent 62%, rgba(0,0,0,.6)); pointer-events: none; }
+.pxs-bars { position: relative; z-index: 3; display: flex; gap: 4px; padding: 4px 12px 0; flex: none; }
+.pxs-bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); overflow: hidden; }
+.pxs-bars i.done { background: #fff; }
+.pxs-bars i.on { background: linear-gradient(270deg, #fff 50%, rgba(255,255,255,.35) 50%); background-size: 200% 100%; animation: pxbar 6s linear forwards; }
+@keyframes pxbar { from { background-position: 0 0; } to { background-position: 100% 0; } }
+.pxs-hd { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 10px 14px 0; flex: none; }
+.pxs-hd img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; flex: none; }
+.pxs-hd b { font-size: 14px; font-weight: 800; white-space: nowrap; } .pxs-hd small { font-size: 12px; opacity: .8; white-space: nowrap; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pxs-hd .x { width: 34px; height: 34px; display: grid; place-items: center; color: #fff; flex: none; }
+.pxs-hd .x svg { width: 24px; height: 24px; stroke-width: 2.2; }
+.pxs-tap { position: relative; z-index: 2; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 14px 22px 10px; display: flex; flex-direction: column; text-align: right; cursor: pointer; }
+.pxs-tap::-webkit-scrollbar { display: none; }
+.pxs-tag { align-self: center; background: #fff; color: #1b1730; font-size: 17px; font-weight: 900; padding: 7px 16px; border-radius: 12px; transform: rotate(-3deg); box-shadow: 0 8px 20px rgba(0,0,0,.25); white-space: nowrap; flex: none; }
+.pxs .yx-in { flex: none; }
+.pxs:not(.full) .yx-in { margin: auto 0; padding-bottom: 24px; }
+.pxs .ys-big { font-size: 56px; margin-top: 14px; }
+.pxs .ys-year { font-size: 130px; }
+.pxs .ys-toc li { font-size: 27px; }
+.pxs .yx-sat strong { font-size: 96px; }
+.pxs .ys-ph { box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+.pxs.y-end .ys-rows div { font-size: 13.5px; }
+/* סטיקרים של חבר */
+.pxs-loc { align-self: center; margin-top: 46%; display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #c13584; font-size: 16px; font-weight: 900; padding: 8px 14px; border-radius: 12px; transform: rotate(-3deg); box-shadow: 0 8px 20px rgba(0,0,0,.25); white-space: nowrap; }
+.pxs-loc svg { width: 18px; height: 18px; stroke-width: 2.4; }
+.pxs-stk { align-self: center; margin-top: 52%; max-width: 92%; background: #fff; color: #1b1730; font-size: 19px; font-weight: 900; line-height: 1.25; text-align: center; padding: 8px 16px; border-radius: 12px; transform: rotate(-4deg); box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+/* תחתית: צפיות, תשובות מהירות ושורת הודעה */
+.pxs-ft { position: relative; z-index: 3; flex: none; padding: 6px 12px 26px; }
+.pxs-ft .vw { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.pxs-ft .vw img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid #000; margin-left: -12px; flex: none; }
+.pxs-ft .vw img:first-child { margin-left: 0; }
+.pxs-ft .vw span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pxs-ft .vw b { font-weight: 800; }
+.pxs-ft .vw svg { width: 20px; height: 20px; opacity: .85; flex: none; }
+.pxs-ft .q { display: flex; gap: 6px; margin-bottom: 10px; }
+.pxs-ft .q button { font-size: 13px; font-weight: 700; color: #fff; padding: 8px 12px; border-radius: 16px; background: rgba(255,255,255,.18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); white-space: nowrap; }
+.pxs-sent { display: inline-block; margin-bottom: 10px; font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 16px; background: rgba(255,255,255,.18); }
+.pxs-ft .in { display: flex; align-items: center; gap: 12px; }
+.pxs-ft .in button { flex: 1; min-width: 0; height: 44px; border-radius: 22px; border: 1.5px solid rgba(255,255,255,.7); display: flex; align-items: center; padding: 0 16px; font-size: 14px; color: #fff; opacity: .95; text-align: right; white-space: nowrap; overflow: hidden; }
+.pxs-ft .in span { width: 26px; height: 26px; flex: none; }
+.pxs-ft .in svg { width: 26px; height: 26px; }
+/* סטורי עם תמונה על כל המסך: הטקסט יורד למטה, התמונה עצמה לא חוזרת בפנים */
+.pxs.full .pxs-sh { background: linear-gradient(180deg, rgba(0,0,0,.45), transparent 20%, transparent 38%, rgba(0,0,0,.82) 78%); }
+.pxs.full .pxs-tap { justify-content: flex-end; }
+.pxs.full .pxs-tag { margin-bottom: auto; }
+.pxs.full .ys-ph, .pxs.full.y-open .ys-face { display: none; }
+.pxs.full.y-open .ys-year { font-size: 120px; margin-top: 0; }
+.pxs.full.y-open .ys-toc { margin-top: 14px; gap: 6px; }
+.pxs.full.y-open .ys-toc li { font-size: 24px; }
+.pxs.full .ys-big { text-shadow: 0 4px 18px rgba(0,0,0,.5); }

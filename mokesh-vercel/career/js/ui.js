@@ -449,25 +449,161 @@ function phoneApp() {
     ${!missed.length && !(S.callLog || []).length ? '<p class="empty">עוד לא היו שיחות. אפשר להתקשר למישהו מאנשי הקשר.</p>' : ''}</div></div>`;
 }
 
-// ---------- אינסטגרם ----------
+// ---------- Pixgram (האינסטגרם של המשחק): פיד, סטוריז, פרופיל, הודעות והתראות ----------
+const PXI = {
+  home: on => `<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="${on ? 'currentColor' : 'none'}"/></svg>`,
+  plus: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>',
+  send: '<svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
+  bm: '<svg viewBox="0 0 24 24"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
+  pin: '<svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+};
+// בנק התמונות של הפיד: מקום וכיתוב לכל תמונה
+const PXF = {
+  beach: ['חוף גורדון, תל אביב', 'מים של אוגוסט באמצע אוקטובר'], bonfire: ['חוף בית ינאי', 'מדורה, גיטרה, ואף אחד לא רוצה ללכת הביתה'], concert: ['פארק הירקון', 'עדיין לא שומעים כלום. שווה כל שנייה'],
+  karaoke: ['פלורנטין', 'אל תשאלו מי בחר את השיר'], bar_cheers: ['פלורנטין', 'לחיים על כל מה שעבר השנה'], hiking: ['הר הכרמל', 'בוקר ראשון של חופש'], negev_camp: ['מכתש רמון', 'הכוכבים פה זה משהו אחר'],
+  thailand: ['קו פנגן, תאילנד', 'לא חוזרים. כלומר, חוזרים בחמישי'], road_trip: ['כביש 90', 'שלוש שעות, פלייליסט אחד, אפס חרטות'], rooftop: ['גג בתל אביב', 'השקיעה של יום שישי'],
+  falafel: ['שוק הכרמל', 'הפלאפל הכי טוב בעיר. ויכוח פתוח'], cafe: ['רוטשילד, תל אביב', 'קפה ראשון, ואז כל השאר'], pier: ['נמל תל אביב', 'רוח, ים ושקט'], eilat: ['אילת', 'שבוע של שמש ובלי תוכניות'],
+  kinneret: ['הכנרת', 'בוקר על המים'], stadium: ['בלומפילד', 'איזה ערב. איזה גול'], amsterdam: ['אמסטרדם', 'אופניים, תעלות וגשם קל'], greece: ['סנטוריני, יוון', 'השקיעה הכי יפה בעולם'],
+  jaffa_walk: ['יפו העתיקה', 'סמטאות של שבת בבוקר'], board_games: ['בבית', 'ערב משחקים. מישהו מרמה, לא אומרים מי'], run: ['פארק הירקון', '10 ק״מ לפני שהעיר מתעוררת'], carmel_market: ['שוק הכרמל', 'יום שישי בשוק'],
+  wedding: ['גני התערוכה', 'רקדנו עד שלוש בבוקר'], birthday: ['בבית', 'עוד שנה. תודה על כל הברכות'], cooking: ['במטבח', 'מתכון של סבתא, ניסיון שלישי'], galilee: ['הגליל העליון', 'ירוק בכל מקום'],
+  dog: ['בפארק', 'הבוס האמיתי של הבית'], paris: ['פריז', 'כן, מגדל אייפל. ככה זה'], picnic: ['פארק הירקון', 'פיקניק של שבת'], shakshuka: ['ארוחת בוקר', 'שקשוקה של שבת'], yoga: ['בבוקר', 'נשימה עמוקה לפני שבוע עמוס'],
+  balcony: ['במרפסת', 'הקפה של שבע בבוקר'], dead_sea: ['ים המלח', 'צפים ולא חושבים על כלום'], champagne: ['תל אביב', 'יש סיבה לחגוג'], ski_cabin: ['האלפים', 'שלג, אח ושוקו חם'], jaffa_port: ['נמל יפו', 'שקיעה בנמל'],
+  bakery: ['המאפייה השכונתית', 'חלות של יום שישי'], salad: ['בצהריים', 'מנסים לאכול בריא. בערך'], haifa: ['חיפה', 'הנוף הזה מהכרמל'], jerusalem: ['ירושלים', 'האור של ירושלים בערב'],
+  grandparents: ['אצל סבא וסבתא', 'ארוחת שישי אצל סבתא'], shabbat: ['ארוחת שישי', 'כולם סביב השולחן'], seder: ['ליל הסדר', 'כל המשפחה, שולחן אחד'], sukkah: ['בסוכה', 'הסוכה של השנה'], flowers: ['בגינה', 'הוורדים פרחו'],
+  painting: ['בסטודיו', 'ציור ראשון אחרי הרבה שנים'], meditation: ['בבוקר', 'שקט'], rain_window: ['בבית', 'גשם ראשון'], hanukkah: ['חנוכה', 'נר ראשון'],
+  office: ['במשרד', 'עוד יום במשרד'], conference: ['כנס בתל אביב', 'הרצאה ראשונה מול 300 איש'], team_win: ['במשרד', 'הצוות הכי טוב שיש'], startup: ['מתחם הייטק', 'לילה לפני השקה'], laptop_cafe: ['בבית קפה', 'עובדים מכל מקום'],
+};
+const PX_AGE = [
+  [30, ['beach', 'bonfire', 'concert', 'karaoke', 'bar_cheers', 'hiking', 'negev_camp', 'thailand', 'road_trip', 'rooftop', 'falafel', 'cafe', 'pier', 'eilat', 'kinneret', 'stadium', 'amsterdam', 'greece', 'jaffa_walk', 'board_games', 'run', 'carmel_market']],
+  [50, ['cafe', 'wedding', 'birthday', 'cooking', 'galilee', 'dog', 'paris', 'picnic', 'shakshuka', 'yoga', 'balcony', 'dead_sea', 'champagne', 'ski_cabin', 'jaffa_port', 'bakery', 'hiking', 'haifa', 'jerusalem', 'road_trip', 'greece']],
+  [999, ['grandparents', 'shabbat', 'seder', 'sukkah', 'galilee', 'kinneret', 'flowers', 'painting', 'pier', 'bakery', 'cooking', 'jerusalem', 'dead_sea', 'balcony', 'meditation', 'picnic', 'rain_window']],
+];
+const PX_ROLE = { mom: ['shabbat', 'flowers', 'cooking', 'bakery', 'hanukkah', 'sukkah', 'balcony', 'galilee', 'painting'], coworker: ['office', 'conference', 'team_win', 'startup', 'laptop_cafe'] };
+Object.assign(PX_ROLE, { dad: PX_ROLE.mom, boss: PX_ROLE.coworker, oldboss: PX_ROLE.coworker, oldcoworker: PX_ROLE.coworker });
+const pxh = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const pxAgo = h => (h <= 1 ? 'לפני שעה' : h === 2 ? 'לפני שעתיים' : `לפני ${h} שעות`);
+const pxN = n => n.toLocaleString('he-IL');
+// האנשים בחיים שלך שיש להם Pixgram: הכי קרובים קודם
+function pxPeople() {
+  const out = [];
+  for (const [k, p] of Object.entries(S.people || {})) {
+    if (!p || !p.name || !p.img || p.alive === false || p.group || ['pet', 'fling', 'oldfling', 'fallen'].includes(k)) continue;
+    out.push({ key: k, p });
+  }
+  (S.children || []).forEach((c, i) => { if (c && c.img && c.alive !== false && S.age - c.born >= 13) out.push({ key: 'kid' + i, p: c }); });
+  return out.sort((a, b) => (b.p.close || 0) - (a.p.close || 0) + ((pxh(a.key + S.age) % 9) - (pxh(b.key + S.age) % 9)));
+}
+function pxPool(x) {
+  const r = x.p.role || x.key;
+  if (x.key.startsWith('kid')) return PX_AGE[0][1];
+  if (PX_ROLE[r] && pxh(x.p.name + S.age) % 3) return PX_ROLE[r];
+  return (PX_AGE.find(([m]) => S.age < m) || PX_AGE[2])[1];
+}
+// הפיד של השנה: פוסט אחד מכל אדם קרוב, קבוע לאורך השנה
+function pxFeed() {
+  const ppl = pxPeople().slice(0, 7), used = new Set(), out = [];
+  const mine = (S.memories || []).filter(m => m.img && m.age >= S.age - 1).map(m => m.img);
+  let tagged = false;
+  ppl.forEach((x, n) => {
+    const { key, p } = x, h = pxh(key + p.name + S.age), id = S.age + ':' + key;
+    let img, loc, cap, tag = false;
+    if (!tagged && mine.length && (key === 'partner' || n === 1)) {
+      img = mine[h % mine.length]; tag = tagged = true;
+      loc = S.abroad || (REGIONS[S.region] || {}).n || ''; cap = `עם ${firstName()}. ${p.g === 'f' ? 'שמחה' : 'שמח'} שהיית שם`;
+    } else {
+      const pool = pxPool(x).filter(k => !used.has(k)); const k = pool[h % pool.length] || 'cafe';
+      used.add(k); img = 'feed/' + k; [loc, cap] = PXF[k] || ['', ''];
+      if (String(p.loc || '').startsWith('abroad:')) loc = p.loc.split(':')[1];
+    }
+    const likers = pxPeople().filter(y => y.key !== key).slice(0, 4).filter((y, j) => (h >> j) & 1).slice(0, 2);
+    const liked = !!(S.pxl || {})[id], cnt = 8 + (h % 140) + Math.round((p.close || 50) / 4);
+    const rel = relOf(p, key), cl = p.close || 0;
+    const note = tag ? (p.g === 'f' ? 'תייגה אותך' : 'תייג אותך') : p.role === 'ex' || key === 'ex' ? 'עדיין עוקבים אחד אחרי השני' : cl >= 80 ? 'קרובים מאוד' : cl < 35 ? 'התרחקתם' : !liked && cl >= 60 ? 'עוד לא עשית לייק' : '';
+    out.push({ id, key, p, img, loc, cap, tag, liked, likers, cnt: cnt + (liked ? 1 : 0), cm: 2 + (h % 19), ago: 1 + (h % 20), chip: [rel, note].filter(Boolean).join(' · '), ex: p.role === 'ex' || key === 'ex' });
+  });
+  return out;
+}
+const pxRing = (img, cls = '', seen) => `<span class="pxg-ring ${seen ? 'seen' : ''} ${cls}"><img src="${IMG(img)}" alt=""></span>`;
+function pxPost(x) {
+  const lk = x.likers.length ? `${x.likers.map(y => `<img src="${IMG(y.p.img)}" alt="">`).join('')}<span><b>${esc(x.likers[0].p.name)}</b> ועוד ${pxN(x.cnt - 1)} אהבו את הפוסט</span>` : `<span><b>${pxN(x.cnt)}</b> לייקים</span>`;
+  return `<article class="pxg-post"><div class="pxg-ph">${pxRing(x.p.img)}<div class="t"><b>${esc(x.p.name)}</b><small>${esc(x.loc)}</small></div><span class="dots">···</span></div>
+    <img class="pxg-im" src="${IMG(x.img)}" alt="">
+    <div class="pxg-ac"><button class="lk ${x.liked ? 'on' : ''}" data-pxlike="${x.id}" aria-label="לייק">${PXI.heart}</button><button data-chat="${x.key}" aria-label="תגובה">${PXI.chat}</button><button data-chat="${x.key}" aria-label="שליחה">${PXI.send}</button><span class="sv">${PXI.bm}</span></div>
+    <div class="pxg-tx"><div class="likes">${lk}</div><b>${esc(x.p.name)}</b> ${esc(x.cap)}<div class="cm">${x.cm > 1 ? `לצפייה בכל ${x.cm} התגובות` : 'לצפייה בתגובה'} · ${pxAgo(x.ago)}</div>${x.chip ? `<span class="pxg-rel ${x.ex ? 'ex' : ''}">${esc(x.chip)}</span>` : ''}</div></article>`;
+}
+// הסטוריז של החברים: שתי תמונות לכל אחד, מתאימות לגיל
+function pxFriendStories() {
+  return pxPeople().slice(0, 9).map(x => {
+    const pool = pxPool(x), h = pxh('st' + x.key + S.age);
+    const a = pool[h % pool.length], b = pool[(h >>> 4) % pool.length] === a ? pool[(h % pool.length + 1) % pool.length] : pool[(h >>> 4) % pool.length];
+    return { ...x, imgs: ['feed/' + a, 'feed/' + b], seen: (S.pxSeen || {})[x.key] === S.age, ago: 1 + (h % 18) };
+  });
+}
+function pxStoriesRow() {
+  const mine = S.stories || [], last = mine.length - 1, fresh = last >= 0 && !mine[last].seen;
+  const me = `<button class="me" ${last >= 0 ? `data-story="${last}"` : 'data-pxtab="new"'}>${pxRing(S.img, 'me', !fresh)}<i>+</i><b>הסטורי שלך</b></button>`;
+  const fs = pxFriendStories();
+  return `<div class="pxg-strow">${me}${fs.filter(f => !f.seen).concat(fs.filter(f => f.seen)).map(f => `<button data-fst="${f.key}">${pxRing(f.p.img, '', f.seen)}<b>${esc(f.p.name.split(' ')[0])}</b></button>`).join('')}</div>`;
+}
+const pxReqs = () => (S.notifs || []).filter(n => n.req && !n.done);
+function pxHead() {
+  const dot = pxReqs().length || (S.inbox || []).some(x => x.kind === 'insta');
+  return `<div class="pxg-h"><button class="hi" data-pxtab="act" aria-label="התראות">${PXI.heart}${dot ? '<em></em>' : ''}</button><img class="pxg-wm" src="img/ui/pixgram_logo.svg" alt="Pixgram"><button class="hi bk" data-go="home" aria-label="חזרה">${PXI.back}</button></div>`;
+}
+function pxTabs(t) {
+  const T = [['feed', PXI.home(t === 'feed')], ['new', PXI.plus], ['dm', PXI.send], ['act', PXI.heart]];
+  return `<div class="pxg-fade"></div><nav class="pxg-tabs">${T.map(([k, ic]) => `<button class="${t === k ? 'on' : ''}" data-pxtab="${k}" aria-label="${k}">${ic}${k === 'act' && pxReqs().length ? '<i></i>' : ''}</button>`).join('')}<button class="av ${t === 'me' ? 'on' : ''}" data-pxtab="me" aria-label="פרופיל"><img src="${IMG(S.img)}" alt=""></button></nav>`;
+}
+function pxBio() {
+  const j = S.job;
+  const w = j ? `${j.spec} ב${j.company}` : S.study ? `${G('סטודנט', 'סטודנטית')} · ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : '';
+  const where = S.abroad || (REGIONS[S.region] || {}).n || '';
+  const P = S.people.partner && S.people.partner.alive !== false ? S.people.partner : null;
+  return [[w, where].filter(Boolean).join(' · '), P ? `${G('בזוגיות עם', 'בזוגיות עם')} ${P.name}` : ''].filter(Boolean).map(esc).join('<br>');
+}
 function instaView() {
-  const pend = (S.inbox || []).map((it, i) => ({ it, i })).filter(x => x.it.kind === 'insta');
+  const t = V.pt || 'feed', pend = (S.inbox || []).map((it, i) => ({ it, i })).filter(x => x.it.kind === 'insta');
   const left = E.postsLeft(S);
-  const pics = [...new Set(S.memories.filter(m => m.img).map(m => m.img))].slice(-6).reverse();
-  draft ||= { type: 'life', img: pics[0] || S.img };
-  return `<div class="screen insta home2 ap lt">${statusbar()}${bar(`@${esc(S.name)}`, 'ig')}
-    <div class="scroll">
-      ${toast ? `<div class="toastline">${esc(toast)}</div>` : ''}
-      ${(S.stories || []).length ? `<div class="igst">${(S.stories || []).map((st, q) => [st, q]).reverse().map(([st, q]) => `<button data-story="${q}"><span class="rg"><img src="${IMG(st.img || S.img)}" alt=""></span><small>סיכום ${st.year}</small></button>`).join('')}</div>` : ''}
-      ${(S.notifs || []).filter(n => n.req && !n.done).map(n => `<div class="igreq"><span class="av">${esc(n.req.name[0])}</span><span class="tx"><b>${esc(n.req.name)}</b><small>${n.req.g === 'f' ? 'רוצה' : 'רוצה'} לעקוב אחריך</small></span><button class="ok" data-igreq="${n.id}:1">לאשר</button><button data-igreq="${n.id}:0">למחוק</button></div>`).join('')}
-      ${pend.map(({ it, i }) => `<button class="row unread" data-open="${i}"><span class="bi">📸</span><span><b>התראה</b><small>${esc(itemInfo(it).text)}</small></span><em>❤️</em></button>`).join('')}
-      <div class="igprof"><img class="av big" src="${IMG(S.img)}" alt=""><div><b class="num">${S.posts.length}</b><small>פוסטים</small></div><div><b class="num">${S.followers.toLocaleString('he-IL')}</b><small>עוקבים</small></div><div><b class="num">${Math.round(180 + S.network * 4)}</b><small>נעקבים</small></div></div>
-      <div class="compose"><b>פוסט חדש</b><small>${left ? `נשארו ${left} פוסטים השנה (לפי הזמן לעצמך בהעדפות)` : 'אין יותר זמן לתוכן השנה'}</small>
-        <div class="picks">${pics.map(p => `<button class="pk ${draft.img === p ? 'on' : ''}" data-pimg="${p}"><img src="${IMG(p)}" alt=""></button>`).join('') || '<small>אין עדיין תמונות בגלריה</small>'}</div>
-        <div class="ptypes">${E.POST_TYPES.map(t => `<button class="${draft.type === t.id ? 'on' : ''}" data-ptype="${t.id}">${t.e} ${t.n}</button>`).join('')}</div>
-        <button class="cta" id="publish" ${left ? '' : 'disabled'}>לפרסם</button></div>
-      <div class="iggrid">${S.posts.map(p => `<div class="igp"><img src="${IMG(p.img)}" alt=""><span>❤️ ${p.likes.toLocaleString('he-IL')}</span></div>`).join('')}</div>
-    </div></div>`;
+  const pics = [...new Set((S.memories || []).filter(m => m.img).map(m => m.img))].slice(-9).reverse();
+  let body = '';
+  if (t === 'feed') {
+    const rq = pxReqs();
+    body = `${pxStoriesRow()}${rq.length ? `<button class="pxg-rq" data-pxtab="act"><span class="lt">${esc(rq[0].req.name[0])}</span><span><b>בקשות מעקב</b><small>${esc(rq[0].req.name)}${rq.length > 1 ? ` ועוד ${rq.length - 1}` : ''}</small></span><em>${rq.length}</em></button>` : ''}
+      ${pxFeed().map(pxPost).join('') || `<p class="pxg-empty">עוד אין פה אף אחד. כל אדם שנכנס לחיים שלך יופיע בפיד</p>`}`;
+  } else if (t === 'me') {
+    const fol = Math.round(180 + S.network * 4);
+    body = `<div class="pxg-prof"><div class="top">${pxRing(S.img, 'big', (S.stories || []).every(s => s.seen))}<div class="nums"><div><b>${pxN(S.posts.length)}</b><small>פוסטים</small></div><div><b>${pxN(S.followers)}</b><small>עוקבים</small></div><div><b>${pxN(fol)}</b><small>במעקב</small></div></div></div>
+      <h2>${esc(S.name)}</h2><p>${pxBio()}</p><div class="bt"><button data-pxtab="new">פוסט חדש</button><button data-pxtab="dm">הודעות</button></div></div>
+      ${(S.stories || []).length ? `<div class="pxg-hl">${(S.stories || []).map((st, q) => [st, q]).reverse().map(([st, q]) => `<button data-story="${q}"><img src="${IMG(st.img || S.img)}" alt=""><b>${st.year}</b></button>`).join('')}</div>` : ''}
+      ${S.posts.length ? `<div class="pxg-grid">${S.posts.map(p => `<span><img src="${IMG(p.img)}" alt=""><i>${PXI.heart}${pxN(p.likes)}</i></span>`).join('')}</div>` : `<div class="pxg-none"><b>עוד אין פוסטים</b><small>כל רגע מהחיים יכול להפוך לפוסט</small><button data-pxtab="new">לפרסם פוסט ראשון</button></div>`}`;
+  } else if (t === 'new') {
+    draft ||= { type: 'life', img: pics[0] || S.img };
+    body = `<div class="pxg-new"><h2>פוסט חדש</h2><img class="pv" src="${IMG(draft.img)}" alt="">
+      <div class="picks">${pics.map(p => `<button class="${draft.img === p ? 'on' : ''}" data-pimg="${p}"><img src="${IMG(p)}" alt=""></button>`).join('') || '<small>אין עדיין תמונות בגלריה</small>'}</div>
+      <div class="types">${E.POST_TYPES.map(x => `<button class="${draft.type === x.id ? 'on' : ''}" data-ptype="${x.id}">${esc(x.n)}</button>`).join('')}</div>
+      <small class="lft">${left ? `נשארו ${left} פוסטים השנה, לפי הזמן לעצמך בהעדפות` : 'אין יותר זמן לתוכן השנה'}</small>
+      <button class="go" id="publish" ${left ? '' : 'disabled'}>שיתוף</button></div>`;
+  } else if (t === 'dm') {
+    body = `<h2 class="pxg-t">הודעות</h2><div class="pxg-list">${pxPeople().slice(0, 12).map(({ key, p }) => { const m = (S.chats || {})[key] || [], l = m[m.length - 1]; return `<button class="r" data-chat="${key}"><img src="${IMG(p.img)}" alt=""><span class="t"><b>${esc(p.name)}</b><small>${l ? esc((l.f === 'm' ? G('אתה: ', 'את: ') : '') + short(l.x || 'תמונה', 40)) : esc(relOf(p, key) || 'אפשר לשלוח הודעה')}</small></span>${l && l.f !== 'm' && l.a === S.age ? '<em></em>' : ''}</button>`; }).join('') || '<p class="pxg-empty">אין עדיין הודעות</p>'}</div>`;
+  } else {
+    const rq = pxReqs(), lastPost = S.posts[0], fans = pxPeople().slice(0, 3);
+    const stn = (S.notifs || []).filter(n => n.app === 'insta' && n.story != null && (S.stories || [])[n.story]).slice(-3).reverse();
+    body = `<h2 class="pxg-t">התראות</h2>
+      ${rq.length ? `<h3 class="pxg-s">בקשות מעקב</h3><div class="pxg-list">${rq.map(n => `<div class="r"><span class="lt">${esc(n.req.name[0])}</span><span class="t"><b>${esc(n.req.name)}</b><small>${n.req.g === 'f' ? 'רוצה לעקוב אחריך' : 'רוצה לעקוב אחריך'}</small></span><button class="ok" data-igreq="${n.id}:1">אישור</button><button class="no" data-igreq="${n.id}:0">מחיקה</button></div>`).join('')}</div>` : ''}
+      ${pend.length ? `<h3 class="pxg-s">מחכה לך</h3><div class="pxg-list">${pend.map(({ it, i }) => `<button class="r" data-open="${i}"><span class="lt">${PXI.heart}</span><span class="t"><b>Pixgram</b><small>${esc(itemInfo(it).text)}</small></span></button>`).join('')}</div>` : ''}
+      <h3 class="pxg-s">השנה</h3><div class="pxg-list">
+        ${stn.map(n => `<button class="r" data-story="${n.story}">${pxRing(S.img)}<span class="t"><b>הסטורי שלך</b><small>${esc(n.x)}</small></span></button>`).join('')}
+        ${lastPost && fans.length ? `<div class="r"><img src="${IMG(fans[0].p.img)}" alt=""><span class="t"><b>${esc(fans[0].p.name)}</b><small>${fans.length > 1 ? `ועוד ${pxN(Math.max(1, lastPost.likes - 1))} ` : ''}אהבו את הפוסט שלך</small></span><img class="th" src="${IMG(lastPost.img)}" alt=""></div>` : ''}
+        ${fans.slice(1).map(({ p }) => `<div class="r"><img src="${IMG(p.img)}" alt=""><span class="t"><b>${esc(p.name)}</b><small>${p.g === 'f' ? 'צפתה' : 'צפה'} בסטורי שלך</small></span></div>`).join('')}
+        <div class="r"><span class="lt">${PXI.eye}</span><span class="t"><b>${pxN(S.followers)} עוקבים</b><small>${G('כל פוסט שלך מגיע אליהם', 'כל פוסט שלך מגיע אליהם')}</small></span></div></div>`;
+  }
+  return `<div class="screen home2 ap pxg">${statusbar()}${pxHead()}
+    <div class="scroll pxg-scroll">${toast ? `<div class="pxg-toast">${esc(toast)}</div>` : ''}${body}</div>${pxTabs(t)}</div>`;
 }
 
 // ---------- GPS ----------
@@ -880,7 +1016,7 @@ function recapView() {
   const ST = yearStories(R, age), i = Math.max(0, Math.min(ST.length - 1, V.ys || 0)), s = ST[i], last = i === ST.length - 1;
   // הסיכום עולה לסטורי באינסטגרם, ונשאר שם בהיילייטס
   if (!(S.stories || []).some(x => x.age === age)) {
-    (S.stories ||= []).push({ age, year: S.year - 1, img: (S.memories || []).filter(m => m.age === age && m.img).map(m => m.img).pop() || S.img, pages: ST.map(x => ({ k: x.k, tag: x.tag, html: x.html })) });
+    (S.stories ||= []).push({ age, year: S.year - 1, me: S.img, img: (S.memories || []).filter(m => m.age === age && m.img).map(m => m.img).pop() || S.img, pages: ST.map(x => ({ k: x.k, tag: x.tag, html: x.html })) });
     if (S.stories.length > 50) S.stories = S.stories.slice(-50);
     E.notify(S, { app: 'insta', t: 'Pixgram', x: `סיכום ${S.year - 1} עלה לסטורי שלך. ${G('החברים שלך', 'החברים שלך')} כבר צופים`, story: S.stories.length - 1 });
   }
@@ -890,15 +1026,48 @@ function recapView() {
     <button class="ys-tap" ${last ? 'data-rs="1"' : `data-ys="${i + 1}"`}>${s.tag ? `<span class="ys-tag"><i>${i}</i>${esc(s.tag)}</span>` : ''}<div class="yx-in ${s.k}">${s.html}</div></button>
     <button class="ys-go ${last ? 'w' : ''}" ${last ? 'data-rs="1"' : `data-ys="${i + 1}"`}>${last ? `לתכנן את גיל ${age + 1}` : 'להמשיך'}</button></div>`;
 }
-// סטורי שמור מאינסטגרם
+// סטורי במסך מלא, כמו ב-Pixgram: סיכום השנה שלך (5 חלקים) או הסטורי של חבר. נגיעה בצד שמאל קדימה, בצד ימין אחורה
 function igStoryView() {
+  const bars = (n, i) => `<div class="pxs-bars">${Array.from({ length: n }, (_, q) => `<i class="${q < i ? 'done' : q === i ? 'on' : ''}"></i>`).join('')}</div>`;
+  if (V.f) {
+    const fs = pxFriendStories(), f = fs.find(x => x.key === V.f);
+    if (!f) { V = { app: 'insta' }; return instaView(); }
+    const i = Math.max(0, Math.min(1, V.p || 0)), img = f.imgs[i], [loc, cap] = PXF[img.slice(5)] || ['', ''];
+    (S.pxSeen ||= {})[f.key] = S.age;
+    const sent = (S.pxRep || {})[f.key] === S.age, fn = f.p.name.split(' ')[0];
+    const QR = [f.p.g === 'f' ? 'איזה יופי את' : 'איזה יופי אתה', 'נראה מדהים', G('מתגעגע', 'מתגעגעת')];
+    return `<div class="screen home2 pxs"><img class="pxs-full" src="${IMG(img)}" alt=""><div class="pxs-sh"></div>${statusbar(true)}${bars(2, i)}
+      <div class="pxs-hd"><img src="${IMG(f.p.img)}" alt=""><b>${esc(f.p.name)}</b><small>${pxAgo(f.ago + i)}</small><button class="x" data-go="insta" aria-label="סגירה">${PXI.x}</button></div>
+      <div class="pxs-tap" data-pxs="1">${i === 0 && loc ? `<span class="pxs-loc">${PXI.pin}${esc(loc)}</span>` : ''}${i === 1 && cap ? `<span class="pxs-stk">${esc(cap)}</span>` : ''}</div>
+      <div class="pxs-ft">${sent ? `<span class="pxs-sent">שלחת תגובה ל${esc(fn)}</span>` : `<div class="q">${QR.map((q, k) => `<button data-pxr="${f.key}:${k}">${esc(q)}</button>`).join('')}</div>`}
+        <div class="in"><button data-chat="${f.key}">שליחת הודעה ל${esc(fn)}</button><span>${PXI.heart}</span><span>${PXI.send}</span></div></div></div>`;
+  }
   const st = (S.stories || [])[V.s];
-  if (!st) { V = { app: 'insta' }; return instaView(); }
-  const i = Math.max(0, Math.min(st.pages.length - 1, V.p || 0)), pg = st.pages[i], last = i === st.pages.length - 1;
-  return `<div class="screen ys2" style="background:${YS_BG[pg.k]}">${statusbar(true)}
-    <div class="ys-bars">${st.pages.map((_, q) => `<i class="${q < i ? 'done' : q === i ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="ys-hd"><img src="${IMG(S.img)}" alt=""><div><b>${esc(firstName())}</b><small>Pixgram · סיכום ${st.year}</small></div>${i ? `<button class="ys-bk" data-sp="${i - 1}" aria-label="הקודם"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>` : ''}<button class="ys-skip" data-go="insta">סגירה</button></div>
-    <button class="ys-tap" ${last ? 'data-go="insta"' : `data-sp="${i + 1}"`}>${pg.tag ? `<span class="ys-tag"><i>${i}</i>${esc(pg.tag)}</span>` : ''}<div class="yx-in ${pg.k}">${pg.html}</div></button></div>`;
+  if (!st || !(st.pages || []).length) { V = { app: 'insta' }; return instaView(); }
+  st.seen = true; (S.notifs || []).forEach(x => { if (x.story === V.s) x.read = true; });
+  const n = st.pages.length, i = Math.max(0, Math.min(n - 1, V.p || 0)), pg = st.pages[i];
+  const im = (String(pg.html).match(/src="img\/([^"]+)\.webp"/) || [])[1] || (pg.k === 'end' ? st.img : '');
+  // פתיחה: התמונה שלך על כל המסך. החלטה ורגע: התמונה שלהם על כל המסך
+  const full = pg.k === 'open' ? st.me || S.img : ['dec', 'mom'].includes(pg.k) && im && !im.startsWith('people/') && !im.startsWith('hero/') ? im : '';
+  const ppl = pxPeople().slice(0, 3), views = Math.max(ppl.length, Math.round((S.followers || 0) * (0.22 + (pxh(st.year) % 10) / 100)));
+  return `<div class="screen home2 pxs y-${pg.k} ${full ? 'full' : ''}">${full ? `<img class="pxs-full" src="${IMG(full)}" alt=""><div class="pxs-sh"></div>` : `<div class="pxs-bg" style="background:${YS_BG[pg.k] || '#111'}">${im ? `<img src="${IMG(im)}" alt="">` : ''}</div>`}${statusbar(true)}${bars(n, i)}
+    <div class="pxs-hd"><img src="${IMG(st.me || S.img)}" alt=""><b>הסטורי שלך</b><small>סיכום ${st.year} · ${i + 1}/${n}</small><button class="x" data-go="insta" aria-label="סגירה">${PXI.x}</button></div>
+    <div class="pxs-tap" data-pxs="1">${pg.tag ? `<span class="pxs-tag">${esc(pg.tag)}</span>` : ''}<div class="yx-in ${pg.k}">${pg.html}</div></div>
+    <div class="pxs-ft"><div class="vw">${ppl.map(x => `<img src="${IMG(x.p.img)}" alt="">`).join('')}<span><b>${pxN(views)}</b> צפו${ppl[0] ? `, ביניהם ${esc(ppl[0].p.name.split(' ')[0])}` : ''}</span>${PXI.eye}</div></div></div>`;
+}
+function pxStoryStep(fwd) {
+  if (V.f) {
+    if (fwd && (V.p || 0) < 1) V.p = 1;
+    else if (!fwd && (V.p || 0) > 0) V.p = 0;
+    else {
+      const fs = pxFriendStories(), j = fs.findIndex(x => x.key === V.f), nx = fs[j + (fwd ? 1 : -1)];
+      V = nx ? { app: 'igstory', f: nx.key, p: 0 } : { app: 'insta' };
+    }
+  } else {
+    const st = (S.stories || [])[V.s], n = st ? st.pages.length : 0, i = V.p || 0;
+    if (fwd) { if (i < n - 1) V.p = i + 1; else V = { app: 'insta' }; } else if (i > 0) V.p = i - 1;
+  }
+  save(); render();
 }
 // חדשות
 function newsView() {
@@ -1385,6 +1554,12 @@ function bind() {
   on('[data-igreq]', b => { const [id, ok] = b.dataset.igreq.split(':'); const n = (S.notifs || []).find(x => x.id === id); if (n) { n.read = true; n.done = ok === '1' ? 'ok' : 'no'; if (ok === '1') { S.followers = (S.followers || 0) + 1; S.network = Math.min(100, S.network + 1); } } save(); render(); });
   on('[data-story]', b => { V = { app: 'igstory', s: +b.dataset.story, p: 0 }; render(); });
   on('[data-sp]', b => { V.p = +b.dataset.sp; render(); });
+  // Pixgram
+  on('[data-pxtab]', b => { V = { app: 'insta', pt: b.dataset.pxtab }; if (b.dataset.pxtab !== 'new') draft = null; toast = ''; render(); const sc = app.querySelector('.pxg-scroll'); if (sc) sc.scrollTop = 0; });
+  on('[data-pxlike]', b => { const id = b.dataset.pxlike, L = (S.pxl ||= {}); if (L[id]) delete L[id]; else { L[id] = 1; const k = id.split(':')[1], p = k.startsWith('kid') ? (S.children || [])[+k.slice(3)] : S.people[k]; if (p && !(S.pxlc || {})[id]) { p.close = Math.min(100, (p.close || 50) + 1); (S.pxlc ||= {})[id] = 1; } } for (const o of [S.pxl, S.pxlc || {}]) for (const x of Object.keys(o)) if (!x.startsWith(S.age + ':')) delete o[x]; save(); render(); });
+  on('[data-fst]', b => { V = { app: 'igstory', f: b.dataset.fst, p: 0 }; save(); render(); });
+  on('[data-pxr]', b => { const [k, q] = b.dataset.pxr.split(':'), p = personByKey(k); if (!p || (S.pxRep || {})[k] === S.age) return; const t = b.textContent; (S.pxRep ||= {})[k] = S.age; p.close = Math.min(100, (p.close || 50) + 2); pushMsg(k, 'n', 'תגובה לסטורי'); pushMsg(k, 'm', t); pushMsg(k, 't', +q === 2 ? 'גם אני! בוא/י נקבע'.replace('בוא/י', G('בוא', 'בואי')) : 'תודה!'); save(); render(); });
+  app.querySelectorAll('[data-pxs]').forEach(el => el.onclick = ev => { const r = el.getBoundingClientRect(); pxStoryStep(ev.clientX < r.left + r.width * 0.62); });
   on('[data-ping]', b => { const p = (S.pings || [])[+b.dataset.ping]; if (!p) return; V = { app: 'chat', key: p.key }; save(); render(); });
   on('[data-pr]', b => { const [i, k] = b.dataset.pr.split(':').map(Number); const key = V.key; E.answerPing(S, i, k); save(); render(); setTimeout(() => { if (V.app === 'chat' && V.key === key && !S.screen) { V = { app: 'home' }; render(); } }, 900); });
   on('[data-i]', b => act(+b.dataset.i));
@@ -1475,7 +1650,7 @@ function bind() {
   const bk = $('#book'); if (bk) bk.onclick = () => { memBefore = S.memories.length; E.bookTrip(S, draft.trip, draft.w); draft = null; save(); render(); };
   on('[data-pimg]', b => { draft.img = b.dataset.pimg; render(); });
   on('[data-ptype]', b => { draft.type = b.dataset.ptype; render(); });
-  const pb = $('#publish'); if (pb) pb.onclick = () => { const r = E.post(S, draft.type, draft.img); toast = r ? (r.viral ? '🔥 ויראלי! ' : '') + `+${r.gain.toLocaleString('he-IL')} עוקבים` : ''; render(); save(); };
+  const pb = $('#publish'); if (pb) pb.onclick = () => { const r = E.post(S, draft.type, draft.img); toast = r ? (r.viral ? 'ויראלי! ' : '') + `+${r.gain.toLocaleString('he-IL')} עוקבים` : ''; if (r && V.app === 'insta') { V.pt = 'me'; draft = null; } render(); save(); };
 }
 
 window.claude?.hot?.snapshot?.(() => ({ S, V }));
