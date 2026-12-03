@@ -296,11 +296,28 @@ function storyCard() {
 }
 
 // ---------- וואטסאפ ----------
+// מי כתב את ההודעה: בקבוצה לפי השם בתחילת ההודעה ("אסתר: ..."), ובצ׳אט פרטי האדם עצמו
+function senderOf(key, m) {
+  if (m.f !== 't' && m.f !== 'p') return { p: null, x: m.x };
+  if (key && key.startsWith('grp_')) {
+    const mm = /^([^:\s][^:]{0,24}):\s*([\s\S]*)$/.exec(m.x || '');
+    const p = mm && Object.values(S.people || {}).find(q => q && q.name === mm[1]);
+    return p ? { p, x: mm[2], name: p.name } : { p: null, x: m.x };
+  }
+  return { p: personByKey(key), x: m.x };
+}
 function bubbles(key) {
-  let last = null;
+  let last = null, prev = null;
   return chat(key).slice(-60).map(m => {
     const div = m.a !== last ? `<div class="day">גיל ${m.a}</div>` : '';
+    if (div) prev = null;
     last = m.a;
+    const sd = senderOf(key, m);
+    if (sd.p && m.f === 't') {
+      const first = prev !== sd.p.name; prev = sd.p.name;
+      return div + `<div class="mrow ${first ? 'first' : ''}">${first ? av(sd.p, 'mav') : '<span class="mav sp"></span>'}<div class="msg them">${first && sd.name ? `<b class="mnm">${esc(sd.name)}</b>` : ''}${raw(esc(sd.x))}</div></div>`;
+    }
+    prev = null;
     if (m.f === 'n') return div + `<div class="note">${esc(m.x)}${m.d ? `<div class="dl">${m.d}</div>` : ''}</div>`;
     if (m.f === 'p') return div + `<div class="msg them photo"><img src="${IMG(m.img)}" alt=""><span>${raw(esc(m.x))}</span></div>`;
     return div + `<div class="msg ${m.f === 'm' ? 'me' : 'them'}">${raw(esc(m.x))}</div>`;
