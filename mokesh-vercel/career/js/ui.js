@@ -70,7 +70,8 @@ function itemInfo(it) {
   if (it.kind === 'plan') return { icon: '⚙️', from: 'העדפות', text: 'הגיע הזמן לחלק את השבוע מחדש', app: 'prefs' };
   const e = E.storyById(it.id);
   const v = E.viewOf(S, e, it.data);
-  if (it.kind === 'chat') return { who: v.who && !v.who.group ? v.who : { name: v.who.name, icon: '👥' }, from: v.who.name, text: v.msg, app: 'whatsapp', chat: true };
+  // הודעה בצ'אט: הטקסט הוא ההודעה עצמה, ואם אין, השורה הראשונה שנאמרה בשיחה (בקבוצה: עם שם הכותב)
+  if (it.kind === 'chat') { const first = (v.lines || []).find(l => l[0] === 'them'); return { who: v.who && !v.who.group ? v.who : { name: v.who.name, group: true }, from: v.who.name, text: v.msg || (first ? first[1] : ''), app: 'whatsapp', chat: true }; }
   if (it.kind === 'call') return { who: v.caller.img ? v.caller : { name: v.caller.name, icon: v.caller.icon }, from: (it.missed ? '📵 שיחה שלא נענתה · ' : '📞 ') + v.caller.name, text: it.missed ? 'כדאי לחזור' : 'שיחה נכנסת', app: 'phone', call: true };
   if (it.kind === 'insta') return { icon: '📸', from: 'Instagram', text: v.title, app: 'insta' };
   if (v.id === 'dating') return { icon: '💘', from: 'טינגל', text: 'יש לך התאמות חדשות', app: 'match' };
@@ -177,7 +178,7 @@ const ICO = (n, c1, c2, cls = 'hg') => `<span class="${cls}" style="background:l
 const RING = (cx, r, sw, v, c, op = 1) => { const C = 2 * Math.PI * r; return `<g opacity="${op}"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${c}" stroke-opacity=".14" stroke-width="${sw}"/><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - Math.max(0, Math.min(100, v)) / 100)).toFixed(1)}" transform="rotate(-90 ${cx} ${cx})"/></g>`; };
 const DLT = d => d == null || Math.round(d) === 0 ? '' : `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${Math.abs(Math.round(d))}</em>`;
 const HOMEIMG = { parents: 'life/home_holiday', shared: 'life/home_shared_kitchen', rent: 'life/home_tlv_apartment', own: 'life/home_bought_keys' };
-const DOCK = [['whatsapp', 'wa', 'צ׳אטים'], ['contacts', 'ppl', 'אנשי קשר'], ['apps', 'apps', 'אפליקציות'], ['prefs', 'set', 'העדפות']];
+const DOCK = [['whatsapp', 'wa', 'צ׳אטים'], ['contacts', 'ppl', 'אנשי קשר'], ['apps', 'apps', 'אפליקציות'], ['prefs', 'set', 'הגדרות']];
 // ---------- התראות: מה הטלפון מראה עכשיו ----------
 const NIC = { insta: 'ig', news: 'news', match: 'match', lotto: 'luck', bank: 'bank', work: 'job', flights: 'fly' };
 function notifList() {
@@ -292,7 +293,7 @@ function home() {
   // 4. הודעות
   const MS = [...pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return { attr: `data-ping="${i}"`, who, name: who.name, text: raw(esc(p.x)), qr: (p.r || []).slice(0, 2).map((r, k) => ({ attr: `data-pr="${i}:${k}"`, t: r })) }; }),
     ...items.map(({ i, it, info }) => ({ attr: `data-open="${i}"`, who: info.who, name: info.from || '', text: info.chat ? raw(esc(info.text)) : esc(info.text), call: info.call, qr: it.kind === 'chat' ? quickReplies(it, i) : [] }))];
-  const mav = w => w && w.img ? `<img src="${IMG(w.img)}" alt="">` : `<span class="ini">${esc(((w && w.name) || '?')[0])}</span>`;
+  const mav = w => w && w.img ? `<img src="${IMG(w.img)}" alt="">` : w && w.group ? `<span class="ini grp"><svg viewBox="0 0 24 24">${SVG.users}</svg></span>` : `<span class="ini">${esc(((w && w.name) || '?')[0])}</span>`;
   const msgs = stackBlock('msgs', 'הודעות', MS.map(m => ({ attr: m.attr, av: mav(m.who), badge: m.call ? 'phone' : 'wa', name: m.name, text: m.text, qr: m.qr || [], cls: m.call ? 'call' : '' })), ['חדשה', 'חדשות'], 'whatsapp', 'לכל הצ׳אטים');
   // 4ב. עדכונים מהאפליקציות
   const NL = notifList();
