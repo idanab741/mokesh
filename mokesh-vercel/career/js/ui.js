@@ -185,9 +185,9 @@ function notifList() {
   const N = (S.notifs || []).filter(n => !n.read && n.age >= S.age - 1).slice(-6).reverse();
   // טינגל: רק מה שבאמת מחכה. התאמות שעוד לא יצאת איתן, או פרופילים חדשים שעוד לא ראית
   if (S.track && S.age >= 18 && !S.people.partner) {
-    const D = S.mdeck && S.mdeck.age === S.age ? S.mdeck : null, wait = D ? D.matches.filter(m => !m.done) : [], left = D ? D.list.length - D.i : 4;
+    const D = S.mdeck || null, wait = D ? D.matches.filter(m => !m.done) : [], left = D ? D.list.length - D.i : 8;
     if (wait.length) N.push({ id: 'match_w' + wait.length + '_' + S.age, app: 'match', t: 'טינגל', img: wait[0].img, x: wait.length === 1 ? `${wait[0].name} מחכה ${G('שתכתוב', 'שתכתבי')}. עוד לא קבעתם דייט` : `${wait.map(m => m.name).slice(0, 2).join(' ו')} מחכים ${G('שתכתוב', 'שתכתבי')}`, live: true });
-    else if (left > 0) N.push({ id: 'match_n' + left + '_' + S.age, app: 'match', t: 'טינגל', x: `${left} פרופילים חדשים באזור שלך השנה`, live: true });
+    else N.push({ id: 'match_n' + S.age, app: 'match', t: 'טינגל', x: `${Math.max(left, 3)} פרופילים חדשים באזור שלך`, live: true });
   }
   if (S.track && !(S.acts && S.acts.bets) && AP.gambleLeft(S)) N.push({ id: 'lotto_' + S.age, app: 'lotto', t: 'לוטו', x: `ההגרלה הערב ב-22:00, ${AP.LOTTO_JACKPOT / 1e6} מיליון ₪. עוד לא מילאת טופס`, live: true });
   // הטופס נשלח וההגרלה עוד לא נצפתה: התראה שפותחת את ההגרלה בשידור חי
@@ -362,7 +362,7 @@ function apxBank() {
 }
 function apxBadges() {
   const inbox = S.inbox || [], md = S.mdeck;
-  const match = !S.track || S.people.partner || !SO.matchOpen(S) ? 0 : md && md.age === S.age ? md.matches.filter(m => !m.done).length : 2;
+  const match = !S.track || S.people.partner || !SO.matchOpen(S) ? 0 : md ? md.matches.filter(m => !m.done).length : 2;
   const ig = (S.notifs || []).filter(n => n.app === 'insta' && !n.read).length + inbox.filter(it => it.kind === 'insta').length;
   return { match, insta: ig, phone: inbox.filter(it => it.kind === 'call').length, flights: S.track && AP.tripsLeft(S) && !(S.acts && S.acts.trip) ? 1 : 0 };
 }
@@ -443,7 +443,7 @@ function todoList() {
   const A = S.affair;
   if (A && S.people.partner && chat(A.key).some(m => m.secret)) T.push(['chat:' + A.key, 'message-circle', '#ff8a9a', '#e11d48', `יש בטלפון הודעות מ${A.name}`, 'warn']);
   const ml = SO.msgsLeft(S); if (ml) T.push(['newmsg', 'message-circle', '#3ee27a', '#16ad4b', `${ml} הודעות לשלוח`]);
-  if (SO.matchOpen(S)) T.push(['match', 'heart', '#ff8fb0', '#ff3d71', 'התאמות חדשות ב-Match']);
+  if (SO.matchOpen(S)) T.push(['match', 'heart', '#ff8fb0', '#ff3d71', 'התאמות חדשות בטינגל']);
   if (E.actionsLeft(S)) T.push(['contacts', 'phone', '#8fe39b', '#3fb950', 'להתקשר למישהו']);
   if (AP.tripsLeft(S)) T.push(['flights', 'plane', '#8fc8ff', '#2f7bff', 'לתכנן טיול']);
   if (AP.meetsLeft(S)) T.push(['meet', 'party-popper', '#ffae8a', '#ff6a3d', 'לקבוע עם החבר\'ה']);
@@ -515,21 +515,21 @@ function sentChips(r) {
   return out.length ? `<div class="dls">${out.join('')}</div>` : '';
 }
 function matchView() {
-  if (V.dres) { const r = V.dres; return `<div class="screen match">${statusbar()}${bar('טינגל', 'match')}<div class="mover ${r.ok ? '' : 'sad'}"><span class="mbig">${r.ok ? '💘' : '☕'}</span><h2>${r.ok ? 'זה עבד!' : 'לא הפעם'}</h2><img class="msolo" src="${IMG(r.m.img)}" alt=""><p>${esc(r.text)}</p><button class="mbtn" data-mclose="1">${r.ok ? 'יש! ←' : 'ממשיכים ←'}</button></div></div>`; }
-  if (S.age < 18) return `<div class="screen list">${statusbar()}${bar('טינגל', 'match')}<div class="scroll"><div class="matchempty"><span>💘</span><b>${S.people.partner ? `${G('אתה', 'את')} בזוגיות עם ${esc(S.people.partner.name)}` : 'עוד מוקדם'}</b><small>${S.people.partner ? 'האפליקציה מחכה בצד.' : 'Match פתוחה מגיל 18'}</small></div></div></div>`;
+  if (V.dres) { const r = V.dres; return `<div class="screen match">${statusbar()}${bar('טינגל', 'match')}<div class="mover ${r.ok ? '' : 'sad'}"><h2>${r.ok ? 'זה עבד!' : 'לא הפעם'}</h2><img class="msolo" src="${IMG(r.m.img)}" alt=""><p>${esc(r.text)}</p><button class="mbtn" data-mclose="1">${r.ok ? 'יש! ←' : 'ממשיכים ←'}</button></div></div>`; }
+  if (S.age < 18) return `<div class="screen list">${statusbar()}${bar('טינגל', 'match')}<div class="scroll"><div class="matchempty"><b>${S.people.partner ? `${G('אתה', 'את')} בזוגיות עם ${esc(S.people.partner.name)}` : 'עוד מוקדם'}</b><small>${S.people.partner ? 'האפליקציה מחכה בצד.' : 'טינגל פתוחה מגיל 18'}</small></div></div></div>`;
   const D = SO.matchDeck(S), p = D.list[D.i];
   let over = '';
   if (V.mres && V.mres.matched) { const m = V.mres.p, mi = D.matches.findIndex(x => x.name === m.name);
     over = `<div class="mover"><h2>יש התאמה!</h2><div class="mpair"><img src="${IMG(S.img)}" alt=""><img src="${IMG(m.img)}" alt=""></div><p>${G('אתה', 'את')} ו${esc(m.name)} ${S.gender === 'f' && m.g === 'f' ? 'אהבתן אחת את השנייה' : 'אהבתם אחד את השני'}</p>
-      ${D.dated < 2 ? `<button class="mbtn" data-mdate="${mi}">💬 לכתוב ל${esc(m.name)} ולקבוע דייט</button>` : '<p class="mnote">כבר יצאת לשני דייטים השנה</p>'}<button class="mghost" data-mclose="1">להמשיך להחליק</button></div>`; }
+      <button class="mbtn" data-mdate="${mi}">לכתוב ל${esc(m.name)} ולקבוע דייט</button><button class="mghost" data-mclose="1">להמשיך להחליק</button></div>`; }
   if (V.dres) { const r = V.dres;
-    over = `<div class="mover ${r.ok ? '' : 'sad'}"><span class="mbig">${r.ok ? '💘' : '☕'}</span><h2>${r.ok ? 'זה עבד!' : 'לא הפעם'}</h2><img class="msolo" src="${IMG(r.m.img)}" alt=""><p>${esc(r.text)}</p><button class="mbtn" data-mclose="1">${r.ok ? 'יש! ←' : 'ממשיכים ←'}</button></div>`; }
+    over = `<div class="mover ${r.ok ? '' : 'sad'}"><h2>${r.ok ? 'זה עבד!' : 'לא הפעם'}</h2><img class="msolo" src="${IMG(r.m.img)}" alt=""><p>${esc(r.text)}</p><button class="mbtn" data-mclose="1">${r.ok ? 'יש! ←' : 'ממשיכים ←'}</button></div>`; }
   const card = p ? `<div class="mdeck">${D.list[D.i + 1] ? `<div class="mcard back" style="--bg:url('${IMG(D.list[D.i + 1].img)}')"></div>` : ''}
-      <div class="mcard" id="mcard" style="--bg:url('${IMG(p.img)}')"><i class="stamp yes">LIKE</i><i class="stamp no">NOPE</i><div class="minfo"><b>${esc(p.name)}, ${p.age}</b><small>📍 ${p.km} ק״מ ממך</small><p>${esc(p.bio)}</p></div></div></div>
+      <div class="mcard" id="mcard" style="--bg:url('${IMG(p.img)}')"><i class="stamp yes">LIKE</i><i class="stamp no">NOPE</i><div class="minfo"><b>${esc(p.name)}, ${p.age}</b><small>${p.km} ק״מ ממך</small><p>${esc(p.bio)}</p></div></div></div>
       <div class="mbtns"><button class="mx" data-swipe="0" aria-label="לא">✕</button><button class="mh" data-swipe="1" aria-label="כן">${raw('♥')}</button></div>`
-    : `<div class="matchempty"><span>🌙</span><b>זהו להשנה</b><small>פרופילים חדשים יחכו לך בגיל ${S.age + 1}</small></div>`;
-  const ms = D.matches.length ? `<div class="mlist"><small>ההתאמות שלך · ${2 - D.dated > 0 ? `עוד ${2 - D.dated} דייטים השנה` : 'נגמרו הדייטים לשנה'}</small><div>${D.matches.map((m, i) => `<button ${m.done || D.dated >= 2 ? 'disabled' : ''} data-mdate="${i}"><img src="${IMG(m.img)}" alt=""><b>${esc(m.name)}</b><em>${m.done ? 'היה דייט' : 'לדייט'}</em></button>`).join('')}</div></div>` : '';
-  const warn = S.people.partner ? `<div class="mwarn">🤫 ${G('אתה', 'את')} בזוגיות עם ${esc(S.people.partner.name)}. כל התאמה כאן היא סוד, וכל דייט הוא סיכון.</div>` : '';
+    : `<div class="matchempty"><b>מחפשים לך עוד פרופילים</b><small>עוד רגע יהיו חדשים</small></div>`;
+  const ms = D.matches.length ? `<div class="mlist"><small>ההתאמות שלך · ${D.matches.filter(m => !m.done).length ? `${D.matches.filter(m => !m.done).length} מחכים לדייט` : 'כל הכבוד, יצאת עם כולם'}</small><div>${D.matches.map((m, i) => `<button ${m.done ? 'disabled' : ''} data-mdate="${i}"><img src="${IMG(m.img)}" alt=""><b>${esc(m.name)}</b><em>${m.done ? 'היה דייט' : 'לדייט'}</em></button>`).join('')}</div></div>` : '';
+  const warn = S.people.partner ? `<div class="mwarn">${G('אתה', 'את')} בזוגיות עם ${esc(S.people.partner.name)}. כל התאמה כאן היא סוד, וכל דייט הוא סיכון.</div>` : '';
   return `<div class="screen match">${statusbar()}${bar('טינגל', 'match')}<div class="mwrap">${warn}${card}${ms}</div>${over}</div>`;
 }
 function chatView() {
@@ -1849,9 +1849,13 @@ function routeAfter() {
   else if (k === 'mortgage') V = { app: 'bank' };
   else if (!k) V = { app: 'home' };
 }
+let actAt = 0;
 function act(i) {
   const sc = S.screen;
   if (!sc) return;
+  // הקשה כפולה לא מפעילה את אותה בחירה פעמיים
+  if (Date.now() - actAt < 450) return;
+  actAt = Date.now();
   memBefore = S.memories.length;
   if (V.app === 'chat' && sc.kind === 'story') {
     const c = E.storyView(S).choices[i];

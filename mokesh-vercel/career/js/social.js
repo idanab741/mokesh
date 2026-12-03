@@ -198,21 +198,31 @@ export function flingAffair(S) {
 
 // ---------- Match: חפיסת פרופילים לכל שנה, החלקה, התאמה ודייט ----------
 const BIOS = {
-  m: ['מהנדס ביום, מתופף בלילה 🥁', 'יש לי כלב בשם פלאפל. הוא בוחר את הדייטים', 'חובב שקשוקות ושקיעות בגורדון', 'רץ מרתונים. גם אחרי אוטובוסים', 'שף חובב. הלזניה שלי שוברת לבבות', 'מורה להיסטוריה. אספר לך הכול על 1948', 'גר עם 3 עציצים ומצליח לשמור על כולם 🌱', 'מחפש מישהי לטיול בצפון ולשיחות עד הבוקר'],
-  f: ['פסיכולוגית. כן, אני כבר יודעת מה את/ה חושב/ת 😉', 'יוגה בבוקר, בירה בערב 🍺', 'מעצבת. אל תשלח/י לי GIF עם Comic Sans', 'אחות בשניידר. הלב שלי במקום הנכון', 'גרה בפלורנטין עם חתולה בשם שקד 🐈', 'רוקדת סלסה כל רביעי. את/ה מצטרף/ת?', 'מחפשת שותף/ה לסופ"שים ולשקשוקה', 'עורכת דין ביום, קוראת ספרים בלילה 📚'],
+  m: ['מהנדס ביום, מתופף בלילה', 'יש לי כלב בשם פלאפל. הוא בוחר את הדייטים', 'חובב שקשוקות ושקיעות בגורדון', 'רץ מרתונים. גם אחרי אוטובוסים', 'שף חובב. הלזניה שלי שוברת לבבות', 'מורה להיסטוריה. אספר לך הכול על 1948', 'גר עם 3 עציצים ומצליח לשמור על כולם', 'מחפש מישהו לטיול בצפון ולשיחות עד הבוקר', 'פיזיותרפיסט. אסדר לך את הגב ואת מצב הרוח', 'גיטרה, קפה שחור וספרים משומשים', 'חוזר מהודו כבר שלוש שנים', 'מתכנת שמבשל טוב יותר ממה שהוא כותב קוד', 'צלם חתונות. אצלי כולם יוצאים טוב', 'גולש בבוקר, עובד בצהריים, ישן מוקדם', 'אחים, משפחה, שבת אצל אמא. זה אני', 'סטודנט לרפואה. אין לי זמן, אבל בשבילך אמצא', 'עושה קרמיקה בסופי שבוע. הכוסות יוצאות עקומות', 'פודקאסטים, ריצה ושווארמה בשתיים בלילה'],
+  f: ['פסיכולוגית. כן, אני כבר יודעת מה {אתה חושב|את חושבת}', 'יוגה בבוקר, בירה בערב', 'מעצבת. אל {תשלח|תשלחי} לי GIF עם Comic Sans', 'אחות בשניידר. הלב שלי במקום הנכון', 'גרה בפלורנטין עם חתולה בשם שקד', 'רוקדת סלסה כל רביעי. {אתה מצטרף|את מצטרפת}?', 'מחפשת {שותף|שותפה} לסופ"שים ולשקשוקה', 'עורכת דין ביום, קוראת ספרים בלילה', 'מורה לכיתה ג׳. יש לי סבלנות לכולם חוץ מלאיחורים', 'אדריכלית. אני אשפוט לך את הסלון', 'טיילתי בדרום אמריקה חצי שנה ועוד לא חזרתי בראש', 'שפית קונדיטורית. העוגיות עליי', 'רצה חצי מרתון. לאט, אבל מסיימת', 'סטודנטית לקולנוע. הסרט הראשון כבר בדרך', 'וטרינרית. כן, אני אוהבת חיות יותר מאנשים', 'מחפשת מישהו שיצחיק אותי בתור לסופר', 'קפה של הבוקר, ים של אחר הצהריים', 'עובדת בהייטק ושונאת לדבר על הייטק'],
 };
-const PICS = { m: ['p_m1', 'p_m2', 'p_m3', 'p_m4'], f: ['p_f1', 'p_f2', 'p_f3', 'p_f4'] };
+// טינגל: אין הגבלה. כשהפרופילים נגמרים, מגיעים חדשים
+function moreProfiles(S, D, n) {
+  const gg = loveG(S), used = new Set([S.name, ...Object.values(S.people).filter(Boolean).map(p => p.name), ...D.list.map(p => p.name)]);
+  let names = NAMES[gg].filter(n => !used.has(n));
+  if (names.length < n) names = NAMES[gg].filter(x => !D.list.slice(-6).some(p => p.name === x));
+  names = names.sort(() => rnd() - 0.5);
+  const bios = BIOS[gg].filter(b => !D.list.some(p => p.bioK === b)).sort(() => rnd() - 0.5);
+  const fs = new Set(D.list.slice(-12).map(p => p.face));
+  for (let i = 0; i < n; i++) {
+    const age = clamp(S.age + ri(-3, 4), 19, 70); let face = pickFace(S, gg, age), k = 0;
+    while (fs.has(face) && k++ < 30) face = pickFace(S, gg, age); fs.add(face);
+    const bk = bios[i % bios.length];
+    D.list.push({ g: gg, name: names[i % names.length], face, img: faceImg(gg, face, age), age, bio: g(S, bk), bioK: bk, km: ri(2, 24), like: clamp(0.35 + rnd() * 0.4, 0.2, 0.8) });
+  }
+}
 export function matchDeck(S) {
-  if (S.mdeck && S.mdeck.age === S.age) return S.mdeck;
-  const gg = loveG(S), used = new Set([S.name, ...Object.values(S.people).filter(Boolean).map(p => p.name)]);
-  const names = NAMES[gg].filter(n => !used.has(n)).sort(() => rnd() - 0.5);
-  const pics = [...PICS[gg]].sort(() => rnd() - 0.5), bios = [...BIOS[gg]].sort(() => rnd() - 0.5);
-  const fix = t => t.replace('את/ה', S.gender === 'f' ? 'את' : 'אתה').replace('חושב/ת', S.gender === 'f' ? 'חושבת' : 'חושב').replace('תשלח/י', S.gender === 'f' ? 'תשלחי' : 'תשלח').replace('מצטרף/ת', S.gender === 'f' ? 'מצטרפת' : 'מצטרף').replace('שותף/ה', S.gender === 'f' ? 'שותפה' : 'שותף');
-  const fs = new Set(), list = pics.map((img, i) => { const age = clamp(S.age + ri(-3, 4), 19, 70); let face = pickFace(S, gg, age); while (fs.has(face)) face = pickFace(S, gg, age); fs.add(face); return { g: gg, name: names[i], face, img: faceImg(gg, face, age), age, bio: fix(bios[i]), km: ri(2, 24), like: clamp(0.35 + rnd() * 0.4, 0.2, 0.8) }; });
-  S.mdeck = { age: S.age, list, i: 0, matches: [], dated: 0 };
+  if (S.mdeck && S.mdeck.list) { if (S.mdeck.list.length - S.mdeck.i < 3) moreProfiles(S, S.mdeck, 8); return S.mdeck; }
+  S.mdeck = { age: S.age, list: [], i: 0, matches: [], dated: 0 };
+  moreProfiles(S, S.mdeck, 10);
   return S.mdeck;
 }
-export const matchOpen = S => S.age >= 18 && S.age <= 62 && (!S.mdeck || S.mdeck.age !== S.age || S.mdeck.i < S.mdeck.list.length || S.mdeck.matches.some(m => !m.done));
+export const matchOpen = S => S.age >= 18 && S.age <= 62;
 export function swipe(S, right) {
   const D = matchDeck(S), p = D.list[D.i];
   if (!p) return null;
@@ -225,7 +235,7 @@ export function swipe(S, right) {
 // דייט עם התאמה: עד שני דייטים בשנה
 export function dateMatch(S, idx) {
   const D = matchDeck(S), m = D.matches[idx];
-  if (!m || m.done || D.dated >= 2) return null;
+  if (!m || m.done) return null;
   m.done = true; D.dated++;
   // דייט אמיתי: סצנה שלמה (romance.js). אם משהו לא עובד, נופלים להטלה הישנה
   S._dateM = { g: m.g, name: m.name, img: m.img, age: m.age };
