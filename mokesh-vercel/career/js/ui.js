@@ -13,6 +13,7 @@ import { REGIONS } from './events.js';
 import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
 import { corpsBadge, unitBadge, unitOf, corpsOf } from './emblems.js';
 import { unitName } from './army.js';
+import * as FX from './sfx.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -192,13 +193,17 @@ function notifList() {
   if (S.track && !(S.acts && S.acts.bets) && AP.gambleLeft(S)) N.push({ id: 'lotto_' + S.age, app: 'lotto', t: 'לוטו', x: `ההגרלה הערב ב-21:45, ${AP.LOTTO_JACKPOT / 1e6} מיליון ₪. עוד לא מילאת טופס`, live: true });
   // הטופס נשלח וההגרלה עוד לא נצפתה: התראה שפותחת את ההגרלה בשידור חי
   if (S.lastLotto && S.lastLotto.age === S.age && !S.lastLotto.seen && S.lastLotto.tix) { const nt = S.lastLotto.tix.length; N.push({ id: 'lres_' + S.age + '_' + S.lastLotto.id, app: 'lotto', t: 'תוצאות הלוטו', x: `ההגרלה של הערב הסתיימה. ${nt === 1 ? 'הטופס שלך' : nt + ' הטפסים שלך'} כבר נבדק${nt === 1 ? '' : 'ו'}. לצפות בהגרלה`, lres: true }); }
-  return N;
+  // בנק: המשכורת נכנסה, או שהחשבון במינוס. פעם בשנה, עד שפותחים
+  const bid = 'bank_' + S.age;
+  if (S.track && !(S.nRead || []).includes(bid) && (S.money < 0 || S.job)) N.push({ id: bid, app: 'bank', t: 'בנק', x: S.money < 0 ? `החשבון במינוס ${nis(S.money)}. כדאי לבדוק את ההוצאות` : `המשכורת נכנסה: ${nis(E.netOf(S.job.salary))} נטו`, live: true });
+  return N.filter(nAllowed);
 }
 function openNotif(id) {
   const n = notifList().find(x => x.id === id);
   if (!n) return;
   const st = (S.notifs || []).find(x => x.id === id);
   if (st) st.read = true;
+  else if (n.app === 'bank') { (S.nRead ||= []).push(id); if (S.nRead.length > 30) S.nRead = S.nRead.slice(-30); }
   if (n.app === 'lotto' && n.lres) V = { app: 'lotto', lv: 'draw', lstep: 0 };
   else if (n.story != null && (S.stories || [])[n.story]) V = { app: 'igstory', s: n.story, p: 0 };
   else V = { app: n.app };
@@ -209,19 +214,22 @@ function openNotif(id) {
 function pushBanner() {
   if (S.screen || !S.track) return '';
   const seen = new Set(S.pushSeen || []);
-  const chats = (S.inbox || []).map((it, i) => ({ it, i })).filter(x => ['chat', 'call'].includes(x.it.kind));
+  // הודעות מאנשים: רק כשההתראות על הודעות פועלות
+  const chats = cfg().nMsg ? (S.inbox || []).map((it, i) => ({ it, i })).filter(x => ['chat', 'call'].includes(x.it.kind)) : [];
   for (const { it, i } of chats) {
     const k = 'in_' + it.id + '_' + S.age;
     if (seen.has(k)) continue;
     (S.pushSeen ||= []).push(k);
-    const info = itemInfo(it);
-    return `<button class="push" data-open="${i}"><img class="pi" src="img/ui/ic_${it.kind === 'call' ? 'phone' : 'wa'}.webp" alt=""><span class="t"><span class="h"><b>${esc(info.from || '')}</b><time>עכשיו</time></span><p>${info.chat ? raw(esc(info.text)) : esc(info.text)}</p></span></button>`;
+    const info = itemInfo(it), hide = hideTxt(info.who && info.who.key);
+    pushFx = it.kind;
+    return `<button class="push" data-open="${i}"><img class="pi" src="img/ui/ic_${it.kind === 'call' ? 'phone' : 'wa'}.webp" alt=""><span class="t"><span class="h"><b>${esc(info.from || '')}</b><time>עכשיו</time></span><p>${hide ? (it.kind === 'call' ? 'שיחה נכנסת' : 'הודעה חדשה') : info.chat ? raw(esc(info.text)) : esc(info.text)}</p></span></button>`;
   }
   const n = notifList().find(x => !seen.has(x.id));
   if (!n) return '';
   (S.pushSeen ||= []).push(n.id);
   if (S.pushSeen.length > 200) S.pushSeen = S.pushSeen.slice(-200);
-  return `<button class="push" data-notif="${n.id}"><img class="pi" src="img/ui/ic_${NIC[n.app] || 'apps'}.webp" alt=""><span class="t"><span class="h"><b>${esc(n.t)}</b><time>עכשיו</time></span><p>${esc(n.x)}</p></span></button>`;
+  pushFx = n.app;
+  return `<button class="push" data-notif="${n.id}"><img class="pi" src="img/ui/ic_${NIC[n.app] || 'apps'}.webp" alt=""><span class="t"><span class="h"><b>${esc(n.t)}</b><time>עכשיו</time></span><p>${cfg().hidePrev ? 'התראה חדשה' : esc(n.x)}</p></span></button>`;
 }
 
 // ---------- ערימת התראות בבית (לפי הסקיצה המאושרת: כרטיס עליון צבעוני, "עוד N" שנפתח, ושעות) ----------
@@ -292,8 +300,10 @@ function home() {
   const ppl = `<div class="h-st"><h3>האנשים בחיים ${G('שלך', 'שלך')}</h3><a>השנה</a></div>
     <div class="h-w h-ppl">${PPL.map(x => `<button class="pp" data-app="${x[7]}"><span class="pr"><svg viewBox="0 0 96 96">${RING(48, 44, 6, x[1], x[2])}</svg><span class="in" style="background:linear-gradient(150deg,${x[3]},${x[2]})"><svg viewBox="0 0 24 24">${SVG[x[4]]}</svg></span></span><b><span class="num">${Math.round(x[1])}</span>${DLT(x[5])}</b><span class="nm">${x[0]}</span><small>${esc(x[6])}</small></button>`).join('')}</div>`;
   // 4. הודעות
-  const MS = [...pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return { attr: `data-ping="${i}"`, who, name: who.name, text: raw(esc(p.x)), qr: (p.r || []).slice(0, 2).map((r, k) => ({ attr: `data-pr="${i}:${k}"`, t: r })) }; }),
-    ...items.map(({ i, it, info }) => ({ attr: `data-open="${i}"`, who: info.who, name: info.from || '', text: info.chat ? raw(esc(info.text)) : esc(info.text), call: info.call, qr: it.kind === 'chat' ? quickReplies(it, i) : [] }))];
+  const MS = [...pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return { attr: `data-ping="${i}"`, who, name: who.name, text: raw(esc(p.x)), qr: (p.r || []).slice(0, 2).map((r, k) => ({ attr: `data-pr="${i}:${k}"`, t: r })), key: p.key }; }),
+    ...items.map(({ i, it, info }) => ({ attr: `data-open="${i}"`, who: info.who, name: info.from || '', text: info.chat ? raw(esc(info.text)) : esc(info.text), call: info.call, qr: it.kind === 'chat' ? quickReplies(it, i) : [], key: info.who && info.who.key }))];
+  // הסתרת תצוגות מקדימות (או צ'אט סודי נעול): רק מי כתב
+  MS.forEach(m => { if (!m.call && hideTxt(m.key)) { m.text = 'הודעה חדשה'; m.qr = []; } });
   const mav = w => w && w.img ? `<img src="${IMG(w.img)}" alt="">` : w && w.group ? `<span class="ini grp"><svg viewBox="0 0 24 24">${SVG.users}</svg></span>` : `<span class="ini">${esc(((w && w.name) || '?')[0])}</span>`;
   const msgs = stackBlock('msgs', 'הודעות', MS.map(m => ({ attr: m.attr, av: mav(m.who), badge: m.call ? 'phone' : 'wa', name: m.name, text: m.text, qr: m.qr || [], cls: m.call ? 'call' : '' })), ['חדשה', 'חדשות'], 'whatsapp', 'לכל הצ׳אטים');
   // 4ב. עדכונים מהאפליקציות
@@ -323,7 +333,7 @@ function home() {
   const soon = next || todo.length ? `<div class="h-st"><h3>בקרוב</h3><a data-app="calendar">ליומן ‹</a></div>
     <div class="h-w h-evc">${next}<div class="h-tl">${todo.map(([k, ic, c1, c2, t, cls]) => `<button class="r ${cls || ''}" ${k.startsWith('chat:') ? `data-chat="${k.slice(5)}"` : `data-app="${k}"`}>${ICO(ic, c1, c2)}<span><b>${esc(t)}</b></span><span class="go">‹</span></button>`).join('')}</div></div>` : '';
   const dock = `<div class="h-dock">${DOCK.map(([k, ic, n]) => `<button class="tab" data-app="${k}"><span class="ti"><img src="img/ui/ic_${ic}.webp" alt=""></span>${n}${k === 'whatsapp' && chatsN ? `<em class="num">${chatsN}</em>` : ''}</button>`).join('')}</div>`;
-  return `<div class="screen home2">${statusbar()}${pushBanner()}<div class="h-scroll">${lottoLive()}${strip}${me}${now}${msgs}${upd}${feel}${ppl}${bank}${soon}</div>${dock}</div>`;
+  return `<div class="screen home2 ${apxNight() ? 'hnight' : ''}">${statusbar(apxNight())}${pushBanner()}<div class="h-scroll">${lottoLive()}${strip}${me}${now}${msgs}${upd}${feel}${ppl}${bank}${soon}</div>${dock}</div>`;
 }
 // כל האפליקציות (מהשורה התחתונה)
 const APPIC = { news: 'news', whatsapp: 'wa', phone: 'phone', insta: 'ig', gps: 'maps', contacts: 'ppl', gallery: 'pics', bank: 'bank', work: 'job', flights: 'fly', calendar: 'cal', prefs: 'set', trophies: 'trophy', match: 'match', meet: 'meet', lotto: 'luck' };
@@ -334,6 +344,41 @@ const cfg = () => (S.cfg = { ...CFG0, ...(S.cfg || {}) });
 const NIGHT_OPT = ['לפי השעה', 'תמיד', 'אף פעם'], WALL_OPT = ['פסטל', 'זכוכית'];
 // כהה בערב: לפי השעה במכשיר (19:00 עד 06:00), או תמיד, או אף פעם
 const apxNight = () => { const n = cfg().night, h = new Date().getHours(); return n === 1 || (n === 0 && (h >= 19 || h < 6)); };
+// ---------- ההגדרות בפועל: טקסט, אנימציות, צלילים, רטט והתראות ----------
+const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+const cfgStill = () => (S && S.cfg && S.cfg.anim === 0) || RM();
+// זמן ההקלדה בצ'אט: לפי קצב הזמן, ובלי אנימציות כמעט מיידי
+const cfgMs = n => Math.round(n * (S && S.cfg ? [1.4, 1, 0.55][S.cfg.pace] ?? 1 : 1) * (cfgStill() ? 0.4 : 1));
+let cfgHooked = false, pushFx = null;
+function applyCfg() {
+  const R = document.documentElement, c = S ? cfg() : CFG0;
+  R.classList.toggle('cfg-big', c.text === 1);
+  R.classList.toggle('cfg-still', c.anim === 0);
+  if (!cfgHooked) {
+    cfgHooked = true;
+    // השמע נפתח רק אחרי נגיעה של השחקן
+    document.addEventListener('pointerdown', () => { FX.unlock(); if (S && cfg().sound && cfg().music) FX.musicOn(true, S.happiness); }, { capture: true });
+  }
+}
+// אחרי כל ציור: פוש חדש מצלצל ורוטט, והמוזיקה עוקבת אחרי מצב הרוח
+function cfgAfterRender() {
+  if (!S) { FX.musicOn(false); return; }
+  const c = cfg();
+  FX.musicOn(!!(c.sound && c.music), S.happiness);
+  if (!pushFx) return;
+  pushFx = null;
+  if (c.sound) FX.ping(c.ping);
+  if (c.vib) FX.buzz(c.ping === 2 ? [40] : [30, 60, 30]);
+}
+const cfgTick = () => { if (S && cfg().sound && cfg().ping !== 2) FX.tick(); };
+// איזו קטגוריה כל התראה: הודעות מאנשים, אירועים קרובים, כסף, חדשות
+const NCAT = { insta: 'nMsg', match: 'nMsg', lotto: 'nEv', calendar: 'nEv', flights: 'nEv', meet: 'nEv', bank: 'nMoney', news: 'nNews', work: 'nEv' };
+const nAllowed = n => { const k = NCAT[n.app]; return !k || !!cfg()[k]; };
+// צ'אט סודי: נעול כשהגדרת הנעילה פועלת, עד שפותחים בזיהוי פנים
+const secretKey = () => (S.affair && chat(S.affair.key).some(m => m.secret) ? S.affair.key : null);
+const isLocked = key => !!cfg().lock && key === secretKey() && V.unl !== key + ':' + S.age;
+// בלי תצוגה מקדימה: רואים מי כתב, לא מה
+const hideTxt = key => !!cfg().hidePrev || isLocked(key);
 const sr = n => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 const nis = n => `${n < 0 ? '−' : ''}₪${Math.abs(Math.round(n)).toLocaleString('he-IL')}`;
 const WX_CITY = { center: 'תל אביב', sharon: 'כפר סבא', jlm: 'ירושלים', haifa: 'חיפה', north: 'קריית שמונה', south: 'באר שבע' };
@@ -505,7 +550,7 @@ function bubbles(key) {
   }).join('');
 }
 function choiceBtns(cls) {
-  return E.storyView(S).choices.map((c, i) => `<button class="${cls}" data-i="${i}" ${c.off ? 'disabled' : ''}>${c.e || ''} ${cls === 'reply' && c.say ? raw(esc(c.say)) : esc(c.t)}${c.off ? ` <em class="pill">${esc(c.need)}</em>` : c.p != null ? ` <em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? ` <em class="pill">${K(c.cost)}</em>` : ''}</button>`).join('');
+  return E.storyView(S).choices.map((c, i) => `<button class="${cls}" data-i="${i}" ${c.off ? 'disabled' : ''}>${c.e || ''} ${cls === 'reply' && c.say ? raw(esc(c.say)) : esc(c.t)}${c.off ? ` <em class="pill">${esc(c.need)}</em>` : c.p != null && cfg().hints ? ` <em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? ` <em class="pill">${K(c.cost)}</em>` : ''}</button>`).join('');
 }
 const cmpText = (t, p) => E.g(S, t.replace(/\[p:([^|\]]*)\|([^\]]*)\]/g, (_, a, b) => (p.g === 'f' ? b : a)).replace(/@p\b/g, p.name));
 const EFN = { close: '❤️', happiness: '😊', stress: '🔥', money: '💳', reputation: '⭐', health: '💪' };
@@ -535,6 +580,7 @@ function matchView() {
 }
 function chatView() {
   const key = V.key, p = personByKey(key) || S.people.ex || S.people.oldfriend || { name: '?' };
+  if (isLocked(key)) return lockView(key, p);
   const sc = S.screen, live = !V.readonly && sc;
   let foot = '';
   if (live && sc.kind === 'story' && !typing) foot = `<div class="replies"><small class="cmph">תשובה ל${esc(p.name)}</small>${choiceBtns('reply')}</div>`;
@@ -547,7 +593,7 @@ function chatView() {
     if (V.sent) foot = `<div class="replies"><div class="sentnote">${V.sent.note ? `<b>${esc(V.sent.note)}</b>` : ''}${sentChips(V.sent)}</div>${(V.sent.fu || []).map((f, i) => `<button class="reply" data-fu="${i}">💬 ${esc(f.t)}</button>`).join('')}${!(V.sent.fu || []).length && !done && left ? '<button class="reply ghosty" data-more="1">✏️ לכתוב עוד משהו</button>' : ''}</div>`;
     else if (opts.length && done) foot = `<div class="replies"><p class="cmpnote">כבר ${G('כתבת', 'כתבת')} ל${esc(p.name)} השנה</p></div>`;
     else if (opts.length && !left) foot = `<div class="replies"><p class="cmpnote">נגמרו ההודעות לשנה הזאת</p></div>`;
-    else if (opts.length) foot = `<div class="replies compose"><small class="cmph">✏️ מה לכתוב ל${esc(p.name)}? · נשארו ${left} הודעות השנה</small>${opts.map((o, i) => `<button class="reply" data-cm="${i}">${o.e} ${esc(cmpText(o.t, p))}${o.cost ? ` <em class="pill">${K(o.cost)}</em>` : o.chance != null ? ` <em class="pill ${o.chance >= 0.6 ? 'good' : o.chance >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(o.chance * 100)}%</em>` : ''}${o.flirt ? ' <em class="pill bad">סיכון</em>' : ''}</button>`).join('')}</div>`;
+    else if (opts.length) foot = `<div class="replies compose"><small class="cmph">✏️ מה לכתוב ל${esc(p.name)}? · נשארו ${left} הודעות השנה</small>${opts.map((o, i) => `<button class="reply" data-cm="${i}">${o.e} ${esc(cmpText(o.t, p))}${o.cost ? ` <em class="pill">${K(o.cost)}</em>` : o.chance != null && cfg().hints ? ` <em class="pill ${o.chance >= 0.6 ? 'good' : o.chance >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(o.chance * 100)}%</em>` : ''}${o.flirt ? ' <em class="pill bad">סיכון</em>' : ''}</button>`).join('')}</div>`;
   }
   const secret = S.affair && S.affair.key === key && chat(key).some(m => m.secret);
   const sbar = secret ? `<div class="secretbar"><span>🤫 ${esc(S.people.partner ? S.people.partner.name : '')} ${S.people.partner && S.people.partner.g === 'f' ? 'יודעת' : 'יודע'} את הקוד של הטלפון. ההודעות האלה עדיין כאן.</span><button data-wipe="${key}">🗑️ למחוק את הצ׳אט</button></div>` : '';
@@ -555,6 +601,14 @@ function chatView() {
   return `<div class="screen chat cv2">${statusbar()}<div class="cv-hd"><button class="ap-bk" data-go="${V.readonly ? 'whatsapp' : 'home'}" aria-label="חזרה">${CHEV}</button>
     <span class="cv-who">${avg(p)}<b>${esc(p.name)}</b><small class="${typing ? 'ty' : ''}">${typing ? (p.g === 'f' ? 'מקלידה...' : 'מקליד...') : p.group ? esc(members) : (p.g === 'f' ? 'מחוברת' : 'מחובר')}</small></span><span class="cv-ic">${SV('phone')}${SV('video')}</span></div>
     ${sbar}<div class="thread" id="thread">${bubbles(key)}${S.affair && S.affair.key === key && S.affair.wiped === S.age && !chat(key).some(m => m.secret) ? `<div class="note">🗑️ הצ׳אט נמחק. ${esc(S.people.partner ? S.people.partner.name : '')} לא ${S.people.partner && S.people.partner.g === 'f' ? 'תראה' : 'יראה'} כלום. בינתיים.</div>` : ''}${typing ? '<div class="msg them typing"><i></i><i></i><i></i></div>' : ''}</div>${foot}</div>`;
+}
+// צ'אט סודי נעול: שלב קצר של זיהוי פנים לפני שרואים משהו
+function lockView(key, p) {
+  return `<div class="screen chat cv2 lockv">${statusbar(true)}<div class="cv-hd"><button class="ap-bk" data-go="${V.readonly ? 'whatsapp' : 'home'}" aria-label="חזרה">${CHEV}</button>
+    <span class="cv-who"><span class="av lk-av">${SV('lock')}</span><b>צ׳אט נעול</b><small>מוסתר מהרשימה</small></span><span class="lk-sp"></span></div>
+    <div class="lk-body"><button class="lk-face" data-unlock="${esc(key)}" aria-label="לפתוח בזיהוי פנים"><svg viewBox="0 0 24 24">${STG_SV.scan}</svg><i></i></button>
+      <b>הצ׳אט הזה נעול</b><p>${G('הסתכל', 'הסתכלי')} על המסך כדי לפתוח. ${esc(S.people.partner ? S.people.partner.name : 'אף אחד')} לא ${S.people.partner && S.people.partner.g === 'f' ? 'תראה' : 'יראה'} מה כתוב כאן.</p>
+      <button class="lk-go" data-unlock="${esc(key)}">לפתוח בזיהוי פנים</button></div></div>`;
 }
 // ---------- טלפון ----------
 function incomingView() {
@@ -1026,7 +1080,7 @@ const stgV = t => `<span class="v">${t}${stgI('chev')}</span>`;
 const stgT = k => `<span class="tg ${cfg()[k] ? 'on' : ''}"></span>`;
 const stgTog = (k, ic, c, t, s = '') => stgR(ic, c, t, s, stgT(k), `data-stg="t:${k}" role="switch" aria-checked="${cfg()[k] ? 'true' : 'false'}"`);
 const stgCyc = (k, ic, c, t, s, opts, pill) => stgR(ic, c, t, s, pill ? `<span class="pill">${opts[cfg()[k] % opts.length]}</span>` : stgV(opts[cfg()[k] % opts.length]), `data-stg="c:${k}:${opts.length}"`);
-const stgSeg = (k, ic, c, t, opts) => `<div class="r">${stgG(ic, c)}<span class="t"><b>${t}</b><span class="sg">${opts.map((x, j) => `<button class="${j === cfg()[k] ? 'on' : ''}" data-stg="s:${k}:${j}">${x}</button>`).join('')}</span></span></div>`;
+const stgSeg = (k, ic, c, t, opts, sub = '') => `<div class="r">${stgG(ic, c)}<span class="t"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}<span class="sg">${opts.map((x, j) => `<button class="${j === cfg()[k] ? 'on' : ''}" data-stg="s:${k}:${j}">${x}</button>`).join('')}</span></span></div>`;
 const stgSec = (h, rows, note = '') => `<div class="sec"><div class="sh"><h3>${h}</h3>${note ? `<span>${note}</span>` : ''}</div><div class="w">${rows.join('')}</div></div>`;
 function prefsView() {
   const c = cfg(), sl = slotsGet(), last = sl[sl.length - 1], n = 1 + sl.length;
@@ -1034,7 +1088,7 @@ function prefsView() {
   const help = V.stgHelp;
   const HELP = { how: `כל שנה בחיים מגיעה עם פרקים: החלטות, הודעות ושיחות. ${G('אתה בוחר', 'את בוחרת')} מה לעשות, והטלפון מראה מה קרה: הכסף בבנק, האנשים בצ׳אטים, והרגעים בפיקסגרם. בסוף כל שנה מסכמים ומתכננים את השנה הבאה.`, about: 'מסלול · משחק חיים בתוך טלפון. גרסה 1.0, נבנה ב-IA STUDIO.' };
   const helpRow = (k, ic, col, t) => stgR(ic, col, t, help === k ? HELP[k] : '', stgV(''), `data-stg="h:${k}"`, help === k ? 'open' : '');
-  return `<div class="screen home2 stg">${statusbar()}<div class="h-scroll">
+  return `<div class="screen home2 stg ${apxNight() ? 'hnight' : ''}">${statusbar(apxNight())}<div class="h-scroll">
     <div class="top"><h1>הגדרות</h1><small>גרסה 1.0</small></div>
     <label class="srch">${stgI('search')}<input id="stgq" type="search" placeholder="חיפוש בהגדרות" autocomplete="off"></label>
     ${toast ? `<p class="stg-toast">${esc(toast)}</p>` : ''}
@@ -1042,12 +1096,13 @@ function prefsView() {
     <div class="w"><div class="slots">${slot({ img: S.img, name: S.name, age: S.age }, true)}${last ? slot(last, false, sl.length - 1) : ''}<button class="slot new" id="restart"><span>${stgI('plus')}</span>חיים חדשים</button></div>
       <div class="btns"><button class="p" data-stg="save">${stgI('save')}לשמור עכשיו</button><button data-stg="load:${sl.length - 1}" ${last ? '' : 'disabled'}>${stgI('rotate-ccw')}לחזור לשמירה</button></div>
       ${stgR('trophy', 'gold', 'ההישגים בחיים האלה', `${(S.ach || []).length ? `${(S.ach || []).length} הישגים עד עכשיו` : 'עוד אין הישגים'} · גיל ${S.age}`, stgV(''), 'data-app="trophies"')}</div></div>
-    ${stgSec('המשחק', [stgSeg('pace', 'fast-forward', 'purple', 'קצב הזמן', ['רגוע', 'רגיל', 'מהיר']), stgSeg('diff', 'gauge', 'orange', 'רמת קושי', ['קל', 'מציאותי', 'קשוח']),
-      stgCyc('romance', 'heart', 'red', 'תוכן רומנטי', 'מה רואים בדייטים ובצ׳אט הסודי', ['עדין', 'מלא'], true), stgTog('hints', 'bulb', 'gold', 'רמזים בהחלטות', 'מראה מה כל בחירה עשויה לשנות'), stgTog('recap', 'film', 'blue', 'סיכום שנה', 'סטוריז של השנה בסוף כל שנה')])}
-    ${stgSec('צליל ורטט', [stgTog('sound', 'volume-2', 'pink', 'צלילים'), stgTog('music', 'music', 'teal', 'מוזיקת רקע', 'שקטה, משתנה לפי מצב הרוח'), stgTog('vib', 'vibrate', 'gray', 'רטט'), stgCyc('ping', 'message-circle', 'green', 'צליל הודעה', '', ['פופ', 'צלצול', 'שקט'])])}
-    ${stgSec('תצוגה', [stgCyc('night', 'moon', 'ink', 'מצב לילה', 'עמוד האפליקציות כהה בערב', NIGHT_OPT), stgCyc('wall', 'image', 'purple', 'טפט', 'ביום, בעמוד האפליקציות', WALL_OPT), stgCyc('text', 'type', 'gray', 'גודל טקסט', '', ['רגיל', 'גדול']), stgTog('anim', 'sparkles', 'blue', 'אנימציות')])}
-    ${stgSec('התראות', [stgTog('nMsg', 'message-circle', 'green', 'הודעות מאנשים'), stgTog('nEv', 'calendar', 'orange', 'אירועים קרובים'), stgTog('nMoney', 'wallet', 'gold', 'כסף ובנק', 'חיובים, משכורת, ירידה ביתרה'), stgTog('nNews', 'newspaper', 'red', 'חדשות')])}
-    ${stgSec('פרטיות', [stgTog('lock', 'scan', 'ink', 'נעילה לצ׳אט הסודי', 'פתיחה בזיהוי פנים'), stgTog('hidePrev', 'eye-off', 'gray', 'הסתרת תצוגות מקדימות', 'לא רואים תוכן הודעה בפושים')])}
+    ${stgSec('המשחק', [stgSeg('pace', 'fast-forward', 'purple', 'קצב הזמן', ['רגוע', 'רגיל', 'מהיר'], ['שנה מלאה: עוד פרקים ורגעים, והקלדה איטית', 'שלושה עד ארבעה פרקים בכל שנה', 'שנים קצרות: פחות פרקים, תשובות מהירות'][c.pace]),
+      stgSeg('diff', 'gauge', 'orange', 'רמת קושי', ['קל', 'מציאותי', 'קשוח'], ['סיכויי הצלחה גבוהים יותר, והוצאות מחיה נמוכות', 'הסיכויים וההוצאות כמו בחיים', 'סיכויי הצלחה נמוכים יותר, והוצאות מחיה גבוהות'][c.diff]),
+      stgCyc('romance', 'heart', 'red', 'תוכן רומנטי', ['בדייטים ובצ׳אט הסודי: נשיקה, ואז הדלת נסגרת', 'בדייטים ובצ׳אט הסודי: כל הפרטים'][c.romance], ['עדין', 'מלא'], true), stgTog('hints', 'bulb', 'gold', 'רמזים בהחלטות', c.hints ? 'מראה מה כל בחירה עשויה לשנות' : 'כבוי: מחליטים בלי לדעת מה יקרה'), stgTog('recap', 'film', 'blue', 'סיכום שנה', c.recap ? 'סטוריז של השנה בסוף כל שנה' : 'כבוי: הסטורי נשמר בפיקסגרם, בלי לעצור')])}
+    ${stgSec('צליל ורטט', [stgTog('sound', 'volume-2', 'pink', 'צלילים', 'נקישה בהחלטות וצליל בהתראות'), stgTog('music', 'music', 'teal', 'מוזיקת רקע', c.sound ? 'שקטה, משתנה לפי מצב הרוח' : 'מתנגנת רק כשהצלילים פועלים'), stgTog('vib', 'vibrate', 'gray', 'רטט', typeof navigator !== 'undefined' && navigator.vibrate ? 'רטט קצר כשמגיעה התראה' : 'המכשיר הזה לא תומך ברטט'), stgCyc('ping', 'message-circle', 'green', 'צליל הודעה', 'לגעת כדי לשמוע', ['פופ', 'צלצול', 'שקט'])])}
+    ${stgSec('תצוגה', [stgCyc('night', 'moon', 'ink', 'מצב לילה', 'הבית, האפליקציות וההגדרות כהים בערב', NIGHT_OPT), stgCyc('wall', 'image', 'purple', 'טפט', 'ביום, בעמוד האפליקציות', WALL_OPT), stgCyc('text', 'type', 'gray', 'גודל טקסט', '', ['רגיל', 'גדול']), stgTog('anim', 'sparkles', 'blue', 'אנימציות', c.anim ? 'מעברים ותנועה בכל המסכים' : 'כבוי: בלי תנועה, הכול מופיע מיד')])}
+    ${stgSec('התראות', [stgTog('nMsg', 'message-circle', 'green', 'הודעות מאנשים', 'צ׳אטים, שיחות, פיקסגרם וטינגל'), stgTog('nEv', 'calendar', 'orange', 'אירועים קרובים', 'הגרלות ומה שקורה השבוע'), stgTog('nMoney', 'wallet', 'gold', 'כסף ובנק', 'משכורת, ומתי החשבון במינוס'), stgTog('nNews', 'newspaper', 'red', 'חדשות', 'מבזקים מחדשות 24')])}
+    ${stgSec('פרטיות', [S.affair ? stgTog('lock', 'scan', 'ink', 'נעילה לצ׳אט הסודי', 'פתיחה בזיהוי פנים') : '', stgTog('hidePrev', 'eye-off', 'gray', 'הסתרת תצוגות מקדימות', 'בפושים ובהודעות בבית רואים רק מי כתב')].filter(Boolean))}
     ${stgSec('חשבון', [stgR('cloud', 'blue', 'שמירה אוטומטית', 'נשמר במכשיר הזה אחרי כל צעד', '<span class="v">פועלת</span>'), stgR('languages', 'teal', 'שפה', '', '<span class="v">עברית</span>'), stgR('user', 'purple', 'שחקן', esc(S.fullName || S.name || ''))])}
     ${stgSec('עזרה', [helpRow('how', 'circle-help', 'teal', 'איך משחקים'), helpRow('about', 'info', 'gray', 'אודות מסלול')])}
     <div class="sec"><div class="w red">${stgR('rotate-ccw', 'red', 'להתחיל חיים חדשים', 'החיים הנוכחיים יימחקו', '', 'id="restart2"')}${stgR('trash-2', 'red', 'למחוק את כל השמירות', 'כל החיים והשמירות יימחקו', '', 'data-stg="wipe"')}</div></div>
@@ -1060,11 +1115,19 @@ function bindStg(on) {
     if (t === 't') c[k] = c[k] ? 0 : 1;
     else if (t === 'c') c[k] = (c[k] + 1) % +x;
     else if (t === 's') c[k] = +x;
+    // משוב מיידי: לשמוע את הצליל, להרגיש את הרטט
+    if ('tcs'.includes(t)) { FX.unlock(); if (k === 'ping' && c.sound) FX.ping(c.ping); if (k === 'sound' && c.sound) FX.tick(); if (k === 'vib' && c.vib) FX.buzz(40); }
     else if (t === 'h') V.stgHelp = V.stgHelp === k ? null : k;
     else if (t === 'save') { const L = slotsGet(); L.push({ S, V: { app: 'home' }, name: S.name, img: S.img, age: S.age, year: S.year }); toast = slotsSet(L) ? 'החיים נשמרו' : 'לא הצלחנו לשמור במכשיר'; save(); return render(); }
     else if (t === 'load') { const s = slotsGet()[+k]; if (!s || !confirm(`לחזור לשמירה של ${s.name} מגיל ${s.age}? מה שלא נשמר יימחק`)) return; S = s.S; V = { app: 'home' }; toast = ''; save(); return render(); }
     else if (t === 'wipe') { if (!confirm('למחוק את כל השמירות ואת החיים הנוכחיים?')) return; try { localStorage.removeItem(SLOTS); } catch (e) {} clearSave(); S = null; V = { app: 'home' }; return renderStart(); }
     toast = ''; save(); render();
+  });
+  // צ'אט סודי: סריקת פנים קצרה, ואז הצ'אט נפתח עד שיוצאים ממנו
+  on('[data-unlock]', b => {
+    const f = app.querySelector('.lk-face'); if (f) f.classList.add('scan');
+    const key = b.dataset.unlock;
+    setTimeout(() => { if (V.app !== 'chat' || V.key !== key) return; V.unl = key + ':' + S.age; if (cfg().vib) FX.buzz(20); render(); }, cfgMs(900));
   });
   const r2 = $('#restart2'); if (r2) r2.onclick = () => { const r = $('#restart'); if (r) r.click(); };
   const q = $('#stgq');
@@ -1107,7 +1170,7 @@ const TILES = ['service', 'service_unit', 'dream', 'end_temp'];
 function tilesView(v) {
   const c = sel != null ? v.choices[sel] : null;
   return `<div class="ctiles">${v.choices.map((x, i) => `<button class="ctile ${sel === i ? 'sel' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}><span class="te">${x.e || '•'}</span><b>${esc(x.t)}</b>${x.off ? `<em>${esc(x.need)}</em>` : ''}</button>`).join('')}</div>
-    ${c ? `<div class="ctdet"><b>${c.e || ''} ${esc(c.t)}</b>${c.hint ? `<p>${esc(c.hint)}</p>` : ''}${forecast(c, v.data)}</div>` : `<p class="cthint">${G('בחר', 'בחרי')} אחד כדי לראות מה הוא נותן</p>`}`;
+    ${c ? `<div class="ctdet"><b>${c.e || ''} ${esc(c.t)}</b>${cfg().hints ? `${c.hint ? `<p>${esc(c.hint)}</p>` : ''}${forecast(c, v.data)}` : ''}</div>` : `<p class="cthint">${G('בחר', 'בחרי')} אחד כדי לראות מה הוא נותן</p>`}`;
 }
 // ---------- רגע החלטה: מסך מלא בצבע התחום, הדמות או התמונה במרכז, ואפשרויות עם מה שצפוי ----------
 const TH_COL = {
@@ -1193,6 +1256,8 @@ function tileDetail(v, c) {
     const u = unitOf(S._corps, c.t, S.gender), pay = u && E.RELEASE_PAY[u[1]];
     if (pay) stats = `<div class="dt-st"><div><em>מענק שחרור</em><strong>${K(pay[0])}</strong></div><div><em>פיקדון</em><strong>${K(pay[1])}</strong></div>${u[3] ? '<div><em>יחידה</em><strong>מובחרת</strong></div>' : ''}</div>`;
   }
+  // בלי רמזים: רק השם והתיאור, בלי מה שהבחירה עשויה לשנות
+  if (!cfg().hints) return `<div class="dm-det"><div class="dt-hd">${emblem(v, c) || ''}<div><b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>${chips}</div>`;
   return `<div class="dm-det"><div class="dt-hd">${emblem(v, c) || ''}<div><b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>${chips}${stats}${pills.length ? PILLS(pills) : ''}</div>`;
 }
 const noEmo = t => String(t || '').replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu, '').replace(/\s+([?!.,])/g, '$1').replace(/\s{2,}/g, ' ').trim();
@@ -1222,7 +1287,7 @@ function sheetView() {
     const opts = tiles
       ? `<div class="dm-tiles r${v.choices.length % 3}">${v.choices.map((x, i) => `<button class="dm-tile ${emblem(v, x) ? 'emt' : ''} ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}>${emblem(v, x) || `<span class="te">${x.e || ''}</span>`}<b>${esc(x.t)}</b>${x.off ? `<em>${esc(x.need)}</em>` : ''}</button>`).join('')}</div>
         ${v.grid ? '' : c ? tileDetail(v, c) : `<p class="dm-hint">${G('בחר', 'בחרי')} אחת כדי לראות מה היא נותנת</p>`}`
-      : v.choices.map((x, i) => `<button class="dm-ch ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}><b>${esc(x.t)}</b>${x.hint ? `<small>${esc(x.hint)}</small>` : ''}${PILLS(choicePills(x, v.data))}</button>`).join('');
+      : v.choices.map((x, i) => `<button class="dm-ch ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}><b>${esc(x.t)}</b>${cfg().hints ? `${x.hint ? `<small>${esc(x.hint)}</small>` : ''}${PILLS(choicePills(x, v.data))}` : x.off ? PILLS([[x.need, 'n']]) : ''}</button>`).join('');
     // שיחה: מי מדבר, מה נאמר, ואז הבחירות (לפי הסקיצה של מסך ההחלטה עם שיחה).
     // אירוע בלי שורות משלו אבל עם הודעה מאדם, או שיחת טלפון: ההודעה הופכת לבועה.
     if (!v.lines) {
@@ -1327,6 +1392,8 @@ function recapView() {
     if (S.stories.length > 50) S.stories = S.stories.slice(-50);
     E.notify(S, { app: 'insta', t: 'Pixgram', x: `סיכום ${S.year - 1} עלה לסטורי שלך. ${G('החברים שלך', 'החברים שלך')} כבר צופים`, story: S.stories.length - 1 });
   }
+  // סיכום שנה כבוי: הסטורי עדיין נשמר בפיקסגרם, אבל עוברים ישר לתכנון השנה הבאה
+  if (!cfg().recap) { V.rs = 1; save(); return planView(age); }
   return `<div class="screen ys2" style="background:${YS_BG[s.k]}">${statusbar(true)}
     <div class="ys-bars">${ST.map((_, q) => `<i class="${q < i ? 'done' : q === i ? 'on' : ''}"></i>`).join('')}</div>
     <div class="ys-hd"><img src="${IMG(S.img)}" alt=""><div><b>${esc(firstName())}</b><small>Pixgram · הסטורי שלך · סיכום ${S.year - 1}</small></div>${i ? `<button class="ys-bk" data-ys="${i - 1}" aria-label="הקודם"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>` : ''}<button class="ys-skip" data-rs="1">דילוג</button></div>
@@ -1956,7 +2023,7 @@ function openItem(i, chapter) {
     if (v.lines && v.lines.length) v.lines.forEach(([w, t]) => w === 'pic' ? pushMsg(V.key, 'p', '', { img: t }) : pushMsg(V.key, w === 'me' ? 'm' : w === 'nar' ? 'n' : 't', t));
     else if (v.img) pushMsg(V.key, 'p', v.msg, { img: v.img }); else pushMsg(V.key, 't', v.msg);
     typing = true; render();
-    setTimeout(() => { typing = false; save(); render(); }, 700);
+    setTimeout(() => { typing = false; save(); render(); }, cfgMs(700));
     return;
   }
   V = { app: it.kind === 'insta' ? 'insta' : it.id === 'dating' ? 'dating' : 'sheet', chapter: !!chapter };
@@ -1976,6 +2043,7 @@ function act(i) {
   // הקשה כפולה לא מפעילה את אותה בחירה פעמיים
   if (Date.now() - actAt < 450) return;
   actAt = Date.now();
+  cfgTick();
   memBefore = S.memories.length;
   if (V.app === 'chat' && sc.kind === 'story') {
     const c = E.storyView(S).choices[i];
@@ -1986,10 +2054,10 @@ function act(i) {
       const nv = E.storyView(S), own = (nv.lines || []).slice(nv.histN || 0), last = S.screen.hist[S.screen.hist.length - 1];
       if (last && last[0] === 'nar') pushMsg(V.key, 'n', last[1]);
       typing = true; save(); render();
-      setTimeout(() => { typing = false; own.forEach(([w, t]) => w === 'pic' ? pushMsg(V.key, 'p', '', { img: t }) : pushMsg(V.key, w === 'me' ? 'm' : w === 'nar' ? 'n' : 't', t)); save(); render(); }, 750);
+      setTimeout(() => { typing = false; own.forEach(([w, t]) => w === 'pic' ? pushMsg(V.key, 'p', '', { img: t }) : pushMsg(V.key, w === 'me' ? 'm' : w === 'nar' ? 'n' : 't', t)); save(); render(); }, cfgMs(750));
       return;
     }
-    if (S.screen && S.screen.kind === 'outcome') { typing = true; render(); setTimeout(() => { typing = false; const o = S.screen; pushMsg(V.key, 'n', o.text || '👍', { d: deltas(o.before) + achToast() }); save(); render(); }, 650); return; }
+    if (S.screen && S.screen.kind === 'outcome') { typing = true; render(); setTimeout(() => { typing = false; const o = S.screen; pushMsg(V.key, 'n', o.text || '👍', { d: deltas(o.before) + achToast() }); save(); render(); }, cfgMs(650)); return; }
     routeAfter(); save(); return render();
   }
   if (V.app === 'call' && sc.kind === 'story') {
@@ -2019,6 +2087,7 @@ function nextChapter() {
 }
 function render() {
   refreshFaces(S);
+  applyCfg();
   if (!S) return renderStart();
   if (S.ended || (S.screen && S.screen.kind === 'end')) { save(); return renderEnd(); }
   // רשת ביטחון: אם השנה נגמרה ואין יותר אירועים, לעבור לסיכום השנה
@@ -2045,7 +2114,8 @@ function render() {
   const scEl2 = app.querySelector('.scroll, .homescroll, .h-scroll, .dm-body, .pl-scroll'); if (scEl2 && keep) scEl2.scrollTop = keep;
   bind();
   const th = $('#thread'); if (th) th.scrollTop = th.scrollHeight;
-  const onEl = app.querySelector('.dm-body .dm-ch.on'); if (onEl) onEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  const onEl = app.querySelector('.dm-body .dm-ch.on'); if (onEl) onEl.scrollIntoView({ block: 'nearest', behavior: cfgStill() ? 'auto' : 'smooth' });
+  cfgAfterRender();
   const nb = !keep && app.querySelector('.dm-now'); if (nb) nb.scrollIntoView({ block: 'start' });
 }
 function lightboxHtml() { const m = S.memories[lightbox]; return `<div class="lb" id="lb">${m.img ? `<img src="${IMG(m.img)}" alt="">` : `<span class="pe">${m.e}</span>`}<p><b class="num">גיל ${m.age}</b> · ${esc(m.text)}</p></div>`; }
@@ -2101,7 +2171,7 @@ function bind() {
   on('[data-step]', b => { const k = b.dataset.step, d = +b.dataset.d; draft[k] = Math.max(0, Math.min(100, draft[k] + d)); render(); });
   on('[data-life]', b => { draft.life = +b.dataset.life; render(); });
   on('[data-allgoals]', () => { V.allGoals = !V.allGoals; render(); });
-  on('[data-cm]', b => { const r = SO.sendMsg(S, V.key, +b.dataset.cm); if (!r) return; save(); typing = true; V.sent = null; render(); setTimeout(() => { typing = false; V.sent = r; save(); render(); }, 900); });
+  on('[data-cm]', b => { const r = SO.sendMsg(S, V.key, +b.dataset.cm); if (!r) return; save(); typing = true; V.sent = null; render(); setTimeout(() => { typing = false; V.sent = r; save(); render(); }, cfgMs(900)); });
   on('[data-swipe]', b => doSwipe(+b.dataset.swipe));
   on('[data-mclose]', () => { V.mres = null; V.dres = null; save(); render(); });
   on('[data-mdate]', b => { const r = SO.dateMatch(S, +b.dataset.mdate); if (!r) return; if (r.scene != null) { V.mres = null; return openItem(r.scene); } V.mres = null; V.dres = r; save(); render(); });
@@ -2145,7 +2215,7 @@ function bind() {
   const mg = $('#meetgo'); if (mg) mg.onclick = () => { const r = AP.meetup(S, V.ma, V.mp || []); if (r) { V.mres = r; V.mp = []; V.ma = null; save(); render(); } };
   on('[data-cls]', b => { const r = AP.joinClass(S, b.dataset.cls); if (r) { V.mres = r; save(); render(); } });
   on('[data-mclr]', () => { V.mres = null; render(); });
-  on('[data-fu]', b => { const f = V.sent && V.sent.fu[+b.dataset.fu]; if (!f) return; SO.followUp(S, V.key, f); V.sent = { ...V.sent, fu: [], note: '' , eff: {} }; typing = true; save(); render(); setTimeout(() => { typing = false; render(); }, 800); });
+  on('[data-fu]', b => { const f = V.sent && V.sent.fu[+b.dataset.fu]; if (!f) return; SO.followUp(S, V.key, f); V.sent = { ...V.sent, fu: [], note: '' , eff: {} }; typing = true; save(); render(); setTimeout(() => { typing = false; render(); }, cfgMs(800)); });
   on('[data-more]', () => { V.sent = null; render(); });
   on('[data-wipe]', b => { SO.wipeChat(S, b.dataset.wipe); save(); render(); });
   on('[data-door]', b => { const DR = doorsFor(S), q = +b.dataset.door, d = DR[q]; if (!d || !draft) return; draft.door = q; draft.goals = [d.goal]; Object.assign(draft, WEEKS.find(w => w.id === d.week).p); if (d.life != null) draft.life = d.life; render(); });
