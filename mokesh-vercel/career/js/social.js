@@ -241,7 +241,7 @@ export function dateMatch(S, idx) {
     return { ok, m, cost, text: g(S, `אמרת ל${S.people.partner.name} שיש לך ערב עבודה. בר אפלולי בדרום העיר, ${m.name} ${he ? 'צחקה' : 'צחק'} מכל מה שאמרת, ובסוף הערב הידיים כבר לא נשארו על השולחן. הנשיקה בחניה הייתה ארוכה מדי בשביל "סתם". בדרך הביתה מחקת את ההיסטוריה. כמעט את כולה.`) };
   }
   if (ok) {
-    makePartner(S, { g: m.g, name: m.name, img: m.img, met: 'הדייט מ-Match' });
+    makePartner(S, { g: m.g, name: m.name, img: m.img, met: 'הדייט מטינגל' });
     S.happiness = clamp(S.happiness + 8);
     remember(S, '💘', `הדייט הראשון עם ${m.name}`, 'm_date');
     (S.chats.partner ||= []).push({ f: 't', x: he ? 'הגעתי הביתה. עדיין מחייכת כמו מטומטמת 🙈' : 'הגעתי הביתה. עדיין מחייך כמו מטומטם 🙈', a: S.age });

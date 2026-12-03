@@ -34,6 +34,8 @@ export function g(S, text) {
     .replace(/\[(\w+):([^|\]]*)\|([^\]]*)\]/g, (_, r, a, b) => (who(S, r)?.g === 'f' ? b : a))
     .replace(/@(\w+)/g, (_, r) => who(S, r)?.name || '')
     .replace(/\{([^{}|]*)\|([^{}]*)\}/g, (_, a, b) => (i ? b : a))
+    // {ה} בלי קו: תוספת רק בלשון זכר (את{ה} = אתה / את)
+    .replace(/\{([^{}|]*)\}/g, (_, a) => (i ? '' : a))
     .replace(/%(\w+)%/g, (_, k) => fill(S, k));
 }
 
@@ -668,12 +670,15 @@ export const isMain = it => {
   if (it.kind === 'chat') { const e = storyById(it.id); return !!(e && (e.forced || e.tone === 'crisis')); }
   return true;
 };
+// מודולים שצריכים לפעול כשפרק נסגר (למשל הפרק הראשון שממשיך אחרי בחירה מאוחרת)
+export function onClose(f) { (onClose.h ||= []).push(f); }
 function closeItem(S) {
   const idx = S.screen && S.screen.item;
   const it = idx != null ? S.inbox[idx] : null;
   if (it && S.screen && ['outcome', 'story'].includes(S.screen.kind)) addBeat(S, it, S.screen);
   if (idx != null) S.inbox.splice(idx, 1);
   S.screen = null;
+  (onClose.h || []).forEach(f => f(S));
   drainQueue(S);
   pruneInbox(S);
   if (it && isMain(it)) releasePing(S);

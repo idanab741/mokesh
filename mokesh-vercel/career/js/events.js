@@ -12,7 +12,7 @@ import { ABROAD, moveAbroad } from './abroad.js';
 import { SURPRISES } from './surprises.js';
 import { TRIP, DESTS as TRIP_DESTS } from './trip.js';
 import { DATE } from './romance.js';
-import { CH1, ch1Start } from './chapter1.js';
+import { CH1, ch1Start, ch1Resume } from './chapter1.js';
 import { PLOTS } from './plots.js';
 import { SAGAS, sagaActive, sagaKey } from './sagas.js';
 import { STAGES } from './stages.js';
@@ -158,7 +158,13 @@ const CORE = [
     init: S => ({ corps: S._corps || 'inf' }),
     choices: (S, d) => (CORPS.find(c => c.id === d.corps) || CORPS[0]).units.map(u => ({ e: (CORPS.find(c => c.id === d.corps) || CORPS[0]).e, t: unitName(u[0], S.gender), hint: unitName(u[2], S.gender), stay: true,
       do: S2 => { applyTrack(S2, u[1]); S2.unit = unitName(u[0], S2.gender); if (u[3]) { S2.tags.push('elite'); S2.network = clamp(S2.network + 8); S2.reputation += 5; } S2.queue.unshift('release'); S2.queue.push('dream'); return ''; } })) },
-  { id: 'release', forced: true, e: '📄', tone: 'life', title: 'יום השחרור', text: S => `החזרת את הנשק והחוגר. בחשבון ${kshekel(S.money)}, כולל מענק השחרור. מה עכשיו?`, choices: S => crossroads(S, true).map(c => ({ ...c, do: (S2, api, d) => { const r = c.do(S2, api, d); ch1Start(S2, CH1_PATH[c.e] || 'work'); return r; } })) },
+  { id: 'release', forced: true, e: '📄', tone: 'life', title: 'יום השחרור', text: S => `החזרת את הנשק והחוגר. בחשבון ${kshekel(S.money)}, כולל מענק השחרור. מה עכשיו?`, choices: S => [...crossroads(S, true).map(c => ({ ...c, do: (S2, api, d) => { const r = c.do(S2, api, d); ch1Start(S2, CH1_PATH[c.e] || 'work'); return r; } })),
+    { e: '🌿', t: 'עוד לא להחליט', hint: 'כמה שבועות בבית, ים, משפחה וחברים. ההחלטה תחכה', eff: { happiness: 4, stress: -8 }, do: S2 => { ch1Start(S2, 'rest'); return 'החלטת לא להחליט. בינתיים.'; } }] },
+  // הבחירה המאוחרת, אחרי כמה שבועות בבית
+  { id: 'c1_pick', forced: true, e: '🧭', tone: 'life', thread: 'career', speaker: { name: 'שירן', img: 'pros/edu_counselor_f', g: 'f', sub: 'הכוונה לחיילים משוחררים · פגישה שנייה' },
+    lines: S => [['them', 'היי %name%, חזרת. איך היו השבועות האלה?'], ['them', 'אין לחץ. אבל בוא{|י} נראה מה פתוח עכשיו']],
+    title: 'אז מה כן?', text: S => `בחשבון ${kshekel(S.money)}.`,
+    choices: S => crossroads(S, true).map(c => ({ ...c, do: (S2, api, d) => { const r = c.do(S2, api, d); ch1Resume(S2, CH1_PATH[c.e] || 'work'); return r; } })) },
   { id: 'crossroads', forced: true, e: '🧭', tone: 'life', title: '{חזרת|חזרת} מהטיול', text: S => { const t = S.bigTrip; const d = t && TRIP_DESTS[t.dest]; return d ? `${t.months} חודשים ב${d.n}, ועכשיו שוב בחדר אצל ההורים, עם ${(t.stories || []).slice(0, 2).join(' ו')} בראש ותרמיל מלא כביסה. בחשבון ${kshekel(S.money)}. מה הלאה?` : `חצי שנה אחרי, שוב בבית. בחשבון ${kshekel(S.money)}. מה הלאה?`; }, choices: S => crossroads(S, false) },
   { id: 'end_temp', forced: true, e: '💰', tone: 'life', title: 'יש חסכונות', if: { employed: true }, text: 'מה עכשיו?',
     choices: S => [

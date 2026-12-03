@@ -6,8 +6,8 @@ import { setAffair } from './social.js';
 
 // מין של מי שמולך (לא של השחקן): mg(d, 'זכר', 'נקבה')
 const mg = (d, m, f) => (d.m && d.m.g === 'f' ? f : m);
-const SP = (S, d) => ({ name: d.m.name, img: d.m.img, g: d.m.g, sub: d.sub || 'Match · התאמה' });
-const SP0 = (S, d) => ({ name: d.m.name, img: d.m.img, g: d.m.g, sub: `Match · ${d.m.age}` });
+const SP = (S, d) => ({ name: d.m.name, img: d.m.img, g: d.m.g, sub: d.sub || 'טינגל · התאמה' });
+const SP0 = (S, d) => ({ name: d.m.name, img: d.m.img, g: d.m.g, sub: `טינגל · ${d.m.age}` });
 
 const PLACES = {
   bar: { n: 'בר קטן בלבונטין', img: 'feed/bar_cheers', cost: 260, hint: 'אור עמום, מוזיקה טובה, ושולחן קטן מדי בשביל שניים', nar: 'בר קטן ורועש. הזמנתם שני קוקטיילים עם שמות מטופשים.' },
@@ -35,7 +35,7 @@ function endDate(S, d, kind) {
     return `הנשיקה הייתה ארוכה מדי בשביל "סתם". בדרך הביתה מחקת את ההתכתבות עם ${m.name}, ו${S.people.partner.name} שאל[partner:|ה] איך היה ערב העבודה.`;
   }
   if (kind === 'love') {
-    makePartner(S, { g: m.g, name: m.name, img: m.img, met: 'הדייט מ-Match' });
+    makePartner(S, { g: m.g, name: m.name, img: m.img, met: 'הדייט מטינגל' });
     S.happiness = clamp(S.happiness + 9);
     remember(S, '💘', `הדייט הראשון עם ${m.name}`, P.img);
     (S.chats.partner ||= []).push({ f: 't', x: she ? 'הגעתי הביתה. עדיין מחייכת כמו מטומטמת' : 'הגעתי הביתה. עדיין מחייך כמו מטומטם', a: S.age });
