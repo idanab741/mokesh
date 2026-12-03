@@ -6,6 +6,7 @@ import * as AP from './apps.js';
 import { SVG, EMO } from './icons.js';
 import * as LD from './ladders.js';
 import { CAST } from './pros.js';
+import { refreshFaces } from './faces.js';
 import { insignia, INSIGNIA_DEFS } from './insignia.js';
 import { countCareers, DOMAINS, QUALS, SECTORS, ROLES, ARMY_RANKS, CLUSTERS, clusterOf, clusterImg, HOBBIES } from './careers.js';
 import { REGIONS } from './events.js';
@@ -954,6 +955,7 @@ function nextChapter() {
   return true;
 }
 function render() {
+  refreshFaces(S);
   if (!S) return renderStart();
   if (S.ended || (S.screen && S.screen.kind === 'end')) { save(); return renderEnd(); }
   // רשת ביטחון: אם השנה נגמרה ואין יותר אירועים, לעבור לסיכום השנה

@@ -4,6 +4,7 @@
 // מגדר של אדם: [friend:מארגן|מארגנת]. מגדר השחקן: {אתה|את}.
 // close: { friend: +10 } משנה קרבה. mem: 'טקסט' נשמר כזיכרון לסוף המשחק.
 import { has, clamp, ri, pick, kshekel, newPerson, kidAge, NAMES, who, g, chose, yearsAgo, agoText, moveChat } from './engine.js';
+import { pickFace, faceImg } from './faces.js';
 
 // איפה הכרתם: נשמר עם בן/בת הזוג ועולה שוב בחתונה, בימי נישואין ובריבים
 const MET = { dating: 'הדייט מהאפליקציה', blind_date: 'הקפה ש@friend [friend:סידר|סידרה]', meet_work: 'מכונת הקפה בעבודה', meet_uni: 'הפרויקט בלימודים', meet_wedding: 'שולחן 12 בחתונה', meet_dog: 'גינת הכלבים', meet_trip: 'ההוסטל בפטגוניה', meet_run: 'קבוצת הריצה', meet_singles: 'ערב הרווקים', office_flirt: 'הכנס בעבודה' };
@@ -12,7 +13,7 @@ export function makePartner(S, p) {
   S.attract = !S.attract ? p.g : S.attract !== p.g ? 'b' : S.attract;
   S.planDirty = true;
   S.partner = true;
-  S.people.partner = { role: 'partner', g: p.g, name: p.name, close: 72, alive: true, img: p.img || PIMG[p.g][0], loyal: p.loyal ?? ri(25, 95), loc: S.region, age: S.age + ri(-3, 3), since: S.age, met: p.met || (MET[S._evId] ? g(S, MET[S._evId]) : ''), livesWith: false, metParents: false, fought: false, engaged: false };
+  S.people.partner = { role: 'partner', g: p.g, name: p.name, close: 72, alive: true, img: p.img || PIMG[p.g][0], face: p.face || null, loyal: p.loyal ?? ri(25, 95), loc: S.region, age: S.age + ri(-3, 3), since: S.age, met: p.met || (MET[S._evId] ? g(S, MET[S._evId]) : ''), livesWith: false, metParents: false, fought: false, engaged: false };
   S.partnerIncome = ri(7000, 14000);
 }
 export function breakUp(S) {
@@ -43,8 +44,8 @@ export function candidates(S, n = 2) {
     const gg = gs[i % 2];
     const name = pick(NAMES[gg].filter(x => !used.has(x)));
     used.add(name);
-    let img = pick(PIMG[gg].filter(x => !imgs.has(x))); imgs.add(img);
-    out.push({ g: gg, name, img });
+    let face = pickFace(S, gg, S.age); while (imgs.has(gg + face)) face = pickFace(S, gg, S.age); imgs.add(gg + face);
+    out.push({ g: gg, name, face, img: faceImg(gg, face, S.age) });
   }
   return out;
 }

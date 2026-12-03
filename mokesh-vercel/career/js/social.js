@@ -2,6 +2,7 @@
 // [p:זכר|נקבה] ו-@p מתייחסים לאדם שאיתו מדברים. {זכר|נקבה} = השחקן.
 import { g, clamp, rnd, pick, ri, feed, newPerson, kshekel, storyById, DEFAULT_PLAN, loveG, NAMES, remember } from './engine.js';
 import { breakUp, makePartner } from './life.js';
+import { pickFace, faceImg } from './faces.js';
 
 const T = (S, p, s) => g(S, (s || '').replace(/\[p:([^|\]]*)\|([^\]]*)\]/g, (_, a, b) => (p && p.g === 'f' ? b : a)).replace(/@p\b/g, p ? p.name : ''));
 const personOf = (S, key) => (key.startsWith('kid') ? (S.children || [])[+key.slice(3)] : S.people[key]);
@@ -207,7 +208,7 @@ export function matchDeck(S) {
   const names = NAMES[gg].filter(n => !used.has(n)).sort(() => rnd() - 0.5);
   const pics = [...PICS[gg]].sort(() => rnd() - 0.5), bios = [...BIOS[gg]].sort(() => rnd() - 0.5);
   const fix = t => t.replace('את/ה', S.gender === 'f' ? 'את' : 'אתה').replace('חושב/ת', S.gender === 'f' ? 'חושבת' : 'חושב').replace('תשלח/י', S.gender === 'f' ? 'תשלחי' : 'תשלח').replace('מצטרף/ת', S.gender === 'f' ? 'מצטרפת' : 'מצטרף').replace('שותף/ה', S.gender === 'f' ? 'שותפה' : 'שותף');
-  const list = pics.map((img, i) => ({ g: gg, name: names[i], img, age: clamp(S.age + ri(-3, 4), 19, 70), bio: fix(bios[i]), km: ri(2, 24), like: clamp(0.35 + rnd() * 0.4, 0.2, 0.8) }));
+  const fs = new Set(), list = pics.map((img, i) => { const age = clamp(S.age + ri(-3, 4), 19, 70); let face = pickFace(S, gg, age); while (fs.has(face)) face = pickFace(S, gg, age); fs.add(face); return { g: gg, name: names[i], face, img: faceImg(gg, face, age), age, bio: fix(bios[i]), km: ri(2, 24), like: clamp(0.35 + rnd() * 0.4, 0.2, 0.8) }; });
   S.mdeck = { age: S.age, list, i: 0, matches: [], dated: 0 };
   return S.mdeck;
 }
