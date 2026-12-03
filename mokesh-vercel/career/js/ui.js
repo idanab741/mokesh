@@ -963,62 +963,94 @@ function ladder() {
       <small class="tipline">יותר שעות עבודה בהעדפות מקדמות מהר יותר.</small></div>` : ''}</div>`;
 }
 function negoChance(j, pct) { return Math.max(0.08, Math.min(0.95, 0.9 - pct / 35 * 0.75 + (E.skill(S, j.d) - 35) / 250 + S.reputation / 500)); }
+// ---------- קריירה, ג׳ובין ובנק: עמודים בהירים ----------
+const lpage = (cls, title, body, back = 'home', extra = '') => `<div class="screen home2 ap ${cls}">${statusbar()}<div class="ap-nav"><button class="ap-bk" data-go="${back}" aria-label="חזרה">${CHEV}</button><h1>${title}</h1>${extra}</div><div class="h-scroll lp">${body}</div></div>`;
+const RG3 = arr => `<div class="ap-card lp-rings">${arr.map(([v, n, s, c]) => `<div><svg viewBox="0 0 80 80">${RING(40, 33, 7, v, c)}</svg><b>${Math.round(v)}</b><span>${n}</span><small>${esc(s)}</small></div>`).join('')}</div>`;
+// תוצאה בעמוד בהיר: טקסט, מה השתנה וכפתור להמשך
+function lightResult(sc, head = '') {
+  const cells = effCells(sc.before);
+  return `${head}<div class="ap-card lp-res"><p>${esc(sc.text)}</p>${cells.length ? `<div class="eff">${cells.map(([l, val, cl, p]) => `<div>${p ? av(p, 'xs') : ''}<em>${esc(l)}</em><strong class="${cl}">${esc(val)}</strong></div>`).join('')}</div>` : ''}${memToast()}${achToast()}</div><button class="lp-go" data-next="1">להמשיך</button>`;
+}
+const matchPct = j => Math.max(52, Math.min(97, Math.round(55 + E.skill(S, j.d) * 0.45 + S.reputation / 10)));
 function jobsView() {
-  const sc = S.screen;
-  const me = `<div class="profile"><img class="av" src="${IMG(S.img)}" alt=""><span><b>${esc(S.fullName)}</b><small>${S.job ? esc(E.jobTitle(S, S.job)) + ' · ' + esc(S.job.company) : esc(S.city)}</small></span></div>`;
-  let body = '';
+  const sc = S.screen, fn = firstName();
   if (sc && sc.kind === 'offers') {
-    body = `${sc.prevText ? `<p class="sub">${esc(sc.prevText)}</p>` : ''}${proCard('recruiter', `"מצאתי ${sc.offers.length === 1 ? 'משרה אחת' : sc.offers.length + ' משרות'} שנראות תפורות ${G('עליך', 'עלייך')}."`)}<h3>משרות בשבילך</h3>${sc.offers.map((j, i) => `<div class="job">${logo(j.company)}<span class="jt"><b>${esc(j.spec)}</b><small>${esc(j.company)} · ${esc(SECTORS[j.sector].n)}</small><small>${esc(E.levelTitle(S, j))} · ${DOMAINS[j.d].e} ${esc(DOMAINS[j.d].n)}</small></span>
-      <span class="jr"><b class="num">${K(j.salary)}</b><button class="apply" data-i="${i}">לראיון</button></span></div>`).join('')}<button class="ghost" data-i="${sc.offers.length}">${G('לא מעוניין', 'לא מעוניינת')} כרגע</button>`;
-  } else if (sc && sc.kind === 'negotiate') {
+    const [top, ...rest] = sc.offers, cur = S.job ? S.job.salary : 0, hr = new Date().getHours();
+    const tag = (j, i) => `<span class="jb-tg"><em class="s">${K(j.salary)}</em><em>${esc(E.levelTitle(S, j))}</em><em>${esc(SECTORS[j.sector].n)}</em></span>`;
+    const body = `<div class="jb-hi"><h2>${hr < 12 ? 'בוקר טוב' : hr < 18 ? 'צהריים טובים' : 'ערב טוב'}, ${esc(fn)}</h2><small>${sc.offers.length} ${sc.offers.length === 1 ? 'משרה חדשה מתאימה' : 'משרות חדשות מתאימות'} לך</small></div>
+      ${sc.prevText ? `<p class="lp-sub">${esc(sc.prevText)}</p>` : ''}
+      <div class="jb-top"><span class="jb-badge">המשרה של היום · מתאים לך ${matchPct(top)}%</span><div class="jb-tt">${ICO('zap', '#a99bff', '#6b5bff', 'hg')}<div><b>${esc(top.spec)}</b><small>${esc(top.company)} · ${esc(DOMAINS[top.d].n)}</small></div></div>
+        <div class="jb-nums"><div><em>שכר</em><strong>${K(top.salary)}</strong></div><div><em>${cur ? 'ממה שיש לך' : 'דרגה'}</em><strong>${cur ? `${top.salary >= cur ? '+' : '−'}${K(Math.abs(top.salary - cur))}` : esc(E.levelTitle(S, top))}</strong></div><div><em>תחום</em><strong class="sm">${esc(SECTORS[top.sector].n)}</strong></div></div>
+        <button class="jb-apply" data-i="0">להגיש מועמדות</button></div>
+      ${proCard('recruiter', `"מצאתי ${sc.offers.length === 1 ? 'משרה אחת' : sc.offers.length + ' משרות'} שנראות תפורות ${G('עליך', 'עלייך')}."`)}
+      ${rest.length ? `<div class="ap-sh"><h3>עוד משרות בשבילך</h3></div>${rest.map((j, q) => `<div class="ap-card jb-card"><div class="jb-tt">${logo(j.company)}<div><b>${esc(j.spec)}</b><small>${esc(j.company)} · ${esc(DOMAINS[j.d].n)}</small></div><span class="jb-m"><svg viewBox="0 0 44 44">${RING(22, 18, 4, matchPct(j), '#16a34a')}</svg><b>${matchPct(j)}%</b></span></div>${tag(j)}<button class="jb-quick" data-i="${q + 1}">הגשה מהירה</button></div>`).join('')}` : ''}
+      <button class="lp-ghost" data-i="${sc.offers.length}">${G('לא מעוניין', 'לא מעוניינת')} כרגע</button>`;
+    return `<div class="screen home2 ap jb">${statusbar()}<div class="ap-nav"><img class="jb-ic" src="img/ui/ic_jobin.webp" alt=""><h1>ג׳ובין</h1><img class="jb-me" src="${IMG(S.img)}" alt=""></div><div class="h-scroll lp">${body}</div></div>`;
+  }
+  if (sc && sc.kind === 'negotiate') {
     const j = sc.offer;
     draft ||= { pct: 0 };
     const pct = draft.pct, p = negoChance(j, pct), sal = Math.round(j.salary * (1 + pct / 100) / 50) * 50;
-    body = `<div class="hired">${logo(j.company)}<h2>הם רוצים אותך</h2><p><b>${esc(j.spec)}</b> · ${esc(j.company)}<br>${esc(E.levelTitle(S, j))} · ${esc(SECTORS[j.sector].n)}</p></div>
-      <div class="nego"><div class="row2"><span>ההצעה שלהם</span><b class="num">${K(j.salary)}</b></div>
-        <div class="stepper"><span class="sl"><b>כמה לבקש מעבר?</b></span><button data-nstep="-2" ${pct <= 0 ? 'disabled' : ''}>−</button><b class="num sv">+${pct}%</b><button data-nstep="2" ${pct >= 30 ? 'disabled' : ''}>+</button></div>
-        <div class="row2"><span>${G('מה שתבקש', 'מה שתבקשי')}</span><b class="num big">${K(sal)}</b></div>
-        <div class="gauge"><i style="width:${Math.round(p * 100)}%"></i><span>סיכוי שיסכימו: <b class="num">${Math.round(p * 100)}%</b></span></div>
-        <small class="sub">אם מבקשים יותר מדי, הם עלולים למשוך את ההצעה.</small></div>
-      <button class="cta" data-nego="1" ${pct === 0 ? 'disabled' : ''}>לשלוח הצעה נגדית</button><button class="ghost" data-nego="0">לחתום על ההצעה כמו שהיא</button>`;
-  } else if (sc && sc.kind === 'outcome' && V.app === 'jobs') {
-    const j = S.job;
-    body = `<div class="hired">${j && sc.job ? `${logo(j.company)}<h2>${esc(sc.text)}</h2><p><b>${esc(j.spec)}</b><br>${esc(j.company)} · <span class="num">${K(j.salary)}</span> לחודש</p>` : `<span class="re">${sc.e || '✨'}</span><h2>${esc(sc.text)}</h2>`}</div><div class="dls">${deltas(sc.before)}</div>${memToast()}${achToast()}<button class="cta" data-next="1">המשך ←</button>`;
-  } else {
-    const cv = [...S.jobsHeld].reverse();
-    body = ladder() + `<h3>ניסיון</h3>${S.job ? `<div class="job">${logo(S.job.company)}<span class="jt"><b>${esc(S.job.spec)}</b><small>${esc(S.job.company)} · מגיל ${S.job.startAge}</small></span><span class="jr"><b class="num">${K(S.job.salary)}</b></span></div>` : ''}
-      ${cv.map(j => `<div class="job past">${logo(j.company)}<span class="jt"><b>${esc(j.title.split(' · ')[0])}</b><small>${esc(j.company)} · ${j.from}–${j.to}</small></span></div>`).join('') || (S.job ? '' : '<p class="empty">עוד אין ניסיון.</p>')}
-      ${S.quals.length ? `<h3>השכלה</h3>${S.quals.map(q => `<div class="job past"><span class="logo edu">${QUALS[q].e}</span><span class="jt"><b>${esc(QUALS[q].s)}</b></span></div>`).join('')}` : ''}`;
+    return `<div class="screen home2 ap jb">${statusbar()}<div class="ap-nav"><img class="jb-ic" src="img/ui/ic_jobin.webp" alt=""><h1>ג׳ובין</h1></div><div class="h-scroll lp">
+      <div class="jb-top"><span class="jb-badge">הם רוצים אותך</span><div class="jb-tt">${logo(j.company)}<div><b>${esc(j.spec)}</b><small>${esc(j.company)} · ${esc(E.levelTitle(S, j))}</small></div></div>
+        <div class="jb-nums two"><div><em>ההצעה שלהם</em><strong>${K(j.salary)}</strong></div><div><em>${G('מה שתבקש', 'מה שתבקשי')}</em><strong>${K(sal)}</strong></div></div></div>
+      <div class="ap-sh"><h3>כמה לבקש מעבר?</h3><span>אם מבקשים יותר מדי, הם עלולים למשוך את ההצעה</span></div>
+      <div class="ap-card lp-step"><button data-nstep="-2" ${pct <= 0 ? 'disabled' : ''} aria-label="פחות">−</button><b>+${pct}%</b><button data-nstep="2" ${pct >= 30 ? 'disabled' : ''} aria-label="יותר">+</button></div>
+      <div class="ap-card lp-gauge"><span>סיכוי שיסכימו</span><b class="${p >= 0.65 ? 'up' : p < 0.4 ? 'dn' : ''}">${Math.round(p * 100)}%</b><i><u style="width:${Math.round(p * 100)}%"></u></i></div>
+      <button class="lp-go" data-nego="1" ${pct === 0 ? 'disabled' : ''}>לשלוח הצעה נגדית</button><button class="lp-ghost" data-nego="0">לחתום על ההצעה כמו שהיא</button></div></div>`;
   }
-  return `<div class="screen jobs">${statusbar()}${bar('קריירה', 'li')}<div class="scroll">${me}${body}</div></div>`;
+  if (sc && sc.kind === 'outcome' && V.app === 'jobs') {
+    const j = S.job;
+    const head = j && sc.job ? `<div class="jb-top"><span class="jb-badge">חוזה חדש</span><div class="jb-tt">${logo(j.company)}<div><b>${esc(j.spec)}</b><small>${esc(j.company)} · ${K(j.salary)} לחודש</small></div></div></div>` : '';
+    return lpage('jb', 'ג׳ובין', lightResult(sc, head));
+  }
+  // עמוד הקריירה
+  const j = S.job, boss = S.people.boss;
+  const card = j ? `<div class="cr-card"><div class="co">${logo(j.company)}${esc(j.company)} · ${esc(SECTORS[j.sector].n)} · ${esc(REGIONS[S.region].n)}</div><h2>${esc(E.levelTitle(S, j))}</h2><p>${esc(j.spec)} · ${j.years ? `שנה ${j.years + 1} בתפקיד` : 'שנה ראשונה'}</p><div class="nums"><div><em>משכורת</em><strong>${K(j.salary)}</strong></div><div><em>נטו</em><strong>${K(E.netOf(j.salary))}</strong></div></div></div>`
+    : `<div class="cr-card none"><h2>${S.study ? G('סטודנט', 'סטודנטית') : G('בין עבודות', 'בין עבודות')}</h2><p>${S.study ? esc(QUALS[S.study.q].s || QUALS[S.study.q].n) : 'הצעות עבודה מגיעות בג׳ובין במהלך השנה'}</p></div>`;
+  const rings = j ? RG3([[E.satisfaction(S), 'סיפוק', 'מהחיים', '#5b4bff'], [S.stress, 'לחץ', S.stress > 65 ? 'גבוה' : 'בשליטה', '#e8590c'], [boss ? boss.close : 50, 'הבוס', boss ? boss.name : '', '#16a34a']]) : '';
+  const bossCard = boss ? `<div class="ap-sh"><h3>${boss.g === 'f' ? 'המנהלת' : 'המנהל'}</h3></div><div class="ap-card"><div class="ap-row"><button class="ap-who" data-chat="boss">${av(boss)}<span class="t"><b>${esc(boss.name)} <i>· ${esc(relOf(boss, 'boss'))}</i></b><small><span class="${closeWord(boss.close)[1]}">${closeWord(boss.close)[0]}</span></small></span></button><span class="ap-pill">לכתוב</span></div></div>` : '';
+  const cv = [...S.jobsHeld].reverse();
+  const hist = `${j || cv.length ? `<div class="ap-sh"><h3>קורות חיים</h3></div><div class="ap-card">${j ? `<div class="ap-row cr-now">${logo(j.company)}<span class="t"><b>${esc(j.spec)}</b><small>${esc(j.company)} · מגיל ${j.startAge}</small></span><time>עכשיו</time></div>` : ''}${cv.map(x => `<div class="ap-row">${logo(x.company)}<span class="t"><b>${esc(x.title.split(' · ')[0])}</b><small>${esc(x.company)}</small></span><time>${x.from}–${x.to}</time></div>`).join('')}</div>` : ''}
+    ${S.quals.length ? `<div class="ap-sh"><h3>השכלה</h3></div><div class="ap-card">${S.quals.map(q => `<div class="ap-row">${ICO('graduation-cap', '#d9b36a', '#9a7428')}<span class="t"><b>${esc(QUALS[q].s)}</b></span></div>`).join('')}</div>` : ''}`;
+  return lpage('cr', 'קריירה', `${card}${rings}${j ? `<div class="cr-lad">${ladder()}</div>` : ''}${bossCard}${hist}`);
 }
 function studyView() {
   const sc = S.screen;
-  const body = sc.kind === 'study' ? `${sc.prevText ? `<p class="sub">${esc(sc.prevText)}</p>` : ''}<p class="sub">הסיכוי להתקבל לפי הבגרות והפסיכומטרי. שכר הלימוד יורד כל שנה.</p><div class="quals">${sc.options.map((q, i) => { const Q = QUALS[q], p = E.admitChance(S, q); return `<button class="qual" data-i="${i}"><span class="qe">${Q.e}</span><b>${esc(Q.s)}</b><small>${Q.years} ${Q.years === 1 ? 'שנה' : 'שנים'} · ${K(Q.cost)}/שנה</small>${p < 0.95 ? `<em class="pill ${p >= 0.65 ? 'good' : p >= 0.4 ? 'mid' : 'bad'}">${Math.round(p * 100)}%</em>` : '<em class="pill good">פתוח</em>'}</button>`; }).join('')}</div><button class="ghost" data-i="${sc.options.length}">לא עכשיו</button>`
-    : `<div class="hired"><span class="re">${sc.e || '🎓'}</span><h2>${esc(sc.text)}</h2></div><div class="dls">${deltas(sc.before)}</div><button class="cta" data-next="1">המשך ←</button>`;
-  return `<div class="screen study">${statusbar()}${bar('🎓 פורטל הקבלה', 'uni')}<div class="scroll">${body}</div></div>`;
+  const body = sc.kind === 'study' ? `${sc.prevText ? `<p class="lp-sub">${esc(sc.prevText)}</p>` : ''}<p class="lp-sub">הסיכוי להתקבל לפי הבגרות והפסיכומטרי. שכר הלימוד יורד כל שנה.</p>
+    <div class="ap-card">${sc.options.map((q, i) => { const Q = QUALS[q], p = E.admitChance(S, q); return `<button class="ap-row" data-i="${i}">${ICO('graduation-cap', '#d9b36a', '#9a7428')}<span class="t"><b>${esc(Q.s)}</b><small>${Q.years} ${Q.years === 1 ? 'שנה' : 'שנים'} · ${K(Q.cost)} לשנה</small></span><span class="ap-pill ${p < 0.4 ? 'off' : ''}">${p < 0.95 ? `סיכוי ${Math.round(p * 100)}%` : 'פתוח'}</span></button>`; }).join('')}</div><button class="lp-ghost" data-i="${sc.options.length}">לא עכשיו</button>`
+    : lightResult(sc);
+  return lpage('st', 'פורטל הקבלה', body);
 }
 // כרטיס של איש מקצוע קבוע: תמונה, שם, תפקיד ומשפט אחד
-const proCard = (k, line, urg) => { const P = CAST[k]; return `<div class="procard ${urg ? 'urg' : ''}"><img src="${IMG(P.img)}" alt=""><span><b>${esc(P.name)} · ${esc(P.title)}</b><small>${esc(line)}</small></span></div>`; };
-const row2 = (n, v) => `<div class="brow"><span>${n}</span><b class="num">${K(v)}</b></div>`;
+const proCard = (k, line, urg) => { const P = CAST[k]; return `<div class="ap-card lp-pro ${urg ? 'urg' : ''}"><img src="${IMG(P.img)}" alt=""><span><b>${esc(P.name)} · ${esc(P.title)}</b><small>${esc(line)}</small></span>${urg ? '<em>לדבר</em>' : ''}</div>`; };
 function bankView() {
   const sc = S.screen;
   if (sc && sc.kind === 'mortgage') {
     draft ||= { down: 25, years: 25 };
     const m = E.mortgageCalc(S, sc.price, sc.help, draft), rent = S.home === 'rent' ? 4400 * REGIONS[S.region].cost : S.home === 'shared' ? 2600 * REGIONS[S.region].cost : 0;
-    return `<div class="screen bank">${statusbar(true)}<div class="bankhead"><button class="back light" data-go="home">→</button><small>דירה ב${esc(REGIONS[S.region].n)}</small><b class="num">${K(sc.price)}</b><span>בחשבון: <b class="num">${K(S.money)}</b></span></div>
-      <div class="scroll">${proCard('banker', `"${G('בוא', 'בואי')} נבנה משכנתא שלא תחנוק אותך."`)}<div class="stepper"><span class="sl"><b>הון עצמי</b><small>${K(m.down)}</small></span><button data-down="-5" ${m.downPct <= 25 ? 'disabled' : ''}>−</button><b class="num sv">${m.downPct}%</b><button data-down="5" ${m.downPct >= 70 ? 'disabled' : ''}>+</button></div>
-        <h3>תקופה</h3><div class="seg four">${[15, 20, 25, 30].map(y => `<button class="${m.years === y ? 'on' : ''}" data-years="${y}">${y} שנה</button>`).join('')}</div>
-        ${row2('מזומן שצריך עכשיו', m.cash)}${sc.help ? row2('עזרה מההורים', sc.help) : ''}${row2('הלוואה', m.loan)}
-        <div class="bigrow"><span>החזר חודשי</span><b class="num">${K(m.monthly)}</b>${rent ? `<small>במקום שכירות של כ-${K(rent)}</small>` : ''}</div>
-        ${m.ok ? '' : `<p class="warnline">אין מספיק הון עצמי. ${G('נסה', 'נסי')} פחות הון עצמי, או ${G('חכה', 'חכי')}.</p>`}
-        <button class="cta" data-mort="0" ${m.ok ? '' : 'disabled'}>לחתום על המשכנתא</button><button class="ghost" data-mort="1">לא עכשיו</button></div></div>`;
+    const r = (n, v) => `<div class="ap-row"><span class="t"><b class="w">${n}</b></span><b class="num">${K(v)}</b></div>`;
+    return lpage('bk', 'משכנתא', `<div class="bk-card" style="--bg:url(img/ui/bank_bg.webp)"><small>דירה ב${esc(REGIONS[S.region].n)}</small><b>${K(sc.price)}</b><span>בחשבון: ${K(S.money)}</span></div>
+      ${proCard('banker', `"${G('בוא', 'בואי')} נבנה משכנתא שלא תחנוק אותך."`)}
+      <div class="ap-sh"><h3>הון עצמי</h3><span>${K(m.down)}</span></div><div class="ap-card lp-step"><button data-down="-5" ${m.downPct <= 25 ? 'disabled' : ''} aria-label="פחות">−</button><b>${m.downPct}%</b><button data-down="5" ${m.downPct >= 70 ? 'disabled' : ''} aria-label="יותר">+</button></div>
+      <div class="ap-sh"><h3>תקופה</h3></div><div class="lp-seg">${[15, 20, 25, 30].map(y => `<button class="${m.years === y ? 'on' : ''}" data-years="${y}">${y} שנה</button>`).join('')}</div>
+      <div class="ap-sh"><h3>החשבון</h3></div><div class="ap-card">${r('מזומן שצריך עכשיו', m.cash)}${sc.help ? r('עזרה מההורים', sc.help) : ''}${r('הלוואה', m.loan)}<div class="ap-row lp-big"><span class="t"><b class="w">החזר חודשי</b>${rent ? `<small>במקום שכירות של כ־${K(rent)}</small>` : ''}</span><b class="num">${K(m.monthly)}</b></div></div>
+      ${m.ok ? '' : `<p class="lp-warn">אין מספיק הון עצמי. ${G('נסה', 'נסי')} פחות הון עצמי, או ${G('חכה', 'חכי')}.</p>`}
+      <button class="lp-go" data-mort="0" ${m.ok ? '' : 'disabled'}>לחתום על המשכנתא</button><button class="lp-ghost" data-mort="1">לא עכשיו</button>`);
   }
-  if (sc && sc.kind === 'outcome' && V.app === 'bank') return `<div class="screen bank">${statusbar(true)}<div class="bankhead"><small>יתרה</small><b class="num">${K(S.money)}</b></div><div class="scroll"><div class="hired"><span class="re">${sc.e}</span><h2>${esc(sc.text)}</h2></div><div class="dls">${deltas(sc.before)}</div>${memToast()}${achToast()}<button class="cta" data-next="1">המשך ←</button></div></div>`;
-  const b = S.lastBudget, row = (n, v) => `<div class="brow"><span>${n}</span><b class="num ${v < 0 ? 'neg' : ''}">${v < 0 ? '−' : ''}${K(Math.abs(v))}</b></div>`;
-  return `<div class="screen bank">${statusbar(true)}<div class="bankhead"><button class="back light" data-go="home">→</button><small>יתרה בחשבון</small><b class="num ${S.money < 0 ? 'neg' : ''}">${K(S.money)}</b><span>מסגרת <b class="num">${K(E.creditLimit(S))}</b> · שווי נקי <b class="num">${K(E.netWorth(S))}</b></span></div>
-    <div class="scroll">${S.money < 0 ? proCard('banker', `"${S.name}, החשבון במינוס. ${G('בוא', 'בואי')} נמצא פתרון לפני שזה מסתבך."`, true) : b && b.salary ? proCard('banker', `"המשכורת נכנסה. אולי כדאי להעביר משהו לחיסכון?"`) : proCard('banker', '"אני כאן אם צריך משהו."')}${b ? `<h3>השנה שעברה</h3>${b.salary ? row('משכורת', b.salary) : ''}${b.side ? row(S.study ? 'עבודה בזמן לימודים' : 'עבודות מזדמנות', b.side) : ''}${b.partner ? row('הכנסה של בן או בת הזוג', b.partner) : ''}${b.other ? row('פנסיה, תוכן והכנסות צד', b.other) : ''}${row('דיור', -b.housing)}${row('מחיה', -b.living)}${b.tuition ? row('שכר לימוד', -b.tuition) : ''}` : '<p class="empty">עוד אין תנועות.</p>'}
-    ${S.property ? `<h3>נכסים</h3>${row('דירה', S.property)}${row('משכנתא', -S.mortgage)}${row('החזר חודשי', -S.mortgagePay)}` : ''}<h3>רמת חיים</h3><p class="sub">${E.LIFESTYLE[S.plan.life].n}. אפשר לשנות בהעדפות.</p></div></div>`;
+  if (sc && sc.kind === 'outcome' && V.app === 'bank') return lpage('bk', 'בנק', lightResult(sc, `<div class="bk-card" style="--bg:url(img/ui/${S.money < 0 ? 'bank_bg_red' : 'bank_bg'}.webp)"><small>עו״ש</small><b>${K(S.money)}</b></div>`));
+  const b = S.lastBudget, lim = E.creditLimit(S), neg = S.money < 0, used = neg ? Math.min(100, Math.round(-S.money / Math.max(1, lim) * 100)) : 0;
+  const st = !neg ? ['יציב', 'bank_bg'] : used < 50 ? ['לחוץ', 'bank_bg_orange'] : ['במינוס', 'bank_bg_red'];
+  const inc = b ? (b.salary || 0) + (b.side || 0) + (b.partner || 0) + (b.other || 0) : 0, out = b ? (b.housing || 0) + (b.living || 0) + (b.tuition || 0) : 0;
+  const tx = (ic, c1, c2, n, s, v) => `<div class="ap-row">${ICO(ic, c1, c2)}<span class="t"><b>${n}</b><small>${s}</small></span><b class="num ${v < 0 ? '' : 'up'}">${v < 0 ? '−' : '+'}${K(Math.abs(v))}</b></div>`;
+  const rows = b ? [b.salary && tx('briefcase-business', '#a99bff', '#6b5bff', 'משכורת', S.job ? esc(S.job.company) : 'שנה שעברה', b.salary), b.side && tx('coins', '#ffd36b', '#f0a020', S.study ? 'עבודה בזמן לימודים' : 'עבודות מזדמנות', 'שנה שעברה', b.side), b.partner && tx('heart', '#ff9ab8', '#e8336f', 'הכנסה של בן או בת הזוג', 'שנה שעברה', b.partner), b.other && tx('piggy-bank', '#8fd8ff', '#178fd0', 'פנסיה, תוכן והכנסות צד', 'שנה שעברה', b.other), tx('house', '#7fe0d6', '#0f9a92', 'דיור', HOME_N[S.home] || '', -b.housing), tx('shopping-cart', '#ffae8a', '#ff6a3d', 'מחיה', E.LIFESTYLE[S.plan.life].n, -b.living), b.tuition && tx('graduation-cap', '#d9b36a', '#9a7428', 'שכר לימוד', '', -b.tuition)].filter(Boolean).join('') : '';
+  return `<div class="screen home2 ap bk">${statusbar()}<div class="ap-nav"><button class="ap-bk" data-go="home" aria-label="חזרה">${CHEV}</button><img class="jb-ic" src="img/ui/ic_bank.webp" alt=""><div class="bk-hi"><h1>בנק</h1><small>שלום, ${esc(firstName())}</small></div></div><div class="h-scroll lp">
+    <div class="bk-card" style="--bg:url(img/ui/${st[1]}.webp)"><span class="bk-st">${st[0]}</span><small>עו״ש</small><b>${neg ? '−' : ''}${K(Math.abs(S.money))}</b>${neg ? `<span>ניצלת ${used}% ממסגרת האשראי</span><i class="bk-bar"><u style="width:${used}%"></u></i>` : `<span>${b ? `השנה: +${K(inc)} · −${K(out)}` : `מסגרת ${K(lim)}`}</span>`}</div>
+    ${neg ? proCard('banker', `"${S.name}, החשבון במינוס. ${G('בוא', 'בואי')} נמצא פתרון לפני שזה מסתבך."`, true) : b && b.salary ? proCard('banker', '"המשכורת נכנסה. אולי כדאי להעביר משהו לחיסכון?"') : proCard('banker', '"אני כאן אם צריך משהו."')}
+    <div class="ap-card bk-sum"><div><em>שווי נקי</em><b>${K(E.netWorth(S))}</b></div><div><em>מסגרת</em><b>${K(lim)}</b></div><div><em>רמת חיים</em><b>${E.LIFESTYLE[S.plan.life].n}</b></div></div>
+    <div class="ap-sh"><h3>תנועות השנה שעברה</h3></div>${rows ? `<div class="ap-card">${rows}</div>` : '<p class="ap-empty">עוד אין תנועות.</p>'}
+    ${S.property ? `<div class="ap-sh"><h3>נכסים</h3></div><div class="ap-card">${tx('house', '#7fe0d6', '#0f9a92', 'דירה', 'שווי', S.property)}${tx('landmark', '#c2bfcf', '#8e8aa0', 'משכנתא', 'יתרה', -S.mortgage)}${tx('calendar', '#c2bfcf', '#8e8aa0', 'החזר חודשי', '', -S.mortgagePay)}</div>` : ''}
+    <p class="ap-note">את רמת החיים אפשר לשנות בתכנון השנה.</p></div></div>`;
 }
 function galleryView() {
   const m = [...S.memories].reverse();
