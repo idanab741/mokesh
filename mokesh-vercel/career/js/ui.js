@@ -513,7 +513,7 @@ function storyCard() {
   const P = S.people, p = P.partner, yrs = n => (n <= 0 ? 'מהשנה' : n === 1 ? 'שנה' : n === 2 ? 'שנתיים' : n + ' שנים');
   const love = p ? `${p.name} · ${yrs(S.age - (p.since ?? S.age))}${S.married ? ' · נשואים' : p.livesWith ? ' · גרים יחד' : ''}` : P.ex ? `לבד, אחרי ${P.ex.name}` : 'לבד';
   const j = S.job;
-  const work = j ? `${j.spec} · ${j.company} · שנה ${j.years + 1}` : S.study ? `סטודנט${S.gender === 'f' ? 'ית' : ''} · ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : 'מחפש' + (S.gender === 'f' ? 'ת' : '') + ' עבודה';
+  const work = j ? `${E.g(S, j.spec)} · ${j.company} · שנה ${j.years + 1}` : S.study ? `סטודנט${S.gender === 'f' ? 'ית' : ''} · ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : 'מחפש' + (S.gender === 'f' ? 'ת' : '') + ' עבודה';
   const home = S.abroad ? `גרים ב${S.abroad} · כבר ${S.age - (S.abroadSince ?? S.age) || 'פחות משנה'}${S.age - (S.abroadSince ?? S.age) ? ' שנים' : ''}` : `${{ parents: 'אצל ההורים', shared: 'דירת שותפים', rent: 'דירה שכורה', own: 'דירה משלך' }[S.home] || ''} · ${REGIONS[S.region].n}`;
   const par = [P.mom, P.dad].filter(Boolean), alive = par.filter(x => x.alive !== false).length;
   const fam = (S.kids ? `${S.kids === 1 ? 'ילד אחד' : S.kids + ' ילדים'}${S.children.length ? ' (' + S.children.map(k => k.name).join(', ') + ')' : ''} · ` : '') + (alive === 2 ? 'ההורים בסדר' : alive === 1 ? `רק ${P.mom && P.mom.alive !== false ? 'אמא' : 'אבא'} איתך` : 'ההורים כבר לא');
@@ -532,25 +532,33 @@ function senderOf(key, m) {
   }
   return { p: personByKey(key), x: m.x };
 }
+// שעה להודעה: קבועה לכל הודעה, ועולה לאורך השיחה כמו בווטסאפ אמיתי
+const hsh = t => { let h = 7; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const dayLbl = a => a === S.age ? 'היום' : a === S.age - 1 ? 'בשנה שעברה' : `גיל ${a}`;
 function bubbles(key) {
-  let last = null, prev = null;
-  return chat(key).slice(-60).map(m => {
-    const div = m.a !== last ? `<div class="day">גיל ${m.a}</div>` : '';
+  let last = null, prev = null, mins = 0;
+  const all = chat(key), from = Math.max(0, all.length - 60);
+  return all.slice(-60).map((m, j) => {
+    const i = from + j;
+    if (m.a !== last) mins = 9 * 60 + (hsh(key + m.a) % (11 * 60));
+    else mins = Math.min(23 * 60 + 50, mins + 1 + (hsh(key + i) % (m.f === 'm' ? 4 : 9)));
+    const tm = `<i class="tm">${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}${m.f === 'm' ? '<svg viewBox="0 0 18 11" aria-hidden="true"><path d="M1 6l3 3 6-7M7 8.5l.5.5 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</i>`;
+    const div = m.a !== last ? `<div class="day">${dayLbl(m.a)}</div>` : '';
     if (div) prev = null;
     last = m.a;
     const sd = senderOf(key, m);
     if (sd.p && m.f === 't') {
       const first = prev !== sd.p.name; prev = sd.p.name;
-      return div + `<div class="mrow ${first ? 'first' : ''}">${first ? av(sd.p, 'mav') : '<span class="mav sp"></span>'}<div class="msg them">${first && sd.name ? `<b class="mnm">${esc(sd.name)}</b>` : ''}${raw(esc(sd.x))}</div></div>`;
+      return div + `<div class="mrow ${first ? 'first' : ''}">${first ? av(sd.p, 'mav') : '<span class="mav sp"></span>'}<div class="msg them">${first && sd.name ? `<b class="mnm">${esc(sd.name)}</b>` : ''}${raw(esc(sd.x))}${tm}</div></div>`;
     }
     prev = null;
     if (m.f === 'n') return div + `<div class="note">${esc(m.x)}${m.d ? `<div class="dl">${m.d}</div>` : ''}</div>`;
-    if (m.f === 'p') return div + `<div class="msg them photo"><img src="${IMG(m.img)}" alt=""><span>${raw(esc(m.x))}</span></div>`;
-    return div + `<div class="msg ${m.f === 'm' ? 'me' : 'them'}">${raw(esc(m.x))}</div>`;
+    if (m.f === 'p') return div + `<div class="msg them photo"><img src="${IMG(m.img)}" alt=""><span>${raw(esc(m.x))}</span>${tm}</div>`;
+    return div + `<div class="msg ${m.f === 'm' ? 'me' : 'them'}">${raw(esc(m.x))}${tm}</div>`;
   }).join('');
 }
 function choiceBtns(cls) {
-  return E.storyView(S).choices.map((c, i) => `<button class="${cls}" data-i="${i}" ${c.off ? 'disabled' : ''}>${c.e || ''} ${cls === 'reply' && c.say ? raw(esc(c.say)) : esc(c.t)}${c.off ? ` <em class="pill">${esc(c.need)}</em>` : c.p != null && cfg().hints ? ` <em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(c.p * 100)}%</em>` : c.cost ? ` <em class="pill">${K(c.cost)}</em>` : ''}</button>`).join('');
+  return E.storyView(S).choices.map((c, i) => `<button class="${cls}" data-i="${i}" ${c.off ? 'disabled' : ''}>${cls === 'reply' ? '' : (c.e || '')} ${cls === 'reply' && c.say ? raw(esc(c.say)) : esc(c.t)}${c.off ? ` <em class="pill">${esc(c.need)}</em>` : c.p != null && cfg().hints ? ` <em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">סיכוי ${Math.round(c.p * 100)}%</em>` : c.cost ? ` <em class="pill">${K(c.cost)}</em>` : ''}</button>`).join('');
 }
 const cmpText = (t, p) => E.g(S, t.replace(/\[p:([^|\]]*)\|([^\]]*)\]/g, (_, a, b) => (p.g === 'f' ? b : a)).replace(/@p\b/g, p.name));
 const EFN = { close: '❤️', happiness: '😊', stress: '🔥', money: '💳', reputation: '⭐', health: '💪' };
@@ -588,18 +596,18 @@ function chatView() {
   const pi = (S.pings || []).findIndex(x => x.key === key);
   if (!foot && pi >= 0) foot = `<div class="replies quick">${S.pings[pi].r.map((r, k) => `<button class="reply" data-pr="${pi}:${k}">${raw(esc(r))}</button>`).join('')}</div>`;
   // הודעה יזומה: מה אפשר לכתוב לאדם הזה השנה
-  if (!foot && !live && !p.group && !typing) {
+  if (!foot && !live && !(p.group === true) && !typing) {
     const opts = SO.composeFor(S, key), left = SO.msgsLeft(S), done = SO.sentTo(S, key);
     if (V.sent) foot = `<div class="replies"><div class="sentnote">${V.sent.note ? `<b>${esc(V.sent.note)}</b>` : ''}${sentChips(V.sent)}</div>${(V.sent.fu || []).map((f, i) => `<button class="reply" data-fu="${i}">💬 ${esc(f.t)}</button>`).join('')}${!(V.sent.fu || []).length && !done && left ? '<button class="reply ghosty" data-more="1">✏️ לכתוב עוד משהו</button>' : ''}</div>`;
     else if (opts.length && done) foot = `<div class="replies"><p class="cmpnote">כבר ${G('כתבת', 'כתבת')} ל${esc(p.name)} השנה</p></div>`;
     else if (opts.length && !left) foot = `<div class="replies"><p class="cmpnote">נגמרו ההודעות לשנה הזאת</p></div>`;
-    else if (opts.length) foot = `<div class="replies compose"><small class="cmph">✏️ מה לכתוב ל${esc(p.name)}? · נשארו ${left} הודעות השנה</small>${opts.map((o, i) => `<button class="reply" data-cm="${i}">${o.e} ${esc(cmpText(o.t, p))}${o.cost ? ` <em class="pill">${K(o.cost)}</em>` : o.chance != null && cfg().hints ? ` <em class="pill ${o.chance >= 0.6 ? 'good' : o.chance >= 0.4 ? 'mid' : 'bad'}">🎲 ${Math.round(o.chance * 100)}%</em>` : ''}${o.flirt ? ' <em class="pill bad">סיכון</em>' : ''}</button>`).join('')}</div>`;
+    else if (opts.length) foot = `<div class="replies compose"><small class="cmph">✏️ מה לכתוב ל${esc(p.name)}? · נשארו ${left} הודעות השנה</small>${opts.map((o, i) => `<button class="reply" data-cm="${i}">${o.e} ${esc(cmpText(o.t, p))}${o.cost ? ` <em class="pill">${K(o.cost)}</em>` : o.chance != null && cfg().hints ? ` <em class="pill ${o.chance >= 0.6 ? 'good' : o.chance >= 0.4 ? 'mid' : 'bad'}">סיכוי ${Math.round(o.chance * 100)}%</em>` : ''}${o.flirt ? ' <em class="pill bad">סיכון</em>' : ''}</button>`).join('')}</div>`;
   }
   const secret = S.affair && S.affair.key === key && chat(key).some(m => m.secret);
   const sbar = secret ? `<div class="secretbar"><span>🤫 ${esc(S.people.partner ? S.people.partner.name : '')} ${S.people.partner && S.people.partner.g === 'f' ? 'יודעת' : 'יודע'} את הקוד של הטלפון. ההודעות האלה עדיין כאן.</span><button data-wipe="${key}">🗑️ למחוק את הצ׳אט</button></div>` : '';
-  const members = p.group ? E.GROUPS[key.slice(4)].members.map(r => S.people[r]).filter(Boolean).map(x => x.name).join(', ') : '';
+  const members = p.group === true ? ((E.GROUPS[key.slice(4)] || { members: [] }).members).map(r => S.people[r]).filter(Boolean).map(x => x.name).join(', ') : '';
   return `<div class="screen chat cv2">${statusbar()}<div class="cv-hd"><button class="ap-bk" data-go="${V.readonly ? 'whatsapp' : 'home'}" aria-label="חזרה">${CHEV}</button>
-    <span class="cv-who">${avg(p)}<b>${esc(p.name)}</b><small class="${typing ? 'ty' : ''}">${typing ? (p.g === 'f' ? 'מקלידה...' : 'מקליד...') : p.group ? esc(members) : (p.g === 'f' ? 'מחוברת' : 'מחובר')}</small></span><span class="cv-ic">${SV('phone')}${SV('video')}</span></div>
+    <span class="cv-who">${avg(p)}<b>${esc(p.name)}</b><small class="${typing ? 'ty' : ''}">${typing ? (p.g === 'f' ? 'מקלידה...' : 'מקליד...') : p.group === true ? esc(members) : (p.g === 'f' ? 'מחוברת' : 'מחובר')}</small></span><span class="cv-ic">${SV('phone')}${SV('video')}</span></div>
     ${sbar}<div class="thread" id="thread">${bubbles(key)}${S.affair && S.affair.key === key && S.affair.wiped === S.age && !chat(key).some(m => m.secret) ? `<div class="note">🗑️ הצ׳אט נמחק. ${esc(S.people.partner ? S.people.partner.name : '')} לא ${S.people.partner && S.people.partner.g === 'f' ? 'תראה' : 'יראה'} כלום. בינתיים.</div>` : ''}${typing ? '<div class="msg them typing"><i></i><i></i><i></i></div>' : ''}</div>${foot}</div>`;
 }
 // צ'אט סודי נעול: שלב קצר של זיהוי פנים לפני שרואים משהו
@@ -675,7 +683,7 @@ const pxN = n => n.toLocaleString('he-IL');
 function pxPeople() {
   const out = [];
   for (const [k, p] of Object.entries(S.people || {})) {
-    if (!p || !p.name || !p.img || p.alive === false || p.group || ['pet', 'fling', 'oldfling', 'fallen'].includes(k)) continue;
+    if (!p || !p.name || !p.img || p.alive === false || p.group === true || ['pet', 'fling', 'oldfling', 'fallen'].includes(k)) continue;
     out.push({ key: k, p });
   }
   (S.children || []).forEach((c, i) => { if (c && c.img && c.alive !== false && S.age - c.born >= 13) out.push({ key: 'kid' + i, p: c }); });
@@ -744,7 +752,7 @@ function pxTabs(t) {
 }
 function pxBio() {
   const j = S.job;
-  const w = j ? `${j.spec} ב${j.company}` : S.study ? `${G('סטודנט', 'סטודנטית')} · ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : '';
+  const w = j ? `${E.g(S, j.spec)} ב${j.company}` : S.study ? `${G('סטודנט', 'סטודנטית')} · ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : '';
   const where = S.abroad || (REGIONS[S.region] || {}).n || '';
   const P = S.people.partner && S.people.partner.alive !== false ? S.people.partner : null;
   return [[w, where].filter(Boolean).join(' · '), P ? `${G('בזוגיות עם', 'בזוגיות עם')} ${P.name}` : ''].filter(Boolean).map(esc).join('<br>');
@@ -816,7 +824,7 @@ function dockBar(active) {
 }
 const apHead = (title, sub, act = '', subCls = '') => `<div class="ap-hd"><div><h1>${title}</h1>${sub ? `<small class="${subCls}">${sub}</small>` : ''}</div>${act}</div>`;
 const whenAge = a => (a == null ? '' : a >= S.age ? 'השנה' : E.agoText(S.age - a));
-const avg = (p, cls = '') => p && p.group ? `<span class="av grp ${cls}">${SV('users')}</span>` : av(p, cls);
+const avg = (p, cls = '') => p && p.group === true ? `<span class="av grp ${cls}">${SV('users')}</span>` : av(p, cls);
 function whatsappList() {
   const waiting = (S.inbox || []).map((it, i) => ({ it, i })).filter(x => x.it.kind === 'chat');
   const pings = S.pings || [];
@@ -826,7 +834,7 @@ function whatsappList() {
   const fresh = [...pings.map((pg, i) => { const w = personByKey(pg.key) || { name: '?' }; return row(`data-ping="${i}"`, w, w.group ? 'קבוצה' : relOf(w, pg.key), raw(esc(pg.x)), 'עכשיו', 1); }),
     ...waiting.map(({ it, i }) => { const inf = itemInfo(it); return row(`data-open="${i}"`, inf.who || { name: inf.from }, '', inf.chat ? raw(esc(inf.text)) : esc(inf.text), 'עכשיו', 1); })].join('');
   const me = G('אתה', 'את');
-  const old = rows.map(r => row(`data-chat="${r.k}"`, r.p, r.p.group ? 'קבוצה' : relOf(r.p, r.k), raw(esc((r.last.f === 'm' ? me + ': ' : '') + r.last.x)), whenAge(r.last.a), 0)).join('');
+  const old = rows.map(r => row(`data-chat="${r.k}"`, r.p, r.p.group === true ? 'קבוצה' : relOf(r.p, r.k), raw(esc((r.last.f === 'm' ? me + ': ' : '') + r.last.x)), whenAge(r.last.a), 0)).join('');
   return `<div class="screen home2 ap">${statusbar()}${apHead('צ׳אטים', nNew ? `${nNew} ${nNew === 1 ? 'הודעה חדשה' : 'הודעות חדשות'}` : 'אין הודעות חדשות', `<button class="ap-act" data-app="newmsg" aria-label="הודעה חדשה">${SV('pen-line')}</button>`, nNew ? 'g' : '')}
     <div class="h-scroll">${fresh ? `<div class="ap-sh"><h3>מחכות לתשובה</h3></div><div class="ap-card">${fresh}</div>` : ''}
       <div class="ap-sh"><h3>שיחות אחרונות</h3><span>${left ? `עוד ${left} הודעות יזומות השנה` : 'נגמרו ההודעות היזומות לשנה'}</span></div>
@@ -1161,7 +1169,7 @@ function forecast(c, data) {
 }
 const short = (t, n) => (t || '').length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : (t || '');
 function statusLine() {
-  const w = S.job ? `💼 ${S.job.spec} · ${S.job.company}` : S.study ? `${QUALS[S.study.q].e} ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : '🔎 בלי עבודה';
+  const w = S.job ? `💼 ${E.g(S, S.job.spec)} · ${S.job.company}` : S.study ? `${QUALS[S.study.q].e} ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : '🔎 בלי עבודה';
   const p = S.people.partner ? `❤️ ${S.people.partner.name}` : '';
   return `<div class="nowline"><span>${esc(w)}</span>${p ? `<span>${esc(p)}</span>` : ''}<span class="num ${S.money < 0 ? 'neg' : ''}">💳 ${K(S.money)}</span></div>`;
 }
@@ -1181,7 +1189,9 @@ const TH_COL = {
   self: ['#1aa6dc', '#0b3f78', '#8fd8ff', '#0e5ea6', '#178fd0', 'sprout'],
   fail: ['#5a2a4a', '#1e0c1a', '#a0587f', '#3a1430', '#c0396b', 'heart-crack'],
 };
-const PRE_IDS = ['service', 'service_unit', 'dream', 'release', 'bt_where', 'bt_arrive', 'bt_offer', 'bt_stop', 'bt_bus', 'bt_call', 'bt_trouble', 'bt_decide'];
+const PRE_BASE = ['service', 'service_unit', 'dream', 'release'];
+// כל סצנות הטיול הגדול (bt_) נפתחות לבד, ברצף, כמו בטיול אמיתי
+const PRE_IDS = { includes: id => PRE_BASE.includes(id) || /^bt_/.test(id || '') };
 const HOME_N = { parents: 'אצל ההורים', shared: 'דירת שותפים', rent: 'שכירות', own: 'דירה משלך' };
 const sgn = n => (n > 0 ? '+' : '−') + Math.abs(Math.round(n));
 // מה צפוי מבחירה, כתגיות קצרות: [טקסט, p טוב / m רע / n ניטרלי]
@@ -1321,7 +1331,7 @@ function datingView() {
   const bios = ['ים, פלאפל וספרים 📚', 'טיולים, קפה ומוזיקה 🎶', 'כלבים > אנשים 🐶', 'שקשוקה של שישי 🍳', 'יוגה בבוקר, בירה בערב 🍺', 'מחפש/ת שותף/ה לסופ"שים'];
   return `<div class="screen dating">${statusbar()}${V.chapter ? `<div class="bar match"><b class="ttl">טינגל</b></div>` : bar('טינגל', 'match')}
     <div class="cards">${c.map((p, i) => `<div class="pcard"><img src="${IMG(p.img)}" alt=""><div class="pinfo"><b>${esc(p.name)}, ${S.age + [-1, 1, 2, 0][i % 4]}</b><small>📍 ${esc(S.city)} · ${bios[(p.name.length + i * 3) % 5]}</small></div>
-      <button class="like" data-i="${i}">💬 לצאת לדייט <em class="pill mid">🎲 ${Math.round((v.choices[i]?.p || 0.6) * 100)}%</em></button></div>`).join('')}</div>
+      <button class="like" data-i="${i}">לצאת לדייט <em class="pill mid">סיכוי ${Math.round((v.choices[i]?.p || 0.6) * 100)}%</em></button></div>`).join('')}</div>
     <button class="ghost" data-i="${c.length}">לא עכשיו</button></div>`;
 }
 
@@ -1370,7 +1380,7 @@ function yearStories(R, age) {
   const sat = E.satisfaction(S), gs = [...R.grades].sort((a, b) => b.g - a.g), saved = R.now.money - R.ys.money;
   const j = S.job, P = S.people.partner;
   const rows = [
-    ['briefcase-business', j ? `${j.spec} ב${j.company}` : S.study ? `${G('סטודנט', 'סטודנטית')} · ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : G('מחפש עבודה', 'מחפשת עבודה')],
+    ['briefcase-business', j ? `${E.g(S, j.spec)} ב${j.company}` : S.study ? `${G('סטודנט', 'סטודנטית')} · ${QUALS[S.study.q].s || QUALS[S.study.q].n}` : G('מחפש עבודה', 'מחפשת עבודה')],
     ['heart', P ? `${P.name}${S.married ? (P.g === 'f' ? ' · אשתך' : ' · בעלך') : P.livesWith ? ' · גרים ביחד' : ''}` : 'לבד, בינתיים'],
     ['house', S.abroad ? S.abroad : `${HOME_N[S.home] || ''} · ${REGIONS[S.region].n}`],
     ['piggy-bank', `${K(E.netWorth(S))} שווי · ${saved >= 0 ? '+' : '−'}${K(Math.abs(saved))} השנה`],
@@ -1607,7 +1617,7 @@ function ladder() {
   }).join('');
   return `${INSIGNIA_DEFS}<div class="ladder" style="--lc:${L.c};--lc2:${L.c2}">
     <div class="lhero"><span class="lpf" style="--p:${ready}"><img src="${face}" alt="">${med(cur, true)}</span>
-      <span class="lhi"><em class="lpill">הדרגה ${G('שלך', 'שלך')}</em><b class="lrk">${esc(LD.gt(cur.t, f))}</b><small>${esc(j.spec)} · ${esc(j.company)}</small></span></span></div>
+      <span class="lhi"><em class="lpill">הדרגה ${G('שלך', 'שלך')}</em><b class="lrk">${esc(LD.gt(cur.t, f))}</b><small>${esc(E.g(S, j.spec))} · ${esc(j.company)}</small></span></span></div>
     <div class="lprog"><i style="width:${ready}%"></i></div>
     <div class="lpt"><span>ותק בדרגה · ${j.years} ${j.years === 1 ? 'שנה' : 'שנים'}</span><span>${j.lvl < 5 ? `לקידום הבא · ${ready}%` : 'הגעת לפסגה'}</span></div>
     <div class="lsh"><b>הדרך למעלה</b><span>${j.lvl + 1} מתוך ${L.steps.length}</span></div>
@@ -1635,11 +1645,11 @@ function jobsView() {
     const tag = (j, i) => `<span class="jb-tg"><em class="s">${K(j.salary)}</em><em>${esc(E.levelTitle(S, j))}</em><em>${esc(SECTORS[j.sector].n)}</em></span>`;
     const body = `<div class="jb-hi"><h2>${hr < 12 ? 'בוקר טוב' : hr < 18 ? 'צהריים טובים' : 'ערב טוב'}, ${esc(fn)}</h2><small>${sc.offers.length} ${sc.offers.length === 1 ? 'משרה חדשה מתאימה' : 'משרות חדשות מתאימות'} לך</small></div>
       ${sc.prevText ? `<p class="lp-sub">${esc(sc.prevText)}</p>` : ''}
-      <div class="jb-top"><span class="jb-badge">המשרה של היום · מתאים לך ${matchPct(top)}%</span><div class="jb-tt">${ICO('zap', '#a99bff', '#6b5bff', 'hg')}<div><b>${esc(top.spec)}</b><small>${esc(top.company)} · ${esc(DOMAINS[top.d].n)}</small></div></div>
+      <div class="jb-top"><span class="jb-badge">המשרה של היום · מתאים לך ${matchPct(top)}%</span><div class="jb-tt">${ICO('zap', '#a99bff', '#6b5bff', 'hg')}<div><b>${esc(E.g(S, top.spec))}</b><small>${esc(top.company)} · ${esc(DOMAINS[top.d].n)}</small></div></div>
         <div class="jb-nums"><div><em>שכר</em><strong>${K(top.salary)}</strong></div><div><em>${cur ? 'ממה שיש לך' : 'דרגה'}</em><strong>${cur ? `${top.salary >= cur ? '+' : '−'}${K(Math.abs(top.salary - cur))}` : esc(E.levelTitle(S, top))}</strong></div><div><em>תחום</em><strong class="sm">${esc(SECTORS[top.sector].n)}</strong></div></div>
         <button class="jb-apply" data-i="0">להגיש מועמדות</button></div>
       ${proCard('recruiter', `"מצאתי ${sc.offers.length === 1 ? 'משרה אחת' : sc.offers.length + ' משרות'} שנראות תפורות ${G('עליך', 'עלייך')}."`)}
-      ${rest.length ? `<div class="ap-sh"><h3>עוד משרות בשבילך</h3></div>${rest.map((j, q) => `<div class="ap-card jb-card"><div class="jb-tt">${logo(j.company)}<div><b>${esc(j.spec)}</b><small>${esc(j.company)} · ${esc(DOMAINS[j.d].n)}</small></div><span class="jb-m"><svg viewBox="0 0 44 44">${RING(22, 18, 4, matchPct(j), '#16a34a')}</svg><b>${matchPct(j)}%</b></span></div>${tag(j)}<button class="jb-quick" data-i="${q + 1}">הגשה מהירה</button></div>`).join('')}` : ''}
+      ${rest.length ? `<div class="ap-sh"><h3>עוד משרות בשבילך</h3></div>${rest.map((j, q) => `<div class="ap-card jb-card"><div class="jb-tt">${logo(j.company)}<div><b>${esc(E.g(S, j.spec))}</b><small>${esc(j.company)} · ${esc(DOMAINS[j.d].n)}</small></div><span class="jb-m"><svg viewBox="0 0 44 44">${RING(22, 18, 4, matchPct(j), '#16a34a')}</svg><b>${matchPct(j)}%</b></span></div>${tag(j)}<button class="jb-quick" data-i="${q + 1}">הגשה מהירה</button></div>`).join('')}` : ''}
       <button class="lp-ghost" data-i="${sc.offers.length}">${G('לא מעוניין', 'לא מעוניינת')} כרגע</button>`;
     return `<div class="screen home2 ap jb">${statusbar()}<div class="ap-nav"><img class="jb-ic" src="img/ui/ic_jobin.webp" alt=""><h1>ג׳ובין</h1><img class="jb-me" src="${IMG(S.img)}" alt=""></div><div class="h-scroll lp">${body}</div></div>`;
   }
@@ -1648,7 +1658,7 @@ function jobsView() {
     draft ||= { pct: 0 };
     const pct = draft.pct, p = negoChance(j, pct), sal = Math.round(j.salary * (1 + pct / 100) / 50) * 50;
     return `<div class="screen home2 ap jb">${statusbar()}<div class="ap-nav"><img class="jb-ic" src="img/ui/ic_jobin.webp" alt=""><h1>ג׳ובין</h1></div><div class="h-scroll lp">
-      <div class="jb-top"><span class="jb-badge">הם רוצים אותך</span><div class="jb-tt">${logo(j.company)}<div><b>${esc(j.spec)}</b><small>${esc(j.company)} · ${esc(E.levelTitle(S, j))}</small></div></div>
+      <div class="jb-top"><span class="jb-badge">הם רוצים אותך</span><div class="jb-tt">${logo(j.company)}<div><b>${esc(E.g(S, j.spec))}</b><small>${esc(j.company)} · ${esc(E.levelTitle(S, j))}</small></div></div>
         <div class="jb-nums two"><div><em>ההצעה שלהם</em><strong>${K(j.salary)}</strong></div><div><em>${G('מה שתבקש', 'מה שתבקשי')}</em><strong>${K(sal)}</strong></div></div></div>
       <div class="ap-sh"><h3>כמה לבקש מעבר?</h3><span>אם מבקשים יותר מדי, הם עלולים למשוך את ההצעה</span></div>
       <div class="ap-card lp-step"><button data-nstep="-2" ${pct <= 0 ? 'disabled' : ''} aria-label="פחות">−</button><b>+${pct}%</b><button data-nstep="2" ${pct >= 30 ? 'disabled' : ''} aria-label="יותר">+</button></div>
@@ -1657,17 +1667,17 @@ function jobsView() {
   }
   if (sc && sc.kind === 'outcome' && V.app === 'jobs') {
     const j = S.job;
-    const head = j && sc.job ? `<div class="jb-top"><span class="jb-badge">חוזה חדש</span><div class="jb-tt">${logo(j.company)}<div><b>${esc(j.spec)}</b><small>${esc(j.company)} · ${K(j.salary)} לחודש</small></div></div></div>` : '';
+    const head = j && sc.job ? `<div class="jb-top"><span class="jb-badge">חוזה חדש</span><div class="jb-tt">${logo(j.company)}<div><b>${esc(E.g(S, j.spec))}</b><small>${esc(j.company)} · ${K(j.salary)} לחודש</small></div></div></div>` : '';
     return lpage('jb', 'ג׳ובין', lightResult(sc, head));
   }
   // עמוד הקריירה
   const j = S.job, boss = S.people.boss;
-  const card = j ? `<div class="cr-card"><div class="co">${logo(j.company)}${esc(j.company)} · ${esc(SECTORS[j.sector].n)} · ${esc(REGIONS[S.region].n)}</div><h2>${esc(E.levelTitle(S, j))}</h2><p>${esc(j.spec)} · ${j.years ? `שנה ${j.years + 1} בתפקיד` : 'שנה ראשונה'}</p><div class="nums"><div><em>משכורת</em><strong>${K(j.salary)}</strong></div><div><em>נטו</em><strong>${K(E.netOf(j.salary))}</strong></div></div></div>`
+  const card = j ? `<div class="cr-card"><div class="co">${logo(j.company)}${esc(j.company)} · ${esc(SECTORS[j.sector].n)} · ${esc(REGIONS[S.region].n)}</div><h2>${esc(E.levelTitle(S, j))}</h2><p>${esc(E.g(S, j.spec))} · ${j.years ? `שנה ${j.years + 1} בתפקיד` : 'שנה ראשונה'}</p><div class="nums"><div><em>משכורת</em><strong>${K(j.salary)}</strong></div><div><em>נטו</em><strong>${K(E.netOf(j.salary))}</strong></div></div></div>`
     : `<div class="cr-card none"><h2>${S.study ? G('סטודנט', 'סטודנטית') : G('בין עבודות', 'בין עבודות')}</h2><p>${S.study ? esc(QUALS[S.study.q].s || QUALS[S.study.q].n) : 'הצעות עבודה מגיעות בג׳ובין במהלך השנה'}</p></div>`;
   const rings = j ? RG3([[E.satisfaction(S), 'סיפוק', 'מהחיים', '#5b4bff'], [S.stress, 'לחץ', S.stress > 65 ? 'גבוה' : 'בשליטה', '#e8590c'], [boss ? boss.close : 50, 'הבוס', boss ? boss.name : '', '#16a34a']]) : '';
   const bossCard = boss ? `<div class="ap-sh"><h3>${boss.g === 'f' ? 'המנהלת' : 'המנהל'}</h3></div><div class="ap-card"><div class="ap-row"><button class="ap-who" data-chat="boss">${av(boss)}<span class="t"><b>${esc(boss.name)} <i>· ${esc(relOf(boss, 'boss'))}</i></b><small><span class="${closeWord(boss.close)[1]}">${closeWord(boss.close)[0]}</span></small></span></button><span class="ap-pill">לכתוב</span></div></div>` : '';
   const cv = [...S.jobsHeld].reverse();
-  const hist = `${j || cv.length ? `<div class="ap-sh"><h3>קורות חיים</h3></div><div class="ap-card">${j ? `<div class="ap-row cr-now">${logo(j.company)}<span class="t"><b>${esc(j.spec)}</b><small>${esc(j.company)} · מגיל ${j.startAge}</small></span><time>עכשיו</time></div>` : ''}${cv.map(x => `<div class="ap-row">${logo(x.company)}<span class="t"><b>${esc(x.title.split(' · ')[0])}</b><small>${esc(x.company)}</small></span><time>${x.from}–${x.to}</time></div>`).join('')}</div>` : ''}
+  const hist = `${j || cv.length ? `<div class="ap-sh"><h3>קורות חיים</h3></div><div class="ap-card">${j ? `<div class="ap-row cr-now">${logo(j.company)}<span class="t"><b>${esc(E.g(S, j.spec))}</b><small>${esc(j.company)} · מגיל ${j.startAge}</small></span><time>עכשיו</time></div>` : ''}${cv.map(x => `<div class="ap-row">${logo(x.company)}<span class="t"><b>${esc(x.title.split(' · ')[0])}</b><small>${esc(x.company)}</small></span><time>${x.from}–${x.to}</time></div>`).join('')}</div>` : ''}
     ${S.quals.length ? `<div class="ap-sh"><h3>השכלה</h3></div><div class="ap-card">${S.quals.map(q => `<div class="ap-row">${ICO('graduation-cap', '#d9b36a', '#9a7428')}<span class="t"><b>${esc(QUALS[q].s)}</b></span></div>`).join('')}</div>` : ''}`;
   return lpage('cr', 'קריירה', `${card}${rings}${j ? `<div class="cr-lad">${ladder()}</div>` : ''}${bossCard}${hist}`);
 }
@@ -2036,19 +2046,20 @@ function routeAfter() {
   else if (k === 'mortgage') V = { app: 'bank' };
   else if (!k) V = { app: 'home' };
 }
-let actAt = 0;
+let actAt = 0, actSc = null, actN = -1;
 function act(i) {
   const sc = S.screen;
   if (!sc) return;
   // הקשה כפולה לא מפעילה את אותה בחירה פעמיים
-  if (Date.now() - actAt < 450) return;
-  actAt = Date.now();
+  const hn = sc.hist ? sc.hist.length : 0;
+  if (sc === actSc && hn === actN && Date.now() - actAt < 700) return;
+  actAt = Date.now(); actSc = sc; actN = hn;
   cfgTick();
   memBefore = S.memories.length;
   if (V.app === 'chat' && sc.kind === 'story') {
     const c = E.storyView(S).choices[i];
     if (!c || c.off) return;
-    pushMsg(V.key, 'm', c.say || `${c.e || ''} ${c.t}`.trim());
+    pushMsg(V.key, 'm', c.say || c.t);
     E.choose(S, i);
     if (S.screen && S.screen.kind === 'story' && S.screen.hist) {
       const nv = E.storyView(S), own = (nv.lines || []).slice(nv.histN || 0), last = S.screen.hist[S.screen.hist.length - 1];

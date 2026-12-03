@@ -140,7 +140,7 @@ img { display: block; max-width: 100%; }
 .msg { max-width: 80%; padding: 8px 12px; border-radius: 14px; font-size: 1rem; line-height: 1.35; box-shadow: 0 1px 1px rgba(0,0,0,.08); animation: pop .3s cubic-bezier(.2, 1.4, .4, 1); }
 .msg.them { align-self: flex-start; background: #fff; border-top-right-radius: 4px; }
 .msg.me { align-self: flex-end; background: var(--wa-me); border-top-left-radius: 4px; }
-.msg.photo { padding: 4px; max-width: 86%; }
+.msg.photo { padding: 4px; max-width: 86%; position: relative; }
 .msg.photo img { border-radius: 11px; aspect-ratio: 3 / 2; object-fit: cover; width: 100%; }
 .msg.photo span { display: block; padding: 6px 8px 4px; }
 .typing { display: flex; gap: 4px; padding: 12px 14px; }
@@ -1369,6 +1369,9 @@ img { display: block; max-width: 100%; }
 .cv-ic { display: flex; gap: 14px; color: #16a34a; width: 64px; justify-content: flex-start; } .cv-ic svg { width: 22px; height: 22px; }
 .cv2 .thread { background: none; padding: 14px 12px 8px; gap: 5px; }
 .cv2 .msg { font-size: 15.5px; line-height: 1.4; padding: 9px 14px; border-radius: 20px; box-shadow: 0 1px 2px rgba(80,60,120,.08); }
+.cv2 .msg .tm { float: left; margin: 7px 10px -4px 0; font: 500 11px 'Heebo', sans-serif; font-style: normal; color: #8a8597; display: inline-flex; align-items: center; gap: 3px; direction: ltr; }
+.cv2 .msg.me .tm { color: rgba(255,255,255,.82); } .cv2 .msg .tm svg { width: 15px; height: 10px; color: #bff5d0; }
+.cv2 .msg.photo .tm { float: none; position: absolute; bottom: 8px; left: 10px; margin: 0; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
 .cv2 .msg.them { background: #fff; border-top-right-radius: 6px; } .cv2 .msg.me { background: #1fae4b; color: #fff; border-top-left-radius: 6px; }
 .push { position: absolute; top: 44px; left: 10px; right: 10px; z-index: 60; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 22px; text-align: right; font: inherit; color: #111; background: rgba(250,250,252,.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 12px 30px rgba(0,0,0,.22); animation: pushin 5s ease both; cursor: pointer; }
 .push .pi { width: 38px; height: 38px; border-radius: 10px; flex: 0 0 38px; }
