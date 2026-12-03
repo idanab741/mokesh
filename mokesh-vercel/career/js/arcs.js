@@ -56,7 +56,7 @@ export const ARCS = [
     choices: [
       { e: '🎉', t: 'לארגן מסיבת פרידה', hint: 'פרידה טובה שומרת על חברות גם ממרחק.', cost: 1500, eff: { money: -1500, close: { friend: 8 }, happiness: 2 }, do: S => { S.people.friend.loc = 'abroad:ברלין'; A(S).goodbye = 1; }, text: 'כל החבר\'ה מהשנים. מצגת, בכי, ו@friend [friend:אומר|אומרת]: "אני חוזר[friend:|ת] לבקר כל פסח."', mem: 'הפרידה מ@friend לפני ברלין', me: '✈️' },
       { e: '📱', t: '"שיחת וידאו כל יום חמישי. מבטיח[|ה]."'.replace('מבטיח[|ה]', '{מבטיח|מבטיחה}'), hint: 'הבטחה קלה לתת, קשה לקיים.', eff: { close: { friend: 4 } }, do: S => { S.people.friend.loc = 'abroad:ברלין'; A(S).calls = 1; }, text: 'החמישי הראשון היה שעתיים. השני עשר דקות.' },
-      { e: '😠', t: '"אתה בורח"'.replace('אתה', '[friend:אתה|את]'), hint: 'כנות בזמן הלא נכון.', eff: { close: { friend: -15 } }, do: S => { S.people.friend.loc = 'abroad:ברלין'; }, text: '[friend:הוא טס|היא טסה] בלי להיפרד.' },
+      { e: '😠', t: '"זו בריחה, וזהו"', hint: 'כנות בזמן הלא נכון.', eff: { close: { friend: -15 } }, do: S => { S.people.friend.loc = 'abroad:ברלין'; }, text: '[friend:הוא טס|היא טסה] בלי להיפרד.' },
     ] },
   { id: 'fr_back', thread: 'self', once: true, w: ARC_W, e: '🏡', tone: 'life', who: 'friend',
     if: { who: ['friend'], test: S => after(S, 'fr_abroad', 3, 15) },

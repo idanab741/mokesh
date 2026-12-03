@@ -12,7 +12,7 @@ const E = await import(pathToFileURL(resolve('js/engine.js')).href);
 const SO = await import(pathToFileURL(resolve('js/social.js')).href);
 
 const BAD = [/[{}]/, /\[\w+:[^\]]*\]/, /@[a-z]\w*/, /%\w+%/, /undefined/, /\bNaN\b/, /\bnull\b/, /\[object/];
-const R = { gender: { f: { lives: 0, choices: 0, ages: [], paths: {} }, m: { lives: 0, choices: 0, ages: [], paths: {} } }, genderText: {}, lives: 0, ended: {}, crashes: {}, stuck: {}, badText: {}, events: {}, choicesMade: 0, ch1: {}, ages: [], paths: {}, careers: new Set(), money: [] };
+const R = { gender: { f: { lives: 0, choices: 0, ages: [], paths: {} }, m: { lives: 0, choices: 0, ages: [], paths: {} } }, genderText: {}, lives: 0, ended: {}, crashes: {}, stuck: {}, badText: {}, events: {}, choicesMade: 0, ch1: {}, ages: [], paths: {}, careers: new Set(), money: [], bank: {} };
 const bump = (o, k, ex) => { const x = (o[k] ||= { n: 0, ex: ex || '' }); x.n += 1; if (!x.ex && ex) x.ex = ex; };
 // לשון: לדמות אישה פונים ב"את", לא ב"אתה" (בדיקה גסה, מסמנת לבדיקה ידנית)
 let curG = 'm';
@@ -23,11 +23,15 @@ function pickIdx(n) { return Math.floor(Math.random() * n); }
 
 function live(i) {
   const gender = Math.random() < 0.5 ? 'f' : 'm';
+  // סגנון בנקאי (קבוע לפי מספר החיים, בלי לגעת באקראיות): כלום, חוסך, לווה, נותן
+  const style = ['none', 'saver', 'borrower', 'giver'][i % 4];
   const S = E.createCharacter({ name: gender === 'f' ? 'נועה כהן' : 'איתי לוי', gender, region: ['center', 'sharon', 'jlm', 'haifa', 'north', 'south'][pickIdx(6)] });
   curG = gender;
-  let steps = 0, sameSince = 0, lastSig = '', ch1n = 0;
+  let bankAge = -1, steps = 0, sameSince = 0, lastSig = '', ch1n = 0;
   while (!S.ended && steps < 6000) {
     steps++;
+    // פעם בשנה (כשהגיל מתחלף): פעולות בנק לפי הסגנון
+    if (S.age !== bankAge && !S.screen && S.track && style !== 'none') { bankAge = S.age; bankMoves(S, style); }
     const sc = S.screen;
     const sig = (sc ? sc.kind + ':' + (sc.id || '') : 'none') + '|' + S.age + '|' + (S.inbox || []).length;
     if (sig === lastSig) { if (++sameSince > 40) { bump(R.stuck, sig, `age ${S.age}`); break; } } else { sameSince = 0; lastSig = sig; }
@@ -72,10 +76,24 @@ function live(i) {
   R.lives++; R.gender[gender].lives++; R.gender[gender].ages.push(S.age); if (S.ch1) R.gender[gender].paths[S.ch1.path] = (R.gender[gender].paths[S.ch1.path] || 0) + 1;
   R.ended[S.ended ? (S.endReason || 'ended') : 'not-ended'] = (R.ended[S.ended ? (S.endReason || 'ended') : 'not-ended'] || 0) + 1;
   R.ages.push(S.age); R.money.push(Math.round(E.netWorth(S)));
+  const B = (R.bank[style] ||= { nw: [], loans: 0, missed: 0 }); B.nw.push(Math.round(E.netWorth(S))); B.missed += (S.bankTx || []).filter(t => /לא שולם/.test(t.n)).length;
+  (S.bankTx || []).forEach(t => { check('bankTx', t.n); check('bankTx', t.s); });
   if (S.ch1) { R.paths[S.ch1.path] = (R.paths[S.ch1.path] || 0) + 1; (R.ch1[S.ch1.path] ||= []).push(ch1n); }
   for (const j of [...(S.jobsHeld || []), ...(S.job ? [S.job] : [])]) R.careers.add(`${j.d}|${j.spec}|${j.sector}`);
 }
 
+// פעולות בנק בסוף כל שנה, לפי הסגנון: לבדוק שהלוואות וחיסכון לא שוברים את האיזון
+function bankMoves(S, style) {
+  if (style === 'saver' && S.money > 20000) E.saveIn(S, Math.round(S.money * 0.4));
+  if (style === 'saver' && S.money < -5000 && S.savings > 0) E.saveOut(S, Math.min(S.savings, -S.money));
+  if (style === 'borrower') {
+    const room = E.loanRoom(S);
+    if ((S.money < 0 || (S.age <= 30 && !E.loanLeft(S))) && room >= 5000) { E.takeLoan(S, S.money < 0 ? Math.min(room, -S.money + 5000) : room, S.money < 0 ? 3 : 5); R.bank.borrower.loans = (R.bank.borrower.loans || 0) + 1; }
+    else if (S.money > 60000 && E.loanLeft(S)) E.repayLoan(S, Math.min(E.loanLeft(S), S.money - 40000));
+  }
+  if (style === 'giver' && S.money > 3000) E.transfer(S, 'mom', 1000) || E.transfer(S, 'friend', 500);
+}
+R.bank.borrower = { nw: [], loans: 0, missed: 0 };
 for (let i = 0; i < N; i++) live(i);
 const avg = a => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
 const top = (o, n = 40) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1].n - a[1].n).slice(0, n));
@@ -84,5 +102,6 @@ console.log(JSON.stringify({
   medianNetWorth: R.money.sort((a, b) => a - b)[Math.floor(R.money.length / 2)], distinctCareers: R.careers.size, distinctEvents: Object.keys(R.events).length,
   restPath: { rest: R.events.c1_rest ? R.events.c1_rest.n : 0, pick: R.events.c1_pick ? R.events.c1_pick.n : 0 }, paths: R.paths, ch1Decisions: Object.fromEntries(Object.entries(R.ch1).map(([k, a]) => [k, avg(a)])),
   byGender: Object.fromEntries(Object.entries(R.gender).map(([k, v]) => [k, { lives: v.lives, choicesPerLife: Math.round(v.choices / Math.max(1, v.lives)), avgEndAge: avg(v.ages), paths: v.paths }])), genderText: top(R.genderText, 60),
+  bankStyles: Object.fromEntries(Object.entries(R.bank).map(([k, v]) => [k, { lives: v.nw.length, medianNetWorth: [...v.nw].sort((a, b) => a - b)[Math.floor(v.nw.length / 2)], loans: v.loans, missedPayments: v.missed }])),
   crashes: top(R.crashes), stuck: top(R.stuck), badText: top(R.badText, 80),
 }, null, 1));

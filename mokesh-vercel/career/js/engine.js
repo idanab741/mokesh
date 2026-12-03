@@ -186,7 +186,7 @@ export function eligibleSpec(S, d, s) {
   return !req || req.some(r => hasReq(S, r));
 }
 
-export function netWorth(S) { return S.money + (S.deposit || 0) + S.property - S.mortgage; }
+export function netWorth(S) { return S.money + (S.deposit || 0) + (S.savings || 0) - (S.loan && S.loan.left > 0 ? S.loan.left : 0) + S.property - S.mortgage; }
 
 // ---------- משרות ----------
 export function salaryOf(j) {
@@ -434,6 +434,87 @@ export function creditLimit(S) {
   return Math.min(300000, 15000 + sal * 3 + (S.property ? 100000 : 0));
 }
 export const canAfford = (S, cost) => S.money - cost >= -creditLimit(S);
+
+// ---------- בנק: העברות, חיסכון והלוואה (פעולות מאפליקציית הבנק) ----------
+// חיסכון: 4% בשנה (העו"ש נותן 2.5%). הלוואה: 7.5% בשנה, החזר שנתי קבוע, יורד בסוף כל שנה
+export const SAVE_RATE = 0.04, LOAN_RATE = 0.075;
+const annuity = (P, n) => (n <= 0 ? P : Math.ceil(P * LOAN_RATE / (1 - Math.pow(1 + LOAN_RATE, -n))));
+export function bankTx(S, ic, n, s, v) { (S.bankTx ||= []).push({ a: S.age, ic, n: g(S, n), s: g(S, s || ''), v: Math.round(v) }); if (S.bankTx.length > 40) S.bankTx = S.bankTx.slice(-40); }
+export const loanLeft = S => (S.loan && S.loan.left > 0 ? S.loan.left : 0);
+// כמה עוד אפשר ללוות: לפי ההכנסה, פחות מה שכבר חייבים. במינוס עמוק או אחרי החזרים שלא שולמו, אין הלוואה
+export function loanRoom(S) {
+  const inc = S.job ? netOf(S.job.salary) : S.study ? 2500 : 2000;
+  const cap = Math.min(150000, Math.round((8000 + inc * 5) / 1000) * 1000);
+  if (S.money < -creditLimit(S) * 0.6 || (S.loan && S.loan.missed >= 2)) return 0;
+  return Math.max(0, cap - loanLeft(S) - (S.loanYears > 0 ? S.loanPerYear * S.loanYears : 0));
+}
+export const loanQuote = (amount, years) => { const pay = annuity(amount, years); return { pay, total: pay * years, interest: pay * years - amount }; };
+export function takeLoan(S, amount, years) {
+  amount = Math.round(amount); years = Math.max(1, Math.min(5, years | 0));
+  if (!(amount >= 1000) || amount > loanRoom(S)) return null;
+  const L = S.loan && S.loan.left > 0 ? S.loan : { left: 0, years: 0, pay: 0, missed: 0, took: 0 };
+  L.left += amount; L.years = Math.max(L.years, years); L.pay = annuity(L.left, L.years); L.took = (L.took || 0) + amount;
+  S.loan = L; S.money += amount;
+  bankTx(S, 'landmark', 'הלוואה מהבנק', `${years === 1 ? 'לשנה' : `ל-${years} שנים`} · ${Math.round(LOAN_RATE * 1000) / 10}% בשנה`, amount);
+  S.stress = clamp(S.stress + (amount >= 50000 ? 3 : 1));
+  return L;
+}
+export function repayLoan(S, amount) {
+  const left = loanLeft(S); amount = Math.min(Math.round(amount), left);
+  if (!(amount > 0) || S.money < amount) return null;
+  S.money -= amount; S.loan.left -= amount;
+  if (S.loan.left <= 0) { S.loan = null; S.stress = clamp(S.stress - 3); bankTx(S, 'landmark', 'סגירת ההלוואה', 'פירעון מוקדם', -amount); feed(S, '🏦', 'סגרת את ההלוואה', 'בלי חובות לבנק. הראש קל יותר.'); return { closed: true }; }
+  S.loan.pay = annuity(S.loan.left, S.loan.years);
+  bankTx(S, 'landmark', 'החזר מוקדם להלוואה', `נשאר ${kshekel(S.loan.left)}`, -amount);
+  return { closed: false };
+}
+export function saveIn(S, amount) {
+  amount = Math.round(amount);
+  if (!(amount > 0) || S.money - amount < 0) return false;
+  S.money -= amount; S.savings = (S.savings || 0) + amount;
+  bankTx(S, 'piggy-bank', 'הפקדה לחיסכון', `${SAVE_RATE * 100}% בשנה`, -amount);
+  return true;
+}
+export function saveOut(S, amount) {
+  amount = Math.min(Math.round(amount), Math.round(S.savings || 0));
+  if (!(amount > 0)) return false;
+  S.savings -= amount; S.money += amount; if (S.savings < 1) S.savings = 0;
+  bankTx(S, 'piggy-bank', 'משיכה מהחיסכון', 'לעו״ש', amount);
+  return true;
+}
+// העברה לאדם קרוב: עוזר לקשר, אבל רק ההעברה הראשונה לכל אחד בשנה באמת מורגשת
+export const TRANSFER_ROLES = ['mom', 'dad', 'sib', 'partner', 'friend', 'homie', 'buddy', 'kidfriend', 'oldfriend'];
+export const transfersLeft = S => Math.max(0, 4 - ((S.acts && S.acts.tx) || []).length);
+export function transfer(S, key, amount) {
+  amount = Math.round(amount);
+  const kid = key.startsWith('kid') && !key.startsWith('kidf') ? (S.children || [])[+key.slice(3)] : null;
+  const p = kid || who(S, key);
+  if (!p || !(amount > 0) || !transfersLeft(S) || !canAfford(S, amount)) return null;
+  const txs = (S.acts.tx ||= []), first = !txs.includes(key);
+  const gain = first ? (amount >= 2500 ? 6 : amount >= 1000 ? 4 : amount >= 500 ? 3 : 2) : 1;
+  S.money -= amount; txs.push(key);
+  p.close = clamp(p.close + gain); S.happiness = clamp(S.happiness + 1);
+  bankTx(S, 'hand-heart', `העברה ל${p.name}`, 'העברה בין חשבונות', -amount);
+  return { p, gain, amount };
+}
+// סוף שנה: ריבית על החיסכון והחזר ההלוואה. אין כסף להחזר? ההחזר לא יורד, הריבית מצטברת, וזה פוגע
+function bankYear(S) {
+  if (S.savings > 0) { const i = Math.round(S.savings * SAVE_RATE); S.savings += i; if (i) bankTx(S, 'piggy-bank', 'ריבית על החיסכון', `${SAVE_RATE * 100}% לשנה`, i); }
+  const L = S.loan;
+  if (!L || !(L.left > 0)) { if (L) S.loan = null; return; }
+  const due = Math.min(L.pay, Math.ceil(L.left * (1 + LOAN_RATE)));
+  if (canAfford(S, due)) {
+    S.money -= due; L.left = Math.max(0, Math.round(L.left * (1 + LOAN_RATE) - due)); L.years = Math.max(0, L.years - 1);
+    bankTx(S, 'landmark', 'החזר הלוואה שנתי', L.left > 0 ? `נשאר ${kshekel(L.left)}` : 'התשלום האחרון', -due);
+    if (L.left <= 0 || L.years <= 0 && L.left < 50) { S.loan = null; feed(S, '🏦', 'ההלוואה נסגרה', 'התשלום האחרון ירד. נקי.'); }
+    else if (L.years <= 0) { L.years = 1; L.pay = annuity(L.left, 1); }
+  } else {
+    L.left = Math.round(L.left * (1 + LOAN_RATE) + L.left * 0.03); L.missed = (L.missed || 0) + 1; L.years = Math.max(1, L.years); L.pay = annuity(L.left, L.years);
+    S.stress = clamp(S.stress + 8); S.reputation = clamp(S.reputation - 4); S.happiness = clamp(S.happiness - 3);
+    bankTx(S, 'landmark', 'החזר הלוואה לא שולם', 'ריבית פיגורים של 3%', 0);
+    feed(S, '🏦', 'החזר ההלוואה לא ירד', `לא היה מספיק כסף בחשבון. הבנק הוסיף ריבית פיגורים, ורותם כבר התקשרה פעמיים. נשאר לשלם ${kshekel(L.left)}.`);
+  }
+}
 
 // ---------- סוג האירוע: שיחה / החלטה / רגע שקורה מעצמו ----------
 function initData(S, e) {
@@ -1292,6 +1373,7 @@ export function endYear(S) {
   S.money += net;
   S.lastBudget = b;
   if (S.money > 0) S.money *= 1.025; else S.money *= 1.08;
+  bankYear(S);
   if (S.property) {
     S.property *= 1.035;
     if (S.mortgage > 0) S.mortgage = Math.max(0, S.mortgage - S.mortgagePay * 12 * 0.55);
