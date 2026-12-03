@@ -103,13 +103,42 @@ export function lottoStats(S) {
 export const lottoPaused = S => S.lottoPause === lottoMonthKey(S);
 export function lottoPause(S) { S.lottoPause = lottoMonthKey(S); }
 // שליחת טפסים: הגרלה אחת לכל הטפסים. המספרים נשמרים לפי סדר ההוצאה, כדי שהממשק יוכל להגריל אותם מול העיניים
-export function lottoDraw(S, tickets) {
-  const tix = (tickets || []).filter(t => t && t.n && t.n.length === 6 && t.s >= 1 && t.s <= 7);
+const lottoValid = tickets => { const tix = (tickets || []).filter(t => t && t.n && t.n.length === 6 && t.s >= 1 && t.s <= 7); return tix.length && tix.length === (tickets || []).length ? tix : null; };
+function lottoPay(S, tix) {
   const cost = LOTTO_PRICE * tix.length;
-  if (!tix.length || tix.length !== (tickets || []).length || gambleLeft(S) < tix.length || lottoPaused(S) || !canAfford(S, cost)) return null;
+  if (gambleLeft(S) < tix.length || lottoPaused(S) || !canAfford(S, cost)) return null;
   S.money -= cost; S.acts.bets = (S.acts.bets || 0) + tix.length; S.gambled = (S.gambled || 0) + cost;
   const st = lottoStats(S);
-  const L = S.lottoBook = { age: S.age, y: st.year + cost, wy: st.wonYear, n: st.tickets + tix.length, m: st.month + cost, mk: lottoMonthKey(S) };
+  S.lottoBook = { age: S.age, y: st.year + cost, wy: st.wonYear, n: st.tickets + tix.length, m: st.month + cost, mk: lottoMonthKey(S) };
+  return cost;
+}
+// הגרלה מיידית (נשאר בשביל תאימות). במשחק עצמו הטופס נשלח להגרלה של הערב: lottoSubmit, ואז lottoResolve
+export function lottoDraw(S, tickets) {
+  const tix = lottoValid(tickets); if (!tix) return null;
+  const cost = lottoPay(S, tix); if (cost == null) return null;
+  return lottoRun(S, tix, cost);
+}
+// טופס להגרלה של הערב: משלמים עכשיו, ההגרלה כשצופים בה, או לבד כשהזמן עובר (ההחלטה הבאה)
+export const lottoPending = S => (S.lottoPend && S.lottoPend.tix && S.lottoPend.tix.length ? S.lottoPend : null);
+export const lottoNow = S => lottoMonthKey(S);
+export const lottoStale = S => { const P = lottoPending(S); return !!P && P.mk !== lottoMonthKey(S); };
+export function lottoSubmit(S, tickets) {
+  const tix = lottoValid(tickets), P = lottoPending(S);
+  if (!tix || (P ? P.tix.length : 0) + tix.length > 3) return null;
+  const cost = lottoPay(S, tix); if (cost == null) return null;
+  if (P) { P.tix.push(...tix.map(t => ({ n: [...t.n], s: t.s }))); P.cost += cost; }
+  else S.lottoPend = { age: S.age, mk: lottoMonthKey(S), tix: tix.map(t => ({ n: [...t.n], s: t.s })), cost };
+  return S.lottoPend;
+}
+export function lottoResolve(S) {
+  const P = lottoPending(S); if (!P) return null;
+  S.lottoPend = null;
+  const L = S.lottoBook && S.lottoBook.age === S.age ? S.lottoBook : (S.lottoBook = { age: S.age, y: 0, wy: 0, n: 0, m: 0, mk: lottoMonthKey(S) });
+  const r = lottoRun(S, P.tix, P.cost, L);
+  if (P.mk !== lottoMonthKey(S)) r.late = true;
+  return r;
+}
+function lottoRun(S, tix, cost, L = S.lottoBook) {
   const pool = Array.from({ length: 37 }, (_, i) => i + 1).sort(() => rnd() - 0.5);
   // כדי שיהיה מעניין: הגרלה אמיתית, אבל עם "עזרה" קטנה לזכיות הקטנות
   let order = pool.slice(0, 6);
@@ -122,7 +151,7 @@ export function lottoDraw(S, tickets) {
   S.money += prize; S.won = (S.won || 0) + prize; L.wy += prize;
   if (hap) { S.happiness = clamp(S.happiness + hap); S.stress = clamp(S.stress - Math.ceil(hap / 2)); }
   if (prize >= 6000) { remember(S, '🎱', `${best.hit} מספרים בלוטו: ${kshekel(prize)}`, null); feed(S, '🎱', 'לוטו!', `${best.hit} מספרים${best.sh ? ' והחזק' : ''}. ${kshekel(prize)}.`); }
-  S.lastLotto = { age: S.age, id: (S.lastLotto ? S.lastLotto.id || 0 : 0) + 1, tix: res, order, draw, ds, hit: best.hit, sh: best.sh, prize, hap, cost, seen: false };
+  S.lastLotto = { age: S.age, id: (S.lastLotto ? S.lastLotto.id || 0 : 0) + 1, tix: res, order, draw, ds, hit: best.hit, sh: best.sh, prize, hap, cost, seen: false, mk: lottoMonthKey(S) };
   return S.lastLotto;
 }
 export function lotto(S, nums, strong) { const r = lottoDraw(S, [{ n: nums, s: strong }]); return r && { draw: r.draw, ds: r.ds, hit: r.hit, sh: r.sh, prize: r.prize }; }

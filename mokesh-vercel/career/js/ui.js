@@ -189,9 +189,9 @@ function notifList() {
     if (wait.length) N.push({ id: 'match_w' + wait.length + '_' + S.age, app: 'match', t: 'טינגל', img: wait[0].img, x: wait.length === 1 ? `${wait[0].name} מחכה ${G('שתכתוב', 'שתכתבי')}. עוד לא קבעתם דייט` : `${wait.map(m => m.name).slice(0, 2).join(' ו')} מחכים ${G('שתכתוב', 'שתכתבי')}`, live: true });
     else if (left > 0) N.push({ id: 'match_n' + left + '_' + S.age, app: 'match', t: 'טינגל', x: `${left} פרופילים חדשים באזור שלך השנה`, live: true });
   }
-  if (S.track && !(S.acts && S.acts.bets) && AP.gambleLeft(S)) N.push({ id: 'lotto_' + S.age, app: 'lotto', t: 'לוטו', x: `ההגרלה הערב ב-22:00, ${AP.LOTTO_JACKPOT / 1e6} מיליון ₪. עוד לא מילאת טופס`, live: true });
+  if (S.track && !(S.acts && S.acts.bets) && AP.gambleLeft(S)) N.push({ id: 'lotto_' + S.age, app: 'lotto', t: 'לוטו', x: `ההגרלה הערב ב-21:45, ${AP.LOTTO_JACKPOT / 1e6} מיליון ₪. עוד לא מילאת טופס`, live: true });
   // הטופס נשלח וההגרלה עוד לא נצפתה: התראה שפותחת את ההגרלה בשידור חי
-  if (S.lastLotto && S.lastLotto.age === S.age && !S.lastLotto.seen && S.lastLotto.tix) { const nt = S.lastLotto.tix.length; N.push({ id: 'lres_' + S.age + '_' + S.lastLotto.id, app: 'lotto', t: 'לוטו · ההגרלה בשידור חי', x: `ההגרלה מתחילה. יש לך ${nt === 1 ? 'טופס אחד' : nt + ' טפסים'} בפנים, בהצלחה`, lres: true }); }
+  if (S.lastLotto && S.lastLotto.age === S.age && !S.lastLotto.seen && S.lastLotto.tix) { const nt = S.lastLotto.tix.length; N.push({ id: 'lres_' + S.age + '_' + S.lastLotto.id, app: 'lotto', t: 'תוצאות הלוטו', x: `ההגרלה של הערב הסתיימה. ${nt === 1 ? 'הטופס שלך' : nt + ' הטפסים שלך'} כבר נבדק${nt === 1 ? '' : 'ו'}. לצפות בהגרלה`, lres: true }); }
   return N;
 }
 function openNotif(id) {
@@ -250,6 +250,7 @@ function stackBlock(key, title, cards, word, app, allTxt) {
   return `${head}<div class="stk ${open ? 'open' : ''} stk-${key}">${card(top, 0, true)}${more}</div>`;
 }
 function home() {
+  if (AP.lottoStale(S)) { AP.lottoResolve(S); save(); }
   const R = REGIONS[S.region], ys = S.yearStart || {};
   const SOCIAL = ['chat', 'call', 'insta'];
   const items = (S.inbox || []).map((it, i) => ({ it, i, info: itemInfo(it) })).filter(x => SOCIAL.includes(x.it.kind));
@@ -322,7 +323,7 @@ function home() {
   const soon = next || todo.length ? `<div class="h-st"><h3>בקרוב</h3><a data-app="calendar">ליומן ‹</a></div>
     <div class="h-w h-evc">${next}<div class="h-tl">${todo.map(([k, ic, c1, c2, t, cls]) => `<button class="r ${cls || ''}" ${k.startsWith('chat:') ? `data-chat="${k.slice(5)}"` : `data-app="${k}"`}>${ICO(ic, c1, c2)}<span><b>${esc(t)}</b></span><span class="go">‹</span></button>`).join('')}</div></div>` : '';
   const dock = `<div class="h-dock">${DOCK.map(([k, ic, n]) => `<button class="tab" data-app="${k}"><span class="ti"><img src="img/ui/ic_${ic}.webp" alt=""></span>${n}${k === 'whatsapp' && chatsN ? `<em class="num">${chatsN}</em>` : ''}</button>`).join('')}</div>`;
-  return `<div class="screen home2">${statusbar()}${pushBanner()}<div class="h-scroll">${strip}${me}${now}${msgs}${upd}${feel}${ppl}${bank}${soon}</div>${dock}</div>`;
+  return `<div class="screen home2">${statusbar()}${pushBanner()}<div class="h-scroll">${lottoLive()}${strip}${me}${now}${msgs}${upd}${feel}${ppl}${bank}${soon}</div>${dock}</div>`;
 }
 // כל האפליקציות (מהשורה התחתונה)
 const APPIC = { news: 'news', whatsapp: 'wa', phone: 'phone', insta: 'ig', gps: 'maps', contacts: 'ppl', gallery: 'pics', bank: 'bank', work: 'job', flights: 'fly', calendar: 'cal', prefs: 'set', trophies: 'trophy', match: 'match', meet: 'meet', lotto: 'luck' };
@@ -840,10 +841,13 @@ const loHits = (k, sh) => (k === 0 ? (sh ? 'רק החזק' : 'עוד אין פג
 const loTix = () => { if (!Array.isArray(V.tix) || !V.tix.length) { V.tix = [{ n: [], s: 0 }]; V.ti = 0; } V.ti = Math.min(V.ti || 0, V.tix.length - 1); return V.tix; };
 let loTimer = null;
 function lottoView() {
-  const L = S.lastLotto;
   if (V.lt === 'scratch') return scratchView();
+  if (AP.lottoStale(S)) AP.lottoResolve(S);
+  const L = S.lastLotto, PD = AP.lottoPending(S);
+  if (!V.lv && PD) V.lv = 'wait';
+  if (V.lv === 'wait' && !PD) V.lv = null;
   if (!V.lv && L && !L.seen && L.age === S.age) { V.lv = 'draw'; V.lstep = 0; }
-  if (V.lv && !(L && L.tix)) V.lv = null;
+  if ((V.lv === 'draw' || V.lv === 'res') && !(L && L.tix)) V.lv = null;
   const pend = V.lv === 'draw' && L && !L.seen ? L.prize : 0;
   const hdr = `<div class="ap-nav lo-hdr"><button class="ap-bk" data-go="home" aria-label="חזרה">${CHEV}</button><img src="img/ui/lotto_logo.webp" alt=""><h1>לוטו</h1><span class="lo-bal">בחשבון: <b>${E.shekel(S.money - pend)}</b></span></div>`;
   const jack = `<b class="lo-jk">${AP.LOTTO_JACKPOT / 1e6}<span>מיליון ₪</span></b>`;
@@ -877,20 +881,27 @@ function lottoView() {
         ${warn ? `<div class="lo-warn">${warn}</div>` : ''}`;
       cta = `<div class="lo-cta"><button class="a" data-lpause="1" ${paused ? 'disabled' : ''}>להפסיק לחודש</button><button class="b" data-lnew="1" ${left && !paused ? '' : 'disabled'}>טופס חדש · ₪${AP.LOTTO_PRICE}</button></div>`;
     }
+  } else if (V.lv === 'wait') {
+    // הטופס נשלח: ההגרלה רק בערב, אחרי ההחלטה הבאה (lottoStale)
+    const left = AP.gambleLeft(S), more = PD.tix.length < 3 && left > 0 && !AP.lottoPaused(S);
+    body = `<div class="lo-jack"><small>נשלח · ההגרלה הערב ב-21:45</small>${jack}<p>${PD.tix.length === 1 ? 'הטופס שלך בפנים' : `${PD.tix.length} טפסים בפנים`}. בהצלחה</p></div>
+      ${PD.tix.map((t, k) => `<div class="lo-mine"><h4><span>${PD.tix.length > 1 ? `טופס ${k + 1}` : 'הטופס שלך'}</span><span>נשלח · ₪${AP.LOTTO_PRICE}</span></h4><div class="lo-row">${[...t.n].sort((a, b) => a - b).map(x => `<span>${x}</span>`).join('')}<span class="st">${t.s}</span></div></div>`).join('')}
+      <p class="lo-note">ההגרלה בערב, אחרי מה ${G('שתחליט', 'שתחליטי')} בהמשך היום.<br>התוצאות יחכו לך בבית, עם ההגרלה המלאה</p>`;
+    cta = `<div class="lo-cta"><button class="a" data-lform="1" ${more ? '' : 'disabled'}>עוד טופס</button><button class="b" data-go="home">לחזור הביתה</button></div>`;
   } else {
-    const tix = loTix(), t = tix[V.ti], left = AP.gambleLeft(S), paused = AP.lottoPaused(S);
+    const tix = loTix(), t = tix[V.ti], left = AP.gambleLeft(S), paused = AP.lottoPaused(S), pn = PD ? PD.tix.length : 0;
     const ready = tix.every(x => x.n.length === 6 && x.s), cost = AP.LOTTO_PRICE * tix.length;
-    const can = ready && left >= tix.length && !paused && E.canAfford(S, cost), more = !paused && tix.length < Math.min(3, left);
+    const can = ready && left >= tix.length && pn + tix.length <= 3 && !paused && E.canAfford(S, cost), more = !paused && tix.length < Math.min(3 - pn, left);
     const block = paused ? 'לקחת חודש הפסקה מהלוטו. אפשר לחזור אחרי ההחלטה הבאה' : !left ? 'מילאת את כל הטפסים של השנה. נתראה בשנה הבאה' : !E.canAfford(S, cost) ? 'אין מספיק כסף בחשבון לטופס' : '';
     const weeks = 2 + ((S.age * 5) % 7);
-    body = `<div class="lo-jack"><small>ההגרלה הערב · 22:00</small>${jack}<p>אף אחד לא זכה כבר ${weeks} שבועות</p></div>
+    body = `<div class="lo-jack"><small>ההגרלה הערב · 21:45</small>${jack}<p>${pn ? `כבר יש לך ${pn === 1 ? 'טופס אחד' : pn + ' טפסים'} בהגרלה של הערב` : `אף אחד לא זכה כבר ${weeks} שבועות`}</p></div>
       ${tix.length > 1 ? `<div class="lo-tabs">${tix.map((x, i) => `<button class="${i === V.ti ? 'on' : ''} ${x.n.length === 6 && x.s ? 'ok' : ''}" data-lti="${i}">טופס ${i + 1}</button>`).join('')}<button class="x" data-ldel="1">להסיר</button></div>` : ''}
       <div class="lo-sh"><h3>${G('בחר', 'בחרי')} 6 מספרים</h3><button data-lauto="1">מילוי אוטומטי</button></div>
       <div class="lo-w"><div class="lo-nums">${Array.from({ length: 37 }, (_, i) => i + 1).map(x => `<button class="${t.n.includes(x) ? 'on' : ''}" data-ln="${x}">${x}</button>`).join('')}</div>
         <div class="lo-sh in"><h3>המספר החזק</h3></div><div class="lo-strong">${[1, 2, 3, 4, 5, 6, 7].map(x => `<button class="${t.s === x ? 'on' : ''}" data-ls="${x}">${x}</button>`).join('')}</div></div>
       ${block ? `<div class="lo-warn">${block}</div>` : ''}
       <button class="lo-scr" data-lt="scratch"><b>חישגד</b><span>כרטיסי גירוד מ-₪10, עד ${K(1500000)}</span>${CHEV}</button>`;
-    cta = `<div class="lo-cta"><button class="a" data-lmore="1" ${more ? '' : 'disabled'}>${tix.length > 1 ? `${tix.length} טפסים` : 'עוד טופס'}</button><button class="b" id="lplay" ${can ? '' : 'disabled'}>${tix.length > 1 ? `לשלוח ${tix.length} טפסים` : 'לשלוח טופס'} · ₪${cost}</button></div>`;
+    cta = `<div class="lo-cta"><button class="a" data-lmore="1" ${more ? '' : 'disabled'}>${tix.length > 1 ? `${tix.length} טפסים` : 'עוד טופס'}</button><button class="b" id="lplay" ${can ? '' : 'disabled'}>${pn ? 'להוסיף להגרלה' : tix.length > 1 ? `לשלוח ${tix.length} טפסים` : 'לשלוח טופס'} · ₪${cost}</button></div>`;
   }
   return `<div class="screen lotto home2 lo">${statusbar()}${hdr}<div class="scroll lo-scroll">${body}</div>${cta}</div>`;
 }
@@ -925,6 +936,23 @@ function lottoAnim() {
     loTimer = setTimeout(tick, step < 6 ? 1500 : 2000);
   };
   loTimer = setTimeout(tick, (V.lstep || 0) ? 900 : 1600);
+}
+// פעילות חיה בבית (כמו באייפון): יש טופס להגרלה של הערב, ההגרלה בשידור, או התוצאה. לחיצה פותחת את הלוטו
+function lottoLive() {
+  if (!S.track || S.screen) return '';
+  if (AP.lottoStale(S)) { AP.lottoResolve(S); save(); }
+  const P = AP.lottoPending(S), L = S.lastLotto;
+  const logo = '<img class="lla-lg" src="img/ui/lotto_logo.webp" alt="">';
+  const row = (t, drawn) => `<span class="lla-n">${[...t.n].sort((a, b) => a - b).map(x => `<i class="${drawn && drawn.includes(x) ? 'hit' : ''}">${x}</i>`).join('')}<i class="st ${drawn && t.sh ? 'hit' : ''}">${t.s}</i></span>`;
+  const more = n => (n > 1 ? `<em>ועוד ${n === 2 ? 'טופס' : (n - 1) + ' טפסים'}</em>` : '');
+  if (P) {
+    return `<button class="lla" data-llive="1" aria-label="לוטו: יש לך טופס בהגרלה של הערב"><span class="lla-hd">${logo}<span class="lla-t"><b>נשלח · ההגרלה הערב</b><small>${P.tix.length === 1 ? 'טופס אחד' : P.tix.length + ' טפסים'} בהגרלה</small></span><span class="lla-cd"><b class="num">21:45</b><small>${AP.LOTTO_JACKPOT / 1e6} מיליון ₪</small></span></span>
+      <span class="lla-bd">${row(P.tix[0])}${more(P.tix.length)}</span></button>`;
+  }
+  if (!L || !L.tix || L.mk !== AP.lottoNow(S)) return '';
+  const best = L.tix.reduce((a, b) => (b.prize > a.prize || (b.prize === a.prize && b.hit > a.hit) ? b : a));
+  return `<button class="lla res ${L.prize ? 'won' : ''}" data-llive="1" aria-label="לוטו: תוצאות ההגרלה"><span class="lla-hd">${logo}<span class="lla-t"><b>${L.seen ? '' : '<i class="lla-dot"></i>'}${L.prize ? 'זכית בלוטו' : 'ההגרלה הסתיימה'}</b><small>${best.hit || best.sh ? loHits(best.hit, best.sh) : 'אף מספר לא פגע'}${L.tix.length > 1 ? ` · ${L.tix.length} טפסים` : ''}</small></span><span class="lla-cd"><b class="num">${L.prize ? '+' + NIS(L.prize) : 'הפעם לא'}</b><small>${L.prize ? 'נכנס לחשבון' : `שילמת ₪${L.cost}`}</small></span></span>
+    <span class="lla-bd">${row(best, L.draw)}${L.seen ? `<em>${best.hit + (best.sh ? 1 : 0)} מתוך 7</em>` : '<span class="lla-go">לצפות בהגרלה</span>'}</span></button>`;
 }
 function scratchView() {
   const left = AP.gambleLeft(S), c = V.card;
@@ -1607,22 +1635,111 @@ function bankView() {
   const card = `<div class="bka-card ${B.tone}"><div class="bka-row"><small>עו״ש</small><span class="bka-st">${B.st}</span></div><strong class="num">${B.neg ? '−' : ''}${NIS(B.m)}</strong>
     <div class="bka-lim">${B.neg ? `${-B.m > B.lim ? `חרגת מהמסגרת ב־<span class="num">${NIS(-B.m - B.lim)}</span>` : `ניצלת <span class="num">${B.used}%</span> ממסגרת האשראי`}<i class="bka-bar"><u style="width:${B.used}%"></u></i>` : `החודש: <span class="num">+${NIS(B.inM)}</span> · <span class="num">−${NIS(B.outM)}</span>`}</div></div>`;
   const rot = `<button class="bka-rot ${say.urg ? 'urg' : ''}" data-bkchat="1"><img src="${IMG(P.img)}" alt=""><span class="t"><b>${say.urg ? `${esc(P.name)} רוצה לדבר איתך` : `${esc(P.name)} · ${esc(P.title)}`}</b><p>"${esc(say.line)}"</p></span><span class="go">${say.urg ? 'לדבר' : 'לענות'}</span></button>`;
-  const qa = `<div class="bka-qa">${BK_QA.map(q => `<button class="${V.bkt === q[0] ? 'on' : ''}" data-bkt="${q[0]}">${ICO(q[1], q[2], q[3], 'bka-g')}<span>${q[4]}</span></button>`).join('')}</div>`;
+  const qa = `<div class="bka-qa">${BK_QA.map(q => `<button class="${V.bkt === q[0] ? 'on' : ''}" ${q[0] === 'send' ? 'data-bks="send"' : `data-bkt="${q[0]}"`}>${ICO(q[1], q[2], q[3], 'bka-g')}<span>${q[4]}</span></button>`).join('')}</div>`;
   const kv = (n, s, v, cls = '') => `<div class="bka-kv"><span class="t"><b>${n}</b>${s ? `<small>${s}</small>` : ''}</span><strong class="num ${cls}">${v}</strong></div>`;
   const yrs = n => n === 1 ? 'שנה אחרונה' : `עוד ${n} שנים`;
-  const loans = [S.mortgage > 0 && kv('משכנתא', `החזר של ${NIS(S.mortgagePay)} בחודש`, '−' + NIS(S.mortgage), 'dn'), S.loanYears > 0 && kv('הלוואת סטודנט', yrs(S.loanYears), '−' + NIS(S.loanPerYear * S.loanYears), 'dn')].filter(Boolean);
+  const LN = S.loan && S.loan.left > 0 ? S.loan : null, room = E.loanRoom(S), sv = S.savings || 0;
+  const loans = [LN && kv('הלוואה מהבנק', `${NIS(LN.pay)} בשנה · ${LN.years <= 1 ? 'שנה אחרונה' : `עוד ${LN.years} שנים`}${LN.missed ? ' · היה פיגור' : ''}`, '−' + NIS(LN.left), 'dn'), S.mortgage > 0 && kv('משכנתא', `החזר של ${NIS(S.mortgagePay)} בחודש`, '−' + NIS(S.mortgage), 'dn'), S.loanYears > 0 && kv('הלוואת סטודנט', yrs(S.loanYears), '−' + NIS(S.loanPerYear * S.loanYears), 'dn')].filter(Boolean);
+  const acts = (...a) => `<div class="bka-acts">${a.map(([k, t, ok, cls]) => `<button class="${cls || ''}" data-bks="${k}" ${ok ? '' : 'disabled'}>${t}</button>`).join('')}</div>`;
   const PAN = {
-    fixed: ['הוראות קבע · כל חודש', bankRows(B.fixed, false)],
-    loan: ['הלוואות ואשראי', kv('מסגרת אשראי', B.neg ? `ניצלת ${B.used}%` : 'לא בשימוש', NIS(B.lim)) + (loans.join('') || '<p class="bka-empty">אין הלוואות פתוחות.</p>')],
-    save: ['חיסכון ונכסים', [S.deposit && kv('פיקדון מהצבא', 'נשמר בצד עד שמשתחרר', NIS(S.deposit)), S.property && kv('דירה', 'שווי מוערך', NIS(S.property)), kv('שווי נקי', 'כל מה שיש, פחות חובות', SNIS(E.netWorth(S)), E.netWorth(S) < 0 ? 'dn' : ''), kv('נשאר כל חודש', 'הכנסות פחות הוצאות קבועות', SNIS(B.net), B.net < 0 ? 'dn' : 'up')].filter(Boolean).join('')],
-    list: ['השנה שעברה', lb ? [kv('הכנסות', 'כל מה שנכנס', '+' + NIS(lb.income), 'up'), kv('דיור', HOME_N[S.home] || '', '−' + NIS(lb.housing)), kv('מחיה', `רמת חיים ${L.n}`, '−' + NIS(lb.living)), lb.tuition && kv('שכר לימוד', '', '−' + NIS(lb.tuition))].filter(Boolean).join('') : '<p class="bka-empty">עוד אין שנה סגורה.</p>'],
+    fixed: ['הוראות קבע · כל חודש', bankRows(B.fixed, false) + (lb ? `<div class="bka-sub">השנה שעברה</div>` + [kv('הכנסות', 'כל מה שנכנס', '+' + NIS(lb.income), 'up'), kv('דיור', HOME_N[S.home] || '', '−' + NIS(lb.housing)), kv('מחיה', `רמת חיים ${L.n}`, '−' + NIS(lb.living)), lb.tuition && kv('שכר לימוד', '', '−' + NIS(lb.tuition))].filter(Boolean).join('') : '')],
+    loan: ['הלוואות ואשראי', loans.join('') + kv('מסגרת אשראי', B.neg ? `ניצלת ${B.used}%` : 'לא בשימוש', NIS(B.lim)) + kv('אפשר ללוות עוד', room ? `${E.LOAN_RATE * 100}% בשנה, החזר פעם בשנה` : 'כרגע הבנק לא מאשר', NIS(room)) + acts(['loan', 'הלוואה חדשה', room >= 1000, 'p'], ['repay', 'להחזיר מוקדם', LN && S.money > 0])],
+    save: ['חיסכון ונכסים', [kv('חשבון חיסכון', `${E.SAVE_RATE * 100}% בשנה, נזקף בסוף השנה`, NIS(sv), sv ? 'up' : ''), S.deposit && kv('פיקדון מהצבא', 'נשמר בצד עד שמשתחרר', NIS(S.deposit)), S.property && kv('דירה', 'שווי מוערך', NIS(S.property)), kv('שווי נקי', 'כל מה שיש, פחות חובות', SNIS(E.netWorth(S)), E.netWorth(S) < 0 ? 'dn' : ''), kv('נשאר כל חודש', 'הכנסות פחות הוצאות קבועות', SNIS(B.net), B.net < 0 ? 'dn' : 'up')].filter(Boolean).join('') + acts(['dep', 'להפקיד', S.money >= 100, 'p'], ['wd', 'למשוך', sv >= 1])],
   };
   const pan = PAN[V.bkt] ? `<div class="bka-sh"><h3>${PAN[V.bkt][0]}</h3></div><div class="bka-w">${PAN[V.bkt][1]}</div>` : '';
-  const rows = bankRows([...B.ev, ...B.fixed], false);
+  const ok = bankOk ? `<div class="bka-ok" role="status">${SV('check')}<span>${esc(bankOk)}</span></div>` : ''; bankOk = '';
+  const rows = bankRows([...B.tx, ...B.ev, ...B.fixed], false);
   const txl = `<div class="bka-sh"><h3>תנועות אחרונות</h3><span>${B.ev.length ? 'השנה וכל חודש' : 'כל חודש'}</span></div>${rows ? `<div class="bka-w">${rows}</div>` : '<p class="bka-empty">עוד אין תנועות.</p>'}`;
   return `<div class="screen home2 ap bka">${statusbar()}<div class="bka-hd"><button class="ap-bk" data-go="home" aria-label="חזרה">${CHEV}</button><img class="bka-lg" src="img/ui/ic_bank.webp" alt=""><h1>בנק<small>שלום, ${esc(firstName())}</small></h1><img class="bka-me" src="${IMG(S.img)}" alt=""></div><div class="h-scroll lp">
-    ${card}${say.urg ? rot + qa : qa + rot}${pan}${txl}
-    <p class="ap-note">את רמת החיים אפשר לשנות בתכנון השנה.</p></div></div>`;
+    ${ok}${card}${say.urg ? rot + qa : qa + rot}${pan}${txl}
+    <p class="ap-note">את רמת החיים אפשר לשנות בתכנון השנה.</p></div>${bankSheet()}</div>`;
+}
+// ---------- פעולות בבנק: חלון מלמטה עם סכומים, סיכום ואישור ----------
+let bankOk = '';
+const LNIS = n => `<span dir="ltr">${NIS(n)}</span>`;
+const bkPeople = () => [...E.TRANSFER_ROLES.map(k => [k, S.people[k]]).filter(([, p]) => p && p.alive !== false && !(p.blocked != null && S.age - p.blocked < 4)),
+  ...(S.children || []).map((k, i) => [`kid${i}`, k]).filter(([, k]) => E.kidAge(S, k) >= 18)];
+function bankSheet() {
+  const k = V.bks; if (!k) return '';
+  const fn = firstName(), a = V.bka || 0, P = CAST.banker;
+  const chips = (list, cur, attr) => `<div class="bks-ch">${list.map(([v, t, ok]) => `<button class="${cur === v ? 'on' : ''}" data-${attr}="${v}" ${ok === false ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
+  const amt = (vals, max) => { const L = vals.filter(v => v <= max).map(v => [v, LNIS(v)]); if (max >= 100 && !vals.includes(Math.floor(max)) && max < vals[vals.length - 1] * 4) L.push([Math.floor(max), `הכל · ${LNIS(max)}`]); return L.length ? chips(L, a, 'bkam') : ''; };
+  const sum = rows => `<div class="bks-sum">${rows.filter(Boolean).map(([n, v, cls]) => `<div><span>${n}</span><b class="num ${cls || ''}">${v}</b></div>`).join('')}</div>`;
+  const rot = x => `<div class="bks-rot"><img src="${IMG(P.img)}" alt=""><p><b>${esc(P.name)}:</b> ${esc(x)}</p></div>`;
+  let ic, title, sub, body = '', go = '', can = false, warn = '';
+  if (k === 'send') {
+    const ppl = bkPeople(), left = E.transfersLeft(S), who = V.bkp && ppl.find(([key]) => key === V.bkp);
+    ic = ['hand-heart', '#7fb4ff', '#2f7bff']; title = 'העברה'; sub = left ? `עוד ${left} ${left === 1 ? 'העברה' : 'העברות'} השנה` : 'השנה כבר העברת מספיק';
+    body = `<div class="bks-l">למי</div><div class="bks-pp">${ppl.map(([key, p]) => `<button class="${V.bkp === key ? 'on' : ''}" data-bkpp="${key}">${av(p)}<b>${esc(p.name)}</b><small>${esc(relOf(p, key) || '')}</small></button>`).join('') || '<p class="bka-empty">אין למי להעביר כרגע.</p>'}</div>
+      <div class="bks-l">כמה</div>${chips([200, 500, 1000, 2500, 5000].map(v => [v, LNIS(v), E.canAfford(S, v)]), a, 'bkam')}`;
+    if (who && a) body += sum([['יורד מהעו״ש', '−' + NIS(a), 'dn'], ['יתרה אחרי', (S.money - a < 0 ? '−' : '') + NIS(S.money - a), S.money - a < 0 ? 'dn' : '']]);
+    if (S.money - a < 0 && a) warn = `ההעברה תכניס אותך למינוס. ${G('תחשוב', 'תחשבי')} פעמיים.`;
+    can = !!(who && a && left && E.canAfford(S, a));
+    go = who && a ? `להעביר ${NIS(a)} ל${esc(who[1].name)}` : 'להעביר';
+  } else if (k === 'dep') {
+    const max = Math.max(0, Math.floor(S.money / 100) * 100);
+    ic = ['piggy-bank', '#ff8fb0', '#ff3d71']; title = 'הפקדה לחיסכון'; sub = `${E.SAVE_RATE * 100}% בשנה · בעו״ש מקבלים 2.5%`;
+    body = `<div class="bks-l">כמה להפקיד</div>${amt([1000, 2500, 5000, 10000, 25000, 50000], max) || '<p class="bka-empty">אין כרגע כסף פנוי בעו״ש.</p>'}`;
+    if (a) body += sum([['בחיסכון אחרי', NIS((S.savings || 0) + a), 'up'], ['ריבית בסוף השנה', '+' + NIS(((S.savings || 0) + a) * E.SAVE_RATE), 'up'], ['נשאר בעו״ש', NIS(S.money - a)]]);
+    can = a > 0 && a <= S.money; go = a ? `להפקיד ${NIS(a)}` : 'להפקיד';
+  } else if (k === 'wd') {
+    const max = Math.floor(S.savings || 0);
+    ic = ['piggy-bank', '#ff8fb0', '#ff3d71']; title = 'משיכה מהחיסכון'; sub = `בחיסכון: ${NIS(max)} · בלי קנס`;
+    body = `<div class="bks-l">כמה למשוך</div>${amt([1000, 2500, 5000, 10000, 25000], max) || '<p class="bka-empty">החיסכון ריק.</p>'}`;
+    if (a) body += sum([['נכנס לעו״ש', '+' + NIS(a), 'up'], ['נשאר בחיסכון', NIS(max - a)]]);
+    can = a > 0 && a <= max; go = a ? `למשוך ${NIS(a)}` : 'למשוך';
+  } else if (k === 'loan') {
+    const room = E.loanRoom(S), y = V.bky || 3;
+    ic = ['landmark', '#ffd36b', '#f0a500']; title = 'הלוואה חדשה'; sub = `${E.LOAN_RATE * 100}% בשנה · אפשר עד ${NIS(room)}`;
+    if (!room) body = rot(S.loan && S.loan.missed >= 2 ? `${fn}, היו פיגורים בהחזרים. עד שההלוואה הקיימת תיסגר, אני לא יכולה לאשר עוד.` : S.money < -B_lim() * 0.6 ? `${fn}, המינוס עמוק מדי. הלוואה עכשיו רק תגדיל את הבור. ${G('בוא', 'בואי')} קודם נצמצם הוצאות.` : 'כבר לקחת את כל מה שאפשר כרגע. נדבר כשההכנסה תעלה, או כשתחזיר חלק.'.replace('תחזיר', G('תחזיר', 'תחזירי')));
+    else {
+      body = `<div class="bks-l">סכום</div>${chips([5000, 10000, 25000, 50000, 100000, 150000].filter(v => v <= room).map(v => [v, LNIS(v)]).concat(room < 5000 ? [[room, LNIS(room)]] : []), a, 'bkam')}
+        <div class="bks-l">החזר במשך</div>${chips([1, 2, 3, 5].map(v => [v, v === 1 ? 'שנה' : `${v} שנים`]), y, 'bkyy')}`;
+      if (a) {
+        const q = E.loanQuote(a + (S.loan && S.loan.left > 0 ? S.loan.left : 0), Math.max(y, S.loan && S.loan.left > 0 ? S.loan.years : 0)), q1 = E.loanQuote(a, y);
+        body += sum([['נכנס לעו״ש עכשיו', '+' + NIS(a), 'up'], ['החזר שנתי' + (S.loan && S.loan.left > 0 ? ' (עם ההלוואה הקיימת)' : ''), '−' + NIS(q.pay), 'dn'], ['ריבית על ההלוואה', NIS(q1.interest)], ['סך הכל תחזיר'.replace('תחזיר', G('תחזיר', 'תחזירי')), NIS(q1.total)]]);
+        const heavy = q.pay > Math.max(B_net() * 12 * 0.5, 4000);
+        body += rot(heavy ? `${fn}, ${NIS(q.pay)} בשנה זה יותר מחצי ממה שנשאר לך בסוף כל חודש. אם לא יהיה כסף בדצמבר, יש ריבית פיגורים.` : a >= 50000 ? `${NIS(a)} זה סכום רציני. ההחזר הראשון יורד בסוף השנה, ${G('תוודא', 'תוודאי')} שהוא שם.` : 'נראה סביר. ההחזר יורד אוטומטית בסוף כל שנה.');
+      }
+      can = a >= 1000 && a <= room; go = a ? `לקחת ${NIS(a)}` : 'לקחת הלוואה';
+    }
+  } else if (k === 'repay') {
+    const left = S.loan && S.loan.left > 0 ? S.loan.left : 0, max = Math.min(left, Math.max(0, Math.floor(S.money)));
+    ic = ['landmark', '#ffd36b', '#f0a500']; title = 'החזר מוקדם'; sub = `נשאר לשלם ${NIS(left)} · בלי עמלה`;
+    body = `<div class="bks-l">כמה להחזיר</div>${amt([2000, 5000, 10000, 25000, 50000], max) || '<p class="bka-empty">אין מספיק כסף בעו״ש להחזר.</p>'}`;
+    if (a) body += sum([['יורד מהעו״ש', '−' + NIS(a), 'dn'], ['נשאר לשלם', NIS(left - a), left - a ? '' : 'up'], left - a > 0 && ['החזר שנתי חדש', NIS(E.loanQuote(left - a, S.loan.years).pay)]]);
+    can = a > 0 && a <= max; go = a ? (a >= left ? 'לסגור את ההלוואה' : `להחזיר ${NIS(a)}`) : 'להחזיר';
+  }
+  return `<div class="bks-ov"><button class="bks-bg" data-bks="" aria-label="סגירה"></button><div class="bks" role="dialog" aria-modal="true" aria-label="${esc(title)}"><i class="bks-gr"></i>
+    <div class="bks-hd">${ICO(ic[0], ic[1], ic[2], 'bka-g')}<span class="bks-tt"><b>${esc(title)}</b><small>${esc(sub)}</small></span><button class="bks-x" data-bks="" aria-label="סגירה">${SV('x')}</button></div>
+    ${body}${warn ? `<p class="bks-w">${esc(warn)}</p>` : ''}<button class="bks-go" data-bkgo="1" ${can ? '' : 'disabled'}>${go}</button></div></div>`;
+}
+const B_lim = () => E.creditLimit(S);
+const B_net = () => bankData().net;
+// ביצוע הפעולה מהחלון: מעדכן את המצב, הודעת אישור, ולפעמים מילה מרותם
+function bankDo() {
+  const k = V.bks, a = V.bka || 0, fn = firstName();
+  const note = x => { S.bankNote = { a: S.age, x }; };
+  let done = '';
+  if (k === 'send') {
+    const r = E.transfer(S, V.bkp, a); if (!r) return;
+    done = `${NIS(a)} הועברו ל${r.p.name}`;
+    const key = V.bkp, par = key === 'mom' || key === 'dad';
+    pushMsg(key, 't', par ? `קיבלתי את ההעברה. לא היית ${G('צריך', 'צריכה')}, אבל תודה ${G('חמוד', 'חמודה')} שלי` : /^kid\d/.test(key) ? `קיבלתי! תודה ${G('אבא', 'אמא')}, הצלת לי את החודש` : key === 'partner' ? `ראיתי את ההעברה. תודה, ${G('אהוב', 'אהובה')}` : `ראיתי את ההעברה. תודה, ${G('אחי', 'אחותי')}. לא אשכח`);
+    if (a >= 2500) note(`העברה יפה ל${r.p.name}. רק ${G('שים', 'שימי')} לב שזה לא בא על חשבון החודש שלך.`);
+  } else if (k === 'dep') { if (!E.saveIn(S, a)) return; done = `${NIS(a)} הופקדו לחיסכון`; if (a >= 5000) note(`יפה, ${fn}. ${NIS(S.savings)} בחיסכון עובדים בשבילך, ${E.SAVE_RATE * 100}% בשנה.`); }
+  else if (k === 'wd') { if (!E.saveOut(S, a)) return; done = `${NIS(a)} עברו לעו״ש`; if (a >= 10000) note(`משכת ${NIS(a)} מהחיסכון. מקווה שזה למשהו ששווה את זה.`); }
+  else if (k === 'loan') {
+    const L = E.takeLoan(S, a, V.bky || 3); if (!L) return;
+    done = `ההלוואה אושרה: ${NIS(a)} בעו״ש`;
+    note(a >= 50000 ? `${fn}, לקחת ${NIS(a)}. ההחזר ${NIS(L.pay)} בשנה, ויורד בסוף כל שנה. ${G('תשמור', 'תשמרי')} עליו מקום.` : `ההלוואה בחשבון. ההחזר הראשון, ${NIS(L.pay)}, יורד בסוף השנה.`);
+  } else if (k === 'repay') {
+    const r = E.repayLoan(S, a); if (!r) return;
+    done = r.closed ? 'ההלוואה נסגרה' : `החזרת ${NIS(a)} מההלוואה`;
+    if (r.closed) note(`סגרת את ההלוואה, ${fn}. כל הכבוד. עכשיו כל שקל שנשאר הוא שלך.`);
+  } else return;
+  bankOk = done; V.bks = null; V.bka = null; V.bkp = null;
+  save(); render();
 }
 // ---------- בנק: כרטיס מתהפך בבית, אפליקציה ושיחה עם רותם. הכל מחושב מהמצב החי ----------
 let bankFlip = false, bankChat = [];
@@ -1630,7 +1747,8 @@ const NIS = n => '₪' + Math.abs(Math.round(n)).toLocaleString('he-IL');
 const SNIS = n => (n < 0 ? '−' : '+') + NIS(n);
 const BK_CAT = { salary: ['briefcase-business', '#8fe39b', '#16a34a'], side: ['coins', '#ffd36b', '#f0a020'], partner: ['heart', '#ff9ab8', '#e8336f'], other: ['piggy-bank', '#8fd8ff', '#178fd0'],
   housing: ['house', '#7fe0d6', '#0f9a92'], living: ['shopping-cart', '#ffc58a', '#ff9500'], tuition: ['graduation-cap', '#d9b36a', '#9a7428'], loan: ['landmark', '#c2bfcf', '#8e8aa0'] };
-const BK_QA = [['fixed', 'repeat', '#4fd69a', '#0f8a5f', 'הוראות קבע'], ['loan', 'landmark', '#ffd36b', '#f0a500', 'הלוואות'], ['save', 'piggy-bank', '#ff8fb0', '#ff3d71', 'חיסכון'], ['list', 'receipt', '#7fb4ff', '#2f7bff', 'פירוט']];
+const BK_QA = [['send', 'hand-heart', '#7fb4ff', '#2f7bff', 'העברה'], ['save', 'piggy-bank', '#ff8fb0', '#ff3d71', 'חיסכון'], ['loan', 'landmark', '#ffd36b', '#f0a500', 'הלוואות'], ['fixed', 'repeat', '#4fd69a', '#0f8a5f', 'הוראות קבע']];
+const BK_TXC = { 'hand-heart': ['#7fb4ff', '#2f7bff'], 'piggy-bank': ['#ff8fb0', '#ff3d71'], landmark: ['#ffd36b', '#f0a500'] };
 const BK_FLIP = '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>';
 const BK_HOUSE = { own: 'משכנתא', rent: 'שכירות', shared: 'שכירות בדירת שותפים', parents: 'השתתפות בבית' };
 // יתרה, מגמה (יתרת פתיחה של כל שנה), תקציב חודשי ותנועות השנה מתוך הפרקים
@@ -1656,12 +1774,13 @@ function bankData() {
     const th = E.threadOf(b.id), c = TH_COL[th] || TH_COL.self;
     return { ic: c[5], c1: c[2], c2: c[4], n: b.title, s: (E.THREADS[th] || {}).n || 'השנה', v: b.d.money, ev: 1 };
   });
+  const tx = (S.bankTx || []).filter(t => t.v && t.a >= S.age - 1).slice(-10).reverse().map(t => ({ ic: t.ic, c1: (BK_TXC[t.ic] || BK_TXC.landmark)[0], c2: (BK_TXC[t.ic] || BK_TXC.landmark)[1], n: t.n, s: (t.a === S.age ? 'השנה' : 'סוף השנה שעברה') + (t.s ? ' · ' + t.s : ''), v: t.v, now: t.a === S.age }));
   const inM = fixed.reduce((a, t) => a + Math.max(0, t.v), 0), outM = -fixed.reduce((a, t) => a + Math.min(0, t.v), 0), net = inM - outM;
   const drop = dm < -Math.max(3000, Math.abs(ref || 0) * 0.1), tight = net < inM * 0.08;
   const tone = neg || drop ? 'red' : tight || dm < 0 ? 'or' : 'gr';
   const used = neg ? Math.min(100, Math.round(-m / Math.max(1, lim) * 100)) : 0;
   const st = neg ? 'במינוס' : tone === 'red' ? 'בירידה' : tone === 'or' ? 'לחוץ' : 'יציב';
-  return { m, lim, neg, used, pts, dm, pct, refLbl, fixed, ev, inM, outM, net, tone, tight, st };
+  return { m, lim, neg, used, pts, dm, pct, refLbl, fixed, ev, tx, inM, outM, net, tone, tight, st };
 }
 // גרף המגמה: מימין הישן, משמאל היום (כמו בסקיצה)
 function bankLine(pts, w = 338, h = 70) {
@@ -1684,13 +1803,14 @@ function bankCard() {
   const front = `<div class="hbk-face hbk-front ${B.tone}"><span class="hbk-tap">${BK_FLIP}</span><small>יתרה בעו״ש</small><span class="hbk-n num">${B.neg ? '−' : ''}${NIS(B.m)}</span>${pill}${bankLine(B.pts)}</div>`;
   const back = `<div class="hbk-face hbk-back" data-f="all"><div class="hbk-hd"><b>החודש</b><div class="hbk-seg">${[['all', 'הכל'], ['in', 'הכנסות'], ['out', 'הוצאות']].map((x, i) => `<button data-bkf="${x[0]}" class="${i ? '' : 'on'}">${x[1]}</button>`).join('')}</div></div>
     <div class="hbk-sum"><div class="hbk-in"><small>נכנס</small><b class="num">+${NIS(B.inM)}</b></div><button class="hbk-to" data-app="bank">לבנק ‹</button><div class="hbk-out"><small>יוצא</small><b class="num">−${NIS(B.outM)}</b></div><div class="hbk-bal"><i style="flex:${B.inM || 1}"></i><i style="flex:${B.outM || 1}"></i></div></div>
-    <div class="hbk-list">${grp('השנה', B.ev)}${grp('כל חודש', B.fixed)}</div></div>`;
+    <div class="hbk-list">${grp('השנה', [...B.tx.filter(t => t.now).map(t => ({ ...t, s: t.s.replace(/^השנה · /, '') })), ...B.ev])}${grp('כל חודש', B.fixed)}</div></div>`;
   return `<div class="h-st"><h3>בנק</h3><a data-app="bank">לאפליקציה ‹</a></div>
     <div class="hbk-scene" role="button" tabindex="0" aria-label="כרטיס הבנק, לחיצה הופכת"><div class="hbk-flip ${bankFlip ? 'on' : ''}">${front}${back}</div></div>`;
 }
 // מה רותם אומרת עכשיו, לפי מצב החשבון
 function bankSay(B) {
-  const fn = firstName();
+  const fn = firstName(), nt = S.bankNote;
+  if (nt && nt.a === S.age && !(B.neg && -B.m > B.lim * 0.5)) return { line: nt.x };
   if (B.neg) return { urg: 1, line: `${fn}, החשבון במינוס. ${G('בוא', 'בואי')} נמצא פתרון לפני שזה מסתבך` };
   if (B.tone === 'red') return { urg: 1, line: `${fn}, היתרה ירדה ב־${NIS(B.dm)} ${B.refLbl}. ${G('בוא', 'בואי')} נעבור על ההוצאות` };
   if (B.net < 0) return { line: `כל חודש יוצאים ${NIS(-B.net)} יותר ממה שנכנס. כדאי לעצור את זה עכשיו` };
@@ -1702,7 +1822,7 @@ function bankSay(B) {
 // שאלות לרותם ותשובות מהמספרים האמיתיים
 function bankQs(B) {
   const half = Math.round(B.net / 2 / 100) * 100, top = [...B.fixed].filter(t => t.v < 0).sort((a, b) => a.v - b.v)[0], life = (S.plan || E.DEFAULT_PLAN).life;
-  const loans = [S.mortgage > 0 && `משכנתא של ${NIS(S.mortgage)}, ${NIS(S.mortgagePay)} בחודש`, S.loanYears > 0 && `הלוואת סטודנט, ${S.loanYears === 1 ? 'בשנה האחרונה שלה' : `עוד ${S.loanYears} שנים`}`].filter(Boolean);
+  const loans = [S.loan && S.loan.left > 0 && `הלוואה מהבנק, נשאר ${NIS(S.loan.left)} ו-${NIS(S.loan.pay)} בשנה`, S.mortgage > 0 && `משכנתא של ${NIS(S.mortgage)}, ${NIS(S.mortgagePay)} בחודש`, S.loanYears > 0 && `הלוואת סטודנט, ${S.loanYears === 1 ? 'בשנה האחרונה שלה' : `עוד ${S.loanYears} שנים`}`].filter(Boolean);
   return [
     [`איך אני ${G('עומד', 'עומדת')}?`, `${B.neg ? `יש לך מינוס של ${NIS(B.m)} בעו״ש, ומסגרת האשראי שלך ${NIS(B.lim)}` : `יש לך ${NIS(B.m)} בעו״ש`}. כל חודש נכנסים ${NIS(B.inM)} ויוצאים ${NIS(B.outM)}, ${B.net >= 0 ? `כלומר נשארים לך ${NIS(B.net)}.` : `כלומר חסרים לך ${NIS(-B.net)}.`}`],
     ['כדאי לי לחסוך?', B.neg ? 'קודם סוגרים את המינוס. עליו משלמים 8% בשנה, והכסף בעו״ש מרוויח רק 2.5%.' : half >= 100 ? `כן. אם ${G('תשים', 'תשימי')} בצד ${NIS(half)} כל חודש, בעוד שנה יהיו לך עוד ${NIS(half * 12)}.` : 'כרגע אין ממה. קודם צריך שיישאר משהו בסוף החודש.'],
@@ -2007,7 +2127,9 @@ function bind() {
   on('[data-lti]', b => { V.ti = +b.dataset.lti; render(); });
   on('[data-lmore]', () => { const tix = loTix(); if (tix.length < Math.min(3, AP.gambleLeft(S))) { tix.push({ n: [], s: 0 }); V.ti = tix.length - 1; } render(); });
   on('[data-ldel]', () => { const tix = loTix(); if (tix.length > 1) { tix.splice(V.ti, 1); V.ti = Math.max(0, V.ti - 1); } render(); });
-  const lp = $('#lplay'); if (lp) lp.onclick = () => { const r = AP.lottoDraw(S, loTix()); if (r) { V.tix = null; V.ti = 0; V.lv = 'draw'; V.lstep = 0; save(); render(); } };
+  const lp = $('#lplay'); if (lp) lp.onclick = () => { const r = AP.lottoSubmit(S, loTix()); if (r) { V.tix = null; V.ti = 0; V.lv = 'wait'; save(); render(); } };
+  on('[data-lform]', () => { V.lv = 'form'; V.tix = null; render(); });
+  on('[data-llive]', () => { const L = S.lastLotto; V = AP.lottoPending(S) ? { app: 'lotto', lv: 'wait' } : L && !L.seen ? { app: 'lotto', lv: 'draw', lstep: 0 } : { app: 'lotto', lv: 'res' }; save(); render(); });
   on('[data-lshare]', () => { if (AP.lottoShare(S)) { save(); render(); } });
   on('[data-lbank]', () => { V = { app: 'bank' }; save(); render(); });
   on('[data-lnew]', () => { V.lv = null; V.tix = null; save(); render(); });
@@ -2055,6 +2177,11 @@ function bind() {
     c.onkeydown = e => { if (e.target === c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } };
   });
   on('[data-bkt]', b => { V.bkt = V.bkt === b.dataset.bkt ? null : b.dataset.bkt; render(); });
+  on('[data-bks]', b => { V.bks = b.dataset.bks || null; V.bka = null; V.bkp = null; V.bky = 3; render(); });
+  on('[data-bkam]', b => { V.bka = +b.dataset.bkam; render(); });
+  on('[data-bkpp]', b => { V.bkp = b.dataset.bkpp; render(); });
+  on('[data-bkyy]', b => { V.bky = +b.dataset.bkyy; render(); });
+  on('[data-bkgo]', bankDo);
   on('[data-bkchat]', b => { V.bk = b.dataset.bkchat === '1' ? 'chat' : null; bankChat = []; save(); render(); });
   on('[data-bkq]', b => { bankChat.push(+b.dataset.bkq); render(); });
   // פעולות יזומות
