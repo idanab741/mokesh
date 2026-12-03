@@ -104,7 +104,7 @@ export function createCharacter(o) {
     city: REGIONS[region].n, region, family, bagrut, track: null, attract: o.attract || null,
     charm: ri(40, 72), dream: null, ach: [], fails: [],
     age: o.gender === 'f' ? 20 : 21, year: 2026,
-    money: FAMILIES[family].money, apt: BAGRUT[bagrut].apt + ri(-8, 8),
+    money: 10000, deposit: 0, grant: 0, apt: BAGRUT[bagrut].apt + ri(-8, 8),
     health: 82, happiness: 62, network: 15, reputation: 8, stress: 22,
     skills: {}, quals: [], tags: [],
     job: null, study: null, studentJob: null, home: 'parents', partner: false, married: false, kids: 0,
@@ -130,11 +130,20 @@ export function createCharacter(o) {
   return S;
 }
 
+// מענק ופיקדון לפי סוג השירות (בקירוב, בשקלים)
+export const RELEASE_PAY = { combat: [9000, 22000], pilot: [9000, 22000], medic: [7000, 16000], maint: [7000, 16000], intel: [5500, 12000], tech: [5500, 12000], admin: [5500, 12000], edu: [5500, 12000], media: [5500, 12000], national: [4000, 9000] };
+export function useDeposit(S, why) {
+  if (!S.deposit) return '';
+  const n = S.deposit; S.money += n; S.deposit = 0; S.depositUsed = why;
+  return ` הפיקדון מהצבא, ${kshekel(n)}, שוחרר ${why}.`;
+}
 export function applyTrack(S, key) {
   const t = ARMY_TRACKS[key];
   S.track = key;
   S.age += t.extraYears || 0;
-  S.money += t.deposit || 12000;
+  // ביום השחרור: מענק שחרור נכנס לחשבון, והפיקדון נעול ללימודים, דירה, עסק, או חמש שנים
+  const [gr, dp] = RELEASE_PAY[key] || RELEASE_PAY.admin;
+  S.grant = gr; S.deposit = dp; S.money += gr;
   S.health = clamp(S.health + (t.health || 0));
   S.network = clamp(S.network + (t.network || 0));
   S.tags.push('army:' + key, ...(t.tags || []));
@@ -172,7 +181,7 @@ export function eligibleSpec(S, d, s) {
   return !req || req.some(r => hasReq(S, r));
 }
 
-export function netWorth(S) { return S.money + S.property - S.mortgage; }
+export function netWorth(S) { return S.money + (S.deposit || 0) + S.property - S.mortgage; }
 
 // ---------- משרות ----------
 export function salaryOf(j) {
@@ -554,6 +563,7 @@ function lifeClock(S) {
   else if (S.married && S.kids > 0 && S.kids < 3 && S.age < 42 && ready('baby', 3) && rnd() < 0.6) { C.baby = S.age; q('baby_talk'); }
 }
 export function startYear(S) {
+  if (S.deposit && S.releaseAge != null && S.age - S.releaseAge >= 5) { const n = S.deposit; S.money += n; S.deposit = 0; addLog(S, `הפיקדון מהצבא שוחרר: ${kshekel(n)}`); }
   S.inbox = [];
   S.feed = [];
   S.beats = [];

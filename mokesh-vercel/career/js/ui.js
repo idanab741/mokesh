@@ -112,7 +112,7 @@ function renderStart() {
       <div class="ob-gen">${[['f', 'נקבה'], ['m', 'זכר']].map(([k, n]) => `<button class="${onb.gender === k ? 'on' : ''}" data-gen="${k}"><img src="${IMG('hero/' + k + '_18')}" alt=""><b>${n}</b><i></i></button>`).join('')}</div>`;
     foot = `<button class="ob-go" id="qnext" ${onb.gender ? '' : 'disabled'}>להמשיך</button>`;
   } else if (onb.step === 2) {
-    body = `<div class="ob-me"><img src="${IMG('hero/' + (onb.gender || 'm') + '_18')}" alt=""><small>${f ? 'זאת את' : 'זה אתה'}</small><h2>${esc(onb.name.trim())}</h2><p>18 · החיים מתחילים עכשיו</p><div class="ob-ch"><span>${f ? 'מתבגרת' : 'מתבגר'} איתך</span><span>מגיל 18 ועד הסוף</span></div></div>`;
+    body = `<div class="ob-me"><img src="${IMG('hero/' + (onb.gender || 'm') + '_18')}" alt=""><small>${f ? 'זאת את' : 'זה אתה'}</small><h2>${esc(onb.name.trim())}</h2><p>${onb.gender === 'f' ? 20 : 21} · יום השחרור</p><div class="ob-ch"><span>${f ? 'מתבגרת' : 'מתבגר'} איתך</span><span>מיום השחרור ועד הסוף</span></div></div>`;
     foot = `<button class="ob-go" id="qnext">${f ? 'זאת אני' : 'זה אני'}</button>`;
   } else {
     const keys = Object.keys(REGIONS);

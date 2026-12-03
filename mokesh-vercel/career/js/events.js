@@ -2,7 +2,7 @@
 // טקסט: {זכר|נקבה} לפי הדמות, %title% %company% %spec% %city% (שם האזור), %one% (מישהו/מישהי), %spouse%.
 // בחירה: { e, t, eff | do | chance+win/lose, cost (מוצג כתג), off+need (כפתור נעול) }
 import { DOMAINS, QUALS } from './careers.js';
-import { has, skill, hasQual, hasDegree, clamp, ri, pick, kshekel, netWorth, applyTrack, newPerson, who, fact, chose, agoText, yearsAgo, canAfford, netOf, salaryOf, shekel } from './engine.js';
+import { has, skill, hasQual, hasDegree, clamp, ri, pick, kshekel, netWorth, applyTrack, useDeposit, newPerson, who, fact, chose, agoText, yearsAgo, canAfford, netOf, salaryOf, shekel } from './engine.js';
 import { LIFE } from './life.js';
 import { MOMENTS } from './moments.js';
 import { DRAMA } from './drama.js';
@@ -135,9 +135,9 @@ function crossroads(S, release) {
       do: S => { S.happiness = clamp(S.happiness + 6); S.stress = clamp(S.stress - 10); S.queue.unshift('bt_where'); return 'קנית כרטיס לכיוון אחד. הכרטיס חזרה? נראה בדרך.'; }, img: 'm_trip' },
     { e: '💰', t: 'עבודה וחיסכון', if: () => release, hint: 'שנה כ{מאבטח|מאבטחת} עם מענק עבודה מועדפת. בערך ₪7K נטו בחודש, ואחר כך מחליטים עם כסף ביד.',
       do: (S, api) => { api.setJob(S, { d: 'security', spec: 'הגנת מתקנים', role: 'pro', lvl: 0, sector: 'small', bonus: 0.85, like: -6, company: 'חברת אבטחה' }); S.money += 11000; (S.later ||= []).push('end_temp'); return `{התחלת|התחלת} לעבוד באבטחה: ${shekel(netOf(S.job.salary))} נטו בחודש, ועוד ₪11K מענק עבודה מועדפת. בעוד שנה מחליטים מה הלאה.`; } },
-    { e: '📝', t: 'פסיכומטרי', hint: 'שנה של קורס והכנה. עולה ₪9K. הציון עולה, ובסוף השנה בוחרים תואר.',
-      do: S => { S.money -= 9000; const before = S.apt; S.apt += has(S, 'prepped') ? 4 : 13; S.tags.push('prepped'); (S.later ||= []).push('choose_study'); return `שנה של סימולציות. הציון שלך עלה מ-${Math.round(before)} ל-${Math.round(S.apt)}. בשנה הבאה בוחרים לאן נרשמים.`; } },
-    { e: '🎓', t: 'ללמוד', hint: 'ישר לתואר או לקורס מקצועי, לפי הציונים שיש לך עכשיו.', do: (S, api) => api.study(S, null) },
+    { e: '📝', t: 'פסיכומטרי', hint: S => `שנה של קורס והכנה. עולה ₪9K. הציון עולה, ובסוף השנה בוחרים תואר.${S.deposit ? ` הפיקדון (${kshekel(S.deposit)}) משתחרר ללימודים.` : ''}`,
+      do: S => { const dep = useDeposit(S, 'ללימודים'); S.money -= 9000; const before = S.apt; S.apt += has(S, 'prepped') ? 4 : 13; S.tags.push('prepped'); (S.later ||= []).push('choose_study'); return `שנה של סימולציות. הציון שלך עלה מ-${Math.round(before)} ל-${Math.round(S.apt)}. בשנה הבאה בוחרים לאן נרשמים.${dep}`; } },
+    { e: '🎓', t: 'ללמוד', hint: S => `ישר לתואר או לקורס מקצועי, לפי הציונים שיש לך עכשיו.${S.deposit ? ` הפיקדון (${kshekel(S.deposit)}) משתחרר לשכר הלימוד.` : ''}`, do: (S, api) => { useDeposit(S, 'לשכר הלימוד'); return api.study(S, null); } },
     { e: '🚀', t: 'הייטק דרך חבר מהיחידה', if: S => has(S, 'army_tech') || has(S, 'army_intel'), hint: 'החבר\'ה מהיחידה כבר בהייטק. 3 הצעות עבודה, בלי תואר.',
       do: (S, api) => api.offers(S, 3, { domains: ['hitech_dev', 'cyber', 'data', 'product'], maxLvl: 1 }) },
     { e: '💼', t: 'לעבוד', hint: 'שלוש הצעות עבודה ראשונות, לפי מה שלמדת בצבא.', do: (S, api) => api.offers(S, 3, { maxLvl: 1 }) },
@@ -146,14 +146,14 @@ function crossroads(S, release) {
 
 // ---------- האירועים ----------
 const CORE = [
-  { id: 'service', forced: true, e: '🪖', tone: 'life', sub: 'בקו"ם · יום הגיוס', speaker: { name: 'הסמלת במיון', img: 'pros/army_officer_f', g: 'f', sub: 'בקו"ם · יום הגיוס' },
-    lines: [['them', 'בוקר טוב, %name%. ברוכ{|ה} הבא{|ה} לצה"ל'], ['them', 'יש לך פרופיל, יש ציונים, ויש לך גם מה להגיד. אז איפה {היית רוצה|היית רוצה} לשרת?']], title: 'איפה {שירתת|שירתת}?', text: 'קודם החיל, אחר כך היחידה. המקום שבו {שירתת|שירתת} קובע עם מה {יוצא|יוצאת} לחיים: חברים, מיומנויות וקשרים.',
+  { id: 'service', forced: true, e: '🪖', tone: 'life', speaker: { name: 'שירן', img: 'pros/edu_counselor_f', g: 'f', sub: 'הכוונה לחיילים משוחררים · פגישה ראשונה' },
+    lines: [['them', 'שלום %name%, ומזל טוב על השחרור! אני שירן, ואני כאן כדי לעזור לך לתכנן את הצעד הבא'], ['them', 'בוא{|י} נתחיל מההתחלה. איפה {שירתת|שירתת}?']], title: 'איפה {שירתת|שירתת}?', text: 'המקום שבו {שירתת|שירתת} קובע עם מה {יוצא|יוצאת} לחיים: מיומנויות, חברים, קשרים, ומענק השחרור.',
     choices: CORPS.map(c => ({ e: c.e, t: c.n, hint: c.units.map(u => u[0].split('/')[0]).join(' · '), stay: true, do: S => { S._corps = c.id; S.queue.unshift('service_unit'); return ''; } })) },
-  { id: 'service_unit', forced: true, e: '🎖️', tone: 'life', speaker: { name: 'הסמלת במיון', img: 'pros/army_officer_f', g: 'f', sub: 'בקו"ם · יום הגיוס' },
-    lines: S => [['them', `${(CORPS.find(c => c.id === S._corps) || CORPS[0]).n}. בחירה טובה`], ['them', 'עכשיו היחידה. שם {תכיר|תכירי} את האנשים שיהיו איתך כל החיים']], title: S => `${(CORPS.find(c => c.id === S._corps) || CORPS[0]).n}: באיזו יחידה?`, text: 'היחידה היא החברים, הסיפורים והקשרים שילוו אותך הרבה אחרי השחרור.',
+  { id: 'service_unit', forced: true, e: '🎖️', tone: 'life', speaker: { name: 'שירן', img: 'pros/edu_counselor_f', g: 'f', sub: 'הכוונה לחיילים משוחררים · פגישה ראשונה' },
+    lines: S => [['them', `${(CORPS.find(c => c.id === S._corps) || CORPS[0]).n}, יפה`], ['them', 'ובאיזו יחידה? זה משנה: מה למדת שם, ומי האנשים שתמשיכ{|י} להכיר']], title: S => `${(CORPS.find(c => c.id === S._corps) || CORPS[0]).n}: באיזו יחידה?`, text: '',
     init: S => ({ corps: S._corps || 'inf' }),
     choices: (S, d) => (CORPS.find(c => c.id === d.corps) || CORPS[0]).units.map(u => ({ e: (CORPS.find(c => c.id === d.corps) || CORPS[0]).e, t: unitName(u[0], S.gender), hint: unitName(u[2], S.gender), stay: true,
-      do: S2 => { applyTrack(S2, u[1]); S2.unit = unitName(u[0], S2.gender); if (u[3]) { S2.tags.push('elite'); S2.network = clamp(S2.network + 8); S2.reputation += 5; } S2.queue.unshift('dream', 'release'); return ''; } })) },
+      do: S2 => { applyTrack(S2, u[1]); S2.unit = unitName(u[0], S2.gender); if (u[3]) { S2.tags.push('elite'); S2.network = clamp(S2.network + 8); S2.reputation += 5; } S2.queue.unshift('release'); S2.queue.push('dream'); return ''; } })) },
   { id: 'release', forced: true, e: '📄', tone: 'life', title: 'יום השחרור', text: S => `החזרת את הנשק והחוגר. בחשבון ${kshekel(S.money)}, כולל מענק השחרור. מה עכשיו?`, choices: S => crossroads(S, true) },
   { id: 'crossroads', forced: true, e: '🧭', tone: 'life', title: '{חזרת|חזרת} מהטיול', text: S => { const t = S.bigTrip; const d = t && TRIP_DESTS[t.dest]; return d ? `${t.months} חודשים ב${d.n}, ועכשיו שוב בחדר אצל ההורים, עם ${(t.stories || []).slice(0, 2).join(' ו')} בראש ותרמיל מלא כביסה. בחשבון ${kshekel(S.money)}. מה הלאה?` : `חצי שנה אחרי, שוב בבית. בחשבון ${kshekel(S.money)}. מה הלאה?`; }, choices: S => crossroads(S, false) },
   { id: 'end_temp', forced: true, e: '💰', tone: 'life', title: 'יש חסכונות', if: { employed: true }, text: 'מה עכשיו?',
