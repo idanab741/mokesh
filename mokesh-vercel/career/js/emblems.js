@@ -2,7 +2,7 @@
 import { SVG } from './icons.js';
 import { CORPS, unitName } from './army.js';
 
-const CC = { inf: ['#9a7a4a', '#4b5a2a', 'swords'], special: ['#55556a', '#121218', 'compass'], armor: ['#6a6f76', '#24282d', 'shield'], air: ['#6ab4f0', '#1d4f9a', 'plane'], navy: ['#3a62b0', '#0f1f45', 'anchor'], intel: ['#3fc4b4', '#0f5a66', 'satellite'], tech: ['#6a8cff', '#2a3fb0', 'laptop'], support: ['#ff8a8a', '#b8283a', 'stethoscope'], media: ['#ffb45a', '#c2501a', 'radio'], national: ['#7ad894', '#1f8a48', 'hand-heart'] };
+const CC = { inf: ['#9a7a4a', '#4b5a2a', 'swords'], special: ['#55556a', '#121218', 'compass'], armor: ['#6a6f76', '#24282d', 'shield'], air: ['#6ab4f0', '#1d4f9a', 'plane'], navy: ['#3a62b0', '#0f1f45', 'anchor'], intel: ['#3fc4b4', '#0f5a66', 'satellite'], tech: ['#6a8cff', '#2a3fb0', 'laptop'], medical: ['#ff8a8a', '#b8283a', 'stethoscope'], support: ['#f29ac0', '#a8306a', 'book-open'], homefront: ['#ffcf4a', '#c27a0a', 'siren'], media: ['#ffb45a', '#c2501a', 'radio'], national: ['#7ad894', '#1f8a48', 'hand-heart'] };
 const TYPE = { combat: 'swords', pilot: 'plane', maint: 'wrench', intel: 'eye', tech: 'monitor', medic: 'stethoscope', edu: 'book-open', media: 'mic', national: 'hand-heart', admin: 'clipboard-list' };
 const U = {
   'גולני': ['#b0803f', '#5a3a18'], 'גבעתי': ['#a46ad8', '#4b237a'], 'צנחנים': ['#e0505a', '#7a1424', 'mountain-snow'], 'נח"ל': ['#9ad46a', '#3a7a2a', 'sprout'], 'כפיר': ['#c9b27a', '#6a5a2a'],
@@ -11,7 +11,7 @@ const U = {
   'קורס טיס': ['#7ab8f0', '#1d4f9a', 'plane'], 'לוחמי 669': ['#ff9a4a', '#a03a10', 'heart-pulse'], 'לוחמי ספינות': ['#4a70c0', '#14245a', 'anchor'], 'צוללות': ['#34508a', '#0a1230', 'waves'],
   '8200': ['#4ad0c0', '#0f5a66', 'radio-tower'], '81': ['#5aa0d0', '#123a6a', 'microscope'], 'מחקר באמ"ן': ['#7a8ad8', '#2a3070', 'search'], 'תצפיתניות': ['#5ac0a0', '#1a5a4a', 'eye'],
   'ממר"ם': ['#6a8cff', '#2a3fb0', 'monitor'], 'תלפיות': ['#b08aff', '#4a2ab0', 'flask-conical'], 'גלי צה"ל': ['#ffb45a', '#c2501a', 'radio'], 'דובר צה"ל': ['#ff8a6a', '#b03a2a', 'megaphone'],
-  'לוגיסטיקה': ['#c0a070', '#6a4a20', 'truck'],
+  'לוגיסטיקה': ['#c0a070', '#6a4a20', 'truck'], 'חילוץ והצלה': ['#ffb03a', '#b8540a', 'siren'], 'מוקד פיקוד העורף': ['#f0c040', '#8a6a0a', 'radio'],
 };
 // באותה שפה של שאר המשחק: עיגול בגרדיאנט עם אייקון קו לבן, וכוכב קטן ליחידות מובחרות
 function shield(c1, c2, icon, star) {
