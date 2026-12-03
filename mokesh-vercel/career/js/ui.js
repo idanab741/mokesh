@@ -88,7 +88,7 @@ function renderStart() {
       <video class="spvid" src="img/intro.mp4" poster="${IMG('intro_first')}" autoplay muted playsinline preload="auto" aria-hidden="true"></video>
       <div class="spshade"></div>
       <div class="spbody">
-        <small class="spk">החיים שלך. החלטה אחת בכל פעם.</small>
+        <div class="sp-faces">${[78, 56, 35, 22, 18].map((a, i) => `<img src="${IMG(`hero/${i % 2 ? 'm' : 'f'}_${a}`)}" alt="">`).join('')}</div><small class="spk">החיים שלך. החלטה אחת בכל פעם.</small>
         <h1>מסלול</h1>
         <p>מהשחרור ועד הפנסיה. <b class="num">${countCareers().toLocaleString('he-IL')}</b> קריירות, ואינסוף דרכים להגיע לשם.</p>
         <button class="spgo" id="spgo">להתחיל חיים חדשים</button>
@@ -101,51 +101,38 @@ function renderStart() {
     const r = $('#resume'); if (r) r.onclick = () => { S = saved.S; V = saved.V || { app: 'home' }; render(); };
     return;
   }
-  // שלוש שאלות באותו עולם של הפתיחה: מי יוצא לדרך, איך קוראים לו, ומאיפה
-  const he = onb.gender === 'f';
-  const hero = onb.gender ? `hero_${onb.gender}` : '';
+  // ארבעה צעדים: שם, מגדר, הדמות, ואזור
+  const f = onb.gender === 'f', first = onb.name.trim().split(/\s+/)[0] || '';
   let body = '', foot = '';
   if (onb.step === 0) {
-    body = `<div class="wnm"><h2>איך קוראים לך?</h2>
-      <input id="name" class="win" maxlength="30" placeholder="שם פרטי ושם משפחה" aria-label="שם מלא" value="${esc(onb.name)}" autocomplete="off" enterkeyhint="done"></div>
-      <div class="wpair">${[['m', 'זכר'], ['f', 'נקבה']].map(([k, n]) => `<button class="${onb.gender === k ? 'on' : onb.gender ? 'off' : ''}" data-gen="${k}" aria-label="${n}"><img src="${IMG('hero_' + k)}" alt=""><b>${n}</b></button>`).join('')}</div>`;
-    foot = `<button class="wgo" id="qnext" ${onb.name.trim().length >= 2 && onb.gender ? '' : 'disabled'}>המשך</button>`;
+    body = `<div class="ob-q"><small>לפני הכול</small><h2>איך קוראים לך?</h2><input id="name" class="ob-in" maxlength="30" placeholder="שם פרטי ושם משפחה" aria-label="שם מלא" value="${esc(onb.name)}" autocomplete="off" enterkeyhint="done"><small class="ob-h">שם מלא</small></div>`;
+    foot = `<button class="ob-go" id="qnext" ${onb.name.trim().length >= 2 ? '' : 'disabled'}>להמשיך</button>`;
+  } else if (onb.step === 1) {
+    body = `<div class="ob-q"><small>נעים מאוד, ${esc(onb.name.trim())}</small><h2>ואיך לפנות ${onb.gender === 'm' ? 'אליך' : onb.gender === 'f' ? 'אלייך' : 'אליך או אלייך'}?</h2></div>
+      <div class="ob-gen">${[['f', 'נקבה'], ['m', 'זכר']].map(([k, n]) => `<button class="${onb.gender === k ? 'on' : ''}" data-gen="${k}"><img src="${IMG('hero/' + k + '_18')}" alt=""><b>${n}</b><i></i></button>`).join('')}</div>`;
+    foot = `<button class="ob-go" id="qnext" ${onb.gender ? '' : 'disabled'}>להמשיך</button>`;
+  } else if (onb.step === 2) {
+    body = `<div class="ob-me"><img src="${IMG('hero/' + (onb.gender || 'm') + '_18')}" alt=""><small>${f ? 'זאת את' : 'זה אתה'}</small><h2>${esc(onb.name.trim())}</h2><p>18 · החיים מתחילים עכשיו</p><div class="ob-ch"><span>${f ? 'מתבגרת' : 'מתבגר'} איתך</span><span>מגיל 18 ועד הסוף</span></div></div>`;
+    foot = `<button class="ob-go" id="qnext">${f ? 'זאת אני' : 'זה אני'}</button>`;
   } else {
-    const keys = Object.keys(REGIONS), R = REGIONS[onb.region];
-    body = `<div class="wq"><small class="wk">פרק 0 · לפני שיוצאים</small><h2>מאיפה ${esc(onb.name.trim().split(/\s+/)[0] || '')}?</h2></div>
-      <div class="wcar" id="wcar">${keys.map(k => { const X = REGIONS[k], art = ISL[k]; return `<button class="wisl ${onb.region === k ? 'on' : ''} ${art ? '' : 'old'}" data-reg="${k}"><img src="${IMG(art || X.img)}" alt=""></button>`; }).join('')}</div>
-      <div class="wreg"><b>${R.e} ${esc(R.n)}</b><small>${esc(R.desc)}</small><div class="wchips">${regionChips(R).map(c => `<span>${c}</span>`).join('')}</div>
-        <div class="wdots">${keys.map(k => `<i class="${onb.region === k ? 'on' : ''}"></i>`).join('')}</div></div>`;
-    foot = `<button class="wgo" id="qgo">להתחיל את החיים</button>`;
+    const keys = Object.keys(REGIONS);
+    body = `<div class="ob-q"><h2>איפה ${f ? 'גדלת' : 'גדלת'}, ${esc(first)}?</h2><small class="ob-s">העיר משנה הכול: מחירים, עבודות, אנשים וקצב חיים</small></div>
+      <div class="ob-reg">${keys.map(k => { const X = REGIONS[k]; return `<button class="${onb.region === k ? 'on' : ''}" data-reg="${k}" style="--bg:url('${IMG('r_' + k)}')"><b>${esc(X.n)}</b><small>${esc(regionChips(X).map(c => c.replace(/^\S+\s/, '')).slice(0, 2).join(' · '))}</small></button>`; }).join('')}</div>`;
+    foot = `<button class="ob-go" id="qgo">להתחיל את החיים</button>`;
   }
-  app.innerHTML = iconize(`<div class="phone"><div class="screen wz">
-    <div class="wtop"><button class="wback" id="qback" aria-label="חזרה">→</button><div class="wbar"><i style="width:${(onb.step + 1) * 50}%"></i></div></div>
-    <div class="wbody">${body}</div>
-    ${foot ? `<div class="wfoot">${foot}</div>` : ''}
-  </div></div>`);
+  app.innerHTML = iconize(`<div class="phone"><div class="screen home2 ob">
+    <div class="ob-top"><button class="ap-bk" id="qback" aria-label="חזרה">${CHEV}</button><div class="ob-bars">${[0, 1, 2, 3].map(i => `<i class="${i <= onb.step ? 'on' : ''}"></i>`).join('')}</div></div>
+    <div class="ob-body">${body}</div><div class="ob-foot">${foot}</div></div></div>`);
   $('#qback').onclick = () => go(onb.step - 1);
-  if (onb.step > 1) onb.step = 1;
   const nm = $('#name');
   if (nm) {
-    nm.oninput = () => { onb.name = nm.value; $('#qnext').disabled = onb.name.trim().length < 2 || !onb.gender; };
-    nm.onkeydown = ev => { if (ev.key === 'Enter') nm.blur(); };
+    nm.oninput = () => { onb.name = nm.value; $('#qnext').disabled = onb.name.trim().length < 2; };
+    nm.onkeydown = ev => { if (ev.key === 'Enter' && onb.name.trim().length >= 2) go(1); };
     if (!matchMedia('(pointer:coarse)').matches) nm.focus();
   }
-  const nx = $('#qnext'); if (nx) nx.onclick = () => go(1);
+  const nx = $('#qnext'); if (nx) nx.onclick = () => go(onb.step + 1);
   app.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { onb.gender = b.dataset.gen; renderStart(); });
-  // קרוסלת האיים: גלילה או לחיצה בוחרות אזור
-  const car = $('#wcar');
-  if (car) {
-    const cur = car.querySelector('.wisl.on'); if (cur) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
-    let tmr;
-    car.onscroll = () => { clearTimeout(tmr); tmr = setTimeout(() => {
-      if (!car.isConnected) return;
-      const mid = car.getBoundingClientRect().left + car.clientWidth / 2; let best = null, d = 1e9;
-      car.querySelectorAll('.wisl').forEach(b => { const r = b.getBoundingClientRect(), dd = Math.abs(r.left + r.width / 2 - mid); if (dd < d) { d = dd; best = b; } });
-      if (best && best.dataset.reg !== onb.region) { onb.region = best.dataset.reg; renderStart(); }
-    }, 120); };
-    car.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => { clearTimeout(tmr); car.onscroll = null; onb.region = b.dataset.reg; renderStart(); });
-  }
+  app.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => { onb.region = b.dataset.reg; renderStart(); });
   const qg = $('#qgo'); if (qg) qg.onclick = () => {
     S = E.createCharacter({ name: onb.name.trim(), gender: onb.gender || 'm', region: onb.region });
     onb = { step: -1, name: '', gender: '', region: 'center' };
