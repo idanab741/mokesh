@@ -563,6 +563,132 @@ export function asLines(r) {
   return [['me', r.text]];
 }
 
+// =====================================================================
+// הקלדה חופשית: מה שהשחקן כתב → כוונה → בחירה כתובה, או תגובה של הדמות
+// =====================================================================
+// נרמול: בלי ניקוד, בלי אותיות סופיות, בלי סימנים (חוץ מ-?)
+const FINAL2 = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+export const norm = t => String(t || '').replace(/[֑-ׇ]/g, '').replace(/[ךםןףץ]/g, ch => FINAL2[ch]).replace(/["'׳״`]/g, '').replace(/[^א-תa-z0-9?\s]/gi, ' ').toLowerCase().replace(/\s+/g, ' ').trim();
+const STOP = new Set(['את', 'של', 'על', 'עמ', 'זה', 'זאת', 'אני', 'אתה', 'הוא', 'היא', 'גמ', 'רק', 'כל', 'יש', 'אז', 'אבל', 'או', 'מה', 'לי', 'לכ', 'שלי', 'שלכ', 'אותי', 'אותכ', 'עוד', 'כבר', 'פה', 'שמ', 'הכי', 'ממש', 'סתמ', 'טוב', 'באמת', 'נו', 'אוקיי', 'כנ', 'לא']);
+// גרסאות של מילה: עם/בלי תחיליות ו-ה-ש-ב-ל-כ-מ, ובלי סיומות נפוצות
+function variants(w) {
+  const out = new Set([w]);
+  let x = w;
+  for (let k = 0; k < 2 && x.length > 3 && /^[והשבלכמ]/.test(x); k++) { x = x.slice(1); out.add(x); }
+  for (const v of [...out]) { const m = /^(.{3,}?)(ים|ות|ית|ה|ת|י|ו)$/.exec(v); if (m) out.add(m[1]); }
+  return out;
+}
+const toks = t => norm(t).replace(/\?/g, ' ').split(' ').filter(w => w.length >= 2 && !STOP.has(w));
+const stemSet = t => { const s = new Set(); for (const w of toks(t)) for (const v of variants(w)) s.add(v); return s; };
+// מילות כוונה (בעברית רגילה; עוברות נרמול)
+const KW = {
+  pos: ['כן', 'בטח', 'סגור', 'יאללה', 'אחלה', 'ברור', 'בשמחה', 'אוקיי', 'אוקי', 'בסדר', 'מעולה', 'סבבה', 'בכיף', 'למה לא', 'נשמע טוב', 'מסכים', 'מסכימה', 'נלך', 'אני בא', 'אני באה', 'מגיע', 'מגיעה', 'בוודאי', 'אשמח', 'קדימה', 'נעשה', 'מתאים לי', 'אני בפנים', 'אין בעיה', 'זורם', 'זורמת', 'רוצה', 'נסגר', 'דיל', 'יפה'],
+  neg: ['לא', 'אין מצב', 'עזוב', 'עזבי', 'לא יכול', 'לא יכולה', 'לא רוצה', 'לא מתאים', 'אחר כך', 'לא עכשיו', 'תשכח', 'תשכחי', 'ממש לא', 'בשום אופן', 'אין לי', 'לוותר', 'מוותר', 'מוותרת', 'לא בא לי', 'נראה לי שלא', 'פחות', 'לסרב', 'מסרב', 'מסרבת', 'לא תודה'],
+  love: ['אוהב', 'אוהבת', 'מתגעגע', 'מתגעגעת', 'יקר', 'יקרה', 'חיבוק', 'מחבק', 'מחבקת', 'נשיקה', 'אהבה', 'חמוד', 'חמודה', 'מאמי', 'נשמה', 'חיים שלי', 'גאה'],
+  sorry: ['סליחה', 'מצטער', 'מצטערת', 'סורי', 'טעיתי', 'מתנצל', 'מתנצלת', 'פישלתי'],
+  angry: ['כועס', 'כועסת', 'נמאס', 'עצבני', 'עצבנית', 'מעצבן', 'די כבר', 'תפסיק', 'תפסיקי', 'שקרן', 'שקרנית', 'לא הוגן', 'חוצפה', 'שותק', 'זה לא בסדר'],
+  funny: ['חח', 'חחח', 'חחחח', 'lol', 'צוחק', 'צוחקת', 'מצחיק', 'מצחיקה', 'בדיחה'],
+  thanks: ['תודה', 'תודה רבה', 'מעריך', 'מעריכה', 'תנקס'],
+  help: ['לעזור', 'עזרה', 'אני כאן', 'אני פה', 'מה צריך', 'איך אפשר', 'אני איתך', 'בשבילך', 'לבוא אליך', 'לבוא'],
+  greet: ['היי', 'הי', 'שלום', 'אהלן', 'הלו', 'מה קורה', 'מה נשמע', 'מה שלומך', 'מה איתך', 'מה המצב', 'בוקר טוב', 'ערב טוב'],
+  invite: ['ניפגש', 'נפגש', 'קפה', 'בירה', 'בוא נ', 'בואי נ', 'נצא', 'מתי נתראה', 'נתראה', 'ארוחה', 'לבוא', 'תבוא', 'תבואי'],
+};
+const KWN = Object.fromEntries(Object.entries(KW).map(([k, L]) => [k, L.map(norm)]));
+const QW = new Set(['מה', 'למה', 'איכ', 'מי', 'מתי', 'איפה', 'כמה', 'האמ', 'מאיפה', 'לאנ', 'נכונ']);
+export function classify(t) {
+  const n = norm(t), pad = ` ${n.replace(/\?/g, ' ')} `, I = new Set();
+  const has = ph => pad.includes(` ${ph} `) || pad.includes(` ו${ph} `) || (ph.length >= 4 && pad.includes(` ${ph}`));
+  for (const [k, L] of Object.entries(KWN)) if (L.some(has)) I.add(k);
+  if (/ח{2,}/.test(n)) I.add('funny');
+  // "למה לא" / "לא בעיה" הם כן; "לא" בתוך משפט חיובי נבלע
+  if (has('למה לא') || has('אין בעיה') || has('לא בעיה')) { I.add('pos'); I.delete('neg'); }
+  if (I.has('neg') && I.has('pos') && !has('לא תודה')) { const neg = n.split(' ').filter(w => w === 'לא').length; if (!neg) I.delete('neg'); }
+  if (/\?/.test(t) || QW.has(n.split(' ')[0])) I.add('q');
+  return I;
+}
+// התאמה בין כוונת ההקלדה לטון של הבחירה (toneOf + מילות כוונה בטקסט שלה)
+const COMPAT = { pos: ['pos', 'yes', 'support', 'warm'], neg: ['neg', 'no', 'cold'], love: ['love', 'warm', 'support'], sorry: ['sorry'], angry: ['angry', 'assert', 'cold'], funny: ['funny'],
+  thanks: ['thanks', 'warm'], help: ['help', 'support'], q: ['q'], invite: ['invite', 'yes'] };
+function choiceTraits(c) {
+  const s = `${c.say || ''} ${c.t || ''}`, T = new Set([...toneOf(c), ...classify(s)]);
+  if (/לשאול|\?/.test(s)) T.add('q');
+  return T;
+}
+// ציון לכל אפשרות: מילים משותפות (עם/בלי תחיליות) + כוונה תואמת − כוונה הפוכה
+export function scoreItems(text, items) {
+  const I = classify(text), mine = stemSet(text);
+  return items.map((c, i) => {
+    if (c.off) return { i, sc: -99 };
+    const words = stemSet(`${c.say || ''} ${c.t || ''} ${c.hint || ''}`);
+    let lex = 0;
+    for (const w of toks(text)) if ([...variants(w)].some(v => words.has(v))) lex += w.length >= 3 ? 1 : 0.5;
+    const T = choiceTraits(c);
+    let it = 0;
+    for (const k of I) if ((COMPAT[k] || []).some(t => T.has(t))) it += 1;
+    if (I.has('neg') && !I.has('pos') && (T.has('yes') || T.has('pos')) && !T.has('no') && !T.has('neg')) it -= 1.5;
+    if (I.has('pos') && !I.has('neg') && (T.has('no') || T.has('neg')) && !T.has('yes') && !T.has('pos')) it -= 1.5;
+    return { i, sc: lex * 1.5 + it * 2, lex, it, mine: mine.size };
+  });
+}
+// הכי מתאימה; clear = ציון מספיק כדי לפעול
+export function bestOf(text, items) {
+  const L = scoreItems(text, items).filter(x => x.sc > -50).sort((a, b) => b.sc - a.sc);
+  const b = L[0];
+  return b ? { i: b.i, sc: b.sc, clear: b.sc >= 2 } : { i: -1, sc: 0, clear: false };
+}
+export function matchText(S, view, text) { const b = bestOf(text, view.choices); return b.clear ? b : { ...b, i: -1 }; }
+// בחירה ניטרלית אחרי שני ניסיונות לא ברורים: gen:'default', ואז טון ניטרלי וקל, ואז הראשונה שפתוחה. אף פעם לא נתקעים
+export function neutralChoice(S, view) {
+  const open = view.choices.map((c, i) => [c, i]).filter(([c]) => !c.off);
+  const d = open.find(([c]) => c.gen === 'default'); if (d) return d[1];
+  const n = open.find(([c]) => toneOf(c).has('neutral') && heavyOf(S, view, c) < 3); if (n) return n[1];
+  const l = open.find(([c]) => heavyOf(S, view, c) < 3); if (l) return l[1];
+  return open.length ? open[0][1] : 0;
+}
+// כוונת ההקלדה → כוונה של מנוע התגובות
+export function intentOf(c, I) {
+  if (I.has('sorry')) return 'sorry';
+  if (I.has('love')) return canFlirt(c) && c.cls !== 'pt' ? 'flirt' : 'warm';
+  if (I.has('angry')) return 'push';
+  if (I.has('thanks') || I.has('help')) return 'warm';
+  if (I.has('funny')) return 'funny';
+  if (I.has('q')) return 'ask';
+  if (I.has('neg')) return 'cold';
+  if (I.has('pos')) return 'warm';
+  return '';
+}
+const RX = {
+  reask: ['G~רגע, לא הבנתי. אז מה?', 'G~אז כן או לא?', 'G~{תסביר|תסבירי} לי שוב?', 'G~לא הבנתי מה {אתה אומר|את אומרת}', 'mom~{חמוד|חמודה}, לא הבנתי. אז מה {אתה אומר|את אומרת}?', 'dad~לא הבנתי. כן או לא?',
+    'boss~לא הבנתי. מה התשובה?', 'kid~{אבא|אמא}, מה?', 'fr~{אחי|אחותי}, מה {אתה רוצה|את רוצה} להגיד?', 'pt~מה זאת אומרת? {תגיד|תגידי} לי ישר'],
+  confused: ['G~?', 'G~חח מה?', 'G~נפל לך הטלפון על המקלדת?', 'G~לא הבנתי כלום חח', 'G~מה זה אומר?', 'G~רגע מה'],
+  thanks: ['G~בכיף', 'G~אין על מה', 'G~תמיד', 'par~בשביל זה יש <אבא|אמא>'],
+  qa: ['G~האמת? לא <יודע|יודעת>', 'G~תלוי', 'G~כן, למה?', 'G~חח למה {אתה שואל|את שואלת}?', 'G~בטח', 'G~טובה שאלה. אחשוב על זה', 'mom~{חמוד|חמודה}, תשאל{|י} את אבא', 'G~לא בטוח<|ה>. ו{אתה|את}?'],
+};
+for (const arr of Object.values(RX)) arr.forEach(parse);
+// סצנה: אין התאמה ברורה. הדמות מגיבה למה שנכתב, ושואלת שוב בטבעיות
+export function clarify(S, c, text) {
+  const I = classify(text), it = intentOf(c, I);
+  const first = it && I.size ? voices(S, c, R[it] || RX.confused) : voices(S, c, RX.confused);
+  return [...first.slice(0, 1), ...voices(S, c, RX.reask).slice(0, 1)];
+}
+// צ׳אט חופשי: תגובה אינסופית לפי מה שנכתב, הקשר והמגדר, עם השפעה קטנה (בתוך התקציב)
+export function freeChat(S, c, text) {
+  const I = classify(text), cues = cuesOf(text), cc = { ...c, cues, mode: 'free' };
+  let arr, it = intentOf(cc, I) || 'ask';
+  if (I.has('greet')) arr = A.howru;
+  else if (I.has('invite') && (I.has('q') || I.has('pos'))) { arr = cc.close >= 45 || rnd() < 0.5 ? A.yes : A.no; it = 'warm'; }
+  else if (cues.has('bad') && !I.has('q')) { arr = A.bad; it = 'honest'; }
+  else if (cues.has('good') && !I.has('q')) { arr = A.good; it = 'honest'; }
+  else if (I.has('thanks')) arr = RX.thanks;
+  else if (I.has('q')) arr = RX.qa;
+  else if (intentOf(cc, I)) arr = R[intentOf(cc, I)];
+  else if (toks(text).length >= 2) { arr = A.mid; it = 'honest'; }
+  else { arr = RX.confused; it = 'deflect'; }
+  const lines = voices(S, cc, arr);
+  const eff = apply(S, cc, { intent: it, kind: 'text' }, effOf(S, cc, { intent: it }));
+  return { lines, eff, intent: it };
+}
+
 // בדיקה מוקדמת של כל הטקסטים (תגיות לא מוכרות, צורת רבים חסרה): נאסף ל-PROBLEMS
 // מה שהשחקן כותב לקבוצה (G) חייב צורת רבים: <זכר|נקבה|רבים>. בתגובות <> הוא מי שעונה, אז אין דרישה כזאת
 const mine = [...Object.values(P).flatMap(x => [x.o, x.c, x.t]), ...Object.values(O), NEWS.map(([tg, tx]) => `${tg}~${tx}`), PICS.map(([, cap, tg]) => `${tg}~${cap}`)];

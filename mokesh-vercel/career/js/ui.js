@@ -304,8 +304,8 @@ function home() {
   const ppl = `<div class="h-st"><h3>האנשים בחיים ${G('שלך', 'שלך')}</h3><a>השנה</a></div>
     <div class="h-w h-ppl">${PPL.map(x => `<button class="pp" data-app="${x[7]}"><span class="pr"><svg viewBox="0 0 96 96">${RING(48, 44, 6, x[1], x[2])}</svg><span class="in" style="background:linear-gradient(150deg,${x[3]},${x[2]})"><svg viewBox="0 0 24 24">${SVG[x[4]]}</svg></span></span><b><span class="num">${Math.round(x[1])}</span>${DLT(x[5])}</b><span class="nm">${x[0]}</span><small>${esc(x[6])}</small></button>`).join('')}</div>`;
   // 4. הודעות
-  const MS = [...pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return { attr: `data-ping="${i}"`, who, name: who.name, text: raw(esc(p.x)), qr: (p.r || []).map((r, k) => ({ attr: `data-pr="${i}:${k}"`, t: chipT(r) })).filter(q => q.t).slice(0, 2), key: p.key }; }),
-    ...items.map(({ i, it, info }) => ({ attr: `data-open="${i}"`, who: info.who, name: info.from || '', text: info.chat ? raw(esc(info.text)) : esc(info.text), call: info.call, qr: it.kind === 'chat' ? quickReplies(it, i) : [], key: info.who && info.who.key }))];
+  const MS = [...pings.map((p, i) => { const who = personByKey(p.key) || { name: '?' }; return { attr: `data-ping="${i}"`, who, name: who.name, text: raw(esc(p.x)), qr: [], key: p.key }; }),
+    ...items.map(({ i, it, info }) => ({ attr: `data-open="${i}"`, who: info.who, name: info.from || '', text: info.chat ? raw(esc(info.text)) : esc(info.text), call: info.call, qr: [], key: info.who && info.who.key }))];
   // הסתרת תצוגות מקדימות (או צ'אט סודי נעול): רק מי כתב
   MS.forEach(m => { if (!m.call && hideTxt(m.key)) { m.text = 'הודעה חדשה'; m.qr = []; } });
   // קבוצה: התמונה של מי שכתב אחרון (כמו בסקיצה), לא אייקון כללי
@@ -561,84 +561,75 @@ function bubbles(key) {
     prev = null;
     if (m.f === 'n') return div + `<div class="note">${esc(m.x)}${m.d ? `<div class="dl">${m.d}</div>` : ''}</div>`;
     if (m.f === 'p') return div + `<div class="msg them photo"><img src="${IMG(m.img)}" alt=""><span>${raw(esc(m.x))}</span>${tm}</div>`;
-    if (m.f === 'm' && m.img) return div + `<div class="msg me photo"><img src="${IMG(m.img)}" alt=""><span>${raw(esc(m.x))}</span>${tm}</div>`;
-    if (m.f === 'm' && m.voice) return div + `<div class="msg me voice"><i class="gri">${GR_IC.play}</i><i class="vwave"></i><span class="num">${esc(m.voice)}</span>${tm}</div>`;
     return div + `<div class="msg ${m.f === 'm' ? 'me' : 'them'}">${raw(esc(m.x))}${tm}</div>`;
   }).join('');
 }
 function choiceBtns(cls) {
   return E.storyView(S).choices.map((c, i) => `<button class="${cls}" data-i="${i}" ${c.off ? 'disabled' : ''}>${cls === 'reply' ? '' : (c.e || '')} ${cls === 'reply' && c.say ? raw(esc(c.say)) : esc(c.t)}${c.off ? ` <em class="pill">${esc(c.need)}</em>` : c.p != null && cfg().hints ? ` <em class="pill ${c.p >= 0.65 ? 'good' : c.p >= 0.4 ? 'mid' : 'bad'}">סיכוי ${Math.round(c.p * 100)}%</em>` : c.cost ? ` <em class="pill">${K(c.cost)}</em>` : ''}</button>`).join('');
 }
-// ---------- תשובות שנוצרות (js/replies.js): עוד הרבה אפשרויות בכל שיחה ----------
-const GR_IC = {
-  cam: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
-  mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
-  eye: '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
-  phone: '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
-  re: '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
-  play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
-};
-// mode: story (סצנה בצ׳אט), free (צ׳אט בלי סצנה), sheet (מסך החלטה עם שיחה)
-const genCtx = (mode, key, view) => RP.ctxOf(S, key, mode === 'free' ? { mode: 'free', last: V.fc ? V.fc.last : undefined } : { view, side: (S.screen && S.screen.side) || 0 });
-const genFresh = (mode, key, view) => { const c = genCtx(mode, key, view); return mode === 'free' && !V.fc ? RP.openers(S, c, 8) : RP.genReplies(S, c, 8); };
-function genPills(mode, key, view) {
-  const sig = [mode, key, S.age, S.screen ? `${S.screen.id}:${(S.screen.hist || []).length}:${S.screen.side || 0}` : '', ((S.chats || {})[key] || []).length, V.fc ? V.fc.step : 0].join('|');
-  if (!V.gen || V.gen.sig !== sig) V.gen = { sig, mode, key, list: genFresh(mode, key, view) };
-  const L = V.gen.list;
-  return L.length ? `<div class="gpills">${L.map((r, i) => `<button class="gr k-${r.kind}" data-gr="${i}">${r.icon ? `<i class="gri">${GR_IC[r.icon]}</i>` : ''}${raw(esc(r.label))}</button>`).join('')}<button class="gr more" data-grr="1"><i class="gri">${GR_IC.re}</i>עוד תשובות</button></div>` : '';
+// ---------- הקלדה חופשית בצ׳אט: js/replies.js מסווג את הטקסט ומתאים אותו לבחירה כתובה ----------
+let cmpDraft = '', cmpFocus = false;
+// מקלדת בטלפון: המסך מתכווץ לגובה הנראה (visualViewport), כך ששדה ההקלדה תמיד גלוי
+function vvFit() {
+  const vv = window.visualViewport, ph = app.querySelector('.phone');
+  if (!vv || !ph) return;
+  const kb = document.activeElement && document.activeElement.id === 'cmsg' && vv.height < window.innerHeight - 60;
+  document.documentElement.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+  ph.classList.toggle('kb', !!kb);
+  if (kb) { window.scrollTo(0, 0); const th = document.getElementById('thread'); if (th) th.scrollTop = th.scrollHeight; }
 }
-function genReroll() { const G0 = V.gen; if (!G0) return; G0.list = genFresh(G0.mode, G0.key, G0.mode === 'free' ? null : E.storyView(S)); cfgTick(); render(); }
-function genSend(key, r) {
-  if (r.kind === 'photo') pushMsg(key, 'm', r.text, { img: r.img });
-  else if (r.kind === 'voice') pushMsg(key, 'm', r.text, { voice: r.dur });
-  else if (r.kind === 'read') pushMsg(key, 'n', 'ההודעה נשארה על וי כחול');
-  else if (r.kind === 'call') pushMsg(key, 'n', RP.asLines(r)[0][1].replace('שיחה', 'שיחה יוצאת'));
-  else pushMsg(key, 'm', r.text);
-}
-// אחרי בחירה כתובה דרך תשובה שנוצרה: בהיסטוריה של הסצנה הבאה רואים את מה שבאמת נכתב
+if (typeof window !== 'undefined' && window.visualViewport) { window.visualViewport.addEventListener('resize', () => vvFit()); window.visualViewport.addEventListener('scroll', () => vvFit()); }
+const SEND_IC = '<svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 4.5-4.5"/></svg>';
+const cmpBar = () => `<form class="cmp-bar" id="cmpf" autocomplete="off"><input id="cmsg" type="text" enterkeyhint="send" dir="auto" maxlength="240" placeholder="הודעה" aria-label="הודעה"><button type="submit" class="cmp-send" aria-label="שליחה">${SEND_IC}</button></form>`;
+// אחרי בחירה כתובה שהופעלה מהקלדה: בהיסטוריה של הסצנה הבאה רואים את מה שבאמת נכתב
 function genHist(said, mine, theirs) {
   const h = S.screen && S.screen.hist;
   if (!h) return;
   for (let j = h.length - 1; j >= 0; j--) if (h[j][0] === 'me' && h[j][1] === said) { h.splice(j, 1, ...mine, ...theirs); break; }
   S.screen.hist = h.slice(-12);
 }
-let genAt = 0;
-function genGo(i) {
-  const G0 = V.gen, r = G0 && G0.list[i];
-  if (!r || typing || Date.now() - genAt < 600) return;
-  genAt = Date.now(); cfgTick(); V.gen = null;
-  const mode = G0.mode, key = G0.key;
-  const view = mode === 'free' ? null : E.storyView(S), c = genCtx(mode, key, view);
-  if (mode === 'free') {
-    genSend(key, r);
-    const out = RP.freeTurn(S, c, r, V.fc);
-    V.fc = out.fc; typing = true; save(); render();
-    setTimeout(() => { typing = false; out.lines.forEach(t => pushMsg(key, 't', t)); save(); render(); }, cfgMs(850));
-    return;
+const later = (key, lines, ms = 850) => { typing = true; save(); render(); setTimeout(() => { typing = false; lines.forEach(t => pushMsg(key, 't', t)); save(); render(); }, cfgMs(ms)); };
+function sendTyped(raw0) {
+  const text = String(raw0 || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+  if (!text || typing) return;
+  const key = V.key, sc = S.screen, live = !V.readonly && sc;
+  cmpDraft = ''; cfgTick(); memBefore = S.memories.length;
+  pushMsg(key, 'm', text);
+  // סצנה: הבחירה עם הציון הכי גבוה רצה (eff/go/chance), אבל הבועה היא מה שהוקלד
+  if (live && sc.kind === 'story') {
+    const view = E.storyView(S), m = RP.matchText(S, view, text);
+    const go = i => { const ch = view.choices[i]; return chatAfter(i, ch.say || ch.t, [['me', text]], []); };
+    if (m.i >= 0) return go(m.i);
+    sc.unclear = (sc.unclear || 0) + 1;
+    if (sc.unclear >= 2) return go(RP.neutralChoice(S, view));
+    return later(key, RP.clarify(S, RP.ctxOf(S, key, { view }), text));
   }
-  // סצנה: תגובה, השפעה קטנה, ואז הבחירה הכתובה בטון הכי קרוב (או שיחת צד, ראו mapChoice)
-  const re = RP.react(S, c, r), m = RP.mapChoice(S, view, r.intent), sc = S.screen;
-  RP.apply(S, c, r, re.eff);
-  if (mode === 'sheet') {
-    const mine = RP.asLines(r), theirs = re.lines.map(t => ['them', t]);
-    sel = null;
-    if (m < 0) { sc.side = (sc.side || 0) + 1; sc.hist = [...(sc.hist || []), ...mine, ...theirs].slice(-12); save(); return render(); }
-    const ch = view.choices[m];
-    memBefore = S.memories.length; draft = null;
-    E.choose(S, m);
-    genHist(ch.say || ch.t, mine, theirs);
-    if (S.screen && S.screen.kind === 'outcome' && re.lines.length) S.screen.text = `"${re.lines.join(' ')}" ${S.screen.text || ''}`.trim();
-    if (!S.ended) routeAfter();
-    save(); return render();
+  // הודעה שמחכה לתשובה (ping): ההקלדה עונה עליה
+  const pi = (S.pings || []).findIndex(x => x.key === key);
+  if (pi >= 0) { const P0 = S.pings[pi], b = RP.bestOf(text, (P0.r || []).map(t => ({ t }))); E.answerPing(S, pi, Math.max(0, b.i)); chat(key).pop(); }
+  // הודעה יזומה כתובה (SO.composeFor) שמתאימה למה שנכתב: נשלחת עם ההשפעות שלה, בטקסט שלך
+  const p = personByKey(key);
+  if (p && p.group !== true && SO.msgsLeft(S) > 0 && !SO.sentTo(S, key)) {
+    const opts = SO.composeFor(S, key), b = RP.bestOf(text, opts.map(o => ({ t: cmpText(o.t, p) })));
+    if (b.clear && b.sc >= 3) {
+      chat(key).pop();
+      const n0 = chat(key).length, r = SO.sendMsg(S, key, b.i);
+      if (r) {
+        const L = chat(r.key), added = L.splice(n0);
+        const mine = added.find(x => x.f === 'm' || x.f === 'n');
+        L.push(mine && mine.f === 'n' ? mine : { f: 'm', x: text, a: S.age });
+        const rest = added.filter(x => x !== mine && x.f === 't').map(x => x.x);
+        if (r.note || sentChips(r)) rest.push(null);
+        typing = true; save(); render();
+        setTimeout(() => { typing = false; rest.forEach(t => (t == null ? pushMsg(r.key, 'n', r.note || 'נשלח', { d: sentChips(r) }) : pushMsg(r.key, 't', t))); save(); render(); }, cfgMs(850));
+        return;
+      }
+      pushMsg(key, 'm', text);
+    }
   }
-  genSend(key, r);
-  if (m < 0) sc.side = (sc.side || 0) + 1;
-  typing = true; save(); render();
-  setTimeout(() => {
-    typing = false; re.lines.forEach(t => pushMsg(key, 't', t));
-    if (m >= 0 && S.screen === sc && V.app === 'chat') { const ch = view.choices[m]; memBefore = S.memories.length; return chatAfter(m, ch.say || ch.t, RP.asLines(r), re.lines.map(t => ['them', t])); }
-    save(); render();
-  }, cfgMs(800));
+  // צ׳אט חופשי: תגובה באופי, בלי סוף
+  const out = RP.freeChat(S, RP.ctxOf(S, key, { mode: 'free', last: text }), text);
+  later(key, out.lines);
 }
 const cmpText = (t, p) => E.g(S, t.replace(/\[p:([^|\]]*)\|([^\]]*)\]/g, (_, a, b) => (p.g === 'f' ? b : a)).replace(/@p\b/g, p.name));
 const EFN = { close: '❤️', happiness: '😊', stress: '🔥', money: '💳', reputation: '⭐', health: '💪' };
@@ -687,25 +678,10 @@ function chatView() {
   const key = V.key, p = personByKey(key) || S.people.ex || S.people.oldfriend || { name: '?' };
   if (isLocked(key)) return lockView(key, p);
   const sc = S.screen, live = !V.readonly && sc;
+  // בצ׳אט עונים בהקלדה חופשית. רק סגירת תוצאה נשארת כפתור
   let foot = '';
-  if (live && sc.kind === 'story' && !typing) foot = `<div class="replies"><small class="cmph">תשובה ל${esc(p.name)}</small>${choiceBtns('reply')}${genPills('story', key, E.storyView(S))}</div>`;
-  else if (live && sc.kind === 'outcome' && !typing) foot = `<div class="replies"><button class="cta" data-next="1">לסגור</button></div>`;
-  const pi = (S.pings || []).findIndex(x => x.key === key);
-  if (!foot && pi >= 0) foot = `<div class="replies quick">${S.pings[pi].r.map((r, k) => `<button class="reply" data-pr="${pi}:${k}">${raw(esc(r))}</button>`).join('')}</div>`;
-  // הודעה יזומה: מה אפשר לכתוב לאדם הזה השנה
-  if (!foot && !live && !(p.group === true) && !typing) {
-    const opts = SO.composeFor(S, key), left = SO.msgsLeft(S), done = SO.sentTo(S, key);
-    if (V.sent) foot = `<div class="replies"><div class="sentnote">${V.sent.note ? `<b>${esc(V.sent.note)}</b>` : ''}${sentChips(V.sent)}</div>${(V.sent.fu || []).map((f, i) => `<button class="reply" data-fu="${i}">💬 ${esc(f.t)}</button>`).join('')}${!(V.sent.fu || []).length && !done && left ? '<button class="reply ghosty" data-more="1">✏️ לכתוב עוד משהו</button>' : ''}</div>`;
-    else if (opts.length && done) foot = `<div class="replies"><p class="cmpnote">כבר ${G('כתבת', 'כתבת')} ל${esc(p.name)} השנה</p></div>`;
-    else if (opts.length && !left) foot = `<div class="replies"><p class="cmpnote">נגמרו ההודעות לשנה הזאת</p></div>`;
-    else if (opts.length) foot = `<div class="replies compose"><small class="cmph">✏️ מה לכתוב ל${esc(p.name)}? · נשארו ${left} הודעות השנה</small>${opts.map((o, i) => `<button class="reply" data-cm="${i}">${o.e} ${esc(cmpText(o.t, p))}${o.cost ? ` <em class="pill">${K(o.cost)}</em>` : o.chance != null && cfg().hints ? ` <em class="pill ${o.chance >= 0.6 ? 'good' : o.chance >= 0.4 ? 'mid' : 'bad'}">סיכוי ${Math.round(o.chance * 100)}%</em>` : ''}${o.flirt ? ' <em class="pill bad">סיכון</em>' : ''}</button>`).join('')}</div>`;
-  }
-  // צ׳אט חופשי: תמיד יש עוד מה לכתוב. באמצע שיחה רק ההמשך שלה
-  if (!live && !typing && pi < 0 && personByKey(key)) {
-    const gp = genPills('free', key);
-    if (gp && V.fc) foot = `<div class="replies"><small class="cmph">ממשיכים לדבר עם ${esc(p.name)}</small>${gp}</div>`;
-    else if (gp) foot = foot ? foot.replace(/<\/div>$/, gp + '</div>') : `<div class="replies"><small class="cmph">לכתוב ל${esc(p.name)}</small>${gp}</div>`;
-  }
+  if (live && sc.kind === 'outcome') foot = typing ? '' : `<div class="replies"><button class="cta" data-next="1">לסגור</button></div>`;
+  else if (p.role !== 'pet' && (personByKey(key) || (live && sc.kind === 'story'))) foot = cmpBar();
   const secret = S.affair && S.affair.key === key && chat(key).some(m => m.secret);
   const sbar = secret ? `<div class="secretbar"><span>🤫 ${esc(S.people.partner ? S.people.partner.name : '')} ${S.people.partner && S.people.partner.g === 'f' ? 'יודעת' : 'יודע'} את הקוד של הטלפון. ההודעות האלה עדיין כאן.</span><button data-wipe="${key}">🗑️ למחוק את הצ׳אט</button></div>` : '';
   const members = p.group === true ? ((E.GROUPS[key.slice(4)] || { members: [] }).members).map(r => S.people[r]).filter(Boolean).map(x => x.name).join(', ') : '';
@@ -1409,8 +1385,6 @@ function sheetView() {
       : v.choices.map((x, i) => `<button class="dm-ch ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}><b>${esc(x.t)}</b>${cfg().hints ? `${x.hint ? `<small>${esc(x.hint)}</small>` : ''}${PILLS(choicePills(x, v.data))}` : x.off ? PILLS([[x.need, 'n']]) : ''}</button>`).join('');
     // שיחה: מי מדבר, מה נאמר, ואז הבחירות (לפי הסקיצה של מסך ההחלטה עם שיחה).
     // אירוע בלי שורות משלו אבל עם הודעה מאדם, או שיחת טלפון: ההודעה הופכת לבועה.
-    // עוד תשובות (js/replies.js): רק בשיחה אמיתית עם שורות, לא בבחירת אריחים
-    const sv0 = v, gen = sv0.lines && sv0.who && !tiles ? `<div class="dm-gen"><small>או לענות אחרת</small>${genPills('sheet', sv0.who.key === 'sp' ? null : sv0.who.key, sv0)}</div>` : '';
     if (!v.lines) {
       const person = v.who && !v.who.group && v.who.img ? v.who : null;
       if (person && v.msg) v = { ...v, lines: [['them', noEmo(v.msg)]], sub: v.sub || 'הודעה' };
@@ -1421,7 +1395,7 @@ function sheetView() {
     const hn = v.histN || 0, bub = (arr, cls) => `<div class="dm-bub ${cls || ''}">${arr.map(([w, t]) => w === 'pic' ? `<p class="pic${cls ? ' old' : ''}"><img src="${IMG(t)}" alt=""></p>` : `<p class="${w === 'me' ? 'me' : w === 'nar' ? 'nr' : 'th'}${cls ? ' old' : ''}">${esc(t)}</p>`).join('')}</div>`;
     const bubbles = v.lines ? bub(v.lines.slice(hn)) : '';
     const past = v.lines && hn ? bub(v.lines.slice(0, hn), 'past') : '';
-    if (v.lines) body = `<div class="dm-body talk">${prev}${past}<div class="${hn ? 'dm-now' : ''}">${chat}<h2>${esc(v.title)}</h2></div>${bubbles}${v.text ? `<p class="dm-nar">${esc(v.text)}</p>` : ''}${cands}<div class="dm-opts">${opts}${gen}</div></div>
+    if (v.lines) body = `<div class="dm-body talk">${prev}${past}<div class="${hn ? 'dm-now' : ''}">${chat}<h2>${esc(v.title)}</h2></div>${bubbles}${v.text ? `<p class="dm-nar">${esc(v.text)}</p>` : ''}${cands}<div class="dm-opts">${opts}</div></div>
       ${v.grid ? '' : `<button class="dm-go" id="decide" ${sel == null ? 'disabled' : ''}>${sel == null ? G('בחר', 'בחרי') + ' אפשרות' : 'להחליט'}</button>`}`;
     else body = `<div class="dm-body">${prev}${dmHero(v)}<h2>${esc(v.title)}</h2>${v.recall ? `<p class="dm-recall">${esc(v.recall)}</p>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="dm-ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
       <div class="dm-opts">${opts}</div></div>
@@ -2307,7 +2281,7 @@ function act(i) {
   }
   chatOther(i);
 }
-// בחירה בצ׳אט: הסצנה ממשיכה בשיחה. said/mine/theirs: כשהגענו מתשובה שנוצרה (genGo)
+// בחירה בצ׳אט: הסצנה ממשיכה בשיחה. said/mine/theirs: כשהבחירה הופעלה מהקלדה (sendTyped)
 function chatAfter(i, said, mine, theirs) {
   E.choose(S, i);
   if (said) genHist(said, mine, theirs);
@@ -2372,6 +2346,7 @@ function render() {
   const sig = (V.app || '') + '|' + (sc ? sc.kind + (sc.id || '') : '');
   const scEl = app.querySelector('.scroll, .homescroll, .h-scroll, .dm-body, .pl-scroll');
   const keep = scEl && render._sig === sig ? scEl.scrollTop : 0;
+  cmpFocus = !!(document.activeElement && document.activeElement.id === 'cmsg');
   app.innerHTML = iconize(`<div class="phone">${html}${lightbox != null ? lightboxHtml() : ''}</div>`);
   render._sig = sig;
   const scEl2 = app.querySelector('.scroll, .homescroll, .h-scroll, .dm-body, .pl-scroll'); if (scEl2 && keep) scEl2.scrollTop = keep;
@@ -2412,8 +2387,15 @@ function bind() {
   on('[data-pr]', b => { const [i, k] = b.dataset.pr.split(':').map(Number); const key = V.key; E.answerPing(S, i, k); save(); render(); setTimeout(() => { if (V.app === 'chat' && V.key === key && !S.screen) { V = { app: 'home' }; render(); } }, 900); });
   app.querySelectorAll('.stk .q[data-pr]').forEach(b => { const f = b.onclick; b.onclick = ev => { ev.stopPropagation(); f(); }; });
   on('[data-i]', b => act(+b.dataset.i));
-  on('[data-gr]', b => genGo(+b.dataset.gr));
-  on('[data-grr]', () => genReroll());
+  const cf = $('#cmpf'), ci = $('#cmsg');
+  if (cf && ci) {
+    ci.value = cmpDraft;
+    ci.oninput = () => { cmpDraft = ci.value; };
+    ci.onfocus = vvFit; ci.onblur = () => setTimeout(vvFit, 60);
+    cf.onsubmit = ev => { ev.preventDefault(); const t = ci.value; if (!t.trim()) return; ci.value = ''; cmpDraft = ''; sendTyped(t); };
+    if (cmpFocus) ci.focus({ preventScroll: true });
+    vvFit();
+  }
   on('[data-next]', next);
   on('[data-sel]', b => { const i = +b.dataset.sel; if (E.storyView(S).grid) return act(i); sel = sel === i ? null : i; render(); });
   const dec = $('#decide'); if (dec) dec.onclick = () => { if (sel != null) act(sel); };

@@ -26,7 +26,7 @@ const check = (where, t) => { gcheck(where, t); if (typeof t !== 'string') retur
 function pickIdx(n) { return Math.floor(Math.random() * n); }
 
 // ---------- מנוע התשובות (js/replies.js): טקסט שבור, לשון, כפילויות, ריקים ----------
-const GX = { sets: 0, replies: 0, reactions: 0, mapped: 0, side: 0, viaGen: 0, free: 0, freeTurns: 0, budgetHit: 0, distinct: new Set(), bad: {}, gender: {}, dup: {}, empty: {}, long: {}, emoji: {}, map: {} };
+const GX = { selfHit: 0, selfTotal: 0, typedFree: 0, sets: 0, replies: 0, reactions: 0, mapped: 0, side: 0, viaGen: 0, free: 0, freeTurns: 0, budgetHit: 0, distinct: new Set(), bad: {}, gender: {}, dup: {}, empty: {}, long: {}, emoji: {}, map: {} };
 const NL = '[^\\u05d0-\\u05ea]';
 const wre = ws => new RegExp(`(^|${NL})(${ws})(?![\\u05d0-\\u05ea])`);
 const IMP_M = wre('תגיד|תבוא|בוא|תספר|תעשה|תדאג|תתקשר|תכתוב|תאכל|תשמור|תמהר|תחליט|תפסיק|קח|תביא|תמשיך|תראה|עזוב|תן|תסמוך|דע');
@@ -71,21 +71,33 @@ function gxSet(where, S, c, L) {
     re.lines.forEach(l => gxLine(where + ':react:' + r.intent, S, c, l));
   }
 }
-// סצנה: לבדוק את הסט, ולפעמים לבחור דרך תשובה שנוצרה (כמו בממשק): מחזיר אינדקס או -1
+// הקלדה חופשית: טקסטים אמיתיים שהשחקן עשוי לכתוב
+const TYPED = ['כן', 'בטח, אני בא', 'סגור יאללה', 'לא', 'אין מצב', 'לא יכולה השבוע', 'מה קרה?', 'למה?', 'אוהבת אותך', 'סליחה', 'חחח', 'asdkjh', 'תודה', 'אולי', 'נמאס לי מזה', 'אני פה בשבילך', 'קפה מחר?', 'היי מה קורה'];
+// סצנה עם מישהו: מקלידים, ובודקים שההתאמה תקינה, שההבהרה נקייה, ושאחרי שני ניסיונות לא ברורים ממשיכים
 function genBeat(S, v) {
-  if (!v.who || !v.lines) return -1;
+  if (!v.who) return -1;
   const key = v.who.key === 'sp' ? null : v.who.key;
-  const c = RP.ctxOf(S, key, { view: v, side: S.screen.side || 0 });
-  const L = RP.genReplies(S, c, 8);
-  gxSet('beat:' + c.cls, S, c, L);
-  if (!L.length || Math.random() > 0.35) return -1;
-  const r = L[pickIdx(L.length)], m = RP.mapChoice(S, v, r.intent);
-  bump(GX.map, r.intent + (m >= 0 ? ' -> mapped' : ' -> side'));
-  if (m >= 0 && (m >= v.choices.length || v.choices[m].off)) { bump(GX.bad, 'mapChoice invalid index', S.screen.id); return -1; }
-  RP.apply(S, c, r, RP.react(S, c, r).eff);
-  if (m < 0) { GX.side++; S.screen.side = (S.screen.side || 0) + 1; return -1; }
-  GX.mapped++; GX.viaGen++;
-  return m;
+  const c = RP.ctxOf(S, key, { view: v });
+  const ok = v.choices.map((x, k) => [x, k]).filter(([x]) => !x.off);
+  // בדיקת עקביות: להקליד בדיוק את הטקסט של בחירה צריך להפעיל אותה
+  const [oc, ok0] = ok[pickIdx(ok.length)], self = RP.matchText(S, v, oc.say || oc.t);
+  GX.selfTotal++; if (self.i === ok0) GX.selfHit++;
+  if (Math.random() > 0.4) return -1;
+  const t = Math.random() < 0.3 ? (oc.say || oc.t) : TYPED[pickIdx(TYPED.length)];
+  const m = RP.matchText(S, v, t);
+  if (m.i >= 0) {
+    if (m.i >= v.choices.length || v.choices[m.i].off) { bump(GX.bad, 'matchText invalid index', S.screen.id); return -1; }
+    bump(GX.map, 'typed -> choice'); GX.mapped++; return m.i;
+  }
+  S.screen.unclear = (S.screen.unclear || 0) + 1;
+  if (S.screen.unclear >= 2) { const n = RP.neutralChoice(S, v); bump(GX.map, 'typed -> neutral after 2'); if (!v.choices[n] || v.choices[n].off) { bump(GX.bad, 'neutral invalid', S.screen.id); return -1; } return n; }
+  GX.side++; bump(GX.map, 'typed -> clarify');
+  const L = RP.clarify(S, c, t);
+  if (!L.length) bump(GX.empty, 'clarify:' + c.cls, t);
+  L.forEach(l => gxLine('clarify:' + c.cls, S, c, l));
+  // ניסיון שני, שוב לא ברור: חייבים להתקדם (בחירה ניטרלית), אף פעם לא נתקעים
+  if (Math.random() < 0.5 && RP.matchText(S, v, 'asdkjh').i < 0) { S.screen.unclear++; const n = RP.neutralChoice(S, v); bump(GX.map, 'typed -> neutral after 2'); if (!v.choices[n] || v.choices[n].off) { bump(GX.bad, 'neutral invalid', S.screen.id); return -1; } return n; }
+  return -1;
 }
 // צ׳אט חופשי עם מישהו מהחיים, פעם בשנה
 function genFree(S) {
@@ -95,6 +107,13 @@ function genFree(S) {
   const key = keys[pickIdx(keys.length)];
   const c0 = RP.ctxOf(S, key, { mode: 'free' });
   if (c0.cls === 'grp' && !c0.members.length) return;
+  for (let k = 0; k < 3; k++) {
+    const t = TYPED[pickIdx(TYPED.length)], before = RP.budgetLeft(S, key), out = RP.freeChat(S, RP.ctxOf(S, key, { mode: 'free', last: t }), t);
+    GX.typedFree++;
+    if (!before && out.eff) bump(GX.bad, 'budget ignored (typed)', key);
+    if (!out.lines.length) bump(GX.empty, 'typed-free:' + c0.cls, t);
+    out.lines.forEach(l => gxLine('typed-free:' + c0.cls, S, c0, l));
+  }
   let L = RP.openers(S, c0, 8);
   gxSet('free-open:' + c0.cls, S, c0, L);
   if (!L.length) return;
@@ -227,10 +246,12 @@ for (const gender of ['m', 'f']) {
       const L = RP.openers(S, cf, 8);
       gxSet('full-open:' + cf.cls, S, cf, L);
       for (const r of L) { const t = RP.freeTurn(S, cf, r, null); t.lines.forEach(l => gxLine('full-answer:' + cf.cls, S, cf, l)); }
+      for (const t of TYPED) { const o = RP.freeChat(S, RP.ctxOf(S, key, { mode: 'free', last: t }), t); o.lines.forEach(l => gxLine('full-typed:' + cf.cls, S, cf, l)); RP.clarify(S, cf, t).forEach(l => gxLine('full-clarify:' + cf.cls, S, cf, l)); }
     }
     Object.assign(S, sv);
   }
   // תקציב רך: אחרי BUDGET חילופים בשנה, לאותו אדם, אין יותר השפעה
+  S.rbud = {};
   const cb = RP.ctxOf(S, 'mom', { mode: 'free' });
   let applied = 0;
   for (let k = 0; k < RP.BUDGET + 5; k++) if (RP.apply(S, cb, { intent: 'warm' }, { close: 1, happiness: 0, stress: 0 })) applied++;
@@ -245,7 +266,7 @@ console.log(JSON.stringify({
   restPath: { rest: R.events.c1_rest ? R.events.c1_rest.n : 0, pick: R.events.c1_pick ? R.events.c1_pick.n : 0 }, paths: R.paths, ch1Decisions: Object.fromEntries(Object.entries(R.ch1).map(([k, a]) => [k, avg(a)])), restDecisions: { lives: R.rest.length, avg: avg(R.rest) }, tripDecisions: { lives: R.trip.length, avg: avg(R.trip), min: Math.min(...R.trip), max: Math.max(...R.trip) },
   byGender: Object.fromEntries(Object.entries(R.gender).map(([k, v]) => [k, { lives: v.lives, choicesPerLife: Math.round(v.choices / Math.max(1, v.lives)), avgEndAge: avg(v.ages), paths: v.paths }])), genderText: top(R.genderText, 60),
   bankStyles: Object.fromEntries(Object.entries(R.bank).map(([k, v]) => [k, { lives: v.nw.length, medianNetWorth: [...v.nw].sort((a, b) => a - b)[Math.floor(v.nw.length / 2)], loans: v.loans, missedPayments: v.missed }])),
-  replies: { problems: RP.PROBLEMS, sets: GX.sets, replies: GX.replies, reactions: GX.reactions, distinctTexts: GX.distinct.size, mappedViaGen: GX.mapped, sideTalk: GX.side, freeChats: GX.free, freeTurns: GX.freeTurns, budgetExhaustedTurns: GX.budgetHit,
+  replies: { problems: RP.PROBLEMS, sets: GX.sets, replies: GX.replies, reactions: GX.reactions, distinctTexts: GX.distinct.size, typedMatched: GX.mapped, clarified: GX.side, selfMatch: `${GX.selfHit}/${GX.selfTotal}`, typedFree: GX.typedFree, freeChats: GX.free, freeTurns: GX.freeTurns, budgetExhaustedTurns: GX.budgetHit,
     mapping: Object.fromEntries(Object.entries(GX.map).map(([k, v]) => [k, v.n])), bad: top(GX.bad), genderText: top(GX.gender, 60), dup: top(GX.dup), empty: top(GX.empty), long: top(GX.long), emoji: top(GX.emoji) },
   missingPic: top(R.missingPic), longSay: top(R.longSay), crashes: top(R.crashes), stuck: top(R.stuck), badText: top(R.badText, 80),
 }, null, 1));
