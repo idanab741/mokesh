@@ -5,6 +5,7 @@ import * as SO from './social.js';
 import * as AP from './apps.js';
 import { SVG, EMO } from './icons.js';
 import * as LD from './ladders.js';
+import { CAST } from './pros.js';
 import { insignia, INSIGNIA_DEFS } from './insignia.js';
 import { countCareers, DOMAINS, QUALS, SECTORS, ROLES, ARMY_RANKS, CLUSTERS, clusterOf, clusterImg, HOBBIES } from './careers.js';
 import { REGIONS } from './events.js';
@@ -766,7 +767,7 @@ function jobsView() {
   const me = `<div class="profile"><img class="av" src="${IMG(S.img)}" alt=""><span><b>${esc(S.fullName)}</b><small>${S.job ? esc(E.jobTitle(S, S.job)) + ' · ' + esc(S.job.company) : esc(S.city)}</small></span></div>`;
   let body = '';
   if (sc && sc.kind === 'offers') {
-    body = `${sc.prevText ? `<p class="sub">${esc(sc.prevText)}</p>` : ''}<h3>משרות בשבילך</h3>${sc.offers.map((j, i) => `<div class="job">${logo(j.company)}<span class="jt"><b>${esc(j.spec)}</b><small>${esc(j.company)} · ${esc(SECTORS[j.sector].n)}</small><small>${esc(E.levelTitle(S, j))} · ${DOMAINS[j.d].e} ${esc(DOMAINS[j.d].n)}</small></span>
+    body = `${sc.prevText ? `<p class="sub">${esc(sc.prevText)}</p>` : ''}${proCard('recruiter', `"מצאתי ${sc.offers.length === 1 ? 'משרה אחת' : sc.offers.length + ' משרות'} שנראות תפורות ${G('עליך', 'עלייך')}."`)}<h3>משרות בשבילך</h3>${sc.offers.map((j, i) => `<div class="job">${logo(j.company)}<span class="jt"><b>${esc(j.spec)}</b><small>${esc(j.company)} · ${esc(SECTORS[j.sector].n)}</small><small>${esc(E.levelTitle(S, j))} · ${DOMAINS[j.d].e} ${esc(DOMAINS[j.d].n)}</small></span>
       <span class="jr"><b class="num">${K(j.salary)}</b><button class="apply" data-i="${i}">לראיון</button></span></div>`).join('')}<button class="ghost" data-i="${sc.offers.length}">${G('לא מעוניין', 'לא מעוניינת')} כרגע</button>`;
   } else if (sc && sc.kind === 'negotiate') {
     const j = sc.offer;
@@ -796,6 +797,8 @@ function studyView() {
     : `<div class="hired"><span class="re">${sc.e || '🎓'}</span><h2>${esc(sc.text)}</h2></div><div class="dls">${deltas(sc.before)}</div><button class="cta" data-next="1">המשך ←</button>`;
   return `<div class="screen study">${statusbar()}${bar('🎓 פורטל הקבלה', 'uni')}<div class="scroll">${body}</div></div>`;
 }
+// כרטיס של איש מקצוע קבוע: תמונה, שם, תפקיד ומשפט אחד
+const proCard = (k, line, urg) => { const P = CAST[k]; return `<div class="procard ${urg ? 'urg' : ''}"><img src="${IMG(P.img)}" alt=""><span><b>${esc(P.name)} · ${esc(P.title)}</b><small>${esc(line)}</small></span></div>`; };
 const row2 = (n, v) => `<div class="brow"><span>${n}</span><b class="num">${K(v)}</b></div>`;
 function bankView() {
   const sc = S.screen;
@@ -803,7 +806,7 @@ function bankView() {
     draft ||= { down: 25, years: 25 };
     const m = E.mortgageCalc(S, sc.price, sc.help, draft), rent = S.home === 'rent' ? 4400 * REGIONS[S.region].cost : S.home === 'shared' ? 2600 * REGIONS[S.region].cost : 0;
     return `<div class="screen bank">${statusbar(true)}<div class="bankhead"><button class="back light" data-go="home">→</button><small>דירה ב${esc(REGIONS[S.region].n)}</small><b class="num">${K(sc.price)}</b><span>בחשבון: <b class="num">${K(S.money)}</b></span></div>
-      <div class="scroll"><div class="stepper"><span class="sl"><b>הון עצמי</b><small>${K(m.down)}</small></span><button data-down="-5" ${m.downPct <= 25 ? 'disabled' : ''}>−</button><b class="num sv">${m.downPct}%</b><button data-down="5" ${m.downPct >= 70 ? 'disabled' : ''}>+</button></div>
+      <div class="scroll">${proCard('banker', `"${G('בוא', 'בואי')} נבנה משכנתא שלא תחנוק אותך."`)}<div class="stepper"><span class="sl"><b>הון עצמי</b><small>${K(m.down)}</small></span><button data-down="-5" ${m.downPct <= 25 ? 'disabled' : ''}>−</button><b class="num sv">${m.downPct}%</b><button data-down="5" ${m.downPct >= 70 ? 'disabled' : ''}>+</button></div>
         <h3>תקופה</h3><div class="seg four">${[15, 20, 25, 30].map(y => `<button class="${m.years === y ? 'on' : ''}" data-years="${y}">${y} שנה</button>`).join('')}</div>
         ${row2('מזומן שצריך עכשיו', m.cash)}${sc.help ? row2('עזרה מההורים', sc.help) : ''}${row2('הלוואה', m.loan)}
         <div class="bigrow"><span>החזר חודשי</span><b class="num">${K(m.monthly)}</b>${rent ? `<small>במקום שכירות של כ-${K(rent)}</small>` : ''}</div>
@@ -813,7 +816,7 @@ function bankView() {
   if (sc && sc.kind === 'outcome' && V.app === 'bank') return `<div class="screen bank">${statusbar(true)}<div class="bankhead"><small>יתרה</small><b class="num">${K(S.money)}</b></div><div class="scroll"><div class="hired"><span class="re">${sc.e}</span><h2>${esc(sc.text)}</h2></div><div class="dls">${deltas(sc.before)}</div>${memToast()}${achToast()}<button class="cta" data-next="1">המשך ←</button></div></div>`;
   const b = S.lastBudget, row = (n, v) => `<div class="brow"><span>${n}</span><b class="num ${v < 0 ? 'neg' : ''}">${v < 0 ? '−' : ''}${K(Math.abs(v))}</b></div>`;
   return `<div class="screen bank">${statusbar(true)}<div class="bankhead"><button class="back light" data-go="home">→</button><small>יתרה בחשבון</small><b class="num ${S.money < 0 ? 'neg' : ''}">${K(S.money)}</b><span>מסגרת <b class="num">${K(E.creditLimit(S))}</b> · שווי נקי <b class="num">${K(E.netWorth(S))}</b></span></div>
-    <div class="scroll">${b ? `<h3>השנה שעברה</h3>${b.salary ? row('משכורת', b.salary) : ''}${b.side ? row(S.study ? 'עבודה בזמן לימודים' : 'עבודות מזדמנות', b.side) : ''}${b.partner ? row('הכנסה של בן או בת הזוג', b.partner) : ''}${b.other ? row('פנסיה, תוכן והכנסות צד', b.other) : ''}${row('דיור', -b.housing)}${row('מחיה', -b.living)}${b.tuition ? row('שכר לימוד', -b.tuition) : ''}` : '<p class="empty">עוד אין תנועות.</p>'}
+    <div class="scroll">${S.money < 0 ? proCard('banker', `"${S.name}, החשבון במינוס. ${G('בוא', 'בואי')} נמצא פתרון לפני שזה מסתבך."`, true) : b && b.salary ? proCard('banker', `"המשכורת נכנסה. אולי כדאי להעביר משהו לחיסכון?"`) : proCard('banker', '"אני כאן אם צריך משהו."')}${b ? `<h3>השנה שעברה</h3>${b.salary ? row('משכורת', b.salary) : ''}${b.side ? row(S.study ? 'עבודה בזמן לימודים' : 'עבודות מזדמנות', b.side) : ''}${b.partner ? row('הכנסה של בן או בת הזוג', b.partner) : ''}${b.other ? row('פנסיה, תוכן והכנסות צד', b.other) : ''}${row('דיור', -b.housing)}${row('מחיה', -b.living)}${b.tuition ? row('שכר לימוד', -b.tuition) : ''}` : '<p class="empty">עוד אין תנועות.</p>'}
     ${S.property ? `<h3>נכסים</h3>${row('דירה', S.property)}${row('משכנתא', -S.mortgage)}${row('החזר חודשי', -S.mortgagePay)}` : ''}<h3>רמת חיים</h3><p class="sub">${E.LIFESTYLE[S.plan.life].n}. אפשר לשנות בהעדפות.</p></div></div>`;
 }
 function galleryView() {

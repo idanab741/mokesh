@@ -1,6 +1,7 @@
 // מנוע המשחק — בלי DOM, כדי שאפשר יהיה להריץ אותו גם בבדיקות ובאפליקציה בעתיד.
 import { DOMAINS, ROLES, SECTORS, ARMY_RANKS, QUALS, ANY_DEGREE, specName, specReq, clusterOf, clusterImg, HOBBIES } from './careers.js';
 import * as LD from './ladders.js';
+import * as PR from './pros.js';
 export { HOBBIES };
 import { checkAch, DREAMS } from './goals.js';
 import { PINGS } from './pings.js';
@@ -44,8 +45,10 @@ export const NAMES = {
 const AV = { sib: ['sib_m', 'sib_f'], friend: ['friend_m', 'friend_f'], boss: ['boss_m', 'boss_f'], coworker: ['co_m', 'co_f'], rm: ['co_m', 'co_f'], oldfriend: ['friend_m', 'friend_f'], buddy: ['co_m', 'co_f'] };
 export const avatarFor = (role, gg) => (AV[role] ? AV[role][gg === 'f' ? 1 : 0] : null);
 export function newPerson(S, role, gender, extra = {}) {
-  const gg = gender || pick(['m', 'f']);
-  extra = { img: avatarFor(role, gg), ...extra };
+  // בוס בעבודה: דמות מבנק אנשי המקצוע שמתאימה לתחום (רופא בבית חולים, קצין בצבא, גיל במשרד)
+  const bp = role === 'boss' && S.job ? PR.bossFor(S.job, S.people && S.people.boss && S.people.boss.img, gender) : null;
+  const gg = bp ? bp.g : gender || pick(['m', 'f']);
+  extra = { img: bp ? bp.img : avatarFor(role, gg), ...(bp && bp.name ? { name: bp.name } : {}), ...extra };
   const used = new Set([S.name, ...Object.values(S.people || {}).filter(Boolean).map(p => p.name), ...(S.children || []).map(k => k.name)]);
   const pool = NAMES[gg].filter(n => !used.has(n));
   return { role, g: gg, name: pick(pool.length ? pool : NAMES[gg]), close: 60, alive: true, ...extra };
@@ -782,7 +785,8 @@ export function viewOf(S, e, data) {
   let img = V_(S, e.img, data) || null;
   if (!img && (e.tone === 'career' || e.tone === 'crisis') && S.job) img = clusterImg(S.job);
   if (!img && e.tone === 'life' && !e.m) img = REGIONS[S.region].img;
-  const caller = e.via === 'call' ? (w ? { name: w.name, img: w.img } : { name: g(S, V_(S, e.caller, data) || ''), icon: e.e }) : null;
+  const cn = e.via === 'call' && !w ? g(S, V_(S, e.caller, data) || '') : '', cp = PR.callerPro(cn);
+  const caller = e.via === 'call' ? (w ? { name: w.name, img: w.img } : cp ? { name: `${cp.name} · ${cp.title}`, img: cp.img } : { name: cn, icon: e.e }) : null;
   return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, g: w.g, key } : (key ? { name: GROUPS[V_(S, e.group, data)]?.n || '', key, group: true } : null), moment: !!e.m, caller, group: e.group ? V_(S, e.group, data) : null,
            id: e.id, img, msg: e.msg ? g(S, V_(S, e.msg, data)) : '', data,
            title: g(S, V_(S, e.title, data)), text: g(S, V_(S, e.text, data) || ''), recall: g(S, V_(S, e.recall, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
