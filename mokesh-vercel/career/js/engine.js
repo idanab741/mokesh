@@ -287,6 +287,8 @@ export function makeOffers(S, n = 3, o = {}) {
 
 export function moveChat(S, from, to) { if (!S.chats) return; S.chats[to] = S.chats[from] || []; S.chats[from] = []; }
 export function setJob(S, j) {
+  // עסק משלך: הפיקדון מהצבא משתחרר להקמה
+  if (j.role === 'own' && S.deposit) { const dep = useDeposit(S, 'להקמת העסק'); addLog(S, dep.trim()); }
   const prev = S.job ? `${S.job.spec} ב${S.job.company}` : '';
   if (S.job) leaveJob(S, null);
   if (S.track && S.age > 20) feed(S, '💼', 'עבודה חדשה', prev ? `סגרת פרק: ${prev}. מהיום: ${j.spec} ב${j.company}.` : `מהיום: ${j.spec} ב${j.company}.`);
@@ -950,11 +952,12 @@ export function choose(S, idx, value) {
     if (idx !== 0) { S.screen = { kind: 'outcome', item: sc.item, e: '📄', text: 'נשארים בשכירות. בינתיים.', before }; return; }
     const m = mortgageCalc(S, sc.price, sc.help, value);
     if (!m.ok) return;
+    const dep = useDeposit(S, 'להון העצמי');
     S.money -= m.cash; S.property = sc.price; S.mortgage = m.loan; S.mortgagePay = m.monthly; S.home = 'own';
     S.happiness = clamp(S.happiness + 8); S.stress = clamp(S.stress + 4);
     remember(S, '🔑', 'הדירה הראשונה שלך', REGIONS[S.region].img);
     checkAch(S);
-    S.screen = { kind: 'outcome', item: sc.item, e: '🔑', text: `המפתחות אצלך. משכנתא של ${shekel(m.monthly)} בחודש ל-${m.years} שנה.`, before };
+    S.screen = { kind: 'outcome', item: sc.item, e: '🔑', text: `המפתחות אצלך. משכנתא של ${shekel(m.monthly)} בחודש ל-${m.years} שנה.${dep}`, before };
     return;
   }
   if (sc.kind === 'study') {
@@ -982,7 +985,7 @@ export function mortgageCalc(S, price, help, v = {}) {
   const down = price * downPct / 100, cash = Math.max(0, down - (help || 0));
   const loan = price - down, r = 0.045 / 12, n = years * 12;
   const monthly = Math.round(loan * r / (1 - Math.pow(1 + r, -n)));
-  return { downPct, years, down, cash, loan, monthly, ok: S.money - cash >= -creditLimit(S) * 0.3 };
+  return { downPct, years, down, cash, loan, monthly, ok: S.money + (S.deposit || 0) - cash >= -creditLimit(S) * 0.3 };
 }
 
 function runBranch(S, b, data) {

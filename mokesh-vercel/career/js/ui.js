@@ -661,6 +661,7 @@ function dmTop(label, close = true) {
 }
 function dmHero(v, small) {
   const who = v.who && !v.who.group && v.who.img ? v.who : null;
+  if (who && !small) return `<div class="dm-face"><img src="${IMG(who.img)}" alt=""><b>${esc(who.name)}</b></div>`;
   if (v.img) return `<div class="dm-img ${small ? 'sm' : ''}"><img src="${IMG(v.img)}" alt="">${who ? `<img class="dm-who" src="${IMG(who.img)}" alt="">` : ''}</div>`;
   if (who) return `<img class="dm-av ${small ? 'sm' : ''}" src="${IMG(who.img)}" alt="">`;
   return `<div class="dm-ic">${ICO(TH_COL[v._th][5], '#ffffffaa', '#ffffff33', 'dg')}</div>`;
@@ -680,6 +681,7 @@ function tileDetail(v, c) {
   }
   return `<div class="dm-det"><div class="dt-hd">${emblem(v, c) || ''}<div><b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>${chips}${stats}${pills.length ? PILLS(pills) : ''}</div>`;
 }
+const noEmo = t => String(t || '').replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu, '').replace(/\s+([?!.,])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 function sheetView() {
   const sc = S.screen;
   let v = V.last;
@@ -707,7 +709,13 @@ function sheetView() {
       ? `<div class="dm-tiles r${v.choices.length % 3}">${v.choices.map((x, i) => `<button class="dm-tile ${emblem(v, x) ? 'emt' : ''} ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}>${emblem(v, x) || `<span class="te">${x.e || ''}</span>`}<b>${esc(x.t)}</b>${x.off ? `<em>${esc(x.need)}</em>` : ''}</button>`).join('')}</div>
         ${v.grid ? '' : c ? tileDetail(v, c) : `<p class="dm-hint">${G('בחר', 'בחרי')} אחת כדי לראות מה היא נותנת</p>`}`
       : v.choices.map((x, i) => `<button class="dm-ch ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}><b>${esc(x.t)}</b>${x.hint ? `<small>${esc(x.hint)}</small>` : ''}${PILLS(choicePills(x, v.data))}</button>`).join('');
-    // שיחה: מי מדבר, מה נאמר, ואז הבחירות (לפי הסקיצה של מסך ההחלטה עם שיחה)
+    // שיחה: מי מדבר, מה נאמר, ואז הבחירות (לפי הסקיצה של מסך ההחלטה עם שיחה).
+    // אירוע בלי שורות משלו אבל עם הודעה מאדם, או שיחת טלפון: ההודעה הופכת לבועה.
+    if (!v.lines) {
+      const person = v.who && !v.who.group && v.who.img ? v.who : null;
+      if (person && v.msg) v = { ...v, lines: [['them', noEmo(v.msg)]], sub: v.sub || 'הודעה' };
+      else if (v.caller && v.caller.img) v = { ...v, who: { name: v.caller.name, img: v.caller.img }, lines: v.msg ? [['them', noEmo(v.msg)]] : [], sub: 'שיחה נכנסת' };
+    }
     const chat = v.lines ? `<div class="dm-spk">${v.who && v.who.img ? `<img src="${IMG(v.who.img)}" alt="">` : ''}<div><b>${esc(v.who ? v.who.name : '')}</b>${v.sub ? `<small>${esc(v.sub)}</small>` : ''}</div></div>` : '';
     const bubbles = v.lines ? `<div class="dm-bub">${v.lines.map(([w, t]) => `<p class="${w === 'me' ? 'me' : 'th'}">${esc(t)}</p>`).join('')}</div>` : '';
     if (v.lines) body = `<div class="dm-body talk">${prev}${chat}<h2>${esc(v.title)}</h2>${bubbles}${v.text ? `<p class="dm-nar">${esc(v.text)}</p>` : ''}${cands}<div class="dm-opts">${opts}</div></div>
@@ -718,7 +726,7 @@ function sheetView() {
   } else {
     const cells = effCells(sc.before);
     body = `<div class="dm-body res">${dmHero(v, true)}<h2 class="q2">${esc(v.title)}</h2>
-      <div class="dm-res"><div class="hd">${ICO(fail ? 'heart-crack' : /^bt_/.test(v.id || '') ? 'plane' : /^service/.test(v.id || '') ? 'shield' : TH_COL[v._th][5], c3, acc, 'hg')}<p>${esc(sc.text)}</p></div>
+      <div class="dm-res"><div class="hd">${ICO(fail ? 'heart-crack' : /^bt_/.test(v.id || '') ? 'plane' : /^service/.test(v.id || '') ? 'shield' : /^(release|crossroads)$/.test(v.id || '') ? 'compass' : TH_COL[v._th][5], c3, acc, 'hg')}<p>${esc(sc.text)}</p></div>
       ${cells.length ? `<div class="eff">${cells.map(([l, val, cl, p]) => `<div>${p ? av(p, 'xs') : ''}<em>${esc(l)}</em><strong class="${cl}">${esc(val)}</strong></div>`).join('')}</div>` : ''}
       ${memToast()}${achToast()}<button class="dm-go" data-next="1">להמשיך</button></div></div>`;
   }
@@ -1039,11 +1047,11 @@ function bankView() {
     draft ||= { down: 25, years: 25 };
     const m = E.mortgageCalc(S, sc.price, sc.help, draft), rent = S.home === 'rent' ? 4400 * REGIONS[S.region].cost : S.home === 'shared' ? 2600 * REGIONS[S.region].cost : 0;
     const r = (n, v) => `<div class="ap-row"><span class="t"><b class="w">${n}</b></span><b class="num">${K(v)}</b></div>`;
-    return lpage('bk', 'משכנתא', `<div class="bk-card" style="--bg:url(img/ui/bank_bg.webp)"><small>דירה ב${esc(REGIONS[S.region].n)}</small><b>${K(sc.price)}</b><span>בחשבון: ${K(S.money)}</span></div>
+    return lpage('bk', 'משכנתא', `<div class="bk-card" style="--bg:url(img/ui/bank_bg.webp)"><small>דירה ב${esc(REGIONS[S.region].n)}</small><b>${K(sc.price)}</b><span>בחשבון: ${K(S.money)}${S.deposit ? ` · פיקדון ${K(S.deposit)}` : ''}</span></div>
       ${proCard('banker', `"${G('בוא', 'בואי')} נבנה משכנתא שלא תחנוק אותך."`)}
       <div class="ap-sh"><h3>הון עצמי</h3><span>${K(m.down)}</span></div><div class="ap-card lp-step"><button data-down="-5" ${m.downPct <= 25 ? 'disabled' : ''} aria-label="פחות">−</button><b>${m.downPct}%</b><button data-down="5" ${m.downPct >= 70 ? 'disabled' : ''} aria-label="יותר">+</button></div>
       <div class="ap-sh"><h3>תקופה</h3></div><div class="lp-seg">${[15, 20, 25, 30].map(y => `<button class="${m.years === y ? 'on' : ''}" data-years="${y}">${y} שנה</button>`).join('')}</div>
-      <div class="ap-sh"><h3>החשבון</h3></div><div class="ap-card">${r('מזומן שצריך עכשיו', m.cash)}${sc.help ? r('עזרה מההורים', sc.help) : ''}${r('הלוואה', m.loan)}<div class="ap-row lp-big"><span class="t"><b class="w">החזר חודשי</b>${rent ? `<small>במקום שכירות של כ־${K(rent)}</small>` : ''}</span><b class="num">${K(m.monthly)}</b></div></div>
+      <div class="ap-sh"><h3>החשבון</h3></div><div class="ap-card">${r('מזומן שצריך עכשיו', m.cash)}${sc.help ? r('עזרה מההורים', sc.help) : ''}${S.deposit ? r('מתוכם מהפיקדון מהצבא', Math.min(S.deposit, m.cash)) : ''}${r('הלוואה', m.loan)}<div class="ap-row lp-big"><span class="t"><b class="w">החזר חודשי</b>${rent ? `<small>במקום שכירות של כ־${K(rent)}</small>` : ''}</span><b class="num">${K(m.monthly)}</b></div></div>
       ${m.ok ? '' : `<p class="lp-warn">אין מספיק הון עצמי. ${G('נסה', 'נסי')} פחות הון עצמי, או ${G('חכה', 'חכי')}.</p>`}
       <button class="lp-go" data-mort="0" ${m.ok ? '' : 'disabled'}>לחתום על המשכנתא</button><button class="lp-ghost" data-mort="1">לא עכשיו</button>`);
   }
@@ -1056,7 +1064,7 @@ function bankView() {
   return `<div class="screen home2 ap bk">${statusbar()}<div class="ap-nav"><button class="ap-bk" data-go="home" aria-label="חזרה">${CHEV}</button><img class="jb-ic" src="img/ui/ic_bank.webp" alt=""><div class="bk-hi"><h1>בנק</h1><small>שלום, ${esc(firstName())}</small></div></div><div class="h-scroll lp">
     <div class="bk-card" style="--bg:url(img/ui/${st[1]}.webp)"><span class="bk-st">${st[0]}</span><small>עו״ש</small><b>${neg ? '−' : ''}${K(Math.abs(S.money))}</b>${neg ? `<span>ניצלת ${used}% ממסגרת האשראי</span><i class="bk-bar"><u style="width:${used}%"></u></i>` : `<span>${b ? `השנה: +${K(inc)} · −${K(out)}` : `מסגרת ${K(lim)}`}</span>`}</div>
     ${neg ? proCard('banker', `"${S.name}, החשבון במינוס. ${G('בוא', 'בואי')} נמצא פתרון לפני שזה מסתבך."`, true) : b && b.salary ? proCard('banker', '"המשכורת נכנסה. אולי כדאי להעביר משהו לחיסכון?"') : proCard('banker', '"אני כאן אם צריך משהו."')}
-    <div class="ap-card bk-sum"><div><em>שווי נקי</em><b>${K(E.netWorth(S))}</b></div><div><em>מסגרת</em><b>${K(lim)}</b></div><div><em>רמת חיים</em><b>${E.LIFESTYLE[S.plan.life].n}</b></div></div>
+    <div class="ap-card bk-sum"><div><em>שווי נקי</em><b>${K(E.netWorth(S))}</b></div>${S.deposit ? `<div><em>פיקדון</em><b>${K(S.deposit)}</b></div>` : `<div><em>מסגרת</em><b>${K(lim)}</b></div>`}<div><em>רמת חיים</em><b>${E.LIFESTYLE[S.plan.life].n}</b></div></div>
     <div class="ap-sh"><h3>תנועות השנה שעברה</h3></div>${rows ? `<div class="ap-card">${rows}</div>` : '<p class="ap-empty">עוד אין תנועות.</p>'}
     ${S.property ? `<div class="ap-sh"><h3>נכסים</h3></div><div class="ap-card">${tx('house', '#7fe0d6', '#0f9a92', 'דירה', 'שווי', S.property)}${tx('landmark', '#c2bfcf', '#8e8aa0', 'משכנתא', 'יתרה', -S.mortgage)}${tx('calendar', '#c2bfcf', '#8e8aa0', 'החזר חודשי', '', -S.mortgagePay)}</div>` : ''}
     <p class="ap-note">את רמת החיים אפשר לשנות בתכנון השנה.</p></div></div>`;
