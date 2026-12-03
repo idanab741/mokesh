@@ -169,7 +169,8 @@ function statusbar(dark) {
   return `<div class="status ${dark ? 'dark' : ''}"><span class="num">${S.year}</span><span class="notch"></span>
     <span class="right"><i class="sig">${[1, 2, 3, 4].map(n => `<u class="${n <= bars ? 'on' : ''}"></u>`).join('')}</i><i class="bat ${bat < 35 ? 'low' : ''}"><u style="width:${bat}%"></u></i><b class="num">${bat}%</b></span></div>`;
 }
-const bar = (title, cls = '', back = 'home', extra = '') => `<div class="bar ${cls}"><button class="back" data-go="${back}" aria-label="חזרה">→</button><b class="ttl">${title}</b>${extra}</div>`;
+const BAR_IC = { wa: 'wa', ph: 'phone', ig: 'ig', gp: 'maps', fl: 'fly', lt: 'luck', mt: 'meet', cal: 'cal', li: 'job', uni: 'job', match: 'match' };
+const bar = (title, cls = '', back = 'home', extra = '') => `<div class="ap-nav"><button class="ap-bk" data-go="${back}" aria-label="חזרה">${CHEV}</button>${BAR_IC[cls] ? `<img class="jb-ic" src="img/ui/ic_${BAR_IC[cls]}.webp" alt="">` : ''}<h1>${String(title).replace(/^[^\p{L}@]+/u, '').replace(/\s*[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?$/u, '')}</h1>${extra ? `<span class="ap-ex">${extra}</span>` : ''}</div>`;
 
 // ---------- בית ----------
 function warnings() {
@@ -385,7 +386,7 @@ function callView() {
 }
 function phoneApp() {
   const missed = (S.inbox || []).map((it, i) => ({ it, i })).filter(x => x.it.kind === 'call');
-  return `<div class="screen list">${statusbar()}${bar('טלפון', 'ph')}
+  return `<div class="screen list home2 ap lt">${statusbar()}${bar('טלפון', 'ph')}
     <div class="rows">${missed.map(({ it, i }) => { const inf = itemInfo(it); return `<button class="row unread" data-open="${i}">${av(inf.who)}<span><b>${esc(inf.from)}</b><small>${inf.chat ? raw(esc(inf.text)) : esc(inf.text)}</small></span><em>📞</em></button>`; }).join('')}
     ${(S.callLog || []).slice(0, 30).map(l => `<div class="row">${av(l)}<span><b>${l.out ? '↗️' : '↙️'} ${esc(l.name)}</b><small>${esc(l.line || '')}</small></span><em class="num">${l.age}</em></div>`).join('')}
     ${!missed.length && !(S.callLog || []).length ? '<p class="empty">עוד לא היו שיחות. אפשר להתקשר למישהו מאנשי הקשר.</p>' : ''}</div></div>`;
@@ -397,7 +398,7 @@ function instaView() {
   const left = E.postsLeft(S);
   const pics = [...new Set(S.memories.filter(m => m.img).map(m => m.img))].slice(-6).reverse();
   draft ||= { type: 'life', img: pics[0] || S.img };
-  return `<div class="screen insta">${statusbar()}${bar(`@${esc(S.name)}`, 'ig')}
+  return `<div class="screen insta home2 ap lt">${statusbar()}${bar(`@${esc(S.name)}`, 'ig')}
     <div class="scroll">
       ${toast ? `<div class="toastline">${esc(toast)}</div>` : ''}
       ${pend.map(({ it, i }) => `<button class="row unread" data-open="${i}"><span class="bi">📸</span><span><b>התראה</b><small>${esc(itemInfo(it).text)}</small></span><em>❤️</em></button>`).join('')}
@@ -419,7 +420,7 @@ function gpsView() {
   ppl.forEach(p => { (byLoc[p.loc] ||= []).push(p); });
   const pins = Object.entries(byLoc).filter(([l]) => PIN[l]).map(([l, arr]) => `<div class="pin" style="right:${100 - PIN[l][0]}%;top:${PIN[l][1]}%"><div class="pstack">${arr.sort((x, y) => (x.key === 'me' ? -1 : y.key === 'me' ? 1 : 0)).slice(0, 3).map(p => av(p, 'pinav ' + (p.key === 'me' ? 'me' : ''))).join('')}${arr.length > 3 ? `<span class="pmore">+${arr.length - 3}</span>` : ''}</div><small>${esc(REGIONS[l].n)}</small></div>`).join('');
   const abroad = ppl.filter(p => String(p.loc).startsWith('abroad'));
-  return `<div class="screen gps">${statusbar()}${bar('GPS', 'gp')}
+  return `<div class="screen gps home2 ap lt">${statusbar()}${bar('GPS', 'gp')}
     <div class="scroll"><div class="map"><img src="${IMG('r_map')}" alt="מפת ישראל">${pins}</div>
       ${abroad.length ? `<h3>בחו"ל</h3>${abroad.map(p => `<div class="row">${av(p)}<span><b>${esc(p.name)}</b><small>${esc(regionName(p.loc))}</small></span></div>`).join('')}` : ''}
       <h3>כמה זמן נסיעה ממך</h3>${ppl.filter(p => p.key !== 'me' && PIN[p.loc]).map(p => `<div class="row">${av(p)}<span><b>${esc(p.name)}</b><small>${esc(REGIONS[p.loc].n)} · ${esc(DIST(p.loc))}</small></span></div>`).join('')}
@@ -488,13 +489,13 @@ function contactsView() {
 // ---------- טיסות ----------
 function flightsView() {
   const left = AP.tripsLeft(S);
-  if (V.fres) { const r = V.fres; return `<div class="screen flights">${statusbar()}${bar('✈️ טיסות', 'fl')}<div class="scroll"><div class="tripres" style="--bg:url('${IMG(r.d.img)}')"><div><span class="fl">${r.d.flag}</span><h2>${esc(r.d.n)}</h2><small>${r.d.days} ימים · ${K(r.cost)}</small></div></div><p class="triptext">${esc(r.text)}</p><button class="cta" data-fclose="1">חזרה הביתה ←</button></div></div>`; }
+  if (V.fres) { const r = V.fres; return `<div class="screen flights home2 ap lt">${statusbar()}${bar('✈️ טיסות', 'fl')}<div class="scroll"><div class="tripres" style="--bg:url('${IMG(r.d.img)}')"><div><span class="fl">${r.d.flag}</span><h2>${esc(r.d.n)}</h2><small>${r.d.days} ימים · ${K(r.cost)}</small></div></div><p class="triptext">${esc(r.text)}</p><button class="cta" data-fclose="1">חזרה הביתה ←</button></div></div>`; }
   const d = V.fd && AP.DESTS.find(x => x.id === V.fd);
   if (d) {
     const opts = [['alone', 'לבד'], ['partner', S.people.partner ? S.people.partner.name : null], ['friends', 'עם החבר\'ה'], ['family', S.kids ? 'כל המשפחה' : null], ['parents', E.who(S, 'mom') || E.who(S, 'dad') ? 'עם ההורים' : null]].filter(o => o[1]);
     if (!V.fw || !opts.find(o => o[0] === V.fw)) V.fw = S.people.partner ? 'partner' : 'alone';
     const fa = V.fa || [], cost = AP.tripPrice(S, d, V.fw), ok = E.canAfford(S, cost) && left;
-    return `<div class="screen flights">${statusbar()}<div class="bar fl"><button class="back" data-fd="">→</button><b class="ttl">${d.flag} ${esc(d.n)}</b></div><div class="scroll">
+    return `<div class="screen flights home2 ap lt">${statusbar()}<div class="bar fl"><button class="back" data-fd="">→</button><b class="ttl">${d.flag} ${esc(d.n)}</b></div><div class="scroll">
       <div class="triphero" style="--bg:url('${IMG(d.img)}')"><div><b>${esc(d.n)}</b><small>${d.days} ימים · ${esc(E.g(S, d.blurb))}</small></div></div>
       <h3>מה עושים שם? <small>${G('בחר', 'בחרי')} עד שניים</small></h3>
       <div class="tacts">${d.acts.map((x, i) => `<button class="${fa.includes(i) ? 'on' : ''}" data-tact="${i}"><span>${x[0]}</span><b>${esc(x[1])}</b></button>`).join('')}</div>
@@ -502,7 +503,7 @@ function flightsView() {
       <div class="bigrow"><span>טיסות, מלון, אוכל ובילויים</span><b class="num">${K(cost)}</b><small>בחשבון: ${K(S.money)}</small></div>
       <button class="cta" id="book2" ${ok && fa.length ? '' : 'disabled'}>${!left ? 'כבר טסת פעמיים השנה' : !fa.length ? G('בחר', 'בחרי') + ' מה עושים שם' : ok ? 'להזמין ולטוס ✈️' : 'אין מסגרת לטיול הזה'}</button></div></div>`;
   }
-  return `<div class="screen flights">${statusbar()}${bar('✈️ טיסות', 'fl', 'home', `<small class="cnt">${left ? `עוד ${left} טיולים השנה` : 'מספיק טיולים להשנה'}</small>`)}<div class="scroll">
+  return `<div class="screen flights home2 ap lt">${statusbar()}${bar('✈️ טיסות', 'fl', 'home', `<small class="cnt">${left ? `עוד ${left} טיולים השנה` : 'מספיק טיולים להשנה'}</small>`)}<div class="scroll">
     <div class="dgrid">${AP.DESTS.map(x => `<button class="dcard" data-fd="${x.id}" style="--bg:url('${IMG(x.img)}')"><span class="fl">${x.flag}</span><b>${esc(x.n)}</b><small>${x.days} ימים · ${K(Math.round(x.cost * E.LIFESTYLE[(S.plan || E.DEFAULT_PLAN).life].mult / 100) * 100)} לאדם</small></button>`).join('')}</div>
     <p class="sub">המחירים כוללים טיסה, מלון, אוכל ובילויים, לפי רמת החיים שבחרת.</p>
     ${!S.abroad && S.seen.ab_dream == null && S.age >= 24 ? '<button class="ghost" data-abroad="1">🌍 לעזוב הכול ולעבור לגור בחו"ל</button>' : ''}</div></div>`;
@@ -528,15 +529,15 @@ function lottoView() {
       <h3>מספר חזק</h3><div class="lnums strong">${Array.from({ length: 7 }, (_, i) => i + 1).map(x => `<button class="${st === x ? 'on' : ''}" data-ls="${x}">${x}</button>`).join('')}</div>
       <div class="lrow"><button class="ghost" data-lauto="1">🎲 מילוי אוטומטי</button><button class="cta" id="lplay" ${n.length === 6 && st && left ? '' : 'disabled'}>לשלוח טופס · ₪6</button></div>`;
   }
-  return `<div class="screen lotto">${statusbar()}${bar('🍀 מזל', 'lt')}<div class="scroll">${head}${body}</div></div>`;
+  return `<div class="screen lotto home2 ap lt">${statusbar()}${bar('🍀 מזל', 'lt')}<div class="scroll">${head}${body}</div></div>`;
 }
 
 // ---------- מפגשים ----------
 function meetView() {
   const left = AP.meetsLeft(S), cands = AP.meetCands(S), mp = V.mp || [], ma = V.ma;
-  if (V.mres) { const r = V.mres; return `<div class="screen meet">${statusbar()}${bar('🎉 מפגשים', 'mt')}<div class="scroll"><div class="meetres"><span>${r.a ? r.a.e : r.c.e}</span><h2>${esc(r.a ? r.a.n : r.c.n)}</h2>${r.names ? `<small>עם ${esc(r.names.join(', '))}</small>` : ''}<p>${esc(r.text)}</p>${r.gain ? `<div class="dls"><span class="d up">❤️ +${r.gain} קרבה</span></div>` : ''}<button class="cta" data-mclr="1">${G('סגור', 'סגרי')}</button></div></div></div>`; }
+  if (V.mres) { const r = V.mres; return `<div class="screen meet home2 ap lt">${statusbar()}${bar('🎉 מפגשים', 'mt')}<div class="scroll"><div class="meetres"><span>${r.a ? r.a.e : r.c.e}</span><h2>${esc(r.a ? r.a.n : r.c.n)}</h2>${r.names ? `<small>עם ${esc(r.names.join(', '))}</small>` : ''}<p>${esc(r.text)}</p>${r.gain ? `<div class="dls"><span class="d up">❤️ +${r.gain} קרבה</span></div>` : ''}<button class="cta" data-mclr="1">${G('סגור', 'סגרי')}</button></div></div></div>`; }
   const sel = ma && AP.MEETS.find(x => x.id === ma);
-  return `<div class="screen meet">${statusbar()}${bar('🎉 מפגשים', 'mt', 'home', `<small class="cnt">${left ? `עוד ${left} השנה` : 'מספיק להשנה'}</small>`)}<div class="scroll">
+  return `<div class="screen meet home2 ap lt">${statusbar()}${bar('🎉 מפגשים', 'mt', 'home', `<small class="cnt">${left ? `עוד ${left} השנה` : 'מספיק להשנה'}</small>`)}<div class="scroll">
     <h3>עם מי? <small>עד 4</small></h3><div class="mppl">${cands.map(r => { const p = S.people[r]; return `<button class="${mp.includes(r) ? 'on' : ''}" data-mp="${r}">${av(p)}<b>${esc(p.name)}</b><small>${esc(relOf(p, r))}</small></button>`; }).join('')}</div>
     <h3>מה עושים?</h3><div class="macts">${AP.MEETS.map(x => `<button class="${ma === x.id ? 'on' : ''}" data-ma="${x.id}"><span>${x.e}</span><b>${esc(x.n)}</b><small class="num">${K(x.cost)}</small></button>`).join('')}</div>
     <button class="cta" id="meetgo" ${left && mp.length && sel ? '' : 'disabled'}>${!left ? 'אין זמן לעוד מפגשים השנה' : !mp.length ? G('בחר', 'בחרי') + ' עם מי' : !sel ? G('בחר', 'בחרי') + ' מה עושים' : `לקבוע: ${esc(sel.n)} ←`}</button>
@@ -549,7 +550,7 @@ function calendarView() {
   const items = (S.inbox || []).map((it, i) => ({ it, i, info: itemInfo(it) }));
   const bdays = circle().filter(p => p.age && (p.age + 1) % 10 === 0).map(p => `🎂 ${p.name} ${p.key.startsWith('kid') ? '' : `${p.g === 'f' ? 'חוגגת' : 'חוגג'} ${p.age + 1}`}`);
   const kidsB = S.children.filter(k => [5, 12, 17, 20].includes(E.kidAge(S, k))).map(k => `🎂 ${k.name} ${k.g === 'f' ? 'חוגגת' : 'חוגג'} ${E.kidAge(S, k) + 1}`);
-  return `<div class="screen calendar">${statusbar()}${bar(`🗓️ ${S.year}`, 'cal')}
+  return `<div class="screen calendar home2 ap lt">${statusbar()}${bar(`יומן ${S.year}`, 'cal')}
     <div class="scroll">
       <h3>על הפרק השנה</h3>${items.length ? items.map(({ i, info }) => `<button class="row" data-open="${i}"><span class="bi">${info.icon || (info.call ? '📞' : '💬')}</span><span><b>${esc(info.from)}</b><small>${info.chat ? raw(esc(info.text)) : esc(info.text)}</small></span></button>`).join('') : '<p class="empty">השנה פנויה.</p>'}
       ${[...bdays, ...kidsB].length ? `<h3>ימי הולדת עגולים</h3>${[...bdays, ...kidsB].map(b => `<div class="row"><span><b>${esc(b)}</b></span></div>`).join('')}` : ''}
@@ -562,7 +563,7 @@ function calendarView() {
 const PREF_UI = [['work', '💼', 'עבודה ולימודים', 'קידום, שכר ומיומנות. הרבה = לחץ.'], ['love', '❤️', 'משפחה וזוגיות', 'קרבה להורים, לבן/בת הזוג ולילדים.'], ['friends', '🍻', 'חברים', 'קרבה לחברים, קשרים, הזמנות.'], ['health', '🏃', 'ספורט ובריאות', 'בריאות לאורך שנים, פחות לחץ.'], ['me', '🧘', 'זמן לעצמי', 'אושר, מנוחה, תחביב ותוכן לאינסטגרם.']];
 function prefsView() {
   const goals = (S.goals || []).map(id => E.GOALS.find(x => x.id === id)).filter(Boolean);
-  return `<div class="screen prefs">${statusbar()}${bar('⚙️ העדפות החיים')}
+  return `<div class="screen prefs home2 ap lt">${statusbar()}${bar('⚙️ העדפות החיים')}
     <div class="scroll"><p class="sub">המטרות והשבוע נקבעים בסוף כל שנה, בסיכום "השנה שלך".</p>
       <h3>🎯 המטרות לשנה הזו</h3>${goals.length ? goals.map(Gl => `<div class="brow"><span>${Gl.e} ${esc(Gl.t)}</span></div>`).join('') : '<p class="empty">עוד לא הצבת מטרות.</p>'}
       <h3>⏱️ השבוע שלי</h3>${PREF_UI.map(([k, e, n]) => `<div class="brow"><span>${e} ${n}</span><b class="num">${Math.round(S.plan[k] * 0.7)} ש׳</b></div>`).join('')}
@@ -1054,14 +1055,14 @@ function bankView() {
 }
 function galleryView() {
   const m = [...S.memories].reverse();
-  return `<div class="screen gallery">${statusbar()}${bar('גלריה', '', 'home', `<small class="cnt">${m.length} רגעים</small>`)}
+  return `<div class="screen gallery home2 ap lt">${statusbar()}${bar('גלריה', '', 'home', `<small class="cnt">${m.length} רגעים</small>`)}
     <div class="grid">${m.length ? m.map((x, i) => `<button class="ph" data-ph="${S.memories.length - 1 - i}">${x.img ? `<img src="${IMG(x.img)}" alt="">` : `<span class="pe">${x.e}</span>`}<small>${esc(x.text)}</small><em class="num">${x.age}</em></button>`).join('') : '<p class="empty">החיים רק מתחילים.</p>'}</div></div>`;
 }
 function trophiesView() {
   const L = lifeScore(S), D = S.dream && DREAMS[S.dream], got = id => (S.ach || []).includes(id);
   const good = ACH.filter(a => !a.bad), bad = ACH.filter(a => a.bad && got(a.id));
   S.newAch = [];
-  return `<div class="screen trophies">${statusbar()}${bar('הישגים')}<div class="scroll">
+  return `<div class="screen trophies home2 ap lt">${statusbar()}${bar('הישגים')}<div class="scroll">
     <div class="score"><b class="num">${E.satisfaction(S)}</b><span>סיפוק מהחיים עכשיו<small>ציון חיים: ${L.score} · ${esc(L.grade)}</small></span></div>
     ${D ? `<div class="dreamcard"><span>${D.e}</span><div><b>${esc(dreamTitle(S, S.dream))}</b><small>${esc(D.goal)}</small><i><u style="width:${Math.round(Math.min(1, Math.max(0, D.p(S))) * 100)}%"></u></i></div></div>` : ''}
     <h3>הישגים · ${good.filter(a => got(a.id)).length}/${good.length}</h3><div class="trs">${good.map(a => `<div class="tr ${got(a.id) ? 'on' : ''}"><span>${got(a.id) ? a.e : '🔒'}</span><small>${esc(achTitle(S, a))}</small></div>`).join('')}</div>
