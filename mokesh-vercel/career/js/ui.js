@@ -272,7 +272,7 @@ function home() {
   const pr = S.track ? E.yearProgress(S) : null, left = pr ? pr.total - pr.done : 0;
   const ages = Array.from({ length: 7 }, (_, i) => S.age - 3 + i);
   const strip = `<div class="h-wk"><b>גיל ${S.age} · ${S.year}</b><span>${pr ? (left ? `עוד ${left} ${left === 1 ? 'דבר' : 'דברים'} עד סוף השנה` : 'השנה נגמרת') : ''}</span></div>
-    <div class="h-strip">${ages.map(a => `<span class="${a === S.age ? 'on' : a < S.age ? 'past' : ''}"><small>גיל</small><b class="num">${a}</b>${a === S.age && pr ? `<i>${Array.from({ length: pr.total }, (_, k) => `<u class="${k < pr.done ? 'd' : ''}"></u>`).join('')}</i>` : ''}</span>`).join('')}</div>`;
+    <div class="h-strip">${ages.map(a => `<span class="${a === S.age ? 'on' : a < S.age ? 'past' : ''}"><small>גיל</small><b class="num">${a}</b></span>`).join('')}</div>`;
   const j = S.job, part = P.partner;
   const chips = [
     j ? ['work', IMG(clusterImg(j)), `${esc(E.levelTitle(S, j))} ב<b>${esc(j.company)}</b>`] : S.study ? ['work', IMG('life/uni_campus'), `${G('לומד', 'לומדת')} <b>${esc(QUALS[S.study.q].s || QUALS[S.study.q].n)}</b>`] : S.track ? ['work', IMG('life/job_apply'), `${G('מחפש', 'מחפשת')} <b>עבודה</b>`] : null,
