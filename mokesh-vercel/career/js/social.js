@@ -1,6 +1,6 @@
 // הודעות יזומות, רומן מהצד ואפליקציית ההיכרויות.
 // [p:זכר|נקבה] ו-@p מתייחסים לאדם שאיתו מדברים. {זכר|נקבה} = השחקן.
-import { g, clamp, rnd, pick, ri, feed, newPerson, kshekel, storyById, DEFAULT_PLAN, loveG, NAMES, remember } from './engine.js';
+import { g, clamp, rnd, pick, ri, feed, newPerson, kshekel, storyById, DEFAULT_PLAN, loveG, NAMES, remember, pushStory } from './engine.js';
 import { breakUp, makePartner } from './life.js';
 import { pickFace, faceImg } from './faces.js';
 
@@ -227,6 +227,10 @@ export function dateMatch(S, idx) {
   const D = matchDeck(S), m = D.matches[idx];
   if (!m || m.done || D.dated >= 2) return null;
   m.done = true; D.dated++;
+  // דייט אמיתי: סצנה שלמה (romance.js). אם משהו לא עובד, נופלים להטלה הישנה
+  S._dateM = { g: m.g, name: m.name, img: m.img, age: m.age };
+  const at = pushStory(S, 'md_date');
+  if (at >= 0) return { scene: at };
   const cost = 220; S.money -= cost;
   const ok = rnd() < clamp(0.32 + (S.traits.social || 50) / 250 + S.happiness / 500, 0.3, 0.8);
   const he = m.g === 'f';
