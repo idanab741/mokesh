@@ -301,7 +301,10 @@ export function leaveJob(S, why) {
 }
 export function promote(S, n = 1) {
   const j = S.job; if (!j) return;
+  const from = j.lvl;
   j.lvl = clamp(j.lvl + n, 0, 5);
+  // היסטוריית דרגות: קפיצות (דילוג על דרגה) וירידות נשמרות כדי שהסולם יציג אותן
+  if (j.lvl !== from) (j.hist ||= []).push({ from, to: j.lvl, role: j.role, age: S.age });
   j.salary = salaryOf(j);
   j.like += 3;
   trackPeak(S);

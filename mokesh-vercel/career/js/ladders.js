@@ -123,3 +123,11 @@ export function ladder(j) {
   };
 }
 export const gt = (t, f) => { const [m, w] = t.split('|'); return f ? (w || m) : m; };
+
+// מצב כל שלב בסולם, לפי היסטוריית הקידומים: done (עבר), skip (דילג בקפיצה), now, next, lock.
+// קפיצה של שתי דרגות מסמנת את הדרגה שבאמצע כ"דילגת". מעבר מסלול (למשל לניהול) מתחיל סולם חדש.
+export function stepStates(j) {
+  const skipped = new Set();
+  for (const h of j.hist || []) if (h.role === j.role && h.to > h.from + 1) for (let i = h.from + 1; i < h.to; i++) skipped.add(i);
+  return [0, 1, 2, 3, 4, 5].map(i => i === j.lvl ? 'now' : i < j.lvl ? (skipped.has(i) ? 'skip' : 'done') : i === j.lvl + 1 ? 'next' : 'lock');
+}

@@ -40,6 +40,9 @@ img { display:block; }
 .now { background:#fff; border-radius:20px; margin:4px -8px; padding:8px; box-shadow:0 6px 18px rgba(192,138,34,.18); }
 .now .med { width:56px; height:56px; margin:0 -3px; box-shadow:0 0 0 3px #fff,0 0 0 6px #e2b54a,0 6px 16px rgba(192,138,34,.4); }
 .now .rt b { color:var(--c); font-size:16px; }
+.skip .med { background:#f7f6f1!important; box-shadow:0 0 0 3px #f7f6f1,0 0 0 4.5px #e2b54a!important; outline:2px dashed #c9a24a; outline-offset:-6px; } .skip .med svg { opacity:.35; }
+.skip .rt b { color:#8a8598; } .sk { font:600 11.5px 'Heebo'; color:#a8761a; }
+.skip .face img { opacity:.55; }
 .nx { font:600 11.5px 'Heebo'; color:#a8761a; }
 </style>
 </head>
@@ -110,7 +113,7 @@ const T = [
 
 const FEM={"סטודנט": "סטודנטית", "מתמחה": "מתמחה", "תושב": "תושבת", "רופא": "רופאה", "מומחה": "מומחית", "מנתח בכיר": "מנתחת בכירה", "מנהל מחלקה": "מנהלת מחלקה", "סגן מנהל": "סגנית מנהל", "מנהל": "מנהלת", "פעיל": "פעילה", "מתנדב": "מתנדבת", "דובר": "דוברת", "חבר מועצה": "חברת מועצה", "ראש עיר": "ראשת עיר", "חבר כנסת": "חברת כנסת", "שר": "שרה", "ראש מפלגה": "ראשת מפלגה", "ראש ממשלה": "ראשת ממשלה", "דייל": "דיילת", "דייל ותיק": "דיילת ותיקה", "דייל בכיר": "דיילת בכירה", "טייס משנה": "טייסת משנה", "קפטן": "קפטנית", "קפטן בכיר": "קפטנית בכירה", "טייס ראשי": "טייסת ראשית", "מנהל חברה": "מנהלת חברה", "עוזר מטבח": "עוזרת מטבח", "טבח הכנה": "טבחית הכנה", "טבח קו": "טבחית קו", "שף תחנה": "שפית תחנה", "סו־שף": "סו־שפית", "שף ראשי": "שפית ראשית", "שף בכיר": "שפית בכירה", "שף טלוויזיה": "שפית טלוויזיה", "בעלי רשת": "בעלת רשת", "עו״ד צעיר": "עו״ד צעירה", "עו״ד בכיר": "עו״ד בכירה", "שותף": "שותפה", "שופט": "שופטת", "שופט בכיר": "שופטת בכירה", "שופט עליון": "שופטת עליונה", "ג׳וניור": "ג׳וניורית", "מפתח": "מפתחת", "ראש צוות": "ראשת צוות", "דירקטור": "דירקטורית", "מנכ״ל": "מנכ״לית", "סמנכ״ל": "סמנכ״לית", "יו״ר": "יו״ר", "לוחם אש": "לוחמת אש", "כבאי ראשון": "כבאית ראשונה", "רב־כבאי": "רב־כבאית", "סמל כבאי": "סמלת כבאית"};const F=t=>FEM[t]||t;
 const HERO={army:1,police:2,hospital:2,politics:1,aviation:2,fire:1,kitchen:1,law:2,business:1};
-const CUR=6;
+const CUR=6; const SKIP={police:[4],business:[3],kitchen:[5]};
 const XI=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1b1730" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
 const glyph=(r,top)=>{const real=r[2][0]==='#';return [real, real?INS[r[2].slice(1)]:ic(r[2],top)]};
 const phone=([k,n,sub,c,c2,hi,R])=>{const h=HERO[k],r=R[CUR],[rl,gl]=glyph(r,true);
@@ -120,7 +123,7 @@ const phone=([k,n,sub,c,c2,hi,R])=>{const h=HERO[k],r=R[CUR],[rl,gl]=glyph(r,tru
   <div><span class="pill">הדרגה שלך</span><div class="rk">${F(r[0])}</div><div class="nm">נועה</div><div class="ag">גיל ${r[1]}</div></div></div>
   <div class="prog"><i></i></div><div class="pt"><span>ותק בדרגה · 2 שנים</span><span>לקידום הבא · 62%</span></div></div>
  <div class="sh">הדרך למעלה <span>7 מתוך 9</span></div>
- <div class="tl">${R.map((x,i)=>{const [re,g]=glyph(x,i>=6);const cl=i<CUR?'':i===CUR?'now':'lk';return `<div class="row ${cl}"><div class="med ${i>=6?'top':''} ${re?'real':''}">${g}</div><div class="rt"><b>${F(x[0])}</b><span>גיל ${x[1]}</span>${i===CUR+1?'<div class="nx">הקידום הבא</div>':''}</div><div class="face"><img src="img/uniform/${k}/r${i+1}_${h}.webp"></div></div>`}).join('')}</div>
+ <div class="tl">${R.map((x,i)=>{const [re,g]=glyph(x,i>=6);const sk=(SKIP[k]||[]).includes(i);const cl=sk?'skip':i<CUR?'':i===CUR?'now':'lk';return `<div class="row ${cl}"><div class="med ${i>=6?'top':''} ${re?'real':''}">${g}</div><div class="rt"><b>${F(x[0])}</b><span>גיל ${x[1]}</span>${i===CUR+1?'<div class="nx">הקידום הבא</div>':''}${sk?'<div class="sk">דילגת · קפיצה של שתי דרגות</div>':''}</div><div class="face"><img src="img/uniform/${k}/r${i+1}_${h}.webp"></div></div>`}).join('')}</div>
  </div><div class="lbl">${n}<small>${sub}</small></div></div>`};
 document.body.insertAdjacentHTML('beforeend', T.map(phone).join(''));
 await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => i.onload = i.onerror = r)));
