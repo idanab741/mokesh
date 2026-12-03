@@ -1105,20 +1105,41 @@ function achToast() {
   return html;
 }
 function renderEnd() {
-  const L = E.lifeSummary(S), SC = lifeScore(S), D = S.dream && DREAMS[S.dream];
-  const ppl = L.people.map(p => { const real = circle().find(x => x.name === p.name); return `<div class="pp">${av(real || p)}<b>${esc(p.name)}</b><small>${esc(p.note)}</small><i class="heart"><u style="width:${Math.round(p.close)}%"></u></i></div>`; }).join('');
-  const photos = L.memories.map(m => `<div class="ph">${m.img ? `<img src="${IMG(m.img)}" alt="">` : `<span class="pe">${m.e}</span>`}<small>${esc(m.text)}</small><em class="num">${m.age}</em></div>`).join('');
-  const cv = L.jobs.filter(j => j.company !== 'חברת אבטחה').map(j => esc(j.title.split(' · ')[0])).join(' ← ');
+  const L = E.lifeSummary(S), SC = lifeScore(S), D = S.dream && DREAMS[S.dream], P = S.people;
+  const avgC = arr => { const v = arr.filter(Boolean).map(p => p.close); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 25; };
+  const alive = k => P[k] && P[k].alive !== false ? P[k] : null;
+  const lvl = Math.max(S.job ? S.job.lvl : 0, ...S.jobsHeld.map(j => j.lvl || 0));
+  const dom = [
+    ['love', 'אהבה', 'heart', '#ff8ab0', '#e8336f', P.partner ? Math.min(100, P.partner.close + (S.married ? 8 : 0)) : 28],
+    ['family', 'משפחה', 'users', '#ffae8a', '#ff6a3d', avgC([alive('mom'), alive('dad'), alive('sib'), ...S.children])],
+    ['career', 'קריירה', 'briefcase-business', '#a99bff', '#5b4bff', S.jobsHeld.length || S.job ? 35 + lvl * 13 : 25],
+    ['friends', 'חברים', 'users-round', '#8fe39b', '#3fb950', avgC([alive('friend'), alive('buddy2'), alive('buddy3')])],
+    ['money', 'כסף', 'piggy-bank', '#ffd36b', '#f0a020', 30 + SC.parts.wealth * 7],
+    ['home', 'מגורים', 'house', '#7fe0d6', '#0f9a92', { own: 90, rent: 66, shared: 50, parents: 35 }[S.home] || 50],
+    ['health', 'בריאות', 'heart-pulse', '#8fd8ff', '#178fd0', S.health],
+  ].map(d => [...d.slice(0, 5), Math.round(Math.max(5, Math.min(100, d[5])))]).sort((a, b) => b[5] - a[5]);
+  const [g1, g2, g3] = dom, rest = dom.slice(3), worst = dom[dom.length - 1];
+  const HARD = { love: 'הלב נשאר קצת לבד', family: 'המשפחה התרחקה עם השנים', career: 'הקריירה לא המריאה', friends: 'החברים התפזרו', money: 'הכסף תמיד היה לחוץ', home: 'לא היה בית משלך', health: 'הגוף שילם את המחיר' };
+  const pod = (d, n, h) => `<div class="en-p p${n}"><div class="en-ic">${n === 1 ? '<i class="crown"></i>' : ''}${ICO(d[2], d[3], d[4], 'hg big')}<em>${n}</em></div><b>${d[1]}</b><div class="en-bar" style="height:${h}px;background:linear-gradient(180deg,${d[3]},${d[4]})">${d[5]}</div></div>`;
+  const ppl = L.people.map(p => { const real = circle().find(x => x.name === p.name); return `<div class="ap-row">${av(real || p)}<span class="t"><b>${esc(p.name)}</b><small>${esc(p.note)}</small></span><span class="${p.close >= 60 ? 'up' : p.close < 35 ? 'dn' : ''} en-c">${Math.round(p.close)}</span></div>`; }).join('');
+  const moms = L.memories.slice(0, 8).map(m => `<div class="ap-row">${m.img ? `<img class="en-m" src="${IMG(m.img)}" alt="">` : ICO('sparkles', '#ffd36b', '#f0a020')}<span class="t"><b class="w">${esc(m.text)}</b></span><span class="en-age"><b>${m.age}</b><small>גיל</small></span></div>`).join('');
   const got = ACH.filter(a => (S.ach || []).includes(a.id));
+  const cv = L.jobs.filter(j => j.company !== 'חברת אבטחה').map(j => esc(j.title.split(' · ')[0])).join(' ← ');
   const why = { early: 'פרישה מוקדמת', health: 'פרישה מסיבות בריאות', health_end: 'הגוף אמר די', retire: 'פנסיה' }[S.endWhy] || '';
-  const heroImg = S.endWhy === 'health_end' ? 'f_burnout' : SC.score >= 70 ? 's_top' : 'm_retire';
-  app.innerHTML = iconize(`<div class="phone"><div class="screen album"><div class="hero"><img src="${IMG(heroImg)}" alt=""><div class="shade"></div><div class="hello"><span class="tiny">${esc(S.fullName)} · ${esc(S.city)} · ${why} בגיל ${S.age}</span><h1>${esc(L.headline)}</h1></div></div>
-    <div class="scroll"><div class="score big"><b class="num">${SC.score}</b><span>ציון החיים<small>${esc(SC.grade)} · סיפוק ${E.satisfaction(S)}</small></span></div>
-      ${D ? `<div class="dreamcard ${SC.dreamDone ? 'won' : 'lost'}"><span>${D.e}</span><div><b>${SC.dreamDone ? 'החלום הוגשם' : 'החלום לא הוגשם'}</b><small>${esc(dreamTitle(S, S.dream))} · ${esc(D.goal)}</small></div><em>${SC.dreamDone ? '✓' : '✗'}</em></div>` : ''}
-      ${got.length ? `<div class="trs">${got.map(a => `<div class="tr on ${a.bad ? 'scar' : ''}"><span>${a.e}</span><small>${esc(achTitle(S, a))}</small></div>`).join('')}</div>` : ''}
-      ${ppl ? `<h3>מי לידך</h3><div class="ppl">${ppl}</div>` : '<p class="empty">אף אחד לא נשאר קרוב.</p>'}${photos ? `<h3>האלבום</h3><div class="grid">${photos}</div>` : ''}
-      <div class="tiles"><div><span>💰</span><b class="num">${K(L.nw)}</b><small>שווי נקי</small></div><div><span>📸</span><b class="num">${S.followers.toLocaleString('he-IL')}</b><small>עוקבים</small></div><div><span>❤️</span><b class="num">${Math.round(S.health)}</b><small>בריאות</small></div></div>
-      ${cv ? `<p class="cvline">💼 ${cv}</p>` : ''}<button class="cta" id="again">לחיות חיים אחרים</button></div></div></div>`);
+  app.innerHTML = iconize(`<div class="phone"><div class="screen home2 ap en">${statusbar()}
+    <div class="ap-nav"><img class="en-me" src="${IMG(S.img)}" alt=""><div><h1>סיכום החיים</h1><small class="en-sub">${esc(firstName())} · ${S.age} שנים${why ? ' · ' + why : ''}</small></div></div>
+    <div class="h-scroll lp">
+      <div class="ap-card en-pod"><div class="en-top"><span>${esc(L.headline)}</span><b><em>${SC.score}</em> ציון החיים</b></div>
+        <div class="en-stage">${pod(g2, 2, 118)}${pod(g1, 1, 150)}${pod(g3, 3, 92)}</div></div>
+      <div class="en-rest">${rest.map(d => `<div class="${d === worst ? 'lo' : ''}">${ICO(d[2], d[3], d[4], 'ysi')}<b>${d[5]}</b><small>${d[1]}</small></div>`).join('')}</div>
+      <div class="ap-card en-hard">${ICO(worst[2], worst[3], worst[4])}<span><b>איפה היה קשה: ${worst[1]}</b><small>${HARD[worst[0]]}</small></span></div>
+      ${D ? `<div class="ap-card en-hard ${SC.dreamDone ? 'won' : ''}">${ICO(SC.dreamDone ? 'trophy' : 'target', '#ffd36b', '#f0a020')}<span><b>${SC.dreamDone ? 'החלום הוגשם' : 'החלום לא הוגשם'}: ${esc(dreamTitle(S, S.dream))}</b><small>${esc(D.goal)}</small></span></div>` : ''}
+      ${moms ? `<div class="ap-sh"><h3>הרגעים הגדולים</h3><span>${L.memories.length}</span></div><div class="ap-card">${moms}</div>` : ''}
+      ${ppl ? `<div class="ap-sh"><h3>מי ${G('נשאר', 'נשאר')} לידך</h3></div><div class="ap-card">${ppl}</div>` : '<p class="ap-empty">אף אחד לא נשאר קרוב.</p>'}
+      <div class="ap-card bk-sum"><div><em>שווי נקי</em><b>${K(L.nw)}</b></div><div><em>עוקבים</em><b>${S.followers.toLocaleString('he-IL')}</b></div><div><em>סיפוק</em><b>${E.satisfaction(S)}</b></div></div>
+      ${cv ? `<div class="ap-sh"><h3>הדרך בעבודה</h3></div><p class="en-cv">${cv}</p>` : ''}
+      ${got.length ? `<div class="ap-sh"><h3>הישגים</h3><span>${got.length}</span></div><div class="en-ach">${got.map(a => `<span class="${a.bad ? 'bad' : ''}">${esc(achTitle(S, a))}</span>`).join('')}</div>` : ''}
+      <button class="en-go" id="again">לחיות חיים חדשים</button></div></div></div>`);
   $('#again').onclick = () => { clearSave(); S = null; V = { app: 'home' }; renderStart(); };
 }
 
