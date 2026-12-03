@@ -91,7 +91,7 @@ SPEC['security:שירות בתי הסוהר'] = { ...SPEC['security:משטרה']
 
 // צבא קבע: הדרגות האמיתיות
 export const ARMY = {
-  officer: { t: ['סגן|סגן', 'סרן|סרן', 'רב־סרן|רב־סרן', 'סגן־אלוף|סגנית־אלוף', 'אלוף־משנה|אלופת־משנה', 'תת־אלוף|תת־אלופה'], ins: ['idf_lt', 'idf_cpt', 'idf_maj', 'idf_ltc', 'idf_col', 'idf_bg'] },
+  officer: { t: ['סגן|סגנית', 'סרן|סרן', 'רב־סרן|רב־סרן', 'סגן־אלוף|סגנית־אלוף', 'אלוף־משנה|אלופת־משנה', 'תת־אלוף|תת־אלופה'], ins: ['idf_lt', 'idf_cpt', 'idf_maj', 'idf_ltc', 'idf_col', 'idf_bg'] },
   nco: { t: ['סמל ראשון|סמלת ראשונה', 'רב־סמל|רב־סמלת', 'רב־סמל ראשון|רב־סמלת ראשונה', 'רב־סמל מתקדם|רב־סמלת מתקדמת', 'רב־סמל בכיר|רב־סמלת בכירה', 'רב־נגד|רב־נגדת'], ins: ['idf_ssgt', 'idf_msgt', 'idf_sgm', 'idf_asgm', 'idf_ssgm', 'idf_cwo'] },
 };
 
@@ -101,6 +101,23 @@ const GRID = {
   medicine: 'hospital', health: 'hospital', law: 'law', politics: 'politics', government: 'politics', hospitality: 'kitchen',
 };
 const ROWS = [2, 3, 5, 6, 8, 9];
+// מגדר כל דמות בגרידים: שורה אחת לכל דרגה (r1..r9), אות לכל עמודה (1..5).
+const SEX = {
+  army:     ['fmfmm', 'mfmfm', 'fmfmm', 'mfmfm', 'mmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'mmfmm'],
+  police:   ['fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmfm'],
+  hospital: ['fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'mfmfm', 'fmfmf', 'mfmfm'],
+  politics: ['fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'mfmmf'],
+  aviation: ['mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmm', 'mfmfm', 'fmfmm', 'mfmfm'],
+  fire:     ['fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmmf', 'mfmmf'],
+  kitchen:  ['fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmmf', 'mfmmf'],
+  law:      ['mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmfm'],
+  business: ['fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmfm', 'fmfmf', 'mfmmf', 'mfmmf'],
+};
+// דיוקן לדרגה: דמות מהמגדר הנכון. seed קבוע לשחקן, כך שהבחירה לא קופצת בין רינדורים.
+export function faceFor(grid, row, gender, seed = 0) {
+  const cols = [...SEX[grid][row - 1]].map((x, i) => x === gender ? i + 1 : 0).filter(Boolean);
+  return `img/uniform/${grid}/r${row}_${cols[seed % cols.length]}.webp`;
+}
 
 export function ladder(j) {
   const d = DOMAINS[j.d], specKey = `${j.d}:${j.spec}`, sp = SPEC[specKey];
@@ -119,7 +136,7 @@ export function ladder(j) {
   }
   return {
     ...look, icon: ICON[j.d] || 'briefcase-business', kind, domain: d.n,
-    steps: titles.map((t, i) => ({ t, ins: ins ? ins[i] : null, face: grid ? `img/uniform/${grid}/r${ROWS[i]}_` : null, top: i >= 4 })),
+    grid, steps: titles.map((t, i) => ({ t, ins: ins ? ins[i] : null, row: grid ? ROWS[i] : null, top: i >= 4 })),
   };
 }
 export const gt = (t, f) => { const [m, w] = t.split('|'); return f ? (w || m) : m; };

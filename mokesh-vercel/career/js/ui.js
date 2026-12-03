@@ -4,6 +4,8 @@ import * as E from './engine.js';
 import * as SO from './social.js';
 import * as AP from './apps.js';
 import { SVG, EMO } from './icons.js';
+import * as LD from './ladders.js';
+import { insignia, INSIGNIA_DEFS } from './insignia.js';
 import { countCareers, DOMAINS, QUALS, SECTORS, ROLES, ARMY_RANKS, CLUSTERS, clusterOf, clusterImg, HOBBIES } from './careers.js';
 import { REGIONS } from './events.js';
 import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
@@ -728,18 +730,35 @@ function goalsPicker() {
 // ---------- קריירה, לימודים, בנק, גלריה, הישגים ----------
 const LOGO_C = ['#2b5ea7', '#e2703a', '#5c8f6e', '#8a4fb0', '#c4486b', '#2f8f9d', '#b08a2e'];
 const logo = name => `<span class="logo" style="background:${LOGO_C[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % LOGO_C.length]}">${esc(name.replace(/^(קבוצת|עמותת|בית החולים|המרכז הרפואי|@)\s*/, '')[0] || '•')}</span>`;
+// סולם הקריירה: כרטיס דרגה עם דיוקן, וציר של שש הדרגות. שמות וסמלים מ-ladders.js, סמלי דרגות אמיתיים מ-insignia.js.
 function ladder() {
   const j = S.job;
-  if (!j) return `<div class="ladder empty"><b>🪜 עוד אין סולם</b><small>כשיש עבודה, כאן מופיע המסלול לפסגה.</small></div>`;
-  const cl = CLUSTERS[clusterOf(j)], steps = j.sector === 'army' ? ARMY_RANKS[j.ladder || 'nco'] : ROLES[j.role].lv;
-  const gl = t => t.split('|')[S.gender === 'f' ? 1 : 0], needSkill = Math.min(100, 20 + (j.lvl + 1) * 15), sk = Math.round(E.skill(S, j.d));
-  return `<div class="ladder"><div class="lh"><b>🪜 הסולם שלך</b><small>${esc(cl.n)} · הפסגה: ${esc(cl.top)}</small></div>
-    <ol>${steps.map((t, i) => `<li class="${i < j.lvl ? 'done' : i === j.lvl ? 'here' : ''}">${i === steps.length - 1 ? '🏆 ' : ''}${esc(gl(t))}${i === j.lvl ? ` <em>${G('אתה', 'את')} כאן</em>` : ''}</li>`).reverse().join('')}</ol>
+  if (!j) return `<div class="ladder empty"><b>עוד אין סולם</b><small>כשיש עבודה, כאן מופיע המסלול לפסגה.</small></div>`;
+  const L = LD.ladder(j), st = LD.stepStates(j), f = S.gender === 'f', sex = f ? 'f' : 'm';
+  const seed = [...(S.fullName || '')].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const needSkill = Math.min(100, 20 + (j.lvl + 1) * 15), sk = Math.round(E.skill(S, j.d));
+  const ready = j.lvl >= 5 ? 100 : Math.round((Math.min(1, sk / needSkill) + Math.min(1, S.reputation / 100) + Math.min(1, j.years / 3)) / 3 * 100);
+  const glyph = (x, hero) => x.ins ? insignia(x.ins) : `<svg viewBox="0 0 24 24" fill="none" stroke="${x.top || hero ? 'var(--lc)' : 'url(#insGu)'}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${SVG[L.icon]}</svg>`;
+  const med = (x, hero) => `<span class="lmed ${x.ins ? 'real' : ''} ${x.top && !x.ins ? 'gold' : ''}">${glyph(x, hero)}</span>`;
+  const reached = i => { const h = (j.hist || []).filter(h => h.role === j.role && h.to === i).pop(); return h ? h.age : i === j.lvl && !(j.hist || []).some(h => h.role === j.role) ? j.startAge : null; };
+  const cur = L.steps[j.lvl], face = L.grid ? LD.faceFor(L.grid, cur.row, sex, seed) : IMG(S.img);
+  const rows = L.steps.map((x, i) => {
+    const s = st[i], age = s === 'now' || s === 'done' ? reached(i) : null;
+    const note = s === 'now' ? `<em>${G('אתה', 'את')} כאן</em>` : s === 'next' ? '<em class="nx">הקידום הבא</em>' : s === 'skip' ? '<em class="nx">דילגת · קפיצה של שתי דרגות</em>' : '';
+    return `<li class="${s}">${med(x)}<span class="lt"><b>${esc(LD.gt(x.t, f))}</b>${age ? `<small>מגיל ${age}</small>` : ''}${note}</span>${L.grid ? `<img class="lface" src="${LD.faceFor(L.grid, x.row, sex, seed)}" alt="" loading="lazy">` : ''}</li>`;
+  }).join('');
+  return `${INSIGNIA_DEFS}<div class="ladder" style="--lc:${L.c};--lc2:${L.c2}">
+    <div class="lhero"><span class="lpf" style="--p:${ready}"><img src="${face}" alt="">${med(cur, true)}</span>
+      <span class="lhi"><em class="lpill">הדרגה ${G('שלך', 'שלך')}</em><b class="lrk">${esc(LD.gt(cur.t, f))}</b><small>${esc(j.spec)} · ${esc(j.company)}</small></span></span></div>
+    <div class="lprog"><i style="width:${ready}%"></i></div>
+    <div class="lpt"><span>ותק בדרגה · ${j.years} ${j.years === 1 ? 'שנה' : 'שנים'}</span><span>${j.lvl < 5 ? `לקידום הבא · ${ready}%` : 'הגעת לפסגה'}</span></div>
+    <div class="lsh"><b>הדרך למעלה</b><span>${j.lvl + 1} מתוך ${L.steps.length}</span></div>
+    <ol class="ltl" style="--done:${(j.lvl / (L.steps.length - 1)) * 100}%">${rows}</ol>
     ${j.lvl < 5 ? `<div class="need"><span>מה צריך לשלב הבא</span>
       <div class="nb"><small>מיומנות</small><i><u style="width:${Math.min(100, sk / needSkill * 100)}%"></u></i><b class="num">${sk}/${needSkill}</b></div>
       <div class="nb"><small>מוניטין</small><i><u style="width:${Math.min(100, S.reputation)}%"></u></i><b class="num">${Math.round(S.reputation)}</b></div>
       <div class="nb"><small>ותק</small><i><u style="width:${Math.min(100, j.years / 3 * 100)}%"></u></i><b class="num">${j.years}/3</b></div>
-      <small class="tipline">💡 יותר שעות עבודה בהעדפות = התקדמות מהירה יותר.</small></div>` : '<div class="need top">🏆 הגעת לפסגה</div>'}</div>`;
+      <small class="tipline">יותר שעות עבודה בהעדפות מקדמות מהר יותר.</small></div>` : ''}</div>`;
 }
 function negoChance(j, pct) { return Math.max(0.08, Math.min(0.95, 0.9 - pct / 35 * 0.75 + (E.skill(S, j.d) - 35) / 250 + S.reputation / 500)); }
 function jobsView() {

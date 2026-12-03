@@ -1,5 +1,6 @@
 // מנוע המשחק — בלי DOM, כדי שאפשר יהיה להריץ אותו גם בבדיקות ובאפליקציה בעתיד.
 import { DOMAINS, ROLES, SECTORS, ARMY_RANKS, QUALS, ANY_DEGREE, specName, specReq, clusterOf, clusterImg, HOBBIES } from './careers.js';
+import * as LD from './ladders.js';
 export { HOBBIES };
 import { checkAch, DREAMS } from './goals.js';
 import { PINGS } from './pings.js';
@@ -83,8 +84,7 @@ function fill(S, k) {
 const gl = (S, pair) => pair.split('|')[S.gender === 'f' ? 1 : 0];
 
 export function levelTitle(S, j) {
-  if (j.sector === 'army') return gl(S, ARMY_RANKS[j.ladder || 'nco'][j.lvl]);
-  return gl(S, ROLES[j.role].lv[j.lvl]);
+  return gl(S, LD.ladder(j).steps[j.lvl].t);
 }
 export function jobTitle(S, j) { return `${j.spec} · ${levelTitle(S, j)}`; }
 
