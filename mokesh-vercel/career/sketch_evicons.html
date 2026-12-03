@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.col { display: flex; flex-direction: column; align-items: center; }
+.g { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: 0 0 0 4px rgba(255,255,255,.95), 0 6px 14px rgba(40,30,60,.14), inset 0 1px 2px rgba(255,255,255,.6); }
+.g svg { width: 24px; height: 24px; fill: rgba(255,255,255,.32); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 2px rgba(0,0,0,.12)); }
+
+/* לוח האייקונים */
+.lib { width: 760px; background: #fbf9f6; border-radius: 32px; padding: 26px 26px 18px; box-shadow: 0 20px 50px rgba(40,30,20,.15); }
+.lib h2 { font-size: 24px; font-weight: 800; } .lib > p { font-size: 14px; color: var(--sub); margin-top: 2px; }
+.grp { margin-top: 18px; } .grp h4 { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; margin-bottom: 10px; } .grp h4 i { width: 12px; height: 12px; border-radius: 50%; }
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px 8px; }
+.it { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; text-align: center; color: #3a3550; }
+
+/* הכרטיס */
+.ph { width: 402px; height: 470px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55; padding-top: 18px;
+  background: radial-gradient(60% 50% at 0% 0%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 50% at 100% 100%, #ffe0ec 0%, transparent 70%), #f8f5f2; }
+.st { display: flex; justify-content: space-between; align-items: center; padding: 0 22px 10px; } .st h3 { font-size: 15px; font-weight: 800; } .st a { font-size: 12.5px; color: var(--sub); font-weight: 700; }
+.w { margin: 0 14px; border-radius: 28px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); overflow: hidden; }
+.next { display: flex; gap: 14px; align-items: center; padding: 16px; background: linear-gradient(160deg, rgba(165,157,255,.16), rgba(91,75,255,.06)); }
+.next .g { width: 60px; height: 60px; } .next .g svg { width: 30px; height: 30px; }
+.next .t { flex: 1; min-width: 0; } .next .t small { font-size: 12px; font-weight: 800; color: #5b4bff; } .next .t b { font-size: 18px; font-weight: 800; display: block; margin-top: 1px; } .next .t span { font-size: 13px; color: var(--sub); }
+.cd { position: relative; width: 58px; height: 58px; flex: none; } .cd svg { position: absolute; inset: 0; width: 58px; height: 58px; }
+.cd .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; } .cd b { font-size: 19px; font-weight: 800; } .cd small { font-size: 10px; font-weight: 700; color: var(--sub); }
+.acts { display: flex; gap: 8px; padding: 0 16px 14px; background: linear-gradient(160deg, rgba(165,157,255,.16), rgba(91,75,255,.06)); border-bottom: 1px solid var(--hair); } .acts span { flex: 1; height: 40px; border-radius: 20px; display: grid; place-items: center; font-size: 13.5px; font-weight: 800; background: #fff; } .acts span.p { background: linear-gradient(160deg, #8f86ff, #5b4bff); color: #fff; box-shadow: 0 6px 14px rgba(91,75,255,.3); }
+.tl { padding: 6px 14px 10px; position: relative; }
+.tl .r { display: flex; gap: 12px; align-items: center; padding: 8px 0; }
+.tl b { font-size: 15px; display: block; } .tl small { font-size: 12.5px; color: var(--sub); }
+.tl .when { margin-right: auto; text-align: center; line-height: 1.05; min-width: 52px; padding: 6px 8px; border-radius: 14px; background: #f6f5f9; } .tl .when b { font-size: 16px; font-weight: 800; } .tl .when small { font-size: 10.5px; font-weight: 700; display: block; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+// קבוצות צבע: כל תחום בחיים בצבע קבוע, כמו באנשים הקרובים
+const C = { work: ['#a59dff', '#5b4bff', 'עבודה וקריירה'], friends: ['#8fe39b', '#3fb950', 'חברים ובילויים'], family: ['#ffae8a', '#ff6a3d', 'משפחה ובית'], love: ['#ff8fb0', '#ff3d71', 'אהבה וזוגיות'], travel: ['#8fc8ff', '#2f7bff', 'טיולים ונסיעות'], health: ['#6fe3cf', '#12a58a', 'בריאות וגוף'], money: ['#ffd36b', '#f0a500', 'כסף'], study: ['#d8bf86', '#9a7428', 'לימודים וצבא'], hard: ['#c4c1cf', '#7a7690', 'רגעים קשים'] };
+const LIB = {
+  work: [['briefcase-business', 'פגישה'], ['handshake', 'ראיון עבודה'], ['trophy', 'קידום'], ['presentation', 'מצגת'], ['rocket', 'השקה'], ['building-2', 'יום ראשון בעבודה']],
+  friends: [['beer', 'בירה'], ['party-popper', 'מסיבה'], ['music', 'הופעה'], ['ticket', 'כרטיסים'], ['gamepad-2', 'ערב משחקים'], ['users', 'מפגש']],
+  family: [['cake', 'יום הולדת'], ['utensils', 'ארוחה משפחתית'], ['baby', 'לידה'], ['house', 'מעבר דירה'], ['flame', 'חג'], ['dog', 'כלב']],
+  love: [['heart', 'דייט'], ['wine', 'ערב רומנטי'], ['gem', 'הצעת נישואין'], ['heart-handshake', 'חתונה'], ['gift', 'יום נישואין'], ['heart-crack', 'פרידה']],
+  travel: [['plane', 'טיסה'], ['tree-palm', 'חופשה'], ['luggage', 'טיול גדול'], ['mountain', 'טרק'], ['tent', 'קמפינג'], ['car', 'נסיעה']],
+  health: [['stethoscope', 'רופא'], ['dumbbell', 'אימון'], ['footprints', 'ריצה'], ['pill', 'תרופות'], ['hospital', 'בית חולים'], ['brain', 'טיפול']],
+  money: [['coins', 'משכורת'], ['credit-card', 'תשלום'], ['piggy-bank', 'חיסכון'], ['house-plus', 'משכנתא'], ['chart-line', 'השקעה'], ['receipt', 'מס']],
+  study: [['graduation-cap', 'סיום תואר'], ['book-open', 'מבחן'], ['notebook-pen', 'קורס'], ['shield', 'מילואים'], ['medal', 'טקס'], ['school', 'יום פתוח']],
+  hard: [['flower', 'אזכרה'], ['bandage', 'פציעה'], ['gavel', 'בית משפט'], ['siren', 'אזעקה'], ['cloud-rain', 'תקופה קשה'], ['ambulance', 'מקרה חירום']],
+};
+const G = (k, cat, size) => { const c = C[cat]; return `<span class="g" style="background:linear-gradient(150deg,${c[0]},${c[1]})${size ? ';width:' + size + 'px;height:' + size + 'px' : ''}"><svg viewBox="0 0 24 24">${SVG[k] || ''}</svg></span>`; };
+const lib = `<div class="col"><div class="lib"><h2>מלאי אייקונים לאירועים</h2><p>${Object.values(LIB).flat().length} אייקונים, 9 תחומי חיים. כל תחום בצבע קבוע.</p>
+  ${Object.entries(LIB).map(([cat, arr]) => `<div class="grp"><h4><i style="background:${C[cat][1]}"></i>${C[cat][2]}</h4><div class="grid">${arr.map(a => `<div class="it">${G(a[0], cat)}${a[1]}</div>`).join('')}</div></div>`).join('')}</div><div class="lbl">המלאי<small>גוון בהיר לכהה, סמל לבן עם מילוי עדין, טבעת לבנה מסביב</small></div></div>`;
+const Cc = 2 * Math.PI * 25;
+const EV = [["בירה עם החבר'ה", '21:00 · הפטריוט', 'beer', 'friends', '3'], ['יום הולדת 60 לאמא', 'ארוחה משפחתית · צריך מתנה', 'cake', 'family', '8'], ['טיסה לכרתים', '6 לילות עם עומר', 'plane', 'travel', '20']];
+const card = `<div class="col"><div class="ph"><div class="st"><h3>בקרוב</h3><a>ליומן ‹</a></div><div class="w">
+  <div class="next">${G('briefcase-business', 'work')}<div class="t"><small>מחר · 09:30</small><b>פגישה עם אבי</b><span>"יש לי משהו גדול בשבילך"</span></div>
+    <span class="cd"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="#5b4bff" stroke-opacity=".15" stroke-width="5"/><circle cx="29" cy="29" r="25" fill="none" stroke="#5b4bff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc * .14}" transform="rotate(-90 29 29)"/></svg><span class="in"><b>1</b><small>יום</small></span></span></div>
+  <div class="acts"><span class="p">להתכונן</span><span>לדחות</span></div>
+  <div class="tl">${EV.map(e => `<div class="r">${G(e[2], e[3])}<span><b>${e[0]}</b><small>${e[1]}</small></span><span class="when"><small>בעוד</small><b>${e[4]}</b><small>ימים</small></span></div>`).join('')}</div></div></div><div class="lbl">הכרטיס בלי תמונה<small>האירוע הקרוב עם עיגול גדול וטבעת ספירה לאחור</small></div></div>`;
+document.getElementById('root').outerHTML = card + lib;
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 600));
+</script>
+</body>
+</html>

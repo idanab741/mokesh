@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #10213f; --sub: #66728a; --hair: rgba(16,33,63,.08); --fl: #2f7bff; --fld: #1554c9; --gd: #0f7d36; --rd: #e11d48; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25); background: radial-gradient(70% 16% at 95% 0%, #cfe2ff 0%, transparent 70%), radial-gradient(60% 14% at 0% 35%, #d9f0ff 0%, transparent 70%), radial-gradient(70% 14% at 90% 80%, #ffe6d6 0%, transparent 70%), #f6f8fc; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; position: relative; z-index: 12; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 20; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hdr { display: flex; align-items: center; gap: 10px; padding: 4px 16px 0; } .hdr img.ai { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 5px 12px rgba(47,123,255,.3); } .hdr h1 { font-size: 26px; font-weight: 800; } .hdr .bal { margin-right: auto; font-size: 13px; font-weight: 700; color: var(--sub); background: rgba(255,255,255,.85); padding: 6px 12px; border-radius: 14px; } .hdr .bal b { color: var(--ink); direction: ltr; unicode-bidi: isolate; }
+.bk { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.88); display: grid; place-items: center; box-shadow: 0 4px 12px rgba(40,60,140,.1); } .bk .ic { width: 20px; height: 20px; }
+.srch { margin: 12px 12px 0; border-radius: 24px; background: rgba(255,255,255,.92); box-shadow: inset 0 1px 1px #fff, 0 10px 26px rgba(40,60,140,.08); overflow: hidden; }
+.srch .r { display: flex; align-items: center; gap: 12px; padding: 12px 14px; position: relative; } .srch .r + .r::before { content: ''; position: absolute; top: 0; right: 54px; left: 14px; height: 1px; background: var(--hair); } .srch .r .ic { width: 22px; height: 22px; color: var(--fl); } .srch .r em { font-style: normal; font-size: 11.5px; color: var(--sub); display: block; } .srch .r b { font-size: 15.5px; font-weight: 800; }
+.srch .two { display: grid; grid-template-columns: 1fr 1fr; } .srch .two .r + .r::before { display: none; } .srch .two .r:first-child { border-left: 1px solid var(--hair); }
+.go { margin: 10px 12px 0; height: 50px; border-radius: 25px; background: linear-gradient(150deg, #5c9bff, var(--fld)); color: #fff; font-size: 16px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 10px 22px rgba(47,123,255,.3); }
+.sh { display: flex; justify-content: space-between; align-items: baseline; padding: 0 20px 8px; margin-top: 16px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); } .sh span { font-size: 12.5px; font-weight: 800; color: var(--fl); }
+.dests { display: flex; gap: 10px; padding: 0 12px; overflow: hidden; } .dest { flex: none; width: 150px; border-radius: 22px; overflow: hidden; position: relative; box-shadow: 0 10px 22px rgba(40,60,140,.14); } .dest img { width: 150px; height: 190px; object-fit: cover; } .dest::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.72)); }
+.dest .t { position: absolute; z-index: 2; right: 12px; left: 12px; bottom: 10px; color: #fff; } .dest b { font-size: 16px; font-weight: 800; display: block; } .dest small { font-size: 12px; opacity: .9; } .dest .pr { position: absolute; z-index: 2; top: 10px; right: 10px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 10px; }
+/* פרטי טיסה */
+.cover { height: 250px; position: relative; } .cover img { width: 100%; height: 100%; object-fit: cover; } .cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25), transparent 40%, rgba(246,248,252,1) 98%); } .cover .bk { position: absolute; top: 58px; right: 16px; z-index: 2; }
+.dt { padding: 0 18px; margin-top: -40px; position: relative; z-index: 2; } .dt h2 { font-size: 26px; font-weight: 800; } .dt p { font-size: 13.5px; color: var(--sub); margin-top: 2px; }
+.tk { margin: 12px 12px 0; border-radius: 24px; background: #fff; box-shadow: 0 10px 26px rgba(40,60,140,.08); padding: 14px 16px; } .tk .rt { display: flex; align-items: center; justify-content: space-between; direction: ltr; } .tk .rt b { font-size: 24px; font-weight: 800; display: block; } .tk .rt small { font-size: 12px; color: var(--sub); } .tk .rt .ln { flex: 1; margin: 0 12px; height: 2px; background: repeating-linear-gradient(90deg, #c9d4ea 0 6px, transparent 6px 11px); position: relative; } .tk .rt .ln .ic { position: absolute; left: 50%; top: -11px; transform: translateX(-50%) rotate(45deg); width: 22px; height: 22px; color: var(--fl); background: #fff; }
+.tk .info { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #d5dcea; font-size: 12.5px; color: var(--sub); } .tk .info b { color: var(--ink); font-weight: 800; display: block; font-size: 14px; }
+.who { display: flex; align-items: center; gap: 12px; padding: 12px 14px; } .who .av { display: flex; } .who .av img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2.5px #fff; margin-left: -10px; } .who .av img:first-child { margin-left: 0; } .who .t { flex: 1; } .who b { font-size: 15px; font-weight: 800; display: block; } .who small { font-size: 12.5px; color: var(--sub); }
+.w { margin: 0 12px; border-radius: 24px; background: rgba(255,255,255,.92); box-shadow: inset 0 1px 1px #fff, 0 10px 26px rgba(40,60,140,.07); }
+.tot { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; } .tot span { font-size: 13.5px; color: var(--sub); } .tot b { font-size: 20px; font-weight: 800; direction: ltr; unicode-bidi: isolate; }
+.fx { display: flex; gap: 6px; padding: 0 14px 12px; flex-wrap: wrap; } .fx span { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 10px; } .fx .p { color: var(--gd); background: #e5f7ee; } .fx .m { color: #d9480f; background: #fff1e8; }
+.cta { position: absolute; left: 12px; right: 12px; bottom: 28px; height: 54px; border-radius: 27px; background: linear-gradient(150deg, #5c9bff, var(--fld)); color: #fff; font-size: 16px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 10px 22px rgba(47,123,255,.35); z-index: 9; }
+/* החופשה */
+.trip { position: absolute; inset: 0; z-index: 10; color: #fff; display: flex; flex-direction: column; } .trip > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .trip::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.4), transparent 25%, transparent 45%, rgba(10,20,40,.85)); }
+.trip .tp { position: relative; z-index: 2; padding: 58px 18px 0; display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; } .trip .tp span { background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 5px 11px; border-radius: 12px; }
+.trip .bt { position: relative; z-index: 2; margin-top: auto; padding: 0 16px 30px; } .trip h2 { font-size: 30px; font-weight: 900; } .trip p { font-size: 14.5px; opacity: .92; margin-top: 4px; line-height: 1.5; }
+.trip .days { display: flex; gap: 6px; margin-top: 14px; } .trip .days div { flex: 1; border-radius: 16px; overflow: hidden; position: relative; } .trip .days img { width: 100%; height: 74px; object-fit: cover; } .trip .days b { position: absolute; bottom: 5px; right: 7px; font-size: 11px; font-weight: 800; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.trip .fx2 { display: flex; gap: 8px; margin-top: 14px; } .trip .fx2 div { flex: 1; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-radius: 16px; padding: 9px 12px; } .trip .fx2 em { font-style: normal; font-size: 11.5px; opacity: .85; display: block; } .trip .fx2 strong { font-size: 17px; font-weight: 800; direction: ltr; unicode-bidi: isolate; display: block; }
+.trip .bt2 { margin-top: 14px; height: 50px; border-radius: 25px; background: #fff; color: var(--fld); font-size: 15.5px; font-weight: 800; display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+Object.assign(SVG, { chev: '<path d="m9 5 7 7-7 7"/>', plane: SVG.plane || '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>', users: SVG.users, cal: SVG.calendar });
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const SB = c => `<div class="isl"></div><div class="sb" style="color:${c || '#111'}"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const col = (inner, name, sub) => `<div class="col"><div class="ph">${inner}<span class="hb"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const FD = n => `img/feed/${n}.webp`, F = n => `img/people/a18/${n}.webp`;
+const HDR = `<div class="hdr"><img class="ai" src="img/ui/ic_fly.webp"><h1>טיסות</h1><span class="bal">בחשבון: <b>₪12,480</b></span></div>`;
+
+const S1 = col(`${SB()}${HDR}<div class="srch"><div class="r">${I('map-pin')}<div><em>מאיפה</em><b>תל אביב (TLV)</b></div></div><div class="r">${I('plane')}<div><em>לאן</em><b>כל מקום</b></div></div>
+    <div class="two"><div class="r">${I('calendar')}<div><em>מתי</em><b>יוני · שבוע</b></div></div><div class="r">${I('users')}<div><em>מי טס</em><b>את ועומר</b></div></div></div></div>
+  <div class="go">לחפש טיסות</div>
+  <div class="sh"><h3>מתאים לתקציב שלכם</h3><span>הכל</span></div><div class="dests">${[['greece', 'סנטוריני', '4 ימים · ₪1,890'], ['amsterdam', 'אמסטרדם', 'סופ״ש · ₪2,350'], ['paris', 'פריז', 'שבוע · ₪3,100']].map(d => `<div class="dest"><img src="${FD(d[0])}"><span class="pr">${d[2].split(' · ')[1]}</span><div class="t"><b>${d[1]}</b><small>${d[2].split(' · ')[0]}</small></div></div>`).join('')}</div>
+  <div class="sh"><h3>חלום רחוק</h3></div><div class="dests">${[['thailand', 'תאילנד', '3 שבועות · ₪9,800'], ['machu_picchu', 'פרו', 'חודש · ₪14,200'], ['ski_cabin', 'האלפים', 'שבוע סקי · ₪7,600']].map(d => `<div class="dest"><img src="${FD(d[0])}"><span class="pr">${d[2].split(' · ')[1]}</span><div class="t"><b>${d[1]}</b><small>${d[2].split(' · ')[0]}</small></div></div>`).join('')}</div>`,
+  '1. חיפוש', 'יעדים לפי התקציב, וחלומות רחוקים. מי טס איתך משפיע על המחיר ועל הקשר');
+
+const S2 = col(`<div class="cover"><img src="${FD('greece')}"><span class="bk">${I('chev')}</span></div>${SB('#fff').replace('class="sb"', 'class="sb" style="position:absolute;top:0;left:0;right:0;color:#fff"')}
+  <div class="dt"><h2>סנטוריני</h2><p>יוון · 4 לילות · מלון מול הים</p></div>
+  <div class="tk"><div class="rt"><div><b>TLV</b><small>06:20</small></div><span class="ln">${I('plane')}</span><div style="text-align:right"><b>JTR</b><small>08:45</small></div></div><div class="info"><div>יציאה<b>12 ביוני</b></div><div>חזרה<b>16 ביוני</b></div><div>מזוודה<b>כלולה</b></div></div></div>
+  <div class="sh"><h3>מי טס</h3><span>להוסיף</span></div><div class="w who"><span class="av"><img src="img/hero/f_30.webp"><img src="img/p_m1.webp"></span><div class="t"><b>את ועומר</b><small>חופשה זוגית ראשונה השנה</small></div></div>
+  <div class="w" style="margin-top:10px"><div class="tot"><span>סה״כ לשניכם</span><b>₪3,780</b></div><div class="fx"><span class="p">זוגיות +12</span><span class="p">לחץ −15</span><span class="m">3 ימי חופש מהעבודה</span></div></div>
+  <div class="cta">להזמין</div>`,
+  '2. הזמנה', 'כרטיס טיסה, מי טס, המחיר, ומה החופשה תעשה לחיים');
+
+const S3 = col(`<div class="trip"><img src="${FD('greece')}"><div class="tp"><span>יום 2 מתוך 4</span><span>27° · שמשי</span></div>
+  <div class="bt"><h2>בוקר בסנטוריני</h2><p>קפה מול הים, ואין שום הודעה מאבי.<br>עומר כבר מתכנן את מחר.</p>
+    <div class="days">${[['beach', 'יום 1'], ['shakshuka', 'יום 2'], ['bonfire', 'יום 3'], ['plane_window', 'חזרה']].map(d => `<div><img src="${FD(d[0])}"><b>${d[1]}</b></div>`).join('')}</div>
+    <div class="fx2"><div><em>לחץ</em><strong>72 → 48</strong></div><div><em>זוגיות</em><strong>+12</strong></div><div><em>תמונות</em><strong>34</strong></div></div>
+    <div class="bt2">לפרסם בפיקסגרם</div></div></div>${SB('#fff').replace('class="sb"', 'class="sb" style="position:absolute;top:0;left:0;right:0;color:#fff;z-index:12"')}`,
+  '3. החופשה', 'החופשה עצמה כרגע במסך מלא. בסוף, התמונות הופכות לפוסטים בפיקסגרם');
+
+document.getElementById('root').outerHTML = [S1, S2, S3].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>

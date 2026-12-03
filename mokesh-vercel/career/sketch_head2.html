@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.08); --work: #5b4bff; --home: #12a58a; --love: #ff3d71; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 50px; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; }
+.ph { width: 402px; height: 560px; border-radius: 44px 44px 0 0; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55;
+  background: radial-gradient(60% 40% at 92% 4%, #ffd2c2 0%, transparent 70%), radial-gradient(60% 40% at 0% 50%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 40% at 85% 100%, #c9f1e4 0%, transparent 70%), #f8f5f2; }
+.ph::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(180deg, transparent, rgba(217,214,208,.9)); }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 9; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ===== ציר זמן ===== */
+.tl { position: relative; margin: 2px 0 0; height: 92px; }
+.tl .yr { position: absolute; top: 0; right: 22px; font-size: 12.5px; font-weight: 800; color: var(--sub); letter-spacing: .06em; }
+.tl .day { position: absolute; top: -2px; left: 50%; transform: translateX(-50%); font-size: 15px; font-weight: 800; white-space: nowrap; transition: opacity .3s; }
+.tl .day small { font-weight: 500; color: var(--sub); margin-right: 4px; }
+.tl .view { position: absolute; left: 0; right: 0; top: 26px; height: 60px; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.tl .rail { position: absolute; top: 0; height: 60px; left: 50%; transition: transform 1.6s cubic-bezier(.45,.05,.2,1); }
+.tk { position: absolute; bottom: 22px; width: 2px; border-radius: 1px; background: rgba(27,23,48,.18); transform: translateX(-1px); }
+.tk.wk { background: rgba(27,23,48,.32); } .tk.m { background: var(--ink); }
+.ml { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+.ev { position: absolute; transform: translateX(-50%); top: 2px; width: 22px; height: 22px; border-radius: 8px; display: grid; place-items: center; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,.15); } .ev .ic { width: 13px; height: 13px; display: block; } .ev .ic svg { stroke-width: 2.4; }
+.past { position: absolute; bottom: 22px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, rgba(155,92,255,.15), #9b5cff); transition: width 1.6s cubic-bezier(.45,.05,.2,1); }
+.needle { position: absolute; left: 50%; top: 20px; width: 3px; height: 46px; border-radius: 2px; background: var(--ink); transform: translateX(-50%); z-index: 3; }
+.needle::before { content: ''; position: absolute; top: -5px; left: 50%; transform: translateX(-50%); width: 11px; height: 11px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px rgba(27,23,48,.12); }
+
+/* ===== הדמות ===== */
+.me { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 8px; }
+.me .av { position: relative; width: 96px; height: 96px; }
+.me .av img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; box-shadow: 0 0 0 4px #fff, 0 12px 26px rgba(80,60,120,.22); }
+.me .age { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 800; padding: 3px 11px; border-radius: 99px; border: 2.5px solid #fbf8f5; white-space: nowrap; }
+.me b { font-size: 28px; font-weight: 800; letter-spacing: -.7px; margin-top: 14px; }
+
+/* ===== שלושת החלקים ===== */
+.tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 14px 0; }
+.it { position: relative; border-radius: 22px; padding: 12px 10px 11px; background: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 1px 1px #fff, 0 8px 22px rgba(80,60,120,.08); text-align: right; overflow: hidden; }
+.it::before { content: ''; position: absolute; width: 90px; height: 90px; border-radius: 50%; left: -30px; top: -40px; background: radial-gradient(circle, var(--c), transparent 70%); opacity: .14; }
+.it .bd { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, var(--c2), var(--c)); box-shadow: 0 6px 14px var(--sh), inset 0 1px 1px rgba(255,255,255,.5); position: relative; }
+.it .bd .ic { width: 19px; height: 19px; display: block; }
+.it small { display: block; font-size: 11.5px; font-weight: 700; color: var(--c); margin-top: 9px; letter-spacing: .02em; }
+.it b { display: block; font-size: 14.5px; font-weight: 800; line-height: 1.2; margin-top: 1px; }
+.it span { display: block; font-size: 12px; color: var(--sub); margin-top: 2px; line-height: 1.25; }
+.it .ch { position: absolute; top: 14px; left: 11px; width: 16px; height: 16px; color: rgba(27,23,48,.3); } .it .ch svg { transform: scaleX(-1); }
+.it .mini { position: absolute; top: 12px; left: 30px; display: flex; } .it .mini img { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const PX = 9;                                // פיקסלים ליום
+const START = new Date(2035, 3, 1);          // תחילת הציר
+const dayIx = d => Math.round((d - START) / 864e5);
+const MON = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
+const DAYN = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const EVS = [[new Date(2035, 4, 15), 'briefcase-business', '#5b4bff'], [new Date(2035, 4, 22), 'cake', '#ff3d71'], [new Date(2035, 5, 3), 'plane', '#2f9bff'], [new Date(2035, 5, 20), 'gift', '#ff9500']];
+const rail = () => { let h = ''; for (let i = 0; i < 120; i++) { const d = new Date(START.getTime() + i * 864e5); const x = -i * PX; const first = d.getDate() === 1, wk = d.getDay() === 0;
+    h += `<span class="tk ${first ? 'm' : wk ? 'wk' : ''}" style="left:${x}px;height:${first ? 22 : wk ? 14 : 8}px"></span>`; if (d.getDate() === 15) h += `<span class="ml" style="left:${x}px">${MON[d.getMonth()]}</span>`; }
+  h += EVS.map(e => `<span class="ev" style="left:${-dayIx(e[0]) * PX}px;background:${e[2]}">${I(e[1])}</span>`).join('');
+  return h; };
+const head = (id, date, cls = '') => `<div class="ph" id="${id}"><div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>
+  <div class="tl"><span class="yr">2035</span><span class="day">${DAYN[date.getDay()]}, ${date.getDate()} ב${MON[date.getMonth()].replace('׳', '')}<small>· השבוע ה-${Math.ceil(dayIx(date) / 7) + 13}</small></span>
+    <div class="view"><div class="rail" style="transform:translateX(${dayIx(date) * PX}px)">${rail()}<span class="past" style="left:${-dayIx(date) * PX}px;width:${dayIx(date) * PX}px"></span></div><span class="needle"></span></div></div>
+  <div class="me"><div class="av"><img src="img/ui/noa_photo.webp"><span class="age">גיל 29</span></div><b>נועה כהן</b></div>
+  <div class="tri">
+    <div class="it" style="--c:#5b4bff;--c2:#8f86ff;--sh:rgba(91,75,255,.3)"><span class="ch">${I('chev')}</span><span class="bd">${I('briefcase-business')}</span><small>עבודה</small><b>מפתחת בכירה</b><span>נובה · שנה 4</span></div>
+    <div class="it" style="--c:#12a58a;--c2:#4fe0c4;--sh:rgba(18,165,138,.3)"><span class="ch">${I('chev')}</span><span class="bd">${I('house')}</span><small>מגורים</small><b>פלורנטין</b><span>שכירות · 3 חד׳</span></div>
+    <div class="it" style="--c:#ff3d71;--c2:#ff8fae;--sh:rgba(255,61,113,.3)"><span class="mini"><img src="img/p_m1.webp"></span><span class="bd">${I('heart')}</span><small>זוגיות</small><b>בזוגיות</b><span>עם עומר · 3 שנים</span></div>
+  </div></div>`;
+SVG.chev = '<path d="m9 5 7 7-7 7"/>';
+document.getElementById('root').outerHTML = `<div class="col">${head('f1', new Date(2035, 4, 14))}<div class="lbl">היום: 14 במאי<small>המחוג באמצע, האירועים הקרובים על הציר</small></div></div>
+  <div class="col">${head('f2', new Date(2035, 5, 3))}<div class="lbl">אחרי שמתקדמים: 3 ביוני<small>הציר גולל קדימה, הפס הסגול מתארך, הגענו לטיסה</small></div></div>`;
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>

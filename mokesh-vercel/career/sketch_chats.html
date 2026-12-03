@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --g1: #3ee27a; --g2: #16ad4b; --gd: #0f7d36; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(60% 22% at 92% 2%, #c9f1d8 0%, transparent 70%), radial-gradient(60% 20% at 0% 30%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 22% at 85% 80%, #ffe0ec 0%, transparent 70%), #f8f5f2; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.85); box-shadow: 0 4px 12px rgba(80,60,120,.1); } .cb .ic { width: 20px; height: 20px; }
+
+/* ===== רשימה ===== */
+.top { display: flex; align-items: center; justify-content: space-between; padding: 4px 18px 0; }
+.top h1 { font-size: 32px; font-weight: 800; letter-spacing: -.8px; }
+.top .acts { display: flex; gap: 8px; }
+.srch { margin: 12px 16px 0; height: 44px; border-radius: 22px; background: rgba(255,255,255,.85); box-shadow: inset 0 0 0 1px rgba(27,23,48,.05); display: flex; align-items: center; gap: 8px; padding: 0 16px; color: var(--sub); font-size: 15px; } .srch .ic { width: 17px; height: 17px; }
+.chips { display: flex; gap: 7px; padding: 12px 16px 4px; overflow: hidden; } .chips span { white-space: nowrap; flex: none; height: 32px; padding: 0 13px; border-radius: 16px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; background: rgba(255,255,255,.8); color: #4a4560; box-shadow: 0 2px 6px rgba(80,60,120,.05); } .chips span.on { background: var(--ink); color: #fff; } .chips span em { font-style: normal; min-width: 18px; height: 18px; border-radius: 9px; background: var(--g2); color: #fff; font-size: 11px; display: grid; place-items: center; padding: 0 5px; }
+.pin { margin: 12px 16px 0; display: flex; gap: 12px; } .pin > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; }
+.pin .av { position: relative; width: 64px; height: 64px; } .pin .av img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.pin .av svg { position: absolute; inset: -5px; width: 74px; height: 74px; } .pin .av .tp { position: absolute; bottom: -2px; left: -4px; background: #fff; border-radius: 10px; padding: 3px 6px; display: flex; gap: 2px; box-shadow: 0 2px 6px rgba(0,0,0,.12); } .pin .av .tp i { width: 4px; height: 4px; border-radius: 50%; background: var(--g2); }
+.list { margin: 14px 12px 0; border-radius: 26px; background: rgba(255,255,255,.82); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); overflow: hidden; }
+.r { display: flex; gap: 12px; align-items: center; padding: 11px 14px; position: relative; } .r + .r::before { content: ''; position: absolute; top: 0; right: 76px; left: 14px; height: 1px; background: var(--hair); }
+.r .a { width: 50px; height: 50px; flex: none; position: relative; } .r .a img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+.r .a .grp { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; } .r .a .grp svg { width: 26px; height: 26px; }
+.r .a .on { position: absolute; bottom: 1px; left: 1px; width: 13px; height: 13px; border-radius: 50%; background: var(--g2); border: 2.5px solid #fff; }
+.r .t { flex: 1; min-width: 0; } .r .t .h { display: flex; justify-content: space-between; align-items: baseline; } .r .t b { font-size: 15.5px; font-weight: 800; } .r .t time { font-size: 12px; color: var(--sub); } .r .t time.n { color: var(--gd); font-weight: 800; }
+.r .t .m { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; } .r .t p { font-size: 14px; color: #4a4560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .r .t p.typ { color: var(--gd); font-weight: 700; }
+.r .t em { font-style: normal; min-width: 20px; height: 20px; border-radius: 10px; background: var(--g2); color: #fff; font-size: 11.5px; font-weight: 800; display: grid; place-items: center; padding: 0 6px; flex: none; }
+.r .tag { font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 99px; margin-right: 6px; vertical-align: 2px; }
+.r.sec { background: linear-gradient(90deg, rgba(27,23,48,.04), transparent); } .r.sec .lock { width: 14px; height: 14px; color: var(--sub); display: inline-flex; margin-left: 4px; vertical-align: -2px; }
+.fab { position: absolute; left: 20px; bottom: 120px; width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(160deg, var(--g1), var(--g2)); display: grid; place-items: center; color: #fff; box-shadow: 0 10px 24px rgba(22,173,75,.35), inset 0 1px 1px rgba(255,255,255,.4); } .fab .ic { width: 26px; height: 26px; }
+.tabs { position: absolute; left: 14px; right: 14px; bottom: 24px; height: 76px; border-radius: 34px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 0 6px; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.14); }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); position: relative; } .tab img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 5px 12px rgba(40,30,60,.18); } .tab.on { color: var(--ink); } .tab.on::after { content: ''; position: absolute; bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+.tab:not(.on) img { opacity: .6; filter: saturate(.7); }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); }
+
+/* ===== שיחה ===== */
+.ch { background: radial-gradient(60% 30% at 100% 0%, #c9f1d8 0%, transparent 70%), radial-gradient(70% 30% at 0% 100%, #ffe0ec 0%, transparent 70%), #f6f4f1; }
+.chh { display: flex; align-items: center; gap: 10px; padding: 2px 14px 10px; }
+.chh .who { flex: 1; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 6px 0 14px; border-radius: 26px; background: rgba(255,255,255,.85); box-shadow: 0 4px 14px rgba(80,60,120,.08); }
+.chh .who img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; } .chh .who b { font-size: 15.5px; font-weight: 800; display: block; line-height: 1.1; } .chh .who small { font-size: 12px; color: var(--gd); font-weight: 700; }
+.chh .who .rel { margin-right: auto; display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: #ff3d71; background: #fff0f4; padding: 5px 10px; border-radius: 99px; } .chh .who .rel svg { width: 13px; height: 13px; }
+.thread { padding: 4px 14px; display: flex; flex-direction: column; gap: 5px; }
+.day { align-self: center; font-size: 11.5px; font-weight: 800; color: var(--sub); background: rgba(255,255,255,.8); padding: 3px 10px; border-radius: 99px; margin: 6px 0; }
+.mb { max-width: 76%; padding: 8px 13px 6px; font-size: 15.5px; line-height: 1.38; border-radius: 20px; position: relative; }
+.mb small { display: block; font-size: 10.5px; margin-top: 2px; text-align: left; opacity: .7; }
+.them { align-self: flex-start; background: #fff; border-top-right-radius: 6px; box-shadow: 0 2px 6px rgba(80,60,120,.06); }
+.me { align-self: flex-end; background: linear-gradient(160deg, var(--g1), var(--g2)); color: #fff; border-top-left-radius: 6px; box-shadow: 0 6px 14px rgba(22,173,75,.22); } .me small { color: #eafff0; opacity: .9; }
+.pic { align-self: flex-start; width: 62%; border-radius: 20px; overflow: hidden; border-top-right-radius: 6px; box-shadow: 0 4px 12px rgba(80,60,120,.12); } .pic img { width: 100%; height: 118px; object-fit: cover; }
+.typing { align-self: flex-start; background: #fff; border-radius: 20px; padding: 12px 15px; display: flex; gap: 5px; box-shadow: 0 2px 6px rgba(80,60,120,.06); } .typing i { width: 7px; height: 7px; border-radius: 50%; background: #b9b5c8; } .typing i:nth-child(2) { opacity: .7; } .typing i:nth-child(3) { opacity: .45; }
+.mem { align-self: center; display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #7a4bd6; background: #f1ebff; padding: 6px 12px; border-radius: 99px; margin: 6px 0; } .mem .ic { width: 14px; height: 14px; }
+.comp { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 14px 30px; background: linear-gradient(180deg, rgba(246,244,241,0), #f6f4f1 30px); }
+.comp .hd { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 8px; font-size: 12.5px; font-weight: 700; color: var(--sub); } .comp .hd b { color: var(--gd); font-weight: 800; display: flex; align-items: center; gap: 6px; } .comp .hd b i { display: flex; gap: 3px; } .comp .hd b i u { width: 8px; height: 8px; border-radius: 50%; background: var(--g2); text-decoration: none; } .comp .hd b i u.x { background: #d8d5e2; }
+.opt { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 20px; background: #fff; box-shadow: 0 3px 10px rgba(80,60,120,.08); margin-bottom: 7px; font-size: 15px; font-weight: 600; }
+.opt .k { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; } .opt .k svg { width: 16px; height: 16px; fill: rgba(255,255,255,.3); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.opt em { margin-right: auto; font-style: normal; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.opt.hot { box-shadow: inset 0 0 0 1.5px rgba(255,61,113,.5), 0 6px 16px rgba(255,61,113,.14); }
+.more { display: flex; gap: 8px; } .more span { flex: 1; height: 42px; border-radius: 21px; display: grid; place-items: center; font-size: 13.5px; font-weight: 800; background: rgba(255,255,255,.8); color: #4a4560; box-shadow: inset 0 0 0 1px rgba(27,23,48,.06); }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const SB = `<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const ring = (p, c) => { const C = 2 * Math.PI * 33; return `<svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="33" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="3.5"/><circle cx="37" cy="37" r="33" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" transform="rotate(-90 37 37)"/></svg>`; };
+const GRP = '<path fill="#fff" d="M4 38c0-6.5 4.6-11 11-11 2 0 3.8.5 5.3 1.3A12 12 0 0 1 24 27.5c1.3 0 2.5.2 3.7.6A10.9 10.9 0 0 1 33 27c6.4 0 11 4.5 11 11 0 1-.8 1.8-1.8 1.8H5.8C4.8 39.8 4 39 4 38z"/><circle cx="15" cy="17" r="6" fill="#fff"/><circle cx="33" cy="17" r="6" fill="#fff"/><circle cx="24" cy="14" r="7" fill="#fff"/>';
+const ROWS = [
+  ['p_m1', 'עומר', 'הזמנתי לנו מקום לשבע וחצי', 'עכשיו', 3, 'אהבה', '#ff3d71', 1, 'typ'],
+  ['mom', 'אמא', 'הבאתי לך אוכל לשבוע, זה במקרר', '17:02', 1, 'משפחה', '#ff6a3d'],
+  ['', "החבר'ה מהשכונה", 'נועם: מי בא לבירה בחמישי?', '16:30', 2, 'חברים', '#3fb950', 0, '', 'grp'],
+  ['friend_f', 'שירה', 'חייבת לספר לך משהו', 'אתמול', 0, 'חברים', '#3fb950', 1],
+  ['boss_m', 'אבי', 'מחר 9:30 אצלי', 'אתמול', 0, 'עבודה', '#5b4bff'],
+  ['p_m3', 'דניאל', 'היה כיף אתמול...', 'שני', 0, 'סודי', '#6f6a85', 0, '', 'sec'],
+];
+const tag = (t, c) => `<span class="tag" style="background:color-mix(in srgb, ${c} 13%, #fff);color:${c}">${t}</span>`;
+const LIST = `<div class="ph">${SB}
+  <div class="top"><h1>צ'אטים</h1><div class="acts"><span class="cb">${I('camera')}</span><span class="cb">${I('search')}</span></div></div>
+  <div class="srch">${I('search')}חיפוש שיחה או איש קשר</div>
+  <div class="chips"><span class="on">הכל</span><span>לא נקראו <em>6</em></span><span>משפחה</span><span>חברים</span><span>עבודה</span></div>
+  <div class="pin">${[['p_m1', 'עומר', .88, '#ff3d71', 1], ['mom', 'אמא', .66, '#ff6a3d'], ['friend_f', 'שירה', .7, '#3fb950'], ['sib_f', 'נועה', .5, '#ff6a3d'], ['friend_m', 'נועם', .58, '#3fb950']].map(p => `<div><span class="av">${ring(p[2], p[3])}<img src="img/${p[0]}.webp">${p[4] ? '<span class="tp"><i></i><i></i><i></i></span>' : ''}</span>${p[1]}</div>`).join('')}</div>
+  <div class="list">${ROWS.map(r => `<div class="r ${r[9] || ''}"><span class="a">${r[9] === 'grp' ? `<span class="grp" style="background:linear-gradient(150deg,#8fe39b,#3fb950)"><svg viewBox="0 0 48 48">${GRP}</svg></span>` : `<img src="img/${r[0]}.webp">`}${r[7] ? '<span class="on"></span>' : ''}</span>
+    <div class="t"><div class="h"><b>${r[9] === 'sec' ? `<span class="lock">${I('lock')}</span>` : ''}${r[1]}${tag(r[5], r[6])}</b><time class="${r[4] ? 'n' : ''}">${r[3]}</time></div><div class="m"><p class="${r[8] || ''}">${r[8] === 'typ' ? 'מקליד...' : r[2]}</p>${r[4] ? `<em>${r[4]}</em>` : ''}</div></div></div>`).join('')}</div>
+  <span class="fab">${I('pen-line')}</span>
+  <div class="tabs">${[["צ'אטים", 'wa', 1], ['אנשי קשר', 'ppl'], ['אפליקציות', 'apps'], ['הגדרות', 'set']].map(t => `<span class="tab ${t[2] ? 'on' : ''}"><img src="img/ui/ic_${t[1]}.webp">${t[0]}</span>`).join('')}</div><span class="hb"></span></div>`;
+
+const HEART = '<svg viewBox="0 0 24 24" fill="#ff3d71"><path d="M12 20.6s-7.9-4.7-9.7-9.7C1 7.3 3.4 3.9 7 3.9c2.2 0 3.9 1.2 5 3 1.1-1.8 2.8-3 5-3 3.6 0 6 3.4 4.7 7-1.8 5-9.7 9.7-9.7 9.7z"/></svg>';
+const k = (n, a, b) => `<span class="k" style="background:linear-gradient(150deg,${a},${b})"><svg viewBox="0 0 24 24">${SVG[n]}</svg></span>`;
+const CHAT = `<div class="ph ch">${SB}
+  <div class="chh"><span class="cb"><i class="ic"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></i></span><div class="who"><img src="img/p_m1.webp"><div><b>עומר</b><small>מקליד...</small></div><span class="rel">${HEART}88</span></div><span class="cb">${I('phone')}</span></div>
+  <div class="thread"><span class="day">היום</span>
+    <div class="mb me">בדרך. למה?<small>18:43 ✓✓</small></div>
+    <div class="mb them">סתם. תלבשי משהו יפה<small>18:43</small></div>
+    <div class="pic"><img src="img/m_date.webp"></div>
+    <div class="mb them">הזמנתי לנו מקום. שבע וחצי<small>18:44</small></div>
+    <span class="mem">${I('sparkles')}זוכרת? בדייט הראשון הוא אמר "לא טיפוס של חתונות"</span></div>
+  <div class="comp"><div class="hd"><span>מה לכתוב לעומר?</span><b>3 הודעות היום <i><u></u><u></u><u></u><u class="x"></u><u class="x"></u></i></b></div>
+    <div class="opt hot">${k('flame', '#ff8fb0', '#ff3d71')}<span>מה אתה לובש עכשיו?</span><em style="background:#fff0f4;color:#ff3d71">אהבה +4</em></div>
+    <div class="opt">${k('gift', '#ffd36b', '#f0a500')}<span>יש לי הפתעה גם בשבילך</span><em style="background:#fff7e0;color:#b77800">אהבה +7</em></div>
+    <div class="opt">${k('message-circle', '#a59dff', '#5b4bff')}<span>אני קצת לחוצה, מה קורה?</span><em style="background:#f1efff;color:#5b4bff">שקט נפשי +2</em></div>
+    <div class="more"><span>עוד תשובות</span><span>לשלוח תמונה</span></div></div></div>`;
+document.getElementById('root').outerHTML = `<div class="col">${LIST}<div class="lbl">רשימת השיחות<small>אנשים קרובים עם טבעת קשר למעלה, סינון לפי תחום, צ'אט סודי עם מנעול</small></div></div>
+  <div class="col">${CHAT}<div class="lbl">השיחה<small>מד אהבה בכותרת, זיכרון מהעבר, ובחירת תשובה עם ההשפעה שלה</small></div></div>`;
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 600));
+</script>
+</body>
+</html>

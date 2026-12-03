@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --wk: #5b4bff; --g2: #16ad4b; --gd: #0f7d36; --or: #e8590c; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: auto; padding-bottom: 40px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(70% 14% at 95% 0%, #cdeefc 0%, transparent 70%), radial-gradient(60% 12% at 0% 30%, #d9f1fb 0%, transparent 70%), radial-gradient(70% 12% at 85% 65%, #ffe0ec 0%, transparent 70%), radial-gradient(70% 10% at 10% 95%, #d4f5e0 0%, transparent 70%), #f8f6f3; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 6; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav { display: flex; align-items: center; gap: 10px; padding: 4px 16px 0; } .bk { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.85); box-shadow: 0 4px 12px rgba(80,60,120,.1); } .bk .ic { width: 20px; height: 20px; } .nav h1 { font-size: 28px; font-weight: 800; letter-spacing: -.6px; }
+.sh { display: flex; align-items: baseline; justify-content: space-between; padding: 0 22px 8px; margin-top: 16px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); } .sh span { font-size: 12px; color: var(--sub); font-weight: 600; }
+.w { margin: 0 12px; border-radius: 26px; background: rgba(255,255,255,.88); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); overflow: hidden; }
+.g { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: 0 0 0 3px rgba(255,255,255,.95), 0 5px 12px rgba(40,30,60,.14), inset 0 1px 2px rgba(255,255,255,.6); }
+.g svg { width: 20px; height: 20px; fill: rgba(255,255,255,.32); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.r { display: flex; align-items: center; gap: 12px; padding: 11px 14px; position: relative; } .r + .r::before { content: ''; position: absolute; top: 0; right: 66px; left: 14px; height: 1px; background: var(--hair); }
+.r .t { flex: 1; min-width: 0; } .r b { font-size: 15px; font-weight: 700; display: block; } .r small { font-size: 12.5px; color: var(--sub); display: block; }
+.go { font-size: 13px; font-weight: 800; color: var(--wk); background: #efedff; padding: 6px 12px; border-radius: 14px; flex: none; }
+.up { color: var(--gd) !important; font-weight: 700; } .dn { color: var(--or) !important; font-weight: 700; }
+
+/* כרטיס תפקיד */
+.job { margin: 12px 12px 0; border-radius: 28px; padding: 18px; color: #fff; position: relative; overflow: hidden; background: radial-gradient(70% 90% at 100% 0%, #9a8fff 0%, transparent 60%), linear-gradient(150deg, #5b4bff, #3423c9 60%, #23188f); box-shadow: 0 16px 34px rgba(91,75,255,.32); }
+.job .co { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; opacity: .9; } .job .co i { width: 26px; height: 26px; border-radius: 8px; background: #fff; color: var(--wk); font-style: normal; font-weight: 900; display: grid; place-items: center; font-size: 13px; }
+.job h2 { font-size: 26px; font-weight: 800; margin-top: 10px; letter-spacing: -.5px; line-height: 1.1; } .job p { font-size: 13.5px; opacity: .85; margin-top: 3px; }
+.job .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; } .job .nums div { background: rgba(255,255,255,.14); border-radius: 16px; padding: 9px 11px; } .job .nums em { font-style: normal; font-size: 11px; opacity: .8; display: block; } .job .nums strong { font-size: 17px; font-weight: 800; direction: ltr; display: block; text-align: right; }
+.job .deco { position: absolute; left: -20px; top: -10px; width: 150px; height: 150px; border-radius: 50%; border: 22px solid rgba(255,255,255,.07); }
+
+/* סולם */
+.lad { padding: 6px 16px 10px; } .st { display: flex; align-items: center; gap: 14px; position: relative; padding: 9px 0; } .st::before { content: ''; position: absolute; right: 13px; top: 0; bottom: 0; width: 2px; background: #e6e3f2; } .st:first-child::before { top: 50%; } .st:last-child::before { bottom: 50%; }
+.st .d { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid #dcd8ec; z-index: 1; flex: none; display: grid; place-items: center; } .st.done .d { background: var(--wk); border-color: var(--wk); } .st.done .d::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.st.now .d { width: 34px; height: 34px; margin-right: -3px; background: var(--wk); border: 4px solid #d9d4ff; box-shadow: 0 4px 12px rgba(91,75,255,.35); }
+.st b { font-size: 15px; font-weight: 700; display: block; } .st small { font-size: 12px; color: var(--sub); } .st.next b { color: var(--sub); } .st .sal { margin-right: auto; font-size: 13px; font-weight: 700; color: var(--sub); direction: ltr; }
+.st.now b { font-size: 16px; font-weight: 800; } .st.now .sal { color: var(--wk); font-weight: 800; }
+.req { margin: 0 16px 14px; padding: 12px 14px; border-radius: 18px; background: #f5f4fb; } .req h4 { font-size: 13px; font-weight: 800; margin-bottom: 8px; display: flex; justify-content: space-between; } .req h4 span { color: var(--wk); }
+.req .q { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px; } .req .q i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: var(--g2); } .req .q.no i { background: #d9d6e2; }
+.req .bar { display: flex; height: 6px; border-radius: 3px; background: #e6e3f2; overflow: hidden; } .req .bar u { display: block; height: 100%; width: 66%; border-radius: 3px; background: linear-gradient(90deg, #9a8fff, #5b4bff); }
+
+/* טבעות */
+.rings { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 6px 12px; } .rg { text-align: center; } .rg .o { width: 78px; height: 78px; margin: 0 auto; position: relative; } .rg svg { width: 78px; height: 78px; } .rg .o b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; font-weight: 800; } .rg span { font-size: 13.5px; font-weight: 700; display: block; margin-top: 6px; } .rg small { font-size: 11.5px; color: var(--sub); }
+.acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 12px; } .acts div { border-radius: 20px; background: rgba(255,255,255,.88); box-shadow: inset 0 1px 1px #fff, 0 8px 20px rgba(80,60,120,.07); padding: 12px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; text-align: center; line-height: 1.2; }
+
+/* קורות חיים */
+.cv { padding: 8px 16px 12px; } .cv .it { display: flex; gap: 12px; position: relative; padding: 8px 0; } .cv .it::before { content: ''; position: absolute; right: 19px; top: 48px; bottom: -8px; width: 2px; background: #ebe8f3; } .cv .it:last-child::before { display: none; }
+.cv .it .t b { font-size: 15px; font-weight: 700; display: block; } .cv .it .t small { font-size: 12.5px; color: var(--sub); } .cv .it time { margin-right: auto; font-size: 12px; font-weight: 700; color: var(--sub); direction: ltr; white-space: nowrap; }
+.cv .it.now .t b { color: var(--wk); font-weight: 800; }
+.boss { display: flex; align-items: center; gap: 12px; padding: 12px 14px; } .boss img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; } .boss .t { flex: 1; } .boss b { font-size: 15px; font-weight: 700; display: block; } .boss small { font-size: 12.5px; color: var(--sub); }
+.job { background: url(img/ui/career_bg.webp) left center/cover !important; min-height: 160px; }
+
+:root { --hl: #0891c9; --hld: #0a6f9c; }
+.ph.view { height: 874px; padding-bottom: 0; }
+.job { background: radial-gradient(70% 90% at 100% 0%, #7fd8ff 0%, transparent 60%), linear-gradient(150deg, #22b4e8, #0a85c2 55%, #0b4f86) !important; box-shadow: 0 16px 34px rgba(8,145,201,.3) !important; }
+.job .score { display: flex; align-items: center; gap: 14px; margin-top: 8px; } .job .score .o { width: 74px; height: 74px; position: relative; flex: none; } .job .score svg { width: 74px; height: 74px; } .job .score .o b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 800; } .job .score h2 { margin: 0; } .job .score p { margin-top: 2px; }
+.go { color: var(--hld) !important; background: #e1f4fc !important; }
+.hb2 { display: flex; align-items: center; gap: 12px; padding: 11px 14px; position: relative; } .hb2 + .hb2::before { content: ''; position: absolute; top: 0; right: 66px; left: 14px; height: 1px; background: var(--hair); } .hb2 .t { flex: 1; } .hb2 b { font-size: 15px; font-weight: 700; display: block; } .hb2 small { font-size: 12.5px; color: var(--sub); }
+.dots7 { display: flex; gap: 4px; direction: ltr; } .dots7 i { width: 10px; height: 10px; border-radius: 3px; background: #e6eef3; } .dots7 i.on { background: var(--hl); } .dots7 i.bad { background: #ff8a9a; }
+.ap2 { display: flex; align-items: center; gap: 12px; padding: 12px 14px; position: relative; } .ap2 + .ap2::before { content: ''; position: absolute; top: 0; right: 66px; left: 14px; height: 1px; background: var(--hair); } .ap2 .t { flex: 1; } .ap2 b { font-size: 15px; font-weight: 700; display: block; } .ap2 small { font-size: 12.5px; color: var(--sub); } .ap2 .wrn { font-size: 11.5px; font-weight: 800; color: #e8590c; background: #fff1e8; padding: 3px 8px; border-radius: 8px; }
+.alert2 { margin: 12px 12px 0; border-radius: 22px; padding: 12px 14px; background: #fff; display: flex; gap: 12px; align-items: center; box-shadow: inset 0 0 0 2px rgba(232,89,12,.25), 0 10px 24px rgba(232,89,12,.08); } .alert2 .t { flex: 1; } .alert2 b { font-size: 14.5px; font-weight: 800; display: block; } .alert2 p { font-size: 12.5px; color: var(--sub); margin-top: 1px; }
+.job { background: url(img/ui/health_bg.webp) left center/cover !important; min-height: 160px; } .job .co, .job .score { max-width: 68%; } .job .score h2 { white-space: nowrap; font-size: 22px; } .job .score { flex-direction: row; }
+.ap2 .pf { width:44px; height:44px; border-radius:50%; object-fit:cover; object-position:50% 20%; flex:none; box-shadow:0 0 0 2.5px #fff,0 4px 10px rgba(0,0,0,.12); }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+Object.assign(SVG, { chev: '<path d="m9 5 7 7-7 7"/>', droplet: '<path d="M12 2.7s-7 7.3-7 12.3a7 7 0 0 0 14 0c0-5-7-12.3-7-12.3z"/>', cig: '<path d="M2 16h15v4H2zM19 16h1v4h-1M22 16h0v4M18 8c0-2.5-2-2.5-2-5M22 8c0-2.5-2-2.5-2-5"/>', salad: '<path d="M7 21h10M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9zM11.4 12a3 3 0 0 1 5.2-3M6 12a5 5 0 0 1 7.6-4.2"/>', alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>' });
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const C = { sky: ['#7fd8ff', '#0891c9'], purple: ['#9a8fff', '#5b4bff'], green: ['#8fe39b', '#3fb950'], orange: ['#ffae8a', '#ff6a3d'], pink: ['#ff8fb0', '#ff3d71'], gold: ['#ffd36b', '#f0a500'], teal: ['#6fe0c8', '#12a58a'], gray: ['#c2bfcf', '#8e8aa0'], red: ['#ff8a9a', '#e11d48'], blue: ['#7fb4ff', '#2f7bff'] };
+const G = (k, c) => `<span class="g" style="background:linear-gradient(150deg,${C[c][0]},${C[c][1]})"><svg viewBox="0 0 24 24">${SVG[k]}</svg></span>`;
+const SB = '<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>';
+const ring = (v, c, s = 78, w = 7) => { const R = s / 2 - w / 2 - 2, L = 2 * Math.PI * R; return `<svg viewBox="0 0 ${s} ${s}"><circle cx="${s / 2}" cy="${s / 2}" r="${R}" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="${w}"/><circle cx="${s / 2}" cy="${s / 2}" r="${R}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - v / 100)}" transform="rotate(-90 ${s / 2} ${s / 2})"/></svg>`; };
+const D7 = a => `<span class="dots7">${a.map(x => `<i class="${x === 1 ? 'on' : x === 2 ? 'bad' : ''}"></i>`).join('')}</span>`;
+const PAGE = `${SB}<div class="nav"><span class="bk">${I('chev')}</span><h1>בריאות</h1></div>
+  <div class="job"><div class="co"><i>${'<svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4">' + SVG['heart-pulse'] + '</svg>'}</i>נועה · 29 · 1.66 מ׳</div>
+    <div class="score"><span class="o">${ring(71, '#ffffff', 74, 7)}<b>71</b></span><div><h2>בריאות טובה</h2><p>אבל השינה והלחץ מושכים למטה</p></div></div></div>
+  <div class="alert2">${G('stethoscope', 'orange')}<div class="t"><b>בדיקה שנתית ממתינה</b><p>לא היית אצל רופא כבר 14 חודשים</p></div><span class="go">לקבוע</span></div>
+  <div class="w rings" style="margin-top:12px">${[[52, '#5b4bff', 'שינה', '6 שעות בממוצע'], [64, '#0891c9', 'כושר', 'פעמיים בשבוע'], [48, '#ff6a3d', 'נפש', 'לחץ מהעבודה']].map(r => `<div class="rg"><div class="o">${ring(r[0], r[1])}<b>${r[0]}</b></div><span>${r[2]}</span><small>${r[3]}</small></div>`).join('')}</div>
+  <div class="sh"><h3>ההרגלים שלך</h3><span>7 הימים האחרונים</span></div>
+  <div class="w">${[['footprints', 'sky', 'הליכה', '7,200 צעדים ביום', [1, 1, 0, 1, 1, 0, 1]], ['dumbbell', 'blue', 'חדר כושר', 'פעמיים השבוע', [0, 1, 0, 0, 1, 0, 0]], ['salad', 'green', 'אוכל בריא', 'יותר מדי משלוחים', [1, 2, 1, 2, 2, 1, 0]], ['wine', 'pink', 'אלכוהול', '3 ערבים', [0, 2, 0, 0, 2, 2, 0]]].map(h => `<div class="hb2">${G(h[0], h[1])}<div class="t"><b>${h[2]}</b><small>${h[3]}</small></div>${D7(h[4])}</div>`).join('')}</div>
+  <div class="sh"><h3>תורים ובדיקות</h3></div>
+  <div class="w">${[['doctor_f', 'ד״ר מיכל לוי · רופאת משפחה', 'בדיקה שנתית', '<span class="wrn">באיחור</span>'], ['psych_f', 'רונית אבירם · פסיכולוגית', 'פעם בשבועיים · ₪350', '<span class="go">לקבוע</span>'], ['dentist', 'ד״ר עמית · רופא שיניים', 'לפני 4 חודשים', '']].map(a => `<div class="ap2"><img class="pf" src="img/pros/${a[0]}.webp" alt=""><div class="t"><b>${a[1]}</b><small>${a[2]}</small></div>${a[3]}</div>`).join('')}</div>
+  <div class="sh"><h3>מה אפשר לעשות</h3></div><div class="acts">${[['dumbbell', 'blue', 'להירשם לחדר כושר'], ['moon', 'purple', 'לישון יותר'], ['brain', 'pink', 'להתחיל טיפול'], ['salad', 'green', 'לשנות תזונה']].map(x => `<div>${G(x[0], x[1])}${x[2]}</div>`).join('')}</div>
+  <span class="hb"></span>`;
+document.getElementById('root').outerHTML = `<div class="col"><div class="ph">${PAGE}</div><div class="lbl">העמוד המלא<small>בריאות, בתכלת, באותו מבנה של שאר העמודים</small></div></div><div class="col"><div class="ph view">${PAGE}</div><div class="lbl">המסך הראשון<small>מה רואים כשנכנסים</small></div></div>`;
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>

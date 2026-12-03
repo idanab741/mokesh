@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#1f2a44; --paper:#fffaf3; --soft:#f3ece2; --line:#e8dfd2; --navy:#1f2a44; --gold:#e9b13c; --rose:#e2557a; --green:#2f8a5b; --blue:#2b5ea7; --muted:#6b7280; --red:#c4452f; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9cfc2; font-family: 'Assistant', sans-serif; color: var(--ink); display: flex; gap: 30px; padding: 30px; flex-wrap: wrap; }
+.ph { width: 390px; height: 844px; overflow: hidden; position: relative; background: var(--paper); flex: none; display: flex; flex-direction: column; }
+.D { font-family: 'Secular One', sans-serif; font-weight: 400; }
+.ic { display: inline-flex; width: 18px; height: 18px; flex: none; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sb { height: 34px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font-weight: 800; font-size: 13px; flex: none; }
+img { display: block; }
+.av { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; background: var(--soft); }
+.chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 800; }
+.bar { height: 7px; border-radius: 4px; background: var(--soft); overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 4px; }
+.btn { height: 50px; border-radius: 16px; background: var(--navy); color: #fff; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* 1. בית */
+#h { background: linear-gradient(180deg, #24315a 0%, #1f2a44 230px, var(--paper) 230px); }
+#h .sb { color: #fff; }
+.hd { color: #fff; padding: 4px 20px 0; display: flex; align-items: center; gap: 12px; }
+.hd img { width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--gold); object-fit: cover; }
+.hd b { font-size: 22px; display: block; } .hd small { opacity: .8; font-weight: 700; }
+.hmeters { display: flex; gap: 8px; padding: 14px 20px 0; }
+.hm { flex: 1; background: rgba(255,255,255,.1); border-radius: 14px; padding: 8px 10px; color: #fff; }
+.hm small { font-size: 11px; font-weight: 700; opacity: .8; display: flex; gap: 4px; align-items: center; } .hm b { font-family: 'Secular One'; font-weight: 400; font-size: 20px; }
+.week { margin: 14px 14px 0; background: #fff; border-radius: 20px; padding: 12px; box-shadow: 0 14px 30px -20px rgba(0,0,0,.5); }
+.week h4 { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; } .week h4 b { color: var(--ink); }
+.acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.act { background: var(--soft); border-radius: 14px; padding: 8px 4px; text-align: center; font-size: 11.5px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.act .ic { width: 22px; height: 22px; }
+.areas { padding: 10px 14px 0; display: flex; flex-direction: column; gap: 8px; }
+.area { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+.area .bub { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.area .tx { flex: 1; min-width: 0; } .area .tx small { font-size: 11px; font-weight: 800; color: var(--muted); } .area .tx b { display: block; font-size: 14.5px; } .area .tx i { font-style: normal; font-size: 12px; color: #4b5263; }
+.area .go { font-size: 11.5px; font-weight: 800; border-radius: 10px; padding: 6px 8px; white-space: nowrap; }
+.dock { margin-top: auto; display: flex; justify-content: space-around; padding: 10px 6px 18px; border-top: 1px solid var(--line); background: #fff; }
+.dock span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 800; color: var(--muted); position: relative; } .dock span.on { color: var(--navy); } .dock .ic { width: 22px; height: 22px; }
+.dock em { position: absolute; top: -4px; left: 6px; background: var(--rose); color: #fff; font-style: normal; border-radius: 999px; font-size: 10px; padding: 0 5px; }
+
+/* 2. עבודה */
+.jobhero { margin: 6px 14px 0; border-radius: 22px; overflow: hidden; position: relative; height: 150px; color: #fff; }
+.jobhero img { width: 100%; height: 100%; object-fit: cover; } .jobhero div { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,20,36,.1), rgba(15,20,36,.88)); padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; }
+.jobhero .logo { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 12px; background: #fff; color: var(--blue); display: grid; place-items: center; font-family: 'Secular One'; font-size: 22px; }
+.jobhero b { font-size: 21px; } .jobhero small { opacity: .85; font-weight: 700; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 14px 0; }
+.kpi { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px; text-align: center; } .kpi small { font-size: 11px; color: var(--muted); font-weight: 700; } .kpi b { display: block; font-family: 'Secular One'; font-weight: 400; font-size: 18px; }
+.sec { padding: 12px 14px 0; } .sec h4 { font-size: 13px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.ladder { display: flex; align-items: center; gap: 4px; }
+.ladder span { flex: 1; text-align: center; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+.ladder span i { display: block; height: 8px; border-radius: 4px; background: var(--soft); margin-bottom: 4px; } .ladder span.done i { background: var(--blue); } .ladder span.here { color: var(--blue); } .ladder span.here i { background: linear-gradient(90deg, var(--soft) 40%, var(--blue) 40%); }
+.team { display: flex; gap: 8px; }
+.tm { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px; display: flex; gap: 8px; align-items: center; } .tm b { display: block; font-size: 13px; } .tm small { font-size: 11px; color: var(--muted); font-weight: 700; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.op { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 9px 10px; } .op b { display: flex; gap: 6px; align-items: center; font-size: 13px; } .op small { font-size: 11px; color: var(--muted); font-weight: 700; display: block; margin-top: 2px; }
+.op.hot { border-color: var(--gold); background: #fff8e7; }
+
+/* 3. זוגיות */
+#l { background: linear-gradient(180deg, #fde9ee 0%, var(--paper) 260px); }
+.couple { display: flex; justify-content: center; align-items: center; gap: -10px; padding-top: 10px; }
+.couple img { width: 92px; height: 92px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; box-shadow: 0 10px 24px -12px rgba(0,0,0,.4); }
+.couple img + img { margin-right: -18px; }
+.lt { text-align: center; padding: 8px 20px 0; } .lt b { font-size: 21px; } .lt small { display: block; color: var(--muted); font-weight: 700; }
+.health { margin: 10px 20px 0; } .health small { font-size: 11px; font-weight: 800; color: var(--muted); display: flex; justify-content: space-between; }
+.steps { margin: 12px 14px 0; background: #fff; border-radius: 20px; padding: 12px 14px; border: 1px solid var(--line); }
+.st { display: flex; gap: 10px; align-items: flex-start; position: relative; padding-bottom: 10px; }
+.st:not(:last-child)::before { content: ''; position: absolute; right: 13px; top: 28px; bottom: 0; width: 2px; background: var(--line); }
+.st .dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--soft); color: var(--muted); }
+.st.done .dot { background: var(--rose); color: #fff; } .st.next .dot { background: #fff; border: 2px dashed var(--rose); color: var(--rose); }
+.st b { font-size: 13.5px; display: block; } .st small { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+.st.next b { color: var(--rose); }
+.lnext { margin: 10px 14px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lnext div { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 10px; } .lnext div.pri { border-color: var(--rose); background: #fff4f7; }
+.lnext b { display: flex; gap: 6px; align-items: center; font-size: 13.5px; } .lnext small { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+/* 4. פרק */
+.chh { height: 260px; position: relative; flex: none; } .chh img { width: 100%; height: 100%; object-fit: cover; }
+.chh .tag { position: absolute; top: 44px; right: 14px; background: rgba(255,250,243,.95); border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 12px; display: flex; gap: 5px; align-items: center; color: var(--rose); }
+.chs { margin-top: -26px; position: relative; background: var(--paper); border-radius: 26px 26px 0 0; padding: 16px 16px 0; flex: 1; display: flex; flex-direction: column; gap: 9px; }
+.chs h2 { font-size: 25px; line-height: 1.15; }
+.who { display: flex; gap: 6px; } .who span { display: flex; align-items: center; gap: 5px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px 3px 3px; font-size: 12px; font-weight: 800; } .who img { width: 24px; height: 24px; border-radius: 50%; }
+.ctxbox { background: var(--soft); border-radius: 14px; padding: 9px 11px; font-size: 12.5px; color: #4b5263; line-height: 1.4; } .ctxbox b { color: var(--ink); }
+.story { font-size: 15px; line-height: 1.45; }
+.ch3 { display: flex; flex-direction: column; gap: 7px; }
+.c { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
+.c .ci { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; }
+.c b { font-size: 14.5px; display: block; } .c small { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+.c .fx { margin-right: auto; display: flex; flex-direction: column; gap: 3px; align-items: flex-end; }
+.c.sel { border-color: var(--navy); box-shadow: 0 8px 20px -14px rgba(31,42,68,.6); }
+
+/* 5. סוף שנה */
+#y { background: var(--navy); color: #fff; }
+.yt { padding: 6px 20px 0; } .yt small { color: var(--gold); font-weight: 800; font-size: 12px; letter-spacing: .05em; } .yt h1 { font-family: 'Secular One'; font-weight: 400; font-size: 34px; line-height: 1.05; margin-top: 2px; }
+.mom { margin: 12px 14px 0; border-radius: 20px; overflow: hidden; position: relative; height: 170px; }
+.mom img { width: 100%; height: 100%; object-fit: cover; } .mom div { position: absolute; inset: auto 0 0; padding: 12px; background: linear-gradient(180deg, transparent, rgba(10,14,30,.9)); } .mom small { color: var(--gold); font-weight: 800; font-size: 11px; } .mom b { display: block; font-size: 17px; }
+.y3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 14px 0; }
+.y3 div { background: rgba(255,255,255,.08); border-radius: 14px; padding: 9px; } .y3 small { font-size: 11px; opacity: .75; font-weight: 700; display: flex; gap: 4px; align-items: center; } .y3 b { display: block; font-size: 13.5px; margin-top: 2px; } .y3 em { font-style: normal; font-size: 11.5px; font-weight: 800; }
+.up { color: #5fd69a; } .dn { color: #ff8c78; }
+.yg { display: flex; gap: 6px; padding: 10px 14px 0; } .yg span { flex: 1; border-radius: 12px; padding: 8px 10px; font-size: 12.5px; font-weight: 800; }
+.ynext { margin: 12px 14px 0; background: var(--paper); color: var(--ink); border-radius: 22px; padding: 12px; }
+.ynext h4 { font-size: 14px; display: flex; justify-content: space-between; } .ynext h4 small { color: var(--muted); }
+.soon { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; } .soon div { display: flex; gap: 8px; align-items: center; background: #fff; border-radius: 12px; padding: 7px 9px; font-size: 13px; font-weight: 700; }
+.gpick { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; } .gpick span { border: 2px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; background: #fff; } .gpick span.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+</style>
+</head>
+<body>
+
+<!-- 1. מסך הבית: החיים שלי -->
+<div class="ph" id="h">
+  <div class="sb"><span>2034</span><span>9:41</span></div>
+  <div class="hd"><img src="img/me_f.webp" alt=""><div><b>נועה כהן, 29</b><small>גוש דן · שנה 9 מאז השחרור</small></div></div>
+  <div class="hmeters">
+    <div class="hm"><small><i class="ic" data-i="smile"></i>סיפוק</small><b>72</b></div>
+    <div class="hm"><small><i class="ic" data-i="piggy-bank"></i>בחשבון</small><b>₪184K</b></div>
+    <div class="hm"><small><i class="ic" data-i="flame"></i>לחץ</small><b>41</b></div>
+  </div>
+  <div class="week"><h4><b>השבוע שלך</b><span>עוד 3 שעות פנויות</span></h4>
+    <div class="acts">
+      <div class="act" style="color:var(--rose)"><i class="ic" data-i="heart"></i>ערב עם עומר</div>
+      <div class="act" style="color:#c77d2e"><i class="ic" data-i="house"></i>לבקר את ההורים</div>
+      <div class="act" style="color:var(--green)"><i class="ic" data-i="dumbbell"></i>אימון</div>
+      <div class="act" style="color:#8a4fb0"><i class="ic" data-i="beer"></i>יציאה עם החבר'ה</div>
+    </div></div>
+  <div class="areas">
+    <div class="area"><span class="bub" style="background:#fde9ee;color:var(--rose)"><i class="ic" data-i="heart"></i></span><span class="tx"><small>זוגיות</small><b>עומר · 3 שנים, גרים יחד</b><i>הוא רומז על טבעת כבר חודש</i></span><span class="go" style="background:#fde9ee;color:var(--rose)">הצעד הבא</span></div>
+    <div class="area"><span class="bub" style="background:#e7eef9;color:var(--blue)"><i class="ic" data-i="briefcase-business"></i></span><span class="tx"><small>עבודה</small><b>מעצבת מוצר בכירה · נובה AI</b><i>₪19.4K נטו · קידום בעוד ~שנה</i></span><span class="go" style="background:#e7eef9;color:var(--blue)">לעבודה</span></div>
+    <div class="area"><span class="bub" style="background:#fbeee0;color:#c77d2e"><i class="ic" data-i="key-round"></i></span><span class="tx"><small>בית</small><b>3 חדרים בגבעתיים · שכירות</b><i>יש לך 70% מההון העצמי לדירה</i></span><span class="go" style="background:#fbeee0;color:#c77d2e">לחסוך</span></div>
+    <div class="area"><span class="bub" style="background:#eef6ef;color:var(--green)"><i class="ic" data-i="users-round"></i></span><span class="tx"><small>משפחה וחברים</small><b>נדב חזר מברלין · אבא פרש</b><i>אמא שואלת מתי באים לשישי</i></span><span class="go" style="background:#eef6ef;color:var(--green)">3 הודעות</span></div>
+  </div>
+  <div class="dock"><span class="on"><i class="ic" data-i="house"></i>בית</span><span><em>3</em><i class="ic" data-i="message-circle"></i>הודעות</span><span><i class="ic" data-i="heart"></i>זוגיות</span><span><i class="ic" data-i="briefcase-business"></i>עבודה</span><span><i class="ic" data-i="piggy-bank"></i>כסף</span></div>
+</div>
+
+<!-- 2. עבודה -->
+<div class="ph" id="w">
+  <div class="sb"><span>2034</span><span>9:41</span></div>
+  <div style="padding:0 18px"><b class="D" style="font-size:24px">העבודה שלי</b></div>
+  <div class="jobhero"><img src="img/w_tech.webp" alt=""><div><span class="logo">נ</span><small>נובה AI · סטארטאפ, 80 עובדים · תל אביב</small><b>מעצבת מוצר בכירה</b></div></div>
+  <div class="kpis"><div class="kpi"><small>נטו בחודש</small><b>₪19.4K</b></div><div class="kpi"><small>ותק</small><b>3 שנים</b></div><div class="kpi"><small>אוהבת את העבודה</small><b style="color:var(--green)">78%</b></div></div>
+  <div class="sec"><h4><span>הסולם</span><span style="color:var(--blue)">עוד 40% לקידום</span></h4>
+    <div class="ladder"><span class="done"><i></i>ג'וניור</span><span class="done"><i></i>מעצבת</span><span class="here"><i></i>בכירה</span><span><i></i>ראש צוות</span><span><i></i>VP</span></div></div>
+  <div class="sec"><h4><span>האנשים בעבודה</span></h4>
+    <div class="team"><div class="tm"><img class="av" src="img/boss_m.webp" alt=""><div><b>אסף · מנהל</b><small style="color:var(--green)">מעריך אותך</small></div></div><div class="tm"><img class="av" src="img/co_f.webp" alt=""><div><b>ליה · צוות</b><small>חברה טובה</small></div></div></div></div>
+  <div class="sec"><h4><span>מה אפשר לעשות השנה</span></h4>
+    <div class="opts">
+      <div class="op hot"><b><i class="ic" data-i="trending-up" style="color:var(--green)"></i>לבקש העלאה</b><small>סיכוי 55% · +8–12%</small></div>
+      <div class="op"><b><i class="ic" data-i="rocket" style="color:var(--blue)"></i>להוביל פרויקט</b><small>מקרב לקידום · לחץ +</small></div>
+      <div class="op"><b><i class="ic" data-i="target" style="color:#8a4fb0"></i>לחפש עבודה אחרת</b><small>2 מגייסים פנו השנה</small></div>
+      <div class="op"><b><i class="ic" data-i="graduation-cap" style="color:#b08a2e"></i>קורס ערב</b><small>UX מחקר · ₪14K</small></div>
+    </div></div>
+  <div style="padding:12px 14px 18px;margin-top:auto"><div class="btn">לפעול השנה ←</div></div>
+</div>
+
+<!-- 3. זוגיות -->
+<div class="ph" id="l">
+  <div class="sb"><span>2034</span><span>9:41</span></div>
+  <div class="couple"><img src="img/me_f.webp" alt=""><img src="img/p_m2.webp" alt=""></div>
+  <div class="lt"><b class="D">נועה ועומר</b><small>3 שנים ביחד · הכרתם בחתונה של נדב</small></div>
+  <div class="health"><small><span>איך הזוגיות</span><span style="color:var(--green)">טובה מאוד · 82</span></small><div class="bar"><i style="width:82%;background:var(--rose)"></i></div></div>
+  <div class="steps">
+    <div class="st done"><span class="dot"><i class="ic" data-i="sparkles"></i></span><div><b>הכרתם</b><small>גיל 26 · שולחן 12 בחתונה</small></div></div>
+    <div class="st done"><span class="dot"><i class="ic" data-i="key-round"></i></span><div><b>עברתם לגור יחד</b><small>גיל 27 · גבעתיים</small></div></div>
+    <div class="st next"><span class="dot"><i class="ic" data-i="gem"></i></span><div><b>הצעה?</b><small>עומר מוכן. ואת?</small></div></div>
+    <div class="st"><span class="dot"><i class="ic" data-i="church"></i></span><div><b>חתונה</b><small>אולם, קפריסין או חצר</small></div></div>
+    <div class="st"><span class="dot"><i class="ic" data-i="baby"></i></span><div><b>ילדים</b><small>מתי ואם בכלל</small></div></div>
+  </div>
+  <div class="lnext">
+    <div class="pri"><b><i class="ic" data-i="gem" style="color:var(--rose)"></i>להציע נישואים</b><small>סיכוי ל"כן": 88%</small></div>
+    <div><b><i class="ic" data-i="plane" style="color:#8a4fb0"></i>חופשה זוגית</b><small>₪6K · קרבה +</small></div>
+    <div><b><i class="ic" data-i="message-circle" style="color:var(--blue)"></i>שיחה על ילדים</b><small>מה עומר רוצה?</small></div>
+    <div><b><i class="ic" data-i="coffee" style="color:#c77d2e"></i>ערב רק שנינו</b><small>שעתיים מהשבוע</small></div>
+  </div>
+  <div style="padding:12px 14px 18px;margin-top:auto"><div class="btn" style="background:var(--rose)">להחליט על הצעד הבא ←</div></div>
+</div>
+
+<!-- 4. פרק -->
+<div class="ph" id="c">
+  <div class="chh"><img src="img/m_wedding.webp" alt=""><span class="tag"><i class="ic" data-i="beer"></i>החבר מהבית · פרק 3</span></div>
+  <div class="chs">
+    <h2 class="D">שתיים בלילה, דפיקה בדלת</h2>
+    <div class="who"><span><img src="img/friend_m.webp" alt="">נדב · החבר הכי טוב</span><span><img src="img/p_m2.webp" alt="">עומר ישן</span></div>
+    <div class="ctxbox"><b>מה היה קודם:</b> לפני שנתיים עמדת מול 400 איש ונאמת בחתונה של נדב. כל האולם בכה.</div>
+    <p class="story">נדב עומד בפתח עם תיק. "הנישואים נגמרו. אפשר לישון אצלך?"</p>
+    <div class="ch3">
+      <div class="c sel"><span class="ci" style="background:#fde9ee;color:var(--rose)"><i class="ic" data-i="heart"></i></span><div><b>להכניס ולהקשיב כל הלילה</b><small>חבר לכל החיים · עייפות מחר</small></div><span class="fx"><span class="chip" style="background:#eef6ef;color:var(--green)">נדב +14</span><span class="chip" style="background:#fbe9e4;color:var(--red)">לחץ +5</span></span></div>
+      <div class="c"><span class="ci" style="background:#f2eafb;color:#8a4fb0"><i class="ic" data-i="map-pin"></i></span><div><b>לחטוף אותו לצפון לסופ"ש</b><small>₪2.5K ויום חופש</small></div><span class="fx"><span class="chip" style="background:#eef6ef;color:var(--green)">נדב +16</span></span></div>
+      <div class="c"><span class="ci" style="background:var(--soft);color:var(--muted)"><i class="ic" data-i="house"></i></span><div><b>"תחזור הביתה ותדברו"</b><small>אולי נכון. הוא יזכור.</small></div><span class="fx"><span class="chip" style="background:#fbe9e4;color:var(--red)">נדב −12</span></span></div>
+    </div>
+    <div style="margin-top:auto;padding-bottom:18px"><div class="btn">להחליט ←</div></div>
+  </div>
+</div>
+
+<!-- 5. סוף שנה -->
+<div class="ph" id="y">
+  <div class="sb" style="color:#fff"><span>2034</span><span>9:41</span></div>
+  <div class="yt"><small>סוף השנה · 2034</small><h1>גיל 29. השנה שבה<br>עומר כרע ברך.</h1></div>
+  <div class="mom"><img src="img/m_wedding.webp" alt=""><div><small>הרגע של השנה</small><b>"כן!" בחוף בהרצליה</b></div></div>
+  <div class="y3">
+    <div><small><i class="ic" data-i="heart"></i>זוגיות</small><b>מאורסים</b><em class="up">▲ שלב חדש</em></div>
+    <div><small><i class="ic" data-i="briefcase-business"></i>עבודה</small><b>בכירה, +9%</b><em class="up">▲ ₪1.6K</em></div>
+    <div><small><i class="ic" data-i="piggy-bank"></i>כסף</small><b>חסכת ₪62K</b><em class="dn">▼ טבעת ₪14K</em></div>
+  </div>
+  <div class="yg"><span style="background:rgba(95,214,154,.15);color:#7fe0ab">✓ קידום בעבודה</span><span style="background:rgba(255,140,120,.15);color:#ff9d8a">✗ לרוץ חצי מרתון</span></div>
+  <div class="ynext"><h4><span>שנה הבאה · גיל 30</span><small>מה מחכה</small></h4>
+    <div class="soon"><div><i class="ic" data-i="church" style="color:var(--rose)"></i>החתונה שלך ושל עומר</div><div><i class="ic" data-i="house" style="color:#c77d2e"></i>אבא מתחיל לשכוח דברים</div></div>
+    <div class="gpick"><span class="on">חתונה בלי חובות</span><span>קידום</span><span>יותר זמן עם ההורים</span><span>כושר</span></div>
+  </div>
+  <div style="padding:12px 14px 18px;margin-top:auto"><div class="btn" style="background:var(--gold);color:#1a1405">להתחיל את גיל 30 ←</div></div>
+</div>
+
+<script type="module">
+import { SVG } from './js/icons.js';
+document.querySelectorAll('[data-i]').forEach(el => { const s = SVG[el.dataset.i]; if (s) el.innerHTML = `<svg viewBox="0 0 24 24">${s}</svg>`; });
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

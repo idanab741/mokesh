@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(60% 22% at 92% 4%, #c9f1d8 0%, transparent 70%), radial-gradient(60% 24% at 0% 40%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 22% at 85% 75%, #ffe0ec 0%, transparent 70%), #f8f5f2; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.hs { padding: 16px 20px 0; }
+.app { display: flex; flex-direction: column; align-items: center; position: relative; text-align: center; } .app b { font-weight: 600; color: #2b2740; }
+.app em { position: absolute; top: -6px; left: 4px; min-width: 22px; height: 22px; border-radius: 11px; background: #ff3b30; color: #fff; font-style: normal; font-size: 12.5px; font-weight: 700; display: grid; place-items: center; padding: 0 6px; box-shadow: 0 0 0 2px #fff; }
+/* 1: גדולים */
+.big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 0; margin-top: 10px; } .big .app img { width: 84px; height: 84px; border-radius: 21px; box-shadow: 0 10px 22px rgba(40,30,60,.18); } .big .app b { font-size: 14px; margin-top: 8px; } .big .app small { font-size: 11.5px; color: var(--sub); font-weight: 500; } .big .app small.n { color: #0f7d36; font-weight: 700; } .big .app em { left: 14px; }
+/* 2: ספרייה */
+.lib { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+.fold .box { border-radius: 30px; padding: 14px; background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 1px 1px #fff, 0 10px 26px rgba(80,60,120,.1); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fold .box > img, .fold .box .q img { width: 100%; aspect-ratio: 1; border-radius: 17px; box-shadow: 0 6px 14px rgba(40,30,60,.15); }
+.fold .box .q { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } .fold .box .q img { border-radius: 8px; box-shadow: none; }
+.fold > b { display: block; text-align: center; font-size: 13.5px; font-weight: 700; margin-top: 7px; }
+.sugg { border-radius: 30px; padding: 14px 10px 12px; background: rgba(255,255,255,.6); box-shadow: inset 0 1px 1px #fff, 0 10px 26px rgba(80,60,120,.1); margin-bottom: 18px; } .sugg h4 { font-size: 13px; font-weight: 800; color: var(--sub); padding: 0 8px 10px; }
+.sugg .r { display: grid; grid-template-columns: repeat(4, 1fr); } .sugg .app img { width: 60px; height: 60px; border-radius: 15px; box-shadow: 0 6px 14px rgba(40,30,60,.15); } .sugg .app b { font-size: 11.5px; margin-top: 5px; }
+/* 3: רגע + אייקונים */
+.hero { height: 210px; border-radius: 30px; overflow: hidden; position: relative; box-shadow: 0 14px 30px rgba(40,30,60,.2); margin-bottom: 8px; } .hero > img { width: 100%; height: 100%; object-fit: cover; }
+.hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.6)); }
+.hero .tx { position: absolute; right: 16px; left: 16px; bottom: 14px; z-index: 2; color: #fff; display: flex; align-items: flex-end; gap: 10px; } .hero .tx img.av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff; } .hero .tx b { font-size: 15.5px; font-weight: 700; display: block; } .hero .tx small { font-size: 12.5px; opacity: .9; }
+.hero .src { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 14px; background: rgba(255,255,255,.25); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; font-size: 12px; font-weight: 700; } .hero .src img { width: 22px; height: 22px; border-radius: 6px; }
+.hero .dots { position: absolute; top: 18px; left: 14px; z-index: 2; display: flex; gap: 4px; } .hero .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.5); } .hero .dots i.on { background: #fff; }
+.wn { text-align: center; font-size: 11.5px; font-weight: 600; color: #2b2740; margin-bottom: 18px; }
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 0; } .g4 .app img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 6px 14px rgba(40,30,60,.16); } .g4 .app b { font-size: 12px; margin-top: 6px; }
+.tabs { position: absolute; left: 14px; right: 14px; bottom: 24px; height: 76px; border-radius: 34px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 0 6px; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.14); z-index: 5; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); position: relative; } .tab img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 5px 12px rgba(40,30,60,.18); } .tab.on { color: var(--ink); } .tab:not(.on) img { opacity: .55; filter: saturate(.6); }
+.tab.on::after { content: ''; position: absolute; bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 6; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+const SB = '<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>';
+const N = { match: 'ניצוץ', ig: 'פיקס', meet: 'מפגשים', phone: 'טלפון', cal: 'יומן', pics: 'גלריה', bank: 'בנק', job: 'קריירה', luck: 'מזל', fly: 'טיסות', maps: 'ניווט', weather: 'מזג אוויר', health: 'בריאות', news: 'חדשות', trophy: 'הישגים' };
+const ST = { match: ['3 התאמות', 'n'], ig: ['תמונה חדשה', 'n'], meet: ['חמישי · יין'], phone: ['שיחה שלא נענתה'], bank: ['₪12,480'], job: ['2 משרות', 'n'], luck: ['₪28M הערב'], fly: ['כרתים · 12 יום'], cal: ['מחר 9:30'], pics: ['1,204'], maps: ['18 דק׳ לעבודה'], health: ['בדיקה ממתינה'] };
+const BD = { match: 3, ig: 1, job: 2, phone: 1, health: 1 };
+const APP = (k, st) => `<div class="app"><img src="img/ui/ic_${k}.webp">${BD[k] ? `<em>${BD[k]}</em>` : ''}<b>${N[k]}</b>${st && ST[k] ? `<small class="${ST[k][1] || ''}">${ST[k][0]}</small>` : ''}</div>`;
+const TABS = `<div class="tabs">${[["צ'אטים", 'wa'], ['אנשי קשר', 'ppl'], ['אפליקציות', 'apps', 1], ['הגדרות', 'set']].map(t => `<span class="tab ${t[2] ? 'on' : ''}"><img src="img/ui/ic_${t[1]}.webp">${t[0]}</span>`).join('')}</div><span class="hb"></span>`;
+const col = (inner, name, sub) => `<div class="col"><div class="ph">${SB}<div class="hs">${inner}</div>${TABS}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+
+const A = col(`<div class="big">${['match', 'ig', 'phone', 'bank', 'job', 'luck', 'meet', 'fly', 'cal', 'maps', 'pics', 'health'].map(k => APP(k, 1)).join('')}</div>`,
+  '1. אייקונים גדולים', '3 בשורה, גדולים ומרווחים, ומתחת לכל אחד מה קורה בו');
+
+const F = (name, big, small) => `<div class="fold"><div class="box">${big.map(k => `<img src="img/ui/ic_${k}.webp">`).join('')}<div class="q">${small.map(k => `<img src="img/ui/ic_${k}.webp">`).join('')}</div></div><b>${name}</b></div>`;
+const B = col(`<div class="sugg"><h4>בשבילך עכשיו</h4><div class="r">${['match', 'luck', 'job', 'phone'].map(k => APP(k)).join('')}</div></div>
+  <div class="lib">${F('אהבה וחברים', ['match', 'ig', 'meet'], ['phone', 'pics', 'cal', 'maps'])}${F('כסף ועבודה', ['bank', 'job', 'luck'], ['news', 'cal', 'trophy', 'health'])}${F('יציאה מהבית', ['fly', 'maps', 'weather'], ['meet', 'pics', 'bank', 'cal'])}${F('אני', ['health', 'trophy', 'pics'], ['cal', 'news', 'weather', 'ig'])}</div>`,
+  '2. תיקיות לפי תחום', 'למעלה מה שכדאי לפתוח עכשיו, ומתחת תיקיות גדולות לפי תחום בחיים');
+
+const C = col(`<div class="hero"><img src="img/m_greece.webp"><span class="src"><img src="img/ui/ic_ig.webp">פיקס</span><span class="dots"><i class="on"></i><i></i><i></i></span><div class="tx"><img class="av" src="img/friend_f.webp"><div><b>שירה ביוון</b><small>"מתי את מצטרפת?" · לפני שעה</small></div></div></div><div class="wn">פיקס</div>
+  <div class="g4">${['match', 'ig', 'meet', 'phone', 'bank', 'job', 'luck', 'cal', 'fly', 'maps', 'pics', 'health'].map(k => APP(k)).join('')}</div>`,
+  '3. רגע מהחיים', 'למעלה ווידג׳ט תמונה שמתחלף: מה שקורה לאנשים שלך עכשיו. מתחת האייקונים');
+
+document.getElementById('root').outerHTML = [A, B, C].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 800));
+</script>
+</body>
+</html>

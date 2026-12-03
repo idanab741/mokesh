@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&family=Frank+Ruhl+Libre:wght@500;700;900&family=Rubik:wght@400;500;700;900&family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #cfc6ba; font-family: 'Assistant', sans-serif; display: flex; flex-wrap: wrap; gap: 30px; padding: 30px; width: 2200px; }
+.ph { width: 390px; height: 844px; overflow: hidden; position: relative; display: flex; flex-direction: column; flex: none; }
+img { display: block; }
+.ic { display: inline-flex; width: 20px; height: 20px; flex: none; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sb { height: 40px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-weight: 700; font-size: 14px; flex: none; }
+
+/* ============ 1. קולנועי כהה ============ */
+.a { background: #07080d; color: #fff; font-family: 'Heebo'; }
+.a .bg { position: absolute; inset: 0 0 auto; height: 460px; } .a .bg img { width: 100%; height: 100%; object-fit: cover; }
+.a .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,8,13,.3), rgba(7,8,13,.1) 30%, #07080d 92%); }
+.a .z { position: relative; z-index: 2; display: flex; flex-direction: column; flex: 1; }
+.a .top { padding: 170px 22px 0; } .a .top small { letter-spacing: .3em; color: #e9b13c; font-weight: 700; font-size: 11px; }
+.a .top h1 { font-size: 64px; font-weight: 900; line-height: .9; } .a .top p { opacity: .8; font-size: 15px; margin-top: 6px; }
+.a .glass { margin: 18px 16px 0; padding: 16px; border-radius: 22px; background: rgba(255,255,255,.08); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.12); }
+.a .glass small { color: #e9b13c; font-weight: 700; font-size: 11px; letter-spacing: .15em; } .a .glass b { display: block; font-size: 20px; margin: 4px 0 2px; } .a .glass span { opacity: .7; font-size: 13px; }
+.a .row { display: flex; gap: 8px; padding: 12px 16px 0; } .a .row div { flex: 1; border-radius: 18px; background: rgba(255,255,255,.06); padding: 12px; } .a .row b { font-size: 22px; font-weight: 900; display: block; } .a .row small { opacity: .6; font-size: 11px; }
+.a .dock { margin: auto 16px 18px; display: flex; justify-content: space-around; padding: 14px; border-radius: 26px; background: rgba(255,255,255,.08); }
+.a .dock span { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.1); color: #fff; position: relative; } .a .dock em { position: absolute; top: -4px; left: -4px; background: #e2557a; font-style: normal; font-size: 10px; font-weight: 700; border-radius: 99px; padding: 1px 6px; }
+.a2 .bg { height: 520px; } .a2 .ch { margin-top: auto; padding: 0 20px; } .a2 .ch small { color: #e9b13c; font-weight: 700; letter-spacing: .2em; font-size: 11px; } .a2 .ch h2 { font-size: 34px; font-weight: 900; line-height: 1.05; margin: 6px 0; } .a2 .ch p { opacity: .8; font-size: 15px; line-height: 1.5; }
+.a2 .opts { padding: 16px; display: flex; flex-direction: column; gap: 8px; } .a2 .opt { border-radius: 18px; padding: 14px 16px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); display: flex; justify-content: space-between; align-items: center; }
+.a2 .opt b { font-size: 16px; } .a2 .opt small { display: block; opacity: .6; font-size: 12px; } .a2 .opt.on { background: #e9b13c; color: #111; border-color: #e9b13c; } .a2 .opt.on small { opacity: .8; }
+
+/* ============ 2. אייפון נקי ============ */
+.b { background: linear-gradient(180deg, #e9eef7, #f6f1ea); color: #111; font-family: 'Rubik'; }
+.b .wid { margin: 8px 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.b .w { background: rgba(255,255,255,.75); backdrop-filter: blur(20px); border-radius: 24px; padding: 14px; box-shadow: 0 6px 20px rgba(30,40,70,.08); }
+.b .w.big { grid-column: span 2; display: flex; gap: 12px; align-items: center; } .b .w.big img { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; }
+.b .w small { color: #8a8f9c; font-size: 11px; font-weight: 500; } .b .w b { display: block; font-size: 17px; font-weight: 700; } .b .w .n { font-size: 34px; font-weight: 700; color: #2f6df6; }
+.b .ring { width: 70px; height: 70px; border-radius: 50%; background: conic-gradient(#34c759 0 72%, #e5e5ea 0); display: grid; place-items: center; margin-top: 6px; } .b .ring i { width: 54px; height: 54px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-style: normal; font-weight: 700; }
+.b .apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 8px; padding: 22px 20px 0; }
+.b .app { display: flex; flex-direction: column; align-items: center; gap: 5px; } .b .app span { width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,.12); position: relative; } .b .app span .ic { width: 28px; height: 28px; } .b .app small { font-size: 11px; }
+.b .app em { position: absolute; top: -5px; left: -5px; background: #ff3b30; color: #fff; font-style: normal; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 6px; }
+.b .dk { margin: auto 12px 14px; background: rgba(255,255,255,.55); backdrop-filter: blur(20px); border-radius: 30px; padding: 12px 18px; display: flex; justify-content: space-between; }
+.b2 { background: #f2f2f7; } .b2 .hero { height: 300px; position: relative; } .b2 .hero img { width: 100%; height: 100%; object-fit: cover; }
+.b2 .sheet { margin-top: -30px; position: relative; background: #fff; border-radius: 30px 30px 0 0; flex: 1; padding: 10px 18px; } .b2 .grab { width: 40px; height: 5px; border-radius: 3px; background: #d1d1d6; margin: 0 auto 14px; }
+.b2 h2 { font-size: 26px; font-weight: 700; } .b2 p { color: #555; font-size: 15px; line-height: 1.5; margin: 6px 0 14px; }
+.b2 .list { border-radius: 16px; background: #f2f2f7; overflow: hidden; } .b2 .li { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-bottom: 1px solid #e5e5ea; background: #fff; }
+.b2 .li span { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; } .b2 .li b { flex: 1; font-size: 15px; font-weight: 500; } .b2 .li small { color: #8e8e93; font-size: 12px; } .b2 .li.on { background: #eef4ff; } .b2 .li.on b { color: #2f6df6; }
+.b2 .btn { margin-top: 16px; background: #2f6df6; color: #fff; text-align: center; padding: 15px; border-radius: 16px; font-weight: 700; font-size: 16px; }
+
+/* ============ 3. ספר סיפורים ============ */
+.c { background: #f4ead8; color: #2b2118; font-family: 'Frank Ruhl Libre', serif; background-image: radial-gradient(rgba(120,90,50,.08) 1px, transparent 1px); background-size: 6px 6px; }
+.c .head { text-align: center; padding: 6px 20px 0; } .c .head small { font-family: 'Assistant'; letter-spacing: .3em; font-size: 11px; color: #9a6b3a; font-weight: 700; }
+.c .head h1 { font-size: 40px; font-weight: 900; line-height: 1; margin: 4px 0; } .c .head p { font-style: italic; font-size: 15px; color: #6b5a44; }
+.c .plate { margin: 16px 20px 0; border: 6px solid #fff; box-shadow: 0 8px 22px rgba(80,50,20,.18); transform: rotate(-1.5deg); } .c .plate img { width: 100%; height: 200px; object-fit: cover; }
+.c .cap { text-align: center; font-size: 14px; font-style: italic; margin-top: 8px; color: #6b5a44; }
+.c .chap { margin: 16px 20px 0; padding: 14px 16px; border-top: 2px solid #2b2118; border-bottom: 2px solid #2b2118; display: flex; justify-content: space-between; align-items: center; }
+.c .chap b { font-size: 20px; } .c .chap small { font-family: 'Assistant'; font-size: 11px; letter-spacing: .2em; color: #9a6b3a; display: block; }
+.c .toc { padding: 10px 20px 0; font-family: 'Assistant'; } .c .toc div { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dotted #b8a07e; font-size: 15px; } .c .toc em { font-style: normal; color: #9a6b3a; }
+.c .tabs { margin: auto 0 0; display: flex; justify-content: space-around; padding: 12px 0 20px; border-top: 1px solid #d6c3a3; font-family: 'Assistant'; font-size: 11px; font-weight: 700; color: #7a6650; }
+.c .tabs span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.c2 .pg { flex: 1; margin: 6px 14px 16px; background: #fffaf0; box-shadow: 0 6px 20px rgba(80,50,20,.15); padding: 22px 22px; display: flex; flex-direction: column; }
+.c2 .drop { font-size: 15px; line-height: 1.75; } .c2 .drop::first-letter { font-size: 52px; float: right; line-height: .8; margin-left: 6px; font-weight: 900; color: #8a2b1a; }
+.c2 h2 { font-size: 28px; text-align: center; margin: 4px 0 12px; } .c2 .orn { text-align: center; color: #9a6b3a; letter-spacing: .5em; font-size: 12px; margin: 10px 0; }
+.c2 .ch { display: flex; flex-direction: column; gap: 9px; margin-top: auto; } .c2 .ch div { font-family: 'Assistant'; font-size: 16px; font-weight: 600; padding: 12px 14px; border: 1.5px solid #2b2118; border-radius: 4px; } .c2 .ch div.on { background: #2b2118; color: #f4ead8; }
+
+/* ============ 4. פופ צבעוני ============ */
+.d { background: #fff7e8; color: #1a1a1a; font-family: 'Rubik'; }
+.d .hdr { display: flex; justify-content: space-between; align-items: center; padding: 4px 18px; } .d .hdr b { font-size: 26px; font-weight: 900; } .d .av { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #1a1a1a; overflow: hidden; } .d .av img { width: 100%; height: 100%; object-fit: cover; }
+.d .stats { display: flex; gap: 8px; padding: 6px 16px; } .d .st { flex: 1; border: 3px solid #1a1a1a; border-radius: 16px; padding: 8px; box-shadow: 4px 4px 0 #1a1a1a; text-align: center; } .d .st b { font-size: 22px; font-weight: 900; display: block; } .d .st small { font-size: 11px; font-weight: 700; }
+.d .big { margin: 14px 16px 0; border: 3px solid #1a1a1a; border-radius: 22px; background: #ffd23f; box-shadow: 6px 6px 0 #1a1a1a; overflow: hidden; }
+.d .big img { width: 100%; height: 150px; object-fit: cover; border-bottom: 3px solid #1a1a1a; } .d .big div { padding: 12px 14px; } .d .big small { font-weight: 900; font-size: 12px; } .d .big b { display: block; font-size: 22px; font-weight: 900; line-height: 1.1; }
+.d .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px; } .d .t { border: 3px solid #1a1a1a; border-radius: 18px; padding: 12px 6px; text-align: center; box-shadow: 4px 4px 0 #1a1a1a; font-weight: 900; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 4px; } .d .t .ic { width: 28px; height: 28px; }
+.d2 .q { margin: 10px 16px 0; border: 3px solid #1a1a1a; border-radius: 24px; background: #6ee7b7; box-shadow: 6px 6px 0 #1a1a1a; padding: 16px; }
+.d2 .q img { width: 100%; height: 190px; object-fit: cover; border: 3px solid #1a1a1a; border-radius: 16px; } .d2 .q h2 { font-size: 26px; font-weight: 900; margin-top: 10px; line-height: 1.1; } .d2 .q p { font-weight: 500; font-size: 14px; margin-top: 4px; }
+.d2 .ans { padding: 16px; display: flex; flex-direction: column; gap: 10px; } .d2 .an { border: 3px solid #1a1a1a; border-radius: 16px; padding: 13px 14px; font-weight: 900; font-size: 16px; background: #fff; box-shadow: 4px 4px 0 #1a1a1a; display: flex; justify-content: space-between; }
+.d2 .an.on { background: #ff6b9a; transform: translate(2px, 2px); box-shadow: 2px 2px 0 #1a1a1a; } .d2 .an small { font-weight: 700; font-size: 12px; background: #fff7e8; border: 2px solid #1a1a1a; border-radius: 99px; padding: 0 8px; }
+
+/* ============ 5. פיד חברתי ============ */
+.e { background: #000; color: #fff; font-family: 'Heebo'; }
+.e .stories { display: flex; gap: 12px; padding: 6px 14px 10px; overflow: hidden; } .e .story { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; flex: none; }
+.e .story i { width: 62px; height: 62px; border-radius: 50%; padding: 3px; background: linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7); display: block; } .e .story img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #000; }
+.e .post { margin: 0; flex: 1; position: relative; } .e .post img { width: 100%; height: 100%; object-fit: cover; }
+.e .post::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.85)); }
+.e .pt { position: absolute; bottom: 90px; right: 16px; left: 70px; z-index: 2; } .e .pt small { background: #ee2a7b; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; } .e .pt h2 { font-size: 26px; font-weight: 900; margin: 6px 0 4px; line-height: 1.1; } .e .pt p { font-size: 14px; opacity: .9; }
+.e .side { position: absolute; left: 12px; bottom: 100px; z-index: 2; display: flex; flex-direction: column; gap: 18px; align-items: center; font-size: 11px; font-weight: 700; } .e .side span { display: flex; flex-direction: column; align-items: center; gap: 3px; } .e .side .ic { width: 30px; height: 30px; }
+.e .nav { position: absolute; bottom: 0; left: 0; right: 0; height: 74px; background: #000; display: flex; justify-content: space-around; align-items: center; z-index: 3; border-top: 1px solid #222; }
+.e .nav b { width: 44px; height: 32px; border-radius: 10px; background: linear-gradient(90deg, #22d3ee, #fff, #ee2a7b); display: grid; place-items: center; color: #000; font-size: 22px; }
+.e2 .full { position: absolute; inset: 0; } .e2 .full img { width: 100%; height: 100%; object-fit: cover; } .e2 .full::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.5) 0%, transparent 20%, transparent 40%, rgba(0,0,0,.92) 70%); }
+.e2 .bars { position: relative; z-index: 2; display: flex; gap: 4px; padding: 0 12px; } .e2 .bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); } .e2 .bars i.f { background: #fff; }
+.e2 .who { position: relative; z-index: 2; display: flex; gap: 8px; align-items: center; padding: 10px 14px; font-weight: 700; font-size: 14px; } .e2 .who img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
+.e2 .q { position: relative; z-index: 2; margin-top: auto; padding: 0 18px; } .e2 .q h2 { font-size: 30px; font-weight: 900; line-height: 1.1; } .e2 .q p { opacity: .85; font-size: 14px; margin-top: 6px; }
+.e2 .polls { position: relative; z-index: 2; padding: 14px 14px 24px; display: flex; flex-direction: column; gap: 8px; } .e2 .pl { position: relative; border-radius: 16px; background: rgba(255,255,255,.14); backdrop-filter: blur(16px); overflow: hidden; padding: 14px 16px; font-weight: 700; display: flex; justify-content: space-between; }
+.e2 .pl i { position: absolute; inset: 0 auto 0 0; background: rgba(238,42,123,.5); } .e2 .pl span, .e2 .pl small { position: relative; } .e2 .pl small { opacity: .8; }
+.lbl { width: 100%; font: 900 30px 'Rubik'; color: #2b2118; margin: 10px 0 -14px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<div class="ph a" id="a1"><div class="bg"><img src="img/r_center.webp"></div><div class="z">
+  <div class="sb"><span>9:41</span><span>2035</span></div>
+  <div class="top"><small>תל אביב · 2035</small><h1>29</h1><p>נועה · מפתחת בנובה · עם עומר 3 שנים</p></div>
+  <div class="glass"><small>הפרק הבא · אהבה</small><b>עומר על ברך אחת</b><span>ארוחת ערב רגילה. פתאום הוא קם...</span></div>
+  <div class="row"><div><b>74</b><small>סיפוק</small></div><div><b>₪182K</b><small>בחשבון</small></div><div><b>3</b><small>הודעות</small></div></div>
+  <div class="dock"><span><i class="ic" data-i="message-circle"></i><em>3</em></span><span><i class="ic" data-i="heart"></i></span><span><i class="ic" data-i="plane"></i></span><span><i class="ic" data-i="users"></i></span><span><i class="ic" data-i="briefcase-business"></i></span></div>
+</div></div>
+<div class="ph a a2" id="a2"><div class="bg"><img src="img/m_wedding.webp"></div><div class="z">
+  <div class="sb"><span>9:41</span><span>2035</span></div>
+  <div class="ch"><small>פרק 7 · אהבה · גיל 29</small><h2>עומר על ברך אחת</h2><p>"שלוש שנים. אני לא רוצה עוד יום בלי לדעת שזה לתמיד. תתחתני איתי?"</p></div>
+  <div class="opts"><div class="opt on"><span><b>"כן! ברור שכן!"</b><small>❤️ קרבה +14 · 😊 +12</small></span></div><div class="opt"><span><b>"אני צריכה לחשוב"</b><small>עומר ייפגע</small></span></div><div class="opt"><span><b>"לא. אני לא רוצה להתחתן"</b><small>🎲 45% שהקשר ייגמר</small></span></div></div>
+</div></div>
+
+<!-- 2 -->
+<div class="ph b" id="b1">
+  <div class="sb"><span>9:41</span><span>2035</span></div>
+  <div class="wid">
+    <div class="w big"><img src="img/m_wedding.webp"><div><small>הפרק הבא · אהבה</small><b>עומר על ברך אחת</b><small>הקש כדי להמשיך</small></div></div>
+    <div class="w"><small>גיל</small><div class="n">29</div><small>תל אביב · 2035</small></div>
+    <div class="w"><small>סיפוק מהחיים</small><div class="ring"><i>72</i></div></div>
+  </div>
+  <div class="apps">
+    <div class="app"><span style="background:#34c759"><i class="ic" data-i="message-circle"></i><em>3</em></span><small>וואטסאפ</small></div>
+    <div class="app"><span style="background:#ff2d55"><i class="ic" data-i="heart"></i></span><small>Match</small></div>
+    <div class="app"><span style="background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)"><i class="ic" data-i="camera"></i></span><small>אינסטגרם</small></div>
+    <div class="app"><span style="background:#007aff"><i class="ic" data-i="plane"></i></span><small>טיסות</small></div>
+    <div class="app"><span style="background:#af52de"><i class="ic" data-i="users"></i></span><small>מפגשים</small></div>
+    <div class="app"><span style="background:#ff9500"><i class="ic" data-i="dices"></i></span><small>מזל</small></div>
+    <div class="app"><span style="background:#1c1c1e"><i class="ic" data-i="landmark"></i></span><small>בנק</small></div>
+    <div class="app"><span style="background:#5856d6"><i class="ic" data-i="briefcase-business"></i></span><small>קריירה</small></div>
+  </div>
+  <div class="dk"><span class="ic" data-i="phone"></span><span class="ic" data-i="calendar"></span><span class="ic" data-i="image"></span><span class="ic" data-i="settings"></span></div>
+</div>
+<div class="ph b b2" id="b2">
+  <div class="hero"><img src="img/m_wedding.webp"></div>
+  <div class="sheet"><div class="grab"></div><h2>עומר על ברך אחת</h2><p>ארוחת ערב רגילה ביום שלישי. פתאום עומר קם, כורע על ברך ומוציא קופסה קטנה. "תתחתני איתי?"</p>
+    <div class="list"><div class="li on"><span style="background:#ff2d55"><i class="ic" data-i="heart"></i></span><b>"כן! ברור שכן!"</b><small>❤️ +14</small></div><div class="li"><span style="background:#ff9500"><i class="ic" data-i="hourglass"></i></span><b>"אני צריכה לחשוב"</b><small>❤️ −12</small></div><div class="li"><span style="background:#8e8e93"><i class="ic" data-i="x"></i></span><b>"לא. לא רוצה להתחתן"</b><small>🎲 45%</small></div></div>
+    <div class="btn">להחליט</div></div>
+</div>
+
+<!-- 3 -->
+<div class="ph c" id="c1">
+  <div class="sb"><span>9:41</span><span>2035</span></div>
+  <div class="head"><small>הספר של נועה · כרך ג׳</small><h1>גיל עשרים ותשע</h1><p>"השנה שבה הכול התחיל להיות רציני"</p></div>
+  <div class="plate"><img src="img/m_wedding.webp"></div><div class="cap">עומר, שלוש שנים אחרי הדייט הראשון</div>
+  <div class="chap"><span><small>הפרק הבא</small><b>עומר על ברך אחת</b></span><span>←</span></div>
+  <div class="toc"><div><span>✉️ שלושה מכתבים מחכים</span><em>וואטסאפ</em></div><div><span>✈️ חופשה שעוד לא תוכננה</span><em>טיסות</em></div><div><span>🎉 החבר'ה מהשכונה</span><em>מפגשים</em></div></div>
+  <div class="tabs"><span><i class="ic" data-i="book-open"></i>הסיפור</span><span><i class="ic" data-i="message-circle"></i>מכתבים</span><span><i class="ic" data-i="map"></i>מסעות</span><span><i class="ic" data-i="users"></i>אנשים</span><span><i class="ic" data-i="image"></i>אלבום</span></div>
+</div>
+<div class="ph c c2" id="c2">
+  <div class="sb"><span>9:41</span><span>2035</span></div>
+  <div class="pg"><div class="orn">✦ פרק שביעי ✦</div><h2>עומר על ברך אחת</h2>
+    <p class="drop">ארוחת ערב רגילה, ביום שלישי רגיל. הכלים עוד בכיור. פתאום עומר קם מהכיסא, כורע על ברך אחת ומוציא מהכיס קופסה קטנה, והידיים שלו רועדות. "שלוש שנים," הוא אומר. "אני לא רוצה עוד יום אחד בלי לדעת שזה לתמיד."</p>
+    <div class="orn">✦ ✦ ✦</div>
+    <div class="ch"><div class="on">❤️ "כן! ברור שכן!"</div><div>⏳ "אני צריכה לחשוב"</div><div>💔 "לא. אני לא רוצה להתחתן"</div></div></div>
+</div>
+
+<!-- 4 -->
+<div class="ph d" id="d1">
+  <div class="sb"><span>9:41</span><span>2035</span></div>
+  <div class="hdr"><b>היי נועה! 👋</b><div class="av"><img src="img/me_f.webp"></div></div>
+  <div class="stats"><div class="st" style="background:#ff6b9a"><b>29</b><small>גיל</small></div><div class="st" style="background:#6ee7b7"><b>74</b><small>סיפוק</small></div><div class="st" style="background:#93c5fd"><b>182K</b><small>₪ בחשבון</small></div></div>
+  <div class="big"><img src="img/m_wedding.webp"><div><small>⚡ עכשיו בחיים שלך</small><b>עומר על ברך אחת!</b></div></div>
+  <div class="tiles">
+    <div class="t" style="background:#a7f3d0"><i class="ic" data-i="message-circle"></i>וואטסאפ</div><div class="t" style="background:#fecdd3"><i class="ic" data-i="heart"></i>Match</div><div class="t" style="background:#bfdbfe"><i class="ic" data-i="plane"></i>טיסות</div>
+    <div class="t" style="background:#fde68a"><i class="ic" data-i="dices"></i>מזל</div><div class="t" style="background:#ddd6fe"><i class="ic" data-i="users"></i>מפגשים</div><div class="t" style="background:#fed7aa"><i class="ic" data-i="briefcase-business"></i>קריירה</div>
+  </div>
+</div>
+<div class="ph d d2" id="d2">
+  <div class="sb"><span>9:41</span><span>2035</span></div>
+  <div class="q"><img src="img/m_wedding.webp"><h2>עומר על ברך אחת! 💍</h2><p>"שלוש שנים. תתחתני איתי?"</p></div>
+  <div class="ans"><div class="an on">"כן! ברור שכן!" <small>❤️ +14</small></div><div class="an">"אני צריכה לחשוב" <small>❤️ −12</small></div><div class="an">"לא רוצה להתחתן" <small>🎲 45%</small></div></div>
+</div>
+
+<!-- 5 -->
+<div class="ph e" id="e1">
+  <div class="sb"><span>9:41</span><span>2035</span></div>
+  <div class="stories"><div class="story"><i><img src="img/me_f.webp"></i>הסיפור שלי</div><div class="story"><i><img src="img/p_m1.webp"></i>עומר</div><div class="story"><i><img src="img/mom.webp"></i>אמא</div><div class="story"><i><img src="img/friend_f.webp"></i>מאיה</div><div class="story"><i><img src="img/co_m.webp"></i>העבודה</div></div>
+  <div class="post"><img src="img/m_wedding.webp">
+    <div class="pt"><small>פרק 7 · אהבה</small><h2>עומר על ברך אחת</h2><p>ארוחת ערב רגילה. פתאום הוא קם... החלק כדי להחליט ↑</p></div>
+    <div class="side"><span><i class="ic" data-i="heart"></i>74</span><span><i class="ic" data-i="message-circle"></i>3</span><span><i class="ic" data-i="plane"></i></span><span><i class="ic" data-i="dices"></i></span></div>
+  </div>
+  <div class="nav"><span class="ic" data-i="house"></span><span class="ic" data-i="search"></span><b>+</b><span class="ic" data-i="message-circle"></span><span class="ic" data-i="user-round"></span></div>
+</div>
+<div class="ph e e2" id="e2"><div class="full"><img src="img/m_wedding.webp"></div>
+  <div class="sb" style="position:relative;z-index:2"><span>9:41</span><span>2035</span></div>
+  <div class="bars"><i class="f"></i><i class="f"></i><i></i><i></i></div>
+  <div class="who"><img src="img/p_m1.webp">עומר <small style="opacity:.7;font-weight:400">· עכשיו</small></div>
+  <div class="q"><h2>"תתחתני איתי?" 💍</h2><p>שלוש שנים, ארוחת ערב רגילה, וקופסה קטנה ביד שרועדת.</p></div>
+  <div class="polls"><div class="pl"><i style="width:72%"></i><span>"כן! ברור שכן!" ❤️</span><small>72% בחרו</small></div><div class="pl"><span>"אני צריכה לחשוב" ⏳</span><small>19%</small></div><div class="pl"><span>"לא רוצה להתחתן" 💔</span><small>9%</small></div></div>
+</div>
+
+<script type="module">
+import { SVG } from './js/icons.js';
+document.querySelectorAll('[data-i]').forEach(el => { const s = SVG[el.dataset.i]; if (s) el.innerHTML = `<svg viewBox="0 0 24 24">${s}</svg>`; });
+await document.fonts.ready;
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

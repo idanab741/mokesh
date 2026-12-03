@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --g2: #16ad4b; --gd: #0f7d36; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(60% 22% at 92% 2%, #c9f1d8 0%, transparent 70%), radial-gradient(60% 20% at 0% 40%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 22% at 85% 90%, #ffe0ec 0%, transparent 70%), #f8f5f2; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 4px 20px 0; } .top h1 { font-size: 32px; font-weight: 800; letter-spacing: -.8px; } .top small { font-size: 13px; color: var(--gd); font-weight: 800; }
+.cb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.85); box-shadow: 0 4px 12px rgba(80,60,120,.1); } .cb .ic { width: 19px; height: 19px; }
+.srch { margin: 12px 16px 0; height: 42px; border-radius: 21px; background: rgba(255,255,255,.85); display: flex; align-items: center; gap: 8px; padding: 0 16px; color: var(--sub); font-size: 15px; box-shadow: inset 0 0 0 1px rgba(27,23,48,.05); } .srch .ic { width: 17px; height: 17px; }
+.av { width: 52px; height: 52px; flex: none; position: relative; } .av img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+.av .grp { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; } .av .grp svg { width: 26px; height: 26px; }
+.av .on { position: absolute; bottom: 1px; left: 1px; width: 13px; height: 13px; border-radius: 50%; background: var(--g2); border: 2.5px solid #fff; }
+.t { flex: 1; min-width: 0; } .t .h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .t b { font-size: 16px; font-weight: 800; } .t time { font-size: 12px; color: var(--sub); flex: none; } .t time.n { color: var(--gd); font-weight: 800; }
+.t .m { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; } .t p { font-size: 14px; color: #4a4560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .t p.typ { color: var(--gd); font-weight: 700; } .t p .me { color: var(--sub); }
+.un { font-style: normal; min-width: 20px; height: 20px; border-radius: 10px; background: var(--g2); color: #fff; font-size: 11.5px; font-weight: 800; display: grid; place-items: center; padding: 0 6px; flex: none; }
+.lock { width: 14px; height: 14px; color: var(--sub); display: inline-flex; margin-left: 4px; vertical-align: -2px; }
+.tabs { position: absolute; left: 14px; right: 14px; bottom: 24px; height: 76px; border-radius: 34px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 0 6px; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.14); z-index: 5; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); position: relative; } .tab img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 5px 12px rgba(40,30,60,.18); } .tab.on { color: var(--ink); } .tab:not(.on) img { opacity: .55; filter: saturate(.6); }
+.tab.on::after { content: ''; position: absolute; bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 6; }
+
+/* A */
+.a .list { margin: 14px 12px 0; border-radius: 26px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); overflow: hidden; }
+.a .r { display: flex; gap: 12px; align-items: center; padding: 12px 14px; position: relative; } .a .r + .r::before { content: ''; position: absolute; top: 0; right: 78px; left: 14px; height: 1px; background: var(--hair); }
+.a .r .dot { width: 8px; height: 8px; border-radius: 50%; margin-left: 4px; display: inline-block; vertical-align: 2px; }
+
+/* B */
+.b .sec { margin: 14px 12px 0; } .b .sec h4 { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; padding: 0 8px 7px; } .b .sec h4 i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; } .b .sec h4 i svg { width: 12px; height: 12px; } .b .sec h4 em { margin-right: auto; font-style: normal; font-size: 12px; color: var(--gd); }
+.b .card { border-radius: 22px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 8px 22px rgba(80,60,120,.07); overflow: hidden; }
+.b .r { display: flex; gap: 12px; align-items: center; padding: 10px 14px; position: relative; } .b .r + .r::before { content: ''; position: absolute; top: 0; right: 78px; left: 14px; height: 1px; background: var(--hair); }
+
+/* C */
+.c .chips { display: flex; gap: 6px; padding: 12px 16px 0; } .c .chips span { flex: none; height: 32px; padding: 0 13px; border-radius: 16px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; background: rgba(255,255,255,.85); color: #4a4560; white-space: nowrap; } .c .chips span.on { background: var(--ink); color: #fff; } .c .chips span i { width: 8px; height: 8px; border-radius: 50%; }
+.c .cards { display: flex; flex-direction: column; gap: 8px; margin: 12px 12px 0; }
+.c .r { display: flex; gap: 12px; align-items: center; padding: 12px 14px 12px 12px; border-radius: 22px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 6px 18px rgba(80,60,120,.06); position: relative; overflow: hidden; }
+.c .r::after { content: ''; position: absolute; right: 0; top: 14px; bottom: 14px; width: 3.5px; border-radius: 2px 0 0 2px; background: var(--k); }
+.c .r .bar { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--k); } .c .r .bar i { flex: 1; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--k) 15%, #fff); overflow: hidden; } .c .r .bar i u { display: block; height: 100%; border-radius: 2px; background: var(--k); }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const SB = `<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const GRP = '<path fill="#fff" d="M4 38c0-6.5 4.6-11 11-11 2 0 3.8.5 5.3 1.3A12 12 0 0 1 24 27.5c1.3 0 2.5.2 3.7.6A10.9 10.9 0 0 1 33 27c6.4 0 11 4.5 11 11 0 1-.8 1.8-1.8 1.8H5.8C4.8 39.8 4 39 4 38z"/><circle cx="15" cy="17" r="6" fill="#fff"/><circle cx="33" cy="17" r="6" fill="#fff"/><circle cx="24" cy="14" r="7" fill="#fff"/>';
+const K = { love: ['#ff3d71', '#ff8fb0', 'אהבה'], family: ['#ff6a3d', '#ffae8a', 'משפחה'], friends: ['#3fb950', '#8fe39b', 'חברים'], work: ['#5b4bff', '#a59dff', 'עבודה'], secret: ['#6f6a85', '#c4c1cf', 'סודי'] };
+// [img, name, last, time, unread, cat, online, typing, group, secret, mine, rel]
+const R = [
+  ['p_m1', 'עומר', 'הזמנתי לנו מקום לשבע וחצי', '18:44', 3, 'love', 1, 1, 0, 0, 0, 88],
+  ['mom', 'אמא', 'הבאתי לך אוכל לשבוע, זה במקרר', '17:02', 1, 'family', 0, 0, 0, 0, 0, 70],
+  ['', "החבר'ה מהשכונה", 'נועם: מי בא לבירה בחמישי?', '16:30', 2, 'friends', 0, 0, 1, 0, 0, 58],
+  ['friend_f', 'שירה', 'חייבת לספר לך משהו', 'אתמול', 0, 'friends', 1, 0, 0, 0, 0, 72],
+  ['boss_m', 'אבי', 'מחר 9:30 אצלי', 'אתמול', 0, 'work', 0, 0, 0, 0, 0, 64],
+  ['sib_f', 'נועה', 'בטח, נדבר', 'שני', 0, 'family', 0, 0, 0, 0, 1, 61],
+  ['p_m3', 'דניאל', 'היה כיף אתמול...', 'שני', 0, 'secret', 0, 0, 0, 1, 0, 40],
+];
+const av = r => `<span class="av">${r[8] ? `<span class="grp" style="background:linear-gradient(150deg,${K[r[5]][1]},${K[r[5]][0]})"><svg viewBox="0 0 48 48">${GRP}</svg></span>` : `<img src="img/${r[0]}.webp">`}${r[6] ? '<span class="on"></span>' : ''}</span>`;
+const body = (r, extra = '') => `<div class="t"><div class="h"><b>${r[9] ? `<span class="lock">${I('lock')}</span>` : ''}${extra}${r[1]}</b><time class="${r[4] ? 'n' : ''}">${r[3]}</time></div><div class="m"><p class="${r[7] ? 'typ' : ''}">${r[7] ? 'מקליד...' : (r[10] ? '<span class="me">את: </span>' : '') + r[2]}</p>${r[4] ? `<em class="un">${r[4]}</em>` : ''}</div>`;
+const HEAD = `${SB}<div class="top"><div><h1>צ'אטים</h1><small>6 הודעות חדשות</small></div><span class="cb">${I('pen-line')}</span></div><div class="srch">${I('search')}חיפוש</div>`;
+const TABS = `<div class="tabs">${[["צ'אטים", 'wa', 1], ['אנשי קשר', 'ppl'], ['אפליקציות', 'apps'], ['הגדרות', 'set']].map(t => `<span class="tab ${t[2] ? 'on' : ''}"><img src="img/ui/ic_${t[1]}.webp">${t[0]}</span>`).join('')}</div><span class="hb"></span>`;
+const col = (k, inner, name, sub) => `<div class="col"><div class="ph ${k}">${HEAD}${inner}${TABS}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const ICN = { love: 'heart', family: 'house', friends: 'users', work: 'briefcase-business', secret: 'lock' };
+document.getElementById('root').outerHTML = [
+  col('a', `<div class="list">${R.map(r => `<div class="r">${av(r)}${body(r, `<span class="dot" style="background:${K[r[5]][0]}"></span>`)}</div></div>`).join('')}</div>`, 'א. רשימה נקייה', 'נקודת צבע קטנה מסמנת את התחום, בלי תגיות'),
+  col('b', ['love', 'family', 'friends', 'work'].map(c => { const rs = R.filter(r => r[5] === c || (c === 'love' && r[5] === 'secret')); const un = rs.reduce((a, r) => a + r[4], 0); return `<div class="sec"><h4><i style="background:linear-gradient(150deg,${K[c][1]},${K[c][0]})"><svg viewBox="0 0 24 24" style="fill:rgba(255,255,255,.35);stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round">${SVG[ICN[c]]}</svg></i>${K[c][2]}${un ? `<em>${un} חדשות</em>` : ''}</h4><div class="card">${rs.map(r => `<div class="r">${av(r)}${body(r)}</div></div>`).join('')}</div></div>`; }).join(''), 'ב. לפי תחומי חיים', 'השיחות מקובצות: אהבה, משפחה, חברים, עבודה'),
+  col('c', `<div class="chips"><span class="on">הכל</span>${['love', 'family', 'friends', 'work'].map(c => `<span><i style="background:${K[c][0]}"></i>${K[c][2]}</span>`).join('')}</div>
+    <div class="cards">${R.slice(0, 6).map(r => `<div class="r" style="--k:${K[r[5]][0]}">${av(r)}${body(r)}<div class="bar"><span>${K[r[5]][2]}</span><i><u style="width:${r[11]}%"></u></i><span>${r[11]}</span></div></div></div>`).join('')}</div>`, 'ג. כרטיסים עם מד קשר', 'כל שיחה מראה כמה הקשר חזק עכשיו'),
+].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 600));
+</script>
+</body>
+</html>

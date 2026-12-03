@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; }
+.ph { width: 402px; height: 330px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55; padding-top: 18px;
+  background: radial-gradient(60% 50% at 0% 10%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 50% at 85% 100%, #c9f1e4 0%, transparent 70%), #f8f5f2; }
+.st { display: flex; justify-content: space-between; align-items: baseline; padding: 0 22px 10px; } .st h3 { font-size: 15px; font-weight: 800; } .st a { font-size: 12.5px; color: var(--sub); font-weight: 600; }
+.w { background: rgba(255,255,255,.78); border-radius: 28px; box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); margin: 0 14px; }
+.up { color: #16a34a; } .dn { color: #e11d48; }
+
+/* A */
+.a .w { display: grid; grid-template-columns: 136px 1fr; gap: 16px; align-items: center; padding: 16px 18px; }
+.a .rw { position: relative; width: 136px; height: 136px; } .a .rw svg { width: 136px; height: 136px; display: block; }
+.a .c { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; line-height: 1; } .a .c b { font-size: 21px; font-weight: 800; display: block; } .a .c small { font-size: 10px; font-weight: 700; color: var(--sub); }
+.a .lg div { display: grid; grid-template-columns: 9px 1fr auto 30px; gap: 8px; align-items: center; padding: 6px 0; } .a .lg div + div { border-top: 1px solid var(--hair); }
+.a .lg i { width: 9px; height: 9px; border-radius: 50%; } .a .lg span { font-size: 14px; font-weight: 600; } .a .lg b { font-size: 17px; font-weight: 800; } .a .lg em { font-style: normal; font-size: 11.5px; font-weight: 700; direction: ltr; text-align: left; }
+
+/* B */
+.b .w { padding: 16px 14px 14px; }
+.b .top { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 14px; border-bottom: 1px solid var(--hair); }
+.b .top small { font-size: 12.5px; font-weight: 700; color: var(--sub); } .b .top b { font-size: 32px; font-weight: 800; letter-spacing: -1px; display: block; line-height: 1; }
+.b .top span { font-size: 13px; font-weight: 600; color: #4a4560; max-width: 180px; text-align: left; line-height: 1.35; }
+.b .row { display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 14px; }
+.b .r { display: flex; flex-direction: column; align-items: center; } .b .r .ring { position: relative; width: 62px; height: 62px; } .b .r svg { width: 62px; height: 62px; display: block; }
+.b .r .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; font-weight: 800; }
+.b .r span { font-size: 13px; font-weight: 700; margin-top: 7px; } .b .r em { font-style: normal; font-size: 11px; font-weight: 700; direction: ltr; }
+
+/* C */
+.c2 .w { padding: 16px 18px; }
+.c2 .hd { display: flex; align-items: baseline; gap: 10px; } .c2 .hd b { font-size: 40px; font-weight: 800; letter-spacing: -1.5px; line-height: 1; } .c2 .hd span { font-size: 13px; font-weight: 700; color: var(--sub); } .c2 .hd em { margin-right: auto; font-style: normal; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(22,163,74,.1); }
+.c2 .stack { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 12px 0 14px; gap: 3px; } .c2 .stack i { height: 100%; border-radius: 6px; }
+.c2 .g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.c2 .m div { display: flex; justify-content: space-between; align-items: baseline; } .c2 .m span { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; } .c2 .m span i { width: 8px; height: 8px; border-radius: 50%; } .c2 .m b { font-size: 17px; font-weight: 800; } .c2 .m b em { font-style: normal; font-size: 11px; font-weight: 700; margin-right: 4px; direction: ltr; display: inline-block; }
+.c2 .m .bar { height: 5px; border-radius: 3px; background: rgba(27,23,48,.06); margin-top: 5px; overflow: hidden; } .c2 .m .bar i { display: block; height: 100%; border-radius: 3px; }
+.a .w { grid-template-columns: 124px 1fr !important; padding: 0 18px 16px !important; }
+.a .hap { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: 14px 0 12px; border-bottom: 1px solid var(--hair); margin-bottom: 2px; }
+.a .hap small { font-size: 12.5px; font-weight: 700; color: var(--sub); display: block; } .a .hap b { font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1; } .a .hap b span { font-size: 14px; font-weight: 600; color: var(--sub); letter-spacing: 0; margin-right: 3px; }
+.a .hap em { font-style: normal; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: rgba(22,163,74,.1); }
+.a .rw, .a .rw svg { width: 124px !important; height: 124px !important; }
+.a .ph, .ph.a { height: 380px; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script>
+const LV = [['הגשמה', 71, '#9b5cff', '+9'], ['שקט נפשי', 39, '#12b39a', '−14'], ['חופש', 42, '#2f9bff', '−6'], ['ריגוש', 63, '#ffb000', '+5']];
+const avg = Math.round(LV.reduce((a, l) => a + l[1], 0) / LV.length);
+const cls = d => d[0] === '+' ? 'up' : 'dn';
+const arc = (cx, r, sw, v, c) => { const C = 2 * Math.PI * r; return `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${c}" stroke-opacity=".14" stroke-width="${sw}"/><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - v / 100)}" transform="rotate(-90 ${cx} ${cx})"/>`; };
+const col = (k, inner, name, sub) => `<div class="col"><div class="ph ${k}"><div class="st"><h3>איך את מרגישה</h3><a>השנה</a></div>${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+document.getElementById('root').outerHTML = [
+  col('a', `<div class="w"><div class="hap"><div><small>אושר כללי</small><b>${avg}<span>/100</span></b></div><em class="up">▲ 4 מתחילת השנה</em></div><div class="rw"><svg viewBox="0 0 136 136">${LV.map((l, i) => arc(68, 63 - i * 11, 8.5, l[1], l[2])).join('')}</svg></div>
+    <div class="lg">${LV.map(l => `<div><i style="background:${l[2]}"></i><span>${l[0]}</span><b>${l[1]}</b><em class="${cls(l[3])}">${l[3]}</em></div>`).join('')}</div></div>`, 'א. טבעות אחת בתוך השנייה', 'מה שאישרנו, מלוטש'),
+  col('b', `<div class="w"><div class="top"><div><small>אושר כללי</small><b>${avg}</b></div><span>העבודה מתקדמת, אבל הלחץ אוכל לך את השקט</span></div>
+    <div class="row">${LV.map(l => `<div class="r"><span class="ring"><svg viewBox="0 0 62 62">${arc(31, 26, 7, l[1], l[2])}</svg><b>${l[1]}</b></span><span>${l[0]}</span><em class="${cls(l[3])}">${l[3]}</em></div>`).join('')}</div></div>`, 'ב. ארבע טבעות בשורה', 'ציון כללי ומשפט שמסביר, וטבעת לכל רגש'),
+  col('c2', `<div class="w"><div class="hd"><b>${avg}</b><span>אושר כללי</span><em class="up">▲ 4 מתחילת השנה</em></div>
+    <div class="stack">${LV.map(l => `<i style="flex:${l[1]};background:${l[2]}"></i>`).join('')}</div>
+    <div class="g">${LV.map(l => `<div class="m"><div><span><i style="background:${l[2]}"></i>${l[0]}</span><b>${l[1]}<em class="${cls(l[3])}">${l[3]}</em></b></div><div class="bar"><i style="width:${l[1]}%;background:${l[2]}"></i></div></div>`).join('')}</div></div>`, 'ג. פס אחד ופירוט', 'ציון גדול, פס צבעוני, וארבעה פסים קטנים'),
+].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 600));
+</script>
+</body>
+</html>

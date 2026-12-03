@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d8d2c8; font-family: 'Heebo', sans-serif; display: flex; flex-wrap: wrap; gap: 30px; padding: 30px; width: 1400px; }
+.ph { width: 390px; height: 844px; overflow: hidden; position: relative; display: flex; flex-direction: column; flex: none; background: var(--bg); color: var(--fg); }
+img { display: block; }
+.ic { display: inline-flex; width: 22px; height: 22px; flex: none; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sb { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-weight: 700; font-size: 15px; flex: none; position: relative; z-index: 3; }
+.ring { background: var(--ring); padding: 2.5px; border-radius: 50%; display: inline-block; flex: none; } .ring img { border-radius: 50%; object-fit: cover; border: 2.5px solid var(--bg); }
+
+/* ===== בית ===== */
+.home .wall { position: absolute; inset: 0; } .home .wall img { width: 100%; height: 100%; object-fit: cover; } .home .wall::after { content: ''; position: absolute; inset: 0; background: var(--wallshade); }
+.home .z { position: relative; z-index: 2; display: flex; flex-direction: column; flex: 1; }
+.home .stories { display: flex; gap: 12px; padding: 4px 14px 10px; } .home .st { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; color: var(--wfg); }
+.home .st .ring img { width: 56px; height: 56px; }
+.home .wid { margin: 4px 14px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.home .w { border-radius: 24px; background: var(--glass); backdrop-filter: blur(22px); padding: 14px; color: var(--gfg); box-shadow: var(--wshadow); }
+.home .w.big { grid-column: span 2; display: flex; gap: 12px; align-items: center; padding: 10px; } .home .w.big .ring img { width: 74px; height: 74px; }
+.home .w small { opacity: .65; font-size: 11px; font-weight: 500; display: block; } .home .w b { display: block; font-size: 17px; font-weight: 700; line-height: 1.2; } .home .w .n { font-size: 38px; font-weight: 900; line-height: 1; } .home .w .tag { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: #fff; }
+.home .apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 6px; padding: 22px 16px 0; }
+.home .app { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--wfg); font-size: 11px; font-weight: 500; }
+.home .app span { width: 60px; height: 60px; border-radius: 17px; display: grid; place-items: center; color: #fff; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,.18); } .home .app span .ic { width: 28px; height: 28px; }
+.home .app em { position: absolute; top: -5px; left: -5px; background: #ff3b30; font-style: normal; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 6px; color: #fff; border: 2px solid var(--bg); }
+.home .dock { margin: auto 12px 14px; border-radius: 32px; background: var(--glass); backdrop-filter: blur(22px); padding: 12px 18px; display: flex; justify-content: space-between; }
+.home .dock span { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; color: #fff; } .home .dock .ic { width: 26px; height: 26px; }
+/* מסך נעילה */
+.lock .clock { text-align: center; color: #fff; padding-top: 30px; } .lock .clock small { font-size: 17px; font-weight: 500; } .lock .clock b { display: block; font-size: 88px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
+.lock .notes { margin-top: auto; padding: 0 12px 30px; display: flex; flex-direction: column; gap: 8px; }
+.lock .nt { display: flex; gap: 10px; align-items: center; background: rgba(240,240,245,.72); backdrop-filter: blur(22px); border-radius: 22px; padding: 11px 13px; color: #111; }
+.lock .nt img, .lock .nt .ai { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex: none; display: grid; place-items: center; color: #fff; }
+.lock .nt b { font-size: 14px; display: block; } .lock .nt small { font-size: 13px; color: #333; display: block; line-height: 1.3; } .lock .nt em { margin-right: auto; font-style: normal; font-size: 11px; color: #666; align-self: flex-start; }
+.lock .nt.hero { flex-direction: column; align-items: stretch; padding: 10px; } .lock .nt.hero img { width: 100%; height: 130px; border-radius: 14px; } .lock .nt.hero div { padding: 2px 4px; }
+
+/* ===== וואטסאפ ===== */
+.wa .top { display: flex; align-items: center; gap: 10px; padding: 6px 14px 10px; background: var(--wahead); color: var(--wahfg); border-bottom: 1px solid var(--line); }
+.wa .top .ring img { width: 38px; height: 38px; } .wa .top b { font-size: 16px; display: block; } .wa .top small { font-size: 12px; opacity: .7; } .wa .top .act { margin-right: auto; display: flex; gap: 18px; }
+.wa .thread { flex: 1; background: var(--chatbg); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.wa .day { align-self: center; font-size: 11px; padding: 3px 10px; border-radius: 8px; background: var(--daybg); color: var(--dayfg); margin: 4px 0; }
+.wa .m { max-width: 78%; padding: 8px 12px; border-radius: 18px; font-size: 15px; line-height: 1.35; } .wa .m small { display: block; text-align: left; font-size: 10px; opacity: .6; margin-top: 2px; }
+.wa .them { align-self: flex-start; background: var(--them); color: var(--themfg); border-bottom-right-radius: 6px; } .wa .me { align-self: flex-end; background: var(--me); color: var(--mefg); border-bottom-left-radius: 6px; }
+.wa .ph2 { align-self: flex-start; width: 62%; border-radius: 18px; overflow: hidden; } .wa .ph2 img { width: 100%; height: 150px; object-fit: cover; }
+.wa .note { align-self: center; font-size: 12px; text-align: center; padding: 6px 12px; border-radius: 12px; background: var(--daybg); color: var(--dayfg); max-width: 90%; }
+.wa .rep { padding: 10px 12px 16px; background: var(--wahead); display: flex; flex-direction: column; gap: 7px; border-top: 1px solid var(--line); }
+.wa .rep small { font-size: 11px; opacity: .6; color: var(--wahfg); } .wa .rb { padding: 11px 14px; border-radius: 20px; background: var(--rb); color: var(--rbfg); font-weight: 500; font-size: 14px; display: flex; justify-content: space-between; } .wa .rb em { font-style: normal; font-size: 12px; opacity: .7; }
+.wa .rb.hot { background: var(--accentgrad); color: #fff; }
+
+/* ===== סטורי בחירה ===== */
+.story .full { position: absolute; inset: 0; } .story .full img { width: 100%; height: 100%; object-fit: cover; } .story .full::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, transparent 18%, transparent 38%, rgba(0,0,0,.93) 68%); }
+.story .bars { position: relative; z-index: 2; display: flex; gap: 4px; padding: 0 10px; } .story .bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); } .story .bars i.f { background: #fff; }
+.story .who { position: relative; z-index: 2; display: flex; gap: 8px; align-items: center; padding: 10px 12px; color: #fff; font-weight: 700; font-size: 14px; } .story .who .ring img { width: 34px; height: 34px; } .story .who small { opacity: .7; font-weight: 400; }
+.story .q { position: relative; z-index: 2; margin-top: auto; padding: 0 18px; color: #fff; } .story .q .chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--accentgrad); margin-bottom: 8px; }
+.story .q h2 { font-size: 30px; font-weight: 900; line-height: 1.1; } .story .q p { opacity: .85; font-size: 14px; margin-top: 6px; line-height: 1.45; }
+.story .polls { position: relative; z-index: 2; padding: 14px 14px 8px; display: flex; flex-direction: column; gap: 8px; }
+.story .pl { position: relative; border-radius: 16px; background: rgba(255,255,255,.15); backdrop-filter: blur(16px); overflow: hidden; padding: 13px 16px; font-weight: 700; display: flex; justify-content: space-between; color: #fff; font-size: 15px; }
+.story .pl i { position: absolute; inset: 0 auto 0 0; background: var(--accentgrad); opacity: .65; } .story .pl span, .story .pl small { position: relative; } .story .pl small { opacity: .85; font-size: 12px; }
+.story .send { position: relative; z-index: 2; display: flex; gap: 10px; align-items: center; padding: 6px 14px 22px; color: #fff; } .story .send div { flex: 1; border: 1.5px solid rgba(255,255,255,.6); border-radius: 99px; padding: 10px 16px; font-size: 13px; opacity: .85; }
+/* פוסט */
+.post .ph-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; } .post .ph-head .ring img { width: 36px; height: 36px; } .post .ph-head b { font-size: 14px; } .post .ph-head small { display: block; font-size: 11px; opacity: .6; }
+.post .pimg { height: 380px; } .post .pimg img { width: 100%; height: 100%; object-fit: cover; }
+.post .acts { display: flex; gap: 14px; padding: 10px 14px 4px; } .post .cap { padding: 0 14px; font-size: 14px; line-height: 1.45; } .post .cap b { font-weight: 700; }
+.post .cmts { padding: 8px 14px; display: flex; flex-direction: column; gap: 7px; } .post .cm { display: flex; gap: 8px; align-items: center; padding: 9px 12px; border-radius: 14px; background: var(--card); font-size: 14px; } .post .cm.on { background: var(--accentgrad); color: #fff; } .post .cm em { margin-right: auto; font-style: normal; font-size: 12px; opacity: .7; }
+
+.lbl { width: 100%; font: 900 32px 'Rubik'; color: #2b2118; margin: 18px 0 -14px; }
+/* ===== ערכות ===== */
+.v1 { --bg: #000; --fg: #fff; --ring: linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7); --glass: rgba(40,40,45,.55); --gfg: #fff; --wfg: #fff; --wallshade: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.15) 40%, rgba(0,0,0,.55)); --wshadow: none; --accent: #ee2a7b; --accentgrad: linear-gradient(90deg, #6228d7, #ee2a7b, #f9ce34);
+  --wahead: #0b0b0d; --wahfg: #fff; --line: #1c1c1f; --chatbg: #0b141a; --daybg: #1f2c34; --dayfg: #aebac1; --them: #202c33; --themfg: #e9edef; --me: #005c4b; --mefg: #e9edef; --rb: #202c33; --rbfg: #e9edef; --card: #121212; }
+.v2 { --bg: #fafafa; --fg: #111; --ring: linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7); --glass: rgba(255,255,255,.72); --gfg: #111; --wfg: #fff; --wallshade: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.05) 50%, rgba(0,0,0,.25)); --wshadow: 0 8px 22px rgba(0,0,0,.12); --accent: #ee2a7b; --accentgrad: linear-gradient(90deg, #6228d7, #ee2a7b, #f9ce34);
+  --wahead: #fff; --wahfg: #111; --line: #eee; --chatbg: #efe7dd; --daybg: #fff; --dayfg: #555; --them: #fff; --themfg: #111; --me: #d9fdd3; --mefg: #111; --rb: #f0f2f5; --rbfg: #111; --card: #f2f2f2; }
+.v3 { --bg: #000; --fg: #fff; --ring: linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7); --glass: rgba(255,255,255,.2); --gfg: #fff; --wfg: #fff; --wallshade: linear-gradient(180deg, rgba(0,0,0,.25), transparent 40%, rgba(0,0,0,.45)); --accent: #ee2a7b; --accentgrad: linear-gradient(90deg, #6228d7, #ee2a7b, #f9ce34);
+  --wahead: #fff; --wahfg: #111; --line: #eee; --chatbg: #fff; --daybg: #f2f2f2; --dayfg: #666; --them: #efefef; --themfg: #111; --me: linear-gradient(135deg, #6228d7, #ee2a7b); --mefg: #fff; --rb: #efefef; --rbfg: #111; --card: #f2f2f2; }
+.v4 { --bg: #0a0a12; --fg: #fff; --ring: linear-gradient(45deg, #22d3ee, #a855f7, #f43f5e); --glass: rgba(20,20,35,.6); --gfg: #fff; --wfg: #fff; --wallshade: linear-gradient(180deg, rgba(10,10,18,.5), rgba(10,10,18,.2) 40%, rgba(10,10,18,.8)); --wshadow: 0 0 0 1px rgba(168,85,247,.35), 0 0 24px rgba(168,85,247,.25); --accent: #a855f7; --accentgrad: linear-gradient(90deg, #22d3ee, #a855f7, #f43f5e);
+  --wahead: #0f0f1a; --wahfg: #fff; --line: #23233a; --chatbg: #0a0a12; --daybg: #1a1a2e; --dayfg: #a5a5c5; --them: #1d1d33; --themfg: #fff; --me: linear-gradient(135deg, #a855f7, #f43f5e); --mefg: #fff; --rb: #1d1d33; --rbfg: #fff; --card: #16162a; }
+.v5 { --bg: #fff; --fg: #111; --ring: linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5); --glass: rgba(255,255,255,.82); --gfg: #111; --wfg: #111; --wallshade: none; --wshadow: 0 6px 18px rgba(150,47,191,.12); --accent: #d62976; --accentgrad: linear-gradient(90deg, #4f5bd5, #962fbf, #d62976, #fa7e1e);
+  --wahead: #fff; --wahfg: #111; --line: #eee; --chatbg: #fff; --daybg: #f5f5f5; --dayfg: #777; --them: #efefef; --themfg: #111; --me: linear-gradient(135deg, #962fbf, #d62976, #fa7e1e); --mefg: #fff; --rb: #fff; --rbfg: #111; --card: #f5f5f5; }
+.v5.home { background: linear-gradient(180deg, #fff5f9, #f3f0ff); } .v5 .rb { border: 1.5px solid #e9d5f5; } .v5 .app span { border-radius: 50% !important; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+const I = n => `<i class="ic" data-i="${n}"></i>`;
+const R = (src, s = '') => `<span class="ring"><img src="img/${src}.webp" style="${s}"></span>`;
+const SB = '<div class="sb"><span>9:41</span><span>2035</span></div>';
+const APPS = [['message-circle', '#25d366', 'וואטסאפ', 3], ['camera', 'linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)', 'אינסטגרם', 1], ['heart', '#ff2d55', 'Match', 2], ['plane', '#0a84ff', 'טיסות'], ['users', '#bf5af2', 'מפגשים'], ['dices', '#ff9f0a', 'מזל'], ['landmark', '#30d158', 'בנק'], ['briefcase-business', '#5e5ce6', 'קריירה']];
+const STS = [['me_f', 'השנה שלי'], ['p_m1', 'עומר'], ['mom', 'אמא'], ['friend_f', 'מאיה'], ['co_m', 'העבודה']];
+const apps = (round) => `<div class="apps">${APPS.map(a => `<div class="app"><span style="background:${a[1]}">${I(a[0])}${a[3] ? `<em>${a[3]}</em>` : ''}</span>${a[2]}</div>`).join('')}</div>`;
+const dock = `<div class="dock"><span style="background:#30d158">${I('phone')}</span><span style="background:#ff9f0a">${I('calendar')}</span><span style="background:linear-gradient(45deg,#f9ce34,#ee2a7b)">${I('image')}</span><span style="background:#8e8e93">${I('settings')}</span></div>`;
+const homeW = (v, wall) => `<div class="ph home ${v}"><div class="wall"><img src="img/${wall}.webp"></div><div class="z">${SB}
+  <div class="stories">${STS.map(s => `<div class="st">${R(s[0])}${s[1]}</div>`).join('')}</div>
+  <div class="wid"><div class="w big">${R('m_wedding')}<div><small>הפרק הבא · אהבה</small><b>עומר על ברך אחת</b><span class="tag">צפה עכשיו</span></div></div>
+    <div class="w"><small>גיל</small><div class="n">29</div><small>תל אביב · 2035</small></div><div class="w"><small>סיפוק מהחיים</small><div class="n">74</div><small>💳 ₪182K</small></div></div>
+  ${apps()}${dock}</div></div>`;
+const lockW = (v, wall) => `<div class="ph home lock ${v}"><div class="wall"><img src="img/${wall}.webp"></div><div class="z">${SB}
+  <div class="clock"><small>יום שלישי, 14 במאי · גיל 29</small><b>21:14</b></div>
+  <div class="notes">
+    <div class="nt hero"><img src="img/m_wedding.webp"><div><b>💍 הפרק הבא · אהבה</b><small>עומר על ברך אחת. הקש כדי לצפות</small></div></div>
+    <div class="nt"><img src="img/p_m1.webp"><div><b>עומר</b><small>תחזרי מוקדם היום? יש לי משהו לשאול 😳</small></div><em>עכשיו</em></div>
+    <div class="nt"><img src="img/mom.webp"><div><b>אמא</b><small>אכלת היום משהו חוץ מקפה? 🙄</small></div><em>12 דק׳</em></div>
+    <div class="nt"><span class="ai" style="background:#ff2d55">${I('heart')}</span><div><b>Match</b><small>יש לך 2 התאמות חדשות 🔥</small></div><em>1 ש׳</em></div>
+  </div></div></div>`;
+const waW = (v, igdm) => `<div class="ph wa ${v}">${SB}
+  <div class="top"><b style="font-size:22px">→</b>${R('p_m1')}<div><b>עומר ❤️</b><small>${igdm ? 'פעיל/ה עכשיו' : 'מקליד...'}</small></div><span class="act">${I('video')}${I('phone')}</span></div>
+  <div class="thread"><div class="day">היום</div>
+    <div class="m them">את בבית בשבע? 😏<small>18:42</small></div>
+    <div class="m me">בדרך. למה? 🤔<small>18:43</small></div>
+    <div class="m them">סתם. תלבשי משהו יפה 🙈<small>18:43</small></div>
+    <div class="ph2"><img src="img/m_date.webp"></div>
+    <div class="m them">הזמנתי לנו מקום. שבע וחצי 🍷<small>18:44</small></div>
+    <div class="note">💋 עומר נראה מתוח. משהו עומד לקרות הערב</div>
+  </div>
+  <div class="rep"><small>מה לכתוב לעומר? · נשארו 12 הודעות השנה</small><div class="rb hot">😏 "מה את[ה] לובש עכשיו?"<em>❤️ +4</em></div><div class="rb">🎁 "יש לי הפתעה גם בשבילך"<em>❤️ +7</em></div><div class="rb">💬 "אני קצת לחוצה, מה קורה?"<em></em></div></div>
+</div>`.replace('מה את[ה] לובש', 'מה אתה לובש');
+const storyW = (v, wall) => `<div class="ph story ${v}"><div class="full"><img src="img/${wall}.webp"></div>${SB}
+  <div class="bars"><i class="f"></i><i class="f"></i><i></i><i></i></div>
+  <div class="who">${R('p_m1')}עומר <small>· עכשיו</small></div>
+  <div class="q"><span class="chip">פרק 7 · אהבה · גיל 29</span><h2>"תתחתני איתי?" 💍</h2><p>שלוש שנים, ארוחת ערב רגילה ביום שלישי, וקופסה קטנה ביד שרועדת.</p></div>
+  <div class="polls"><div class="pl"><i style="width:72%"></i><span>"כן! ברור שכן!" ❤️</span><small>72% בחרו</small></div><div class="pl"><span>"אני צריכה לחשוב" ⏳</span><small>19%</small></div><div class="pl"><span>"לא רוצה להתחתן" 💔</span><small>9%</small></div></div>
+  <div class="send"><div>שליחת הודעה לעומר...</div>${I('heart')}${I('mail')}</div></div>`;
+const postW = v => `<div class="ph post ${v}">${SB}
+  <div class="ph-head">${R('p_m1')}<div><b>עומר</b><small>פרק 7 · אהבה · גיל 29</small></div><span style="margin-right:auto"><b>⋯</b></span></div>
+  <div class="pimg"><img src="img/m_wedding.webp"></div>
+  <div class="acts">${I('heart')}${I('message-circle')}${I('mail')}<span style="margin-right:auto">${I('tag')}</span></div>
+  <div class="cap"><b>עומר</b> שלוש שנים. ארוחת ערב רגילה. אני כורע על ברך 💍 תתחתני איתי?</div>
+  <div class="cmts"><small style="opacity:.6;font-size:12px">התגובה שלך:</small><div class="cm on">❤️ "כן! ברור שכן!" <em>72%</em></div><div class="cm">⏳ "אני צריכה לחשוב" <em>19%</em></div><div class="cm">💔 "לא רוצה להתחתן" <em>9%</em></div></div></div>`;
+
+const V = [
+  ['1 · אינסטגרם כהה', homeW('v1', 'r_center'), waW('v1'), storyW('v1', 'm_wedding')],
+  ['2 · אינסטגרם בהיר', homeW('v2', 'r_sharon'), waW('v2'), postW('v2')],
+  ['3 · מסך נעילה וסטוריז', lockW('v3', 'r_center'), waW('v3', true), storyW('v3', 'm_wedding')],
+  ['4 · ניאון של רילז', homeW('v4', 'r_haifa'), waW('v4', true), storyW('v4', 'm_wedding')],
+  ['5 · גרדיאנט אינסטגרם', homeW('v5', 'r_jlm'), waW('v5', true), postW('v5')],
+];
+document.getElementById('root').outerHTML = V.map(([l, ...p], k) => `<div class="lbl" id="l${k + 1}">${l}</div>${p.map((h, i) => h.replace('<div class="ph', `<div id="p${k + 1}${i}" class="ph`)).join('')}`).join('');
+document.querySelectorAll('[data-i]').forEach(el => { const s = SVG[el.dataset.i]; if (s) el.innerHTML = `<svg viewBox="0 0 24 24">${s}</svg>`; });
+await document.fonts.ready; await new Promise(r => setTimeout(r, 500));
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

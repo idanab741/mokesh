@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --wk: #5b4bff; --g2: #16ad4b; --gd: #0f7d36; --or: #e8590c; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(70% 14% at 95% 0%, #ddd8ff 0%, transparent 70%), radial-gradient(60% 12% at 0% 30%, #e2ddff 0%, transparent 70%), radial-gradient(70% 12% at 85% 65%, #ffe0ec 0%, transparent 70%), radial-gradient(70% 10% at 10% 95%, #d4f5e0 0%, transparent 70%), #f8f6f3; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 6; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav { display: flex; align-items: center; gap: 10px; padding: 4px 16px 0; } .bk { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.85); box-shadow: 0 4px 12px rgba(80,60,120,.1); } .bk .ic { width: 20px; height: 20px; } .nav h1 { font-size: 28px; font-weight: 800; letter-spacing: -.6px; }
+.sh { display: flex; align-items: baseline; justify-content: space-between; padding: 0 22px 8px; margin-top: 16px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); } .sh span { font-size: 12px; color: var(--sub); font-weight: 600; }
+.w { margin: 0 12px; border-radius: 26px; background: rgba(255,255,255,.88); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); overflow: hidden; }
+.g { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: 0 0 0 3px rgba(255,255,255,.95), 0 5px 12px rgba(40,30,60,.14), inset 0 1px 2px rgba(255,255,255,.6); }
+.g svg { width: 20px; height: 20px; fill: rgba(255,255,255,.32); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.r { display: flex; align-items: center; gap: 12px; padding: 11px 14px; position: relative; } .r + .r::before { content: ''; position: absolute; top: 0; right: 66px; left: 14px; height: 1px; background: var(--hair); }
+.r .t { flex: 1; min-width: 0; } .r b { font-size: 15px; font-weight: 700; display: block; } .r small { font-size: 12.5px; color: var(--sub); display: block; }
+.go { font-size: 13px; font-weight: 800; color: var(--wk); background: #efedff; padding: 6px 12px; border-radius: 14px; flex: none; }
+.up { color: var(--gd) !important; font-weight: 700; } .dn { color: var(--or) !important; font-weight: 700; }
+
+/* כרטיס תפקיד */
+.job { margin: 12px 12px 0; border-radius: 28px; padding: 18px; color: #fff; position: relative; overflow: hidden; background: radial-gradient(70% 90% at 100% 0%, #9a8fff 0%, transparent 60%), linear-gradient(150deg, #5b4bff, #3423c9 60%, #23188f); box-shadow: 0 16px 34px rgba(91,75,255,.32); }
+.job .co { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; opacity: .9; } .job .co i { width: 26px; height: 26px; border-radius: 8px; background: #fff; color: var(--wk); font-style: normal; font-weight: 900; display: grid; place-items: center; font-size: 13px; }
+.job h2 { font-size: 26px; font-weight: 800; margin-top: 10px; letter-spacing: -.5px; line-height: 1.1; } .job p { font-size: 13.5px; opacity: .85; margin-top: 3px; }
+.job .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; } .job .nums div { background: rgba(255,255,255,.14); border-radius: 16px; padding: 9px 11px; } .job .nums em { font-style: normal; font-size: 11px; opacity: .8; display: block; } .job .nums strong { font-size: 17px; font-weight: 800; direction: ltr; display: block; text-align: right; }
+.job .deco { position: absolute; left: -20px; top: -10px; width: 150px; height: 150px; border-radius: 50%; border: 22px solid rgba(255,255,255,.07); }
+
+/* סולם */
+.lad { padding: 6px 16px 10px; } .st { display: flex; align-items: center; gap: 14px; position: relative; padding: 9px 0; } .st::before { content: ''; position: absolute; right: 13px; top: 0; bottom: 0; width: 2px; background: #e6e3f2; } .st:first-child::before { top: 50%; } .st:last-child::before { bottom: 50%; }
+.st .d { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid #dcd8ec; z-index: 1; flex: none; display: grid; place-items: center; } .st.done .d { background: var(--wk); border-color: var(--wk); } .st.done .d::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.st.now .d { width: 34px; height: 34px; margin-right: -3px; background: var(--wk); border: 4px solid #d9d4ff; box-shadow: 0 4px 12px rgba(91,75,255,.35); }
+.st b { font-size: 15px; font-weight: 700; display: block; } .st small { font-size: 12px; color: var(--sub); } .st.next b { color: var(--sub); } .st .sal { margin-right: auto; font-size: 13px; font-weight: 700; color: var(--sub); direction: ltr; }
+.st.now b { font-size: 16px; font-weight: 800; } .st.now .sal { color: var(--wk); font-weight: 800; }
+.req { margin: 0 16px 14px; padding: 12px 14px; border-radius: 18px; background: #f5f4fb; } .req h4 { font-size: 13px; font-weight: 800; margin-bottom: 8px; display: flex; justify-content: space-between; } .req h4 span { color: var(--wk); }
+.req .q { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px; } .req .q i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: var(--g2); } .req .q.no i { background: #d9d6e2; }
+.req .bar { display: flex; height: 6px; border-radius: 3px; background: #e6e3f2; overflow: hidden; } .req .bar u { display: block; height: 100%; width: 66%; border-radius: 3px; background: linear-gradient(90deg, #9a8fff, #5b4bff); }
+
+/* טבעות */
+.rings { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 6px 12px; } .rg { text-align: center; } .rg .o { width: 78px; height: 78px; margin: 0 auto; position: relative; } .rg svg { width: 78px; height: 78px; } .rg .o b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; font-weight: 800; } .rg span { font-size: 13.5px; font-weight: 700; display: block; margin-top: 6px; } .rg small { font-size: 11.5px; color: var(--sub); }
+.acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 12px; } .acts div { border-radius: 20px; background: rgba(255,255,255,.88); box-shadow: inset 0 1px 1px #fff, 0 8px 20px rgba(80,60,120,.07); padding: 12px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; text-align: center; line-height: 1.2; }
+
+/* קורות חיים */
+.cv { padding: 8px 16px 12px; } .cv .it { display: flex; gap: 12px; position: relative; padding: 8px 0; } .cv .it::before { content: ''; position: absolute; right: 19px; top: 48px; bottom: -8px; width: 2px; background: #ebe8f3; } .cv .it:last-child::before { display: none; }
+.cv .it .t b { font-size: 15px; font-weight: 700; display: block; } .cv .it .t small { font-size: 12.5px; color: var(--sub); } .cv .it time { margin-right: auto; font-size: 12px; font-weight: 700; color: var(--sub); direction: ltr; white-space: nowrap; }
+.cv .it.now .t b { color: var(--wk); font-weight: 800; }
+.boss { display: flex; align-items: center; gap: 12px; padding: 12px 14px; } .boss img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; } .boss .t { flex: 1; } .boss b { font-size: 15px; font-weight: 700; display: block; } .boss small { font-size: 12.5px; color: var(--sub); }
+.job { background: url(img/ui/career_bg.webp) left center/cover !important; min-height: 160px; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+Object.assign(SVG, { chev: '<path d="m9 5 7 7-7 7"/>', award: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' });
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const C = { purple: ['#9a8fff', '#5b4bff'], green: ['#8fe39b', '#3fb950'], orange: ['#ffae8a', '#ff6a3d'], pink: ['#ff8fb0', '#ff3d71'], blue: ['#7fb4ff', '#2f7bff'], teal: ['#6fe0c8', '#12a58a'], gold: ['#ffd36b', '#f0a500'], brown: ['#d9b36a', '#9a7428'], gray: ['#c2bfcf', '#8e8aa0'] };
+const G = (k, c) => `<span class="g" style="background:linear-gradient(150deg,${C[c][0]},${C[c][1]})"><svg viewBox="0 0 24 24">${SVG[k]}</svg></span>`;
+const SB = '<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>';
+const NAV = `<div class="nav"><span class="bk">${I('chev')}</span><h1>קריירה</h1></div>`;
+const JOB = `<div class="job"><div class="co"><i>N</i>נובה · פינטק · תל אביב</div><h2>מנהלת מוצר</h2><p>שנה שלישית בתפקיד · היברידי</p>
+  <div class="nums"><div><em>משכורת</em><strong>₪18,240</strong></div><div><em>סיפוק</em><strong>68</strong></div><div><em>לחץ</em><strong>72</strong></div></div></div>`;
+const col = (inner, name, sub) => `<div class="col"><div class="ph">${SB}${NAV}${inner}<span class="hb"></span></div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const RW = (k, c, t, s, right) => `<div class="r">${G(k, c)}<div class="t"><b>${t}</b><small>${s}</small></div>${right}</div>`;
+
+// א: סולם
+const LAD = [['done', 'מתמחה', 'נובה · 2024', '₪9K'], ['done', 'מנהלת מוצר זוטרה', 'נובה · 2025', '₪14K'], ['now', 'מנהלת מוצר', 'עכשיו', '₪18K'], ['next', 'מנהלת מוצר בכירה', 'הצעד הבא', '₪25K'], ['next', 'ראש תחום מוצר', '', '₪34K']];
+const A = col(`${JOB}<div class="sh"><h3>הסולם שלך</h3><span>שלב 3 מתוך 6</span></div>
+  <div class="w"><div class="lad">${LAD.map(s => `<div class="st ${s[0]}"><span class="d"></span><div><b>${s[1]}</b>${s[2] ? `<small>${s[2]}</small>` : ''}</div><span class="sal">${s[3]}</span></div>`).join('')}</div>
+    <div class="req"><h4>מה חסר לקידום<span>66%</span></h4><div class="bar"><u></u></div><div class="q"><i>✓</i>שנתיים בתפקיד</div><div class="q"><i>✓</i>הובלת השקה גדולה</div><div class="q no"><i></i>יחסים טובים עם גיל (55/70)</div></div></div>`,
+  'א. סולם הקריירה', 'איפה את בסולם, כמה מרוויחים בכל שלב, ומה חסר לקידום הבא');
+
+// ב: טבעות + פעולות
+const ring = (v, c) => { const R = 33, L = 2 * Math.PI * R; return `<svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="${R}" fill="none" stroke="${c}" stroke-opacity=".15" stroke-width="7"/><circle cx="39" cy="39" r="${R}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - v / 100)}" transform="rotate(-90 39 39)"/></svg>`; };
+const B0 = col(`${JOB.replace(/<div class="nums">[\s\S]*?<\/div><\/div><\/div>$/, '</div>')}
+  <div class="w rings" style="margin-top:12px">${[[68, '#5b4bff', 'סיפוק', 'אוהבת את הצוות'], [72, '#e8590c', 'לחץ', 'השקה בעוד שבוע'], [55, '#12a58a', 'הבוס', 'גיל מרוצה חלקית']].map(r => `<div class="rg"><div class="o">${ring(r[0], r[1])}<b>${r[0]}</b></div><span>${r[2]}</span><small>${r[3]}</small></div>`).join('')}</div>
+  <div class="sh"><h3>מה אפשר לעשות</h3></div><div class="acts">${[['trending-up', 'green', 'לבקש העלאה'], ['search', 'blue', 'לחפש עבודה'], ['graduation-cap', 'brown', 'ללמוד קורס'], ['door-open', 'gray', 'להתפטר']].map(a => `<div>${G(a[0], a[1])}${a[2]}</div>`).join('')}</div>
+  <div class="sh"><h3>הצעות עבודה</h3><span>מקריירה</span></div><div class="w">${RW('rocket', 'purple', 'מנהלת מוצר בכירה · פייקס', '₪26,000 · מתאים לך 92%', '<span class="go">לראות</span>')}${RW('building-2', 'teal', 'מוצר · בנק לאומי־טק', '₪21,500 · יציב, פחות לחץ', '<span class="go">לראות</span>')}</div>`,
+  'ב. איך העבודה מרגישה', 'שלוש טבעות: סיפוק, לחץ והבוס. פעולות מהירות, והצעות עבודה');
+
+// ג: קורות חיים
+const CV = [['briefcase-business', 'purple', 'מנהלת מוצר · נובה', 'קידום אחרי שנתיים', '2025–', 1], ['briefcase-business', 'blue', 'מתמחה במוצר · נובה', 'העבודה הראשונה בהייטק', '2024'], ['graduation-cap', 'brown', 'תואר ראשון · כלכלה', 'אוניברסיטת תל אביב', '2020–23'], ['shield', 'green', 'צבא · מש״קית חינוך', 'שנתיים', '2016–18']];
+const Cc = col(`${JOB}<div class="sh"><h3>קורות החיים</h3></div>
+  <div class="w"><div class="cv">${CV.map(c => `<div class="it ${c[5] ? 'now' : ''}">${G(c[0], c[1])}<div class="t"><b>${c[2]}</b><small>${c[3]}</small></div><time>${c[4]}</time></div>`).join('')}</div></div>
+  <div class="sh"><h3>הבוס</h3></div><div class="w boss"><img src="img/pros/boss.webp"><div class="t"><b>גיל · ראש תחום</b><small>מרוצה ממך, רוצה יותר יוזמה</small></div><span class="go">לכתוב</span></div>`,
+  'ג. קורות חיים', 'כל הדרך המקצועית כציר, ולמטה היחסים עם הבוס');
+
+// שילוב א+ב
+const AB = col => `${SB}${NAV}${JOB.replace(/<div class="nums">[\s\S]*?<\/div><\/div><\/div>$/, '</div>')}
+  <div class="w rings" style="margin-top:12px">${[[68, '#5b4bff', 'סיפוק', 'אוהבת את הצוות'], [72, '#e8590c', 'לחץ', 'השקה בעוד שבוע'], [55, '#12a58a', 'הבוס', 'גיל מרוצה חלקית']].map(r => `<div class="rg"><div class="o">${ring(r[0], r[1])}<b>${r[0]}</b></div><span>${r[2]}</span><small>${r[3]}</small></div>`).join('')}</div>
+  <div class="sh"><h3>הסולם שלך</h3><span>שלב 3 מתוך 6</span></div>
+  <div class="w"><div class="lad">${LAD.map(s => `<div class="st ${s[0]}"><span class="d"></span><div><b>${s[1]}</b>${s[2] ? `<small>${s[2]}</small>` : ''}</div><span class="sal">${s[3]}</span></div>`).join('')}</div>
+    <div class="req"><h4>מה חסר לקידום<span>66%</span></h4><div class="bar"><u></u></div><div class="q"><i>✓</i>שנתיים בתפקיד</div><div class="q"><i>✓</i>הובלת השקה גדולה</div><div class="q no"><i></i>יחסים טובים עם גיל (55/70)</div></div></div>
+  <div class="sh"><h3>הבוס</h3></div><div class="w boss"><img src="img/pros/boss.webp"><div class="t"><b>גיל · ראש תחום</b><small>מרוצה ממך, רוצה יותר יוזמה</small></div><span class="go">לכתוב</span></div>
+  <div class="sh"><h3>מה אפשר לעשות</h3></div><div class="acts">${[['trending-up', 'green', 'לבקש העלאה'], ['search', 'blue', 'לחפש עבודה'], ['graduation-cap', 'brown', 'ללמוד קורס'], ['door-open', 'gray', 'להתפטר']].map(a => `<div>${G(a[0], a[1])}${a[2]}</div>`).join('')}</div>
+  <div class="sh"><h3>הצעות עבודה</h3><span>מקריירה</span></div><div class="w">${RW('rocket', 'purple', 'מנהלת מוצר בכירה · פייקס', '₪26,000 · מתאים לך 92%', '<span class="go">לראות</span>')}${RW('building-2', 'teal', 'מוצר · בנק לאומי־טק', '₪21,500 · יציב, פחות לחץ', '<span class="go">לראות</span>')}</div><span class="hb"></span>`;
+const FULL = `<div class="col"><div class="ph" style="height:auto;padding-bottom:40px">${AB()}</div><div class="lbl">שילוב א׳ + ב׳<small>העמוד המלא: כרטיס, טבעות, סולם, פעולות והצעות</small></div></div><div class="col"><div class="ph">${AB()}</div><div class="lbl">המסך הראשון<small>מה רואים כשנכנסים</small></div></div>`;
+document.getElementById('root').outerHTML = FULL;
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>

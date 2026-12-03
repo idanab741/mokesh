@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; }
+.ph { width: 402px; height: 430px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55; padding-top: 18px;
+  background: radial-gradient(60% 50% at 0% 0%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 50% at 100% 100%, #ffe0ec 0%, transparent 70%), #f8f5f2; }
+.st { display: flex; justify-content: space-between; align-items: center; padding: 0 22px 10px; } .st h3 { font-size: 15px; font-weight: 800; } .st a { font-size: 12.5px; color: var(--sub); font-weight: 700; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.w { margin: 0 14px; border-radius: 28px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); }
+
+/* A */
+.a .r { display: flex; gap: 12px; align-items: center; padding: 12px 16px; position: relative; } .a .r + .r::before { content: ''; position: absolute; top: 0; right: 76px; left: 16px; height: 1px; background: var(--hair); }
+.a .d { width: 48px; height: 52px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; line-height: 1.05; flex: none; box-shadow: 0 6px 14px rgba(0,0,0,.1), inset 0 1px 1px rgba(255,255,255,.4); } .a .d small { font-size: 10.5px; font-weight: 700; opacity: .9; } .a .d b { font-size: 20px; font-weight: 800; }
+.a .r b.t { font-size: 15px; display: block; } .a .r span small { font-size: 12.5px; color: var(--sub); }
+.a .r em { margin-right: auto; font-style: normal; font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+
+/* B */
+.b .rail { display: flex; gap: 10px; padding: 0 14px; overflow: hidden; }
+.b .c { flex: none; width: 168px; height: 236px; border-radius: 26px; overflow: hidden; position: relative; color: #fff; box-shadow: 0 12px 26px rgba(40,30,60,.18); }
+.b .c img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .b .c::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.75) 100%); }
+.b .c .cd { position: absolute; z-index: 2; top: 10px; right: 10px; background: rgba(255,255,255,.92); color: var(--ink); border-radius: 14px; padding: 5px 9px; text-align: center; line-height: 1; } .b .c .cd b { font-size: 18px; font-weight: 800; display: block; } .b .c .cd small { font-size: 10px; font-weight: 700; color: var(--sub); }
+.b .c .k { position: absolute; z-index: 2; top: 10px; left: 10px; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.25); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); } .b .c .k .ic { width: 16px; height: 16px; }
+.b .c .t { position: absolute; z-index: 2; right: 12px; left: 12px; bottom: 12px; } .b .c .t b { font-size: 16px; font-weight: 800; display: block; line-height: 1.2; } .b .c .t small { font-size: 12px; opacity: .9; }
+.b .dots { display: flex; justify-content: center; gap: 5px; margin-top: 12px; } .b .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(27,23,48,.2); } .b .dots i.on { width: 16px; border-radius: 3px; background: var(--ink); }
+
+/* C */
+.c .top { display: flex; gap: 12px; padding: 14px; border-bottom: 1px solid var(--hair); align-items: center; }
+.c .top .cnt { width: 64px; height: 64px; border-radius: 20px; background: linear-gradient(160deg, #8f86ff, #5b4bff); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; box-shadow: 0 8px 18px rgba(91,75,255,.3); flex: none; } .c .top .cnt b { font-size: 24px; font-weight: 800; } .c .top .cnt small { font-size: 10.5px; font-weight: 700; opacity: .9; }
+.c .top b.t { font-size: 16.5px; font-weight: 800; display: block; } .c .top span small { font-size: 12.5px; color: var(--sub); display: block; }
+.c .top .act { display: flex; gap: 6px; margin-top: 8px; } .c .top .act span { font-size: 12.5px; font-weight: 700; padding: 5px 11px; border-radius: 99px; background: #f1f0f4; } .c .top .act span.p { background: var(--ink); color: #fff; }
+.c .tl { padding: 8px 16px 12px; position: relative; } .c .tl::before { content: ''; position: absolute; top: 18px; bottom: 22px; right: 30px; width: 2px; background: var(--hair); }
+.c .tl .r { display: flex; gap: 12px; align-items: center; padding: 8px 0; position: relative; }
+.c .tl .dt { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; box-shadow: 0 0 0 4px #fff; } .c .tl .dt .ic { width: 15px; height: 15px; }
+.c .tl b { font-size: 14.5px; display: block; } .c .tl small { font-size: 12px; color: var(--sub); } .c .tl em { margin-right: auto; font-style: normal; font-size: 12px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const EV = [['מחר', '15', 'פגישה עם אבי', '09:30 · משרדי נובה', '#5b4bff', '#8f86ff', 'בעוד יום', 'briefcase-business', 'w_tech', 1], ['חמישי', '17', "בירה עם החבר'ה", '21:00 · הפטריוט', '#ff9500', '#ffc24d', 'בעוד 3 ימים', 'beer', 'm_bday', 3], ['מאי', '22', 'יום הולדת 60 לאמא', 'ארוחה משפחתית · צריך מתנה', '#ff3d71', '#ff8fb0', 'בעוד 8 ימים', 'cake', 'm_shabbat', 8], ['יוני', '3', 'טיסה לכרתים', '6 לילות עם עומר', '#12a58a', '#4fe0c4', 'בעוד 20 ימים', 'plane', 'm_greece', 20]];
+const col = (k, inner, name, sub) => `<div class="col"><div class="ph ${k}"><div class="st"><h3>בקרוב</h3><a>ליומן ‹</a></div>${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+document.getElementById('root').outerHTML = [
+  col('a', `<div class="w">${EV.map(e => `<div class="r"><span class="d" style="background:linear-gradient(160deg,${e[5]},${e[4]})"><small>${e[0]}</small><b>${e[1]}</b></span><span><b class="t">${e[2]}</b><small>${e[3]}</small></span><em style="background:color-mix(in srgb, ${e[4]} 12%, #fff);color:${e[4]}">${e[6]}</em></div>`).join('')}</div>`, 'א. רשימה', 'תאריך צבעוני, והזמן שנשאר עד האירוע'),
+  col('b', `<div class="rail">${EV.map(e => `<div class="c"><img src="img/${e[8]}.webp"><span class="cd"><b>${e[9]}</b><small>${e[9] === 1 ? 'יום' : 'ימים'}</small></span><span class="k">${I(e[7])}</span><div class="t"><b>${e[2]}</b><small>${e[0]} ${e[1]} · ${e[3].split(' · ')[0]}</small></div></div>`).join('')}</div><div class="dots"><i class="on"></i><i></i><i></i><i></i></div>`, 'ב. כרטיסים עם תמונה', 'גוללים הצידה, ספירה לאחור בפינה'),
+  col('c', `<div class="w"><div class="top"><span class="cnt"><b>1</b><small>יום</small></span><span><b class="t">פגישה עם אבי</b><small>מחר 09:30 · "יש לי משהו גדול בשבילך"</small><div class="act"><span class="p">להתכונן</span><span>לדחות</span></div></span></div>
+    <div class="tl">${EV.slice(1).map(e => `<div class="r"><span class="dt" style="background:${e[4]}">${I(e[7])}</span><span><b>${e[2]}</b><small>${e[3]}</small></span><em>${e[0]} ${e[1]}</em></div>`).join('')}</div></div>`, 'ג. הקרוב ביותר + ציר', 'האירוע הבא בגדול עם פעולות, והשאר בציר'),
+].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 600));
+</script>
+</body>
+</html>

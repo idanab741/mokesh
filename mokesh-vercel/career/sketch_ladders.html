@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#1b1730; --sub:#6f6a85; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#d9d6d0; font-family:'Heebo',sans-serif; padding:40px; display:flex; gap:46px; align-items:flex-start; width:max-content; -webkit-font-smoothing:antialiased; color:var(--ink); }
+.col { display:flex; flex-direction:column; align-items:center; }
+.lbl { font:800 20px 'Heebo'; color:#2a251f; text-align:center; margin-top:16px; } .lbl small { display:block; font:400 13.5px 'Heebo'; color:#77706a; margin-top:2px; }
+.ph { width:402px; padding:58px 18px 30px; border-radius:56px; overflow:hidden; position:relative; box-shadow:0 0 0 11px #15151a,0 0 0 12.5px #4d4d55,0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(70% 14% at 95% 0%,color-mix(in srgb,var(--c2) 22%,#fff) 0%,transparent 70%), radial-gradient(70% 12% at 90% 75%,#fbe9c8 0%,transparent 70%), #f7f6f1; }
+img { display:block; }
+.isl { position:absolute; top:12px; left:50%; transform:translateX(-50%); width:118px; height:34px; border-radius:20px; background:#0c0c10; }
+.nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.nav b { font:800 19px 'Heebo'; } .nav i { font-style:normal; font:500 12.5px 'Heebo'; color:var(--sub); display:block; }
+.xb { width:36px; height:36px; border-radius:50%; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.08); display:grid; place-items:center; }
+.card { background:#fff; border-radius:28px; box-shadow:0 10px 30px rgba(60,55,20,.10); padding:18px; }
+.top { display:flex; gap:16px; align-items:center; }
+.pf { position:relative; width:128px; height:128px; flex:none; }
+.pf .ring { position:absolute; inset:0; border-radius:50%; background:conic-gradient(#e2b54a 0 78%,#ece8db 78%); }
+.pf img { position:absolute; inset:6px; width:116px; height:116px; border-radius:50%; object-fit:cover; object-position:50% 15%; border:4px solid #fff; }
+.med { width:50px; height:50px; border-radius:50%; display:grid; place-items:center; flex:none; background:radial-gradient(circle at 35% 30%,var(--c2),var(--c)); box-shadow:0 0 0 3px #f7f6f1,0 0 0 4.5px #e2b54a; z-index:1; }
+.med svg { width:28px; height:28px; } .med.real svg { width:36px; height:36px; }
+.med.top:not(.real) { background:radial-gradient(circle at 35% 30%,#fff3c4,#e8bd52 55%,#b07d1c); box-shadow:0 0 0 3px #f7f6f1,0 0 0 4.5px var(--c); }
+.pf .med { position:absolute; bottom:-4px; left:-4px; width:52px; height:52px; box-shadow:0 0 0 3px #fff,0 0 0 5px #e2b54a,0 6px 14px rgba(0,0,0,.3); }
+.pill { display:inline-flex; padding:5px 11px; border-radius:30px; font:700 12.5px 'Heebo'; background:linear-gradient(90deg,#c08a22,#e8bd52); color:#fff; }
+.rk { font:900 30px 'Heebo'; line-height:1; color:var(--c); margin-top:6px; }
+.nm { font:900 17px 'Heebo'; margin-top:4px; } .ag { font:500 13px 'Heebo'; color:var(--sub); margin-top:3px; }
+.prog { height:7px; border-radius:6px; background:#eeece3; margin-top:12px; overflow:hidden; } .prog i { display:block; height:100%; width:62%; border-radius:6px; background:linear-gradient(90deg,#c08a22,#f0cc6a); }
+.pt { display:flex; justify-content:space-between; font:500 11.5px 'Heebo'; color:var(--sub); margin-top:6px; }
+.sh { font:800 15px 'Heebo'; margin:20px 4px 8px; display:flex; justify-content:space-between; } .sh span { font:500 12.5px 'Heebo'; color:var(--sub); }
+.tl { position:relative; }
+.tl:before { content:''; position:absolute; right:25px; top:20px; bottom:20px; width:3px; border-radius:2px; background:linear-gradient(180deg,#c08a22 0 72%,#e2ded0 72%); }
+.row { display:flex; align-items:center; gap:12px; padding:4px 0; position:relative; }
+.rt { flex:1; } .rt b { font:700 14.5px 'Heebo'; display:block; } .rt span { font:400 12px 'Heebo'; color:var(--sub); }
+.face { width:38px; height:38px; border-radius:12px; overflow:hidden; flex:none; } .face img { width:100%; height:100%; object-fit:cover; object-position:50% 15%; }
+.lk .med { filter:grayscale(1); opacity:.45; } .lk .face img { filter:grayscale(1); opacity:.6; } .lk .rt b { color:#a29e92; }
+.now { background:#fff; border-radius:20px; margin:4px -8px; padding:8px; box-shadow:0 6px 18px rgba(192,138,34,.18); }
+.now .med { width:56px; height:56px; margin:0 -3px; box-shadow:0 0 0 3px #fff,0 0 0 6px #e2b54a,0 6px 16px rgba(192,138,34,.4); }
+.now .rt b { color:var(--c); font-size:16px; }
+.skip .med { background:#f7f6f1!important; box-shadow:0 0 0 3px #f7f6f1,0 0 0 4.5px #e2b54a!important; outline:2px dashed #c9a24a; outline-offset:-6px; } .skip .med svg { opacity:.35; }
+.skip .rt b { color:#8a8598; } .sk { font:600 11.5px 'Heebo'; color:#a8761a; }
+.skip .face img { opacity:.55; }
+.nx { font:600 11.5px 'Heebo'; color:#a8761a; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#e8bd52"/><stop offset="1" stop-color="#c08a22"/></linearGradient>
+<linearGradient id="sv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d4dae3"/><stop offset="1" stop-color="#8e99a8"/></linearGradient>
+</defs></svg>
+<script type="module">
+import { SVG } from './js/icons.js';
+const G = 'url(#g)', S = 'stroke="#5a3d08" stroke-width=".8"';
+const chev = y => `<path d="M3 ${y} L16 ${y+8} L29 ${y} L29 ${y+5} L16 ${y+13} L3 ${y+5}Z" fill="${G}" ${S}/>`;
+const bar = y => `<rect x="5" y="${y}" width="22" height="7" rx="1.5" fill="${G}" ${S}/>`;
+const leafP = (cx,cy,s=1) => `<g transform="translate(${cx} ${cy}) scale(${s})"><path d="M0 -13 C8 -6 8 6 0 13 C-8 6 -8 -6 0 -13Z" fill="${G}" ${S}/><path d="M0 -10 L0 11" stroke="#7a5410" stroke-width="1"/></g>`;
+const sword = (cx,cy,s=1,f=G) => `<g transform="translate(${cx} ${cy}) scale(${s})"><path d="M-1.6 -14 L1.6 -14 L1.6 6 L-1.6 6Z" fill="${f}"/><path d="M-6 6 L6 6 L6 8.5 L-6 8.5Z" fill="${f}"/><rect x="-1.4" y="8.5" width="2.8" height="5" fill="${f}"/></g>`;
+const laurel = (f=G) => `<g transform="translate(16 16)">${[-1,1].map(d=>`<path d="M${d*2} 12 C${d*12} 6 ${d*13} -4 ${d*8} -11" fill="none" stroke="${f}" stroke-width="2.4"/>`+[-6,0,6].map(y=>`<ellipse cx="${d*(10-Math.abs(y)/3)}" cy="${y}" rx="2" ry="3.6" transform="rotate(${d*30} ${d*(10-Math.abs(y)/3)} ${y})" fill="${f}"/>`).join('')).join('')}</g>`;
+const ARMY = {
+  c1:`<svg viewBox="0 0 32 32">${chev(10)}</svg>`, c2:`<svg viewBox="0 0 32 32">${chev(5)}${chev(14)}</svg>`,
+  c3:`<svg viewBox="0 0 32 32">${chev(1)}${chev(9.5)}${chev(18)}</svg>`, c4:`<svg viewBox="0 0 32 32">${chev(0)}${chev(8)}${chev(16)}<path d="M8 29 L24 29" stroke="${G}" stroke-width="3" stroke-linecap="round"/></svg>`,
+  b1:`<svg viewBox="0 0 32 32">${bar(12.5)}</svg>`, b2:`<svg viewBox="0 0 32 32">${bar(7)}${bar(18)}</svg>`,
+  lf:`<svg viewBox="0 0 32 32">${leafP(16,12,.85)}${bar(25)}</svg>`,
+  gn:`<svg viewBox="4 4 24 24">${laurel('#4a3a10')}${sword(16,15,.9,'#4a3a10')}</svg>`,
+  ch:`<svg viewBox="4 4 24 24">${laurel('#4a3a10')}${sword(12,15,.8,'#4a3a10')}${sword(20,15,.8,'#4a3a10')}</svg>`,
+};
+
+const SV='url(#sv)';
+const O = f => `stroke="${f===SV?'#4b5563':'#5a3d08'}" stroke-width=".6"`;
+const stripes=(n,f,dy=0)=>{let h='',H=n*4+(n-1)*2.4,y=16-H/2+dy;for(let i=0;i<n;i++){h+=`<path d="M9 ${y} L27 ${y} L23 ${y+4} L5 ${y+4}Z" fill="${f}" ${O(f)}/>`;y+=6.4}return h};
+const chevs=(n,f,y0)=>{let h='';for(let i=0;i<n;i++){const y=y0+i*6;h+=`<path d="M6 ${y} L16 ${y+6} L26 ${y} L26 ${y+3.6} L16 ${y+9.6} L6 ${y+3.6}Z" fill="${f}" ${O(f)}/>`}return h};
+const bars=(n,f)=>{let h='',H=n*5+(n-1)*2.5,y=16-H/2;for(let i=0;i<n;i++){h+=`<rect x="8" y="${y}" width="16" height="5" rx="1" fill="${f}" ${O(f)}/>`;y+=7.5}return h};
+const leaf=(cx,cy,sc,f)=>`<g transform="translate(${cx} ${cy}) scale(${sc})"><path d="M0 -10 C5 -10 8 -5 6 -1 C10 1 8 7 3 6 C3 9 1 10 0 12 C-1 10 -3 9 -3 6 C-8 7 -10 1 -6 -1 C-8 -5 -5 -10 0 -10Z" fill="${f}" ${O(f)}/><path d="M0 -6 L0 10" stroke="rgba(0,0,0,.35)" stroke-width=".8"/></g>`;
+const sprig=(cx,cy,sc,rot,f)=>`<g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${sc})"><path d="M0 12 C1 4 1 -4 0 -12" fill="none" stroke="${f}" stroke-width="1.6"/>${[-8,-3,2,7].map((y,i)=>`<ellipse cx="${i%2?3.2:-3.2}" cy="${y}" rx="1.8" ry="3.6" transform="rotate(${i%2?35:-35} ${i%2?3.2:-3.2} ${y})" fill="${f}" ${O(f)}/>`).join('')}<ellipse cx="0" cy="-12.5" rx="1.6" ry="3" fill="${f}"/></g>`;
+const swordOlive=(cx,cy,sc,f)=>`<g transform="translate(${cx} ${cy}) scale(${sc})"><g transform="rotate(40)"><path d="M-1.3 -13 L1.3 -13 L1.3 6 L-1.3 6Z" fill="${f}" ${O(f)}/><path d="M0 -15 L1.3 -13 L-1.3 -13Z" fill="${f}"/><rect x="-5" y="6" width="10" height="2.2" rx=".8" fill="${f}" ${O(f)}/><rect x="-1.2" y="8.2" width="2.4" height="5" fill="${f}" ${O(f)}/></g>${sprig(0,0,.95,-40,f)}</g>`;
+const rosette=(cx,cy,r,f)=>`<g transform="translate(${cx} ${cy})">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="${-r*.55}" rx="${r*.3}" ry="${r*.48}" transform="rotate(${a})" fill="${f}" ${O(f)}/>`).join('')}<circle r="${r*.34}" fill="${f}" stroke="rgba(0,0,0,.45)" stroke-width=".6"/></g>`;
+const flower=(cx,cy,r,f)=>`<g transform="translate(${cx} ${cy})">${[0,60,120,180,240,300].map(a=>`<path d="M0 0 C${r*.55} ${-r*.35} ${r*.45} ${-r} 0 ${-r} C${-r*.45} ${-r} ${-r*.55} ${-r*.35} 0 0Z" transform="rotate(${a})" fill="${f}" ${O(f)}/>`).join('')}<circle r="${r*.28}" fill="${f}" stroke="rgba(0,0,0,.45)" stroke-width=".6"/></g>`;
+const star6=(cx,cy,r,f)=>{let d='';for(let i=0;i<12;i++){const a=Math.PI/6*i-Math.PI/2,rr=i%2?r*.5:r;d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(2)+' '+(cy+rr*Math.sin(a)).toFixed(2)}return `<path d="${d}Z" fill="${f}" ${O(f)}/><circle cx="${cx}" cy="${cy}" r="${r*.22}" fill="rgba(0,0,0,.3)"/>`};
+const arc=(cx,cy,r,f)=>`<g transform="translate(${cx} ${cy})"><path d="M${r*.5} ${-r*.87} A${r} ${r} 0 1 0 ${r*.5} ${r*.87}" fill="none" stroke="${f}" stroke-width="1.6"/>${[150,180,210,120,240].map(a=>{const x=r*Math.cos(a*Math.PI/180),y=r*Math.sin(a*Math.PI/180);return `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="1.4" ry="2.8" transform="rotate(${a} ${x.toFixed(2)} ${y.toFixed(2)})" fill="${f}"/>`}).join('')}</g>`;
+const none=f=>`<circle cx="16" cy="16" r="2.2" fill="${f}" opacity=".55"/>`;
+const V=h=>`<svg viewBox="0 0 32 32">${h}</svg>`;
+const INS={
+ a1:V(none(G)), a2:V(stripes(2,G)), a3:V(stripes(3,G)), a4:V(stripes(3,G).replace(/16-/,'')+'')+'',
+ a5:V(bars(2,G)), a6:V(bars(3,G)), a7:V(leaf(16,9.5,.62,G)+leaf(16,23,.62,G)),
+ a8:V(leaf(16,7.5,.5,G)+swordOlive(16,21.5,.78,G)), a9:V(leaf(10.5,7.5,.45,G)+leaf(21.5,7.5,.45,G)+swordOlive(16,21.5,.78,G)),
+ p1:V(none(SV)), p2:V(chevs(1,SV,11)), p3:V(chevs(3,SV,6)), p4:V(rosette(16,6,3.6,SV)+chevs(3,SV,11)),
+ p5:V(rosette(10.5,16,5,SV)+rosette(21.5,16,5,SV)), p6:V(rosette(6,16,4.3,SV)+rosette(16,16,4.3,SV)+rosette(26,16,4.3,SV)),
+ p7:V(flower(11,16,6.5,SV)+rosette(23.5,16,4.3,SV)), p8:V(sprig(9,16,.85,-30,SV)+flower(21,16,6.5,SV)),
+ p9:V(sprig(6.5,16,.72,-30,SV)+flower(16.5,16,5.5,SV)+rosette(26.5,16,3.8,SV)),
+ f1:V(stripes(1,SV)), f2:V(stripes(2,SV)), f3:V(stripes(3,SV)), f4:V(stripes(4,SV)),
+ f5:V(star6(10.5,16,5.5,SV)+star6(21.5,16,5.5,SV)), f6:V(arc(12,16,8,SV)+star6(13,16,4.5,SV)),
+ f7:V(arc(9,16,7,SV)+star6(10,16,3.8,SV)+star6(22,16,4.6,SV)), f8:V(sprig(10,16,.85,-30,SV)+star6(21.5,16,5.5,SV)),
+ f9:V(sprig(6.5,16,.72,-30,SV)+star6(16.5,16,4.6,SV)+star6(26.5,16,4.6,SV)),
+};
+INS.a4=V(swordOlive(16,7.5,.42,G)+stripes(3,G,4.5));
+
+const ic = (n, top) => `<svg viewBox="0 0 24 24" fill="none" stroke="${top ? 'var(--c)' : G}" stroke-width="${top ? 2.2 : 2}" stroke-linecap="round" stroke-linejoin="round">${SVG[n]}</svg>`;
+// track: [key, name, sub, color, color2, headerIcon, ranks[[name, age, icon]]]
+const T = [
+ ['army','צבא','דרגות צה״ל','#323a18','#6b7838','shield',[['טוראי',18,'#a1'],['רב״ט',19,'#a2'],['סמל',20,'#a3'],['סמ״ר',21,'#a4'],['סגן',22,'#a5'],['סרן',26,'#a6'],['סא״ל',34,'#a7'],['אלוף',50,'#a8'],['רב־אלוף',57,'#a9']]],
+ ['police','משטרה','דרגות משטרת ישראל','#16294d','#3a5a96','siren',[['שוטר',19,'#p1'],['רב־שוטר',22,'#p2'],['סמ״ר',26,'#p3'],['רס״ל',32,'#p4'],['מפקח',35,'#p5'],['פקד',41,'#p6'],['סנ״צ',47,'#p7'],['ניצב',53,'#p8'],['רב־ניצב',59,'#p9']]],
+ ['hospital','בית חולים','מהלימודים עד ההנהלה','#0b5f68','#2fa3a8','stethoscope',[['סטודנט',22,'graduation-cap'],['מתמחה',26,'clipboard-list'],['תושב',29,'ambulance'],['רופא',33,'stethoscope'],['מומחה',39,'microscope'],['מנתח בכיר',45,'heart-pulse'],['מנהל מחלקה',51,'users'],['סגן מנהל',56,'hospital'],['מנהל',61,'star']]],
+ ['politics','פוליטיקה','מההפגנה עד הממשלה','#6b1430','#b0405e','landmark',[['פעיל',20,'megaphone'],['מתנדב',23,'vote'],['דובר',27,'mic'],['חבר מועצה',34,'users-round'],['ראש עיר',42,'building-2'],['חבר כנסת',45,'landmark'],['שר',50,'briefcase-business'],['ראש מפלגה',56,'presentation'],['ראש ממשלה',62,'star']]],
+ ['aviation','תעופה','מהקבינה לקוקפיט','#163e7d','#4a83cf','plane',[['סטודנט',20,'graduation-cap'],['דייל',22,'luggage'],['דייל ותיק',28,'ticket'],['דייל בכיר',33,'users'],['טייס משנה',31,'compass'],['קפטן',40,'plane'],['קפטן בכיר',47,'globe'],['טייס ראשי',53,'radio-tower'],['מנהל חברה',59,'star']]],
+ ['fire','כיבוי והצלה','דרגות כבאות והצלה','#5c1410','#a8321f','flame',[['לוחם אש',20,'#f1'],['כבאי ראשון',23,'#f2'],['רב־כבאי',28,'#f3'],['סמל כבאי',32,'#f4'],['להב',37,'#f5'],['רב רשף',42,'#f6'],['טפסר משנה',47,'#f7'],['טפסר',53,'#f8'],['רב־טפסר',59,'#f9']]],
+ ['kitchen','מטבח','מהכיור עד הרשת','#8a3a10','#e07a34','chef-hat',[['עוזר מטבח',18,'utensils'],['טבח הכנה',21,'apple'],['טבח קו',25,'flame'],['שף תחנה',29,'cooking-pot'],['סו־שף',32,'chef-hat'],['שף ראשי',38,'medal'],['שף בכיר',45,'wine'],['שף טלוויזיה',48,'video'],['בעלי רשת',56,'store']]],
+ ['law','משפט','מהספרייה לבית המשפט','#2c2346','#5e4f8c','scale',[['סטודנט',22,'book-open'],['מתמחה',25,'files'],['עו״ד צעיר',28,'briefcase-business'],['עו״ד',33,'scale'],['עו״ד בכיר',39,'scroll-text'],['שותף',46,'handshake'],['שופט',48,'gavel'],['שופט בכיר',55,'library-big'],['שופט עליון',62,'landmark']]],
+ ['business','עסקים והייטק','מהקמפוס לחדר הבורד','#3a2db8','#7b6cff','rocket',[['סטודנט',21,'graduation-cap'],['ג׳וניור',24,'laptop'],['מפתח',28,'monitor'],['ראש צוות',32,'users'],['מנהל',37,'chart-column'],['דירקטור',41,'presentation'],['סמנכ״ל',47,'trending-up'],['מנכ״ל',52,'briefcase-business'],['יו״ר',61,'gem']]],
+];
+
+const FEM={"סטודנט": "סטודנטית", "מתמחה": "מתמחה", "תושב": "תושבת", "רופא": "רופאה", "מומחה": "מומחית", "מנתח בכיר": "מנתחת בכירה", "מנהל מחלקה": "מנהלת מחלקה", "סגן מנהל": "סגנית מנהל", "מנהל": "מנהלת", "פעיל": "פעילה", "מתנדב": "מתנדבת", "דובר": "דוברת", "חבר מועצה": "חברת מועצה", "ראש עיר": "ראשת עיר", "חבר כנסת": "חברת כנסת", "שר": "שרה", "ראש מפלגה": "ראשת מפלגה", "ראש ממשלה": "ראשת ממשלה", "דייל": "דיילת", "דייל ותיק": "דיילת ותיקה", "דייל בכיר": "דיילת בכירה", "טייס משנה": "טייסת משנה", "קפטן": "קפטנית", "קפטן בכיר": "קפטנית בכירה", "טייס ראשי": "טייסת ראשית", "מנהל חברה": "מנהלת חברה", "עוזר מטבח": "עוזרת מטבח", "טבח הכנה": "טבחית הכנה", "טבח קו": "טבחית קו", "שף תחנה": "שפית תחנה", "סו־שף": "סו־שפית", "שף ראשי": "שפית ראשית", "שף בכיר": "שפית בכירה", "שף טלוויזיה": "שפית טלוויזיה", "בעלי רשת": "בעלת רשת", "עו״ד צעיר": "עו״ד צעירה", "עו״ד בכיר": "עו״ד בכירה", "שותף": "שותפה", "שופט": "שופטת", "שופט בכיר": "שופטת בכירה", "שופט עליון": "שופטת עליונה", "ג׳וניור": "ג׳וניורית", "מפתח": "מפתחת", "ראש צוות": "ראשת צוות", "דירקטור": "דירקטורית", "מנכ״ל": "מנכ״לית", "סמנכ״ל": "סמנכ״לית", "יו״ר": "יו״ר", "לוחם אש": "לוחמת אש", "כבאי ראשון": "כבאית ראשונה", "רב־כבאי": "רב־כבאית", "סמל כבאי": "סמלת כבאית"};const F=t=>FEM[t]||t;
+const HERO={army:1,police:2,hospital:2,politics:1,aviation:2,fire:1,kitchen:1,law:2,business:1};
+const CUR=6; const SKIP={police:[4],business:[3],kitchen:[5]};
+const XI=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1b1730" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+const glyph=(r,top)=>{const real=r[2][0]==='#';return [real, real?INS[r[2].slice(1)]:ic(r[2],top)]};
+const phone=([k,n,sub,c,c2,hi,R])=>{const h=HERO[k],r=R[CUR],[rl,gl]=glyph(r,true);
+ return `<div class="col"><div class="ph" style="--c:${c};--c2:${c2}"><div class="isl"></div>
+ <div class="nav"><div><b>${n}</b><i>המסלול של נועה</i></div><div class="xb">${XI}</div></div>
+ <div class="card"><div class="top"><div class="pf"><div class="ring"></div><img src="img/uniform/${k}/r7_${h}.webp"><div class="med top ${rl?'real':''}">${gl}</div></div>
+  <div><span class="pill">הדרגה שלך</span><div class="rk">${F(r[0])}</div><div class="nm">נועה</div><div class="ag">גיל ${r[1]}</div></div></div>
+  <div class="prog"><i></i></div><div class="pt"><span>ותק בדרגה · 2 שנים</span><span>לקידום הבא · 62%</span></div></div>
+ <div class="sh">הדרך למעלה <span>7 מתוך 9</span></div>
+ <div class="tl">${R.map((x,i)=>{const [re,g]=glyph(x,i>=6);const sk=(SKIP[k]||[]).includes(i);const cl=sk?'skip':i<CUR?'':i===CUR?'now':'lk';return `<div class="row ${cl}"><div class="med ${i>=6?'top':''} ${re?'real':''}">${g}</div><div class="rt"><b>${F(x[0])}</b><span>גיל ${x[1]}</span>${i===CUR+1?'<div class="nx">הקידום הבא</div>':''}${sk?'<div class="sk">דילגת · קפיצה של שתי דרגות</div>':''}</div><div class="face"><img src="img/uniform/${k}/r${i+1}_${h}.webp"></div></div>`}).join('')}</div>
+ </div><div class="lbl">${n}<small>${sub}</small></div></div>`};
+document.body.insertAdjacentHTML('beforeend', T.map(phone).join(''));
+await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => i.onload = i.onerror = r)));
+await document.fonts.ready;
+document.body.dataset.ready = 1;
+</script>
+</body>
+</html>

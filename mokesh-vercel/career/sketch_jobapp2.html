@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #12204a; --sub: #6b7491; --hair: rgba(18,32,74,.07); --bl: #2f7bff; --nv: #0b3fa8; --gd: #0f9a52; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; border-radius: 56px; overflow: hidden; position: relative; padding-bottom: 120px; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(70% 14% at 95% 0%, #cfe0ff 0%, transparent 70%), radial-gradient(60% 12% at 0% 25%, #dcd8ff 0%, transparent 70%), radial-gradient(70% 12% at 90% 60%, #d4f0ff 0%, transparent 70%), radial-gradient(70% 10% at 10% 92%, #e2ddff 0%, transparent 70%), #f5f7fc; }
+.ph.view { height: 874px; padding-bottom: 0; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 9; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.brand { display: flex; align-items: center; justify-content: space-between; padding: 2px 18px 0; } .brand .lg { display: flex; align-items: center; gap: 8px; font: 900 21px 'Heebo'; letter-spacing: -.4px; } .brand .lg img { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 4px 10px rgba(47,123,255,.3); }
+.brand .r { display: flex; align-items: center; gap: 8px; } .brand .bell { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.85); display: grid; place-items: center; box-shadow: 0 4px 12px rgba(40,60,140,.1); position: relative; } .brand .bell .ic { width: 19px; height: 19px; } .brand .bell em { position: absolute; top: 6px; left: 8px; width: 8px; height: 8px; border-radius: 50%; background: #e11d48; box-shadow: 0 0 0 2px #fff; }
+.brand .me { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 4px 12px rgba(40,60,140,.15); }
+.hi { padding: 14px 20px 0; } .hi b { font-size: 27px; font-weight: 800; letter-spacing: -.6px; display: block; line-height: 1.1; } .hi small { font-size: 14px; color: var(--sub); font-weight: 500; }
+.srch { margin: 12px 14px 0; height: 48px; border-radius: 24px; background: rgba(255,255,255,.9); display: flex; align-items: center; gap: 9px; padding: 0 8px 0 16px; color: var(--sub); font-size: 15px; box-shadow: inset 0 1px 1px #fff, 0 8px 22px rgba(40,60,140,.08); } .srch .ic { width: 18px; height: 18px; color: var(--bl); } .srch .f { margin-right: auto; width: 34px; height: 34px; border-radius: 50%; background: #eaf1ff; display: grid; place-items: center; } .srch .f .ic { width: 17px; height: 17px; }
+/* המשרה של היום */
+.hero { margin: 14px 12px 0; border-radius: 28px; padding: 16px; color: #fff; position: relative; overflow: hidden; background: radial-gradient(70% 90% at 0% 100%, rgba(120,180,255,.5), transparent 60%), radial-gradient(60% 80% at 100% 0%, #6fa8ff 0%, transparent 60%), linear-gradient(150deg, #2f7bff, #0b3fa8); box-shadow: 0 16px 34px rgba(47,123,255,.32); }
+.hero .k { font-size: 12px; font-weight: 800; background: rgba(255,255,255,.2); padding: 3px 10px; border-radius: 10px; display: inline-block; }
+.hero .hd { display: flex; align-items: center; gap: 12px; margin-top: 12px; } .hero .hd .co { width: 50px; height: 50px; border-radius: 15px; box-shadow: 0 0 0 3px rgba(255,255,255,.35); } .hero h2 { font-size: 20px; font-weight: 800; line-height: 1.15; } .hero p { font-size: 13px; opacity: .9; margin-top: 2px; }
+.hero .nums { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 14px; } .hero .nums div { background: rgba(255,255,255,.15); border-radius: 15px; padding: 8px 10px; } .hero .nums em { font-style: normal; font-size: 11px; opacity: .8; display: block; } .hero .nums strong { font-size: 15.5px; font-weight: 800; direction: ltr; display: block; text-align: right; } .hero .nums .up { color: #b8ffd4; }
+.hero .bt { display: flex; gap: 8px; margin-top: 12px; } .hero .bt span { flex: 1; height: 42px; border-radius: 21px; display: grid; place-items: center; font-size: 14px; font-weight: 800; background: rgba(255,255,255,.18); } .hero .bt span.p { background: #fff; color: var(--nv); }
+.chips { display: flex; gap: 6px; padding: 16px 14px 0; } .chips span { height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.85); box-shadow: inset 0 1px 1px #fff, 0 4px 12px rgba(40,60,140,.06); white-space: nowrap; } .chips span.on { background: var(--ink); color: #fff; } .chips .ic { width: 15px; height: 15px; }
+.sh { display: flex; align-items: baseline; justify-content: space-between; padding: 0 22px 8px; margin-top: 16px; } .sh h3 { font-size: 13.5px; font-weight: 800; color: var(--sub); } .sh span { font-size: 13px; font-weight: 800; color: var(--bl); }
+/* כרטיס משרה */
+.jc { margin: 0 12px 10px; border-radius: 24px; background: rgba(255,255,255,.9); padding: 14px; box-shadow: inset 0 1px 1px #fff, 0 10px 26px rgba(40,60,140,.07); }
+.jc .hd { display: flex; align-items: center; gap: 12px; } .jc .co { width: 50px; height: 50px; border-radius: 15px; flex: none; box-shadow: 0 6px 14px rgba(40,30,60,.16); }
+.jc .t { flex: 1; min-width: 0; } .jc b { font-size: 16px; font-weight: 800; display: block; } .jc small { font-size: 13px; color: var(--sub); display: block; margin-top: 1px; }
+.mr { width: 46px; height: 46px; position: relative; flex: none; } .mr svg { width: 46px; height: 46px; } .mr b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; }
+.jc .tags { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; } .jc .tags span { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 10px; background: #f1f4fa; color: #3a4660; display: flex; align-items: center; gap: 4px; } .jc .tags span.sal { background: #e8f1ff; color: var(--nv); } .jc .tags .ic { width: 13px; height: 13px; }
+.jc .ft { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 12.5px; color: var(--sub); } .jc .ft .ap { height: 34px; padding: 0 16px; border-radius: 17px; background: var(--bl); color: #fff; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 5px; box-shadow: 0 6px 14px rgba(47,123,255,.3); } .jc .ft .sv { display: flex; align-items: center; gap: 5px; font-weight: 700; } .jc .ft .sv .ic { width: 16px; height: 16px; }
+/* סרגל אפליקציה בסגנון שלנו */
+.at { position: absolute; left: 14px; right: 14px; bottom: 24px; height: 72px; border-radius: 32px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; background: rgba(255,255,255,.8); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(40,60,140,.15); z-index: 8; }
+.at span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #8a94a8; position: relative; } .at span .ic { width: 23px; height: 23px; } .at span.on { color: var(--bl); } .at span.on::after { content: ''; position: absolute; bottom: -7px; width: 5px; height: 5px; border-radius: 50%; background: var(--bl); }
+.at em { position: absolute; top: -4px; left: calc(50% - 20px); min-width: 18px; height: 18px; border-radius: 9px; background: #e11d48; color: #fff; font-style: normal; font-size: 10.5px; font-weight: 800; display: grid; place-items: center; padding: 0 4px; box-shadow: 0 0 0 2px #fff; }
+.fade { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(180deg, rgba(240,244,252,0), rgba(240,244,252,.96) 55%); z-index: 7; }
+.jc .ft .ap .ic { width: 15px; height: 15px; } .jc .ft .ap { white-space: nowrap; } .jc .ft .sv { white-space: nowrap; }
+.pro { display:flex; align-items:center; gap:12px; margin:12px 12px 0; padding:12px 14px; border-radius:24px; background:#fff; box-shadow:0 10px 26px rgba(40,60,120,.08); } .pro img { width:50px; height:50px; border-radius:50%; object-fit:cover; object-position:50% 20%; flex:none; box-shadow:0 0 0 3px #fff,0 5px 12px rgba(0,0,0,.15); } .pro .t { flex:1; min-width:0; } .pro b { font-size:14.5px; font-weight:800; display:block; } .pro p { font-size:13px; color:#4a4560; margin-top:1px; line-height:1.35; } .pro .go2 { font-size:13px; font-weight:800; padding:7px 12px; border-radius:14px; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+Object.assign(SVG, { bm: '<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>', pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>' });
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const SB = '<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>';
+// לוגו חברה: ריבוע עם גרדיאנט וסמל זכוכית לבן (עד שיהיו אייקונים)
+const CO = { pykes: ['#9a8fff', '#5b4bff', 'zap'], leumi: ['#6fe0c8', '#0f8a6e', 'building-2'], start: ['#ffae8a', '#ff3d71', 'rocket'], bank: ['#7fb4ff', '#2f7bff', 'briefcase-business'] };
+const LOGO = k => `<span class="co" style="display:grid;place-items:center;background:linear-gradient(150deg,${CO[k][0]},${CO[k][1]})"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:rgba(255,255,255,.3);stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round">${SVG[CO[k][2]]}</svg></span>`;
+const ring = (v, c) => { const R = 19, L = 2 * Math.PI * R; return `<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="${R}" fill="none" stroke="${c}" stroke-opacity=".15" stroke-width="4.5"/><circle cx="23" cy="23" r="${R}" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - v / 100)}" transform="rotate(-90 23 23)"/></svg>`; };
+const J = [['leumi', 'מנהלת מוצר', 'לאומי־טק · תל אביב', [['₪21,500', 'sal'], ['18 דק׳', '', 'clock'], ['יציב']], 78, 'אתמול'], ['start', 'ראש צוות מוצר', 'סטארטאפ בגיוס · רמת גן', [['₪24,000', 'sal'], ['אופציות'], ['30 עובדים']], 64, 'לפני 3 ימים'], ['bank', 'מנהלת מוצר דיגיטל', 'בנק הפועלים־טק · תל אביב', [['₪22,800', 'sal'], ['היברידי'], ['רווחה']], 71, 'לפני שבוע']];
+const JC = j => `<div class="jc"><div class="hd">${LOGO(j[0])}<div class="t"><b>${j[1]}</b><small>${j[2]}</small></div><span class="mr">${ring(j[4], j[4] > 75 ? '#0f9a52' : '#2f7bff')}<b>${j[4]}%</b></span></div>
+  <div class="tags">${j[3].map(t => `<span class="${t[1] || ''}">${t[2] ? I(t[2]) : ''}${t[0]}</span>`).join('')}</div>
+  <div class="ft"><span class="sv">${I('bm')}${j[5]}</span><span class="ap">${I('zap')}הגשה מהירה</span></div></div>`;
+const AT = `<div class="fade"></div><div class="at">${[['briefcase-business', 'משרות', 0, 1], ['list', 'מועמדויות', 2], ['message-circle', 'הודעות', 1], ['user', 'פרופיל']].map(t => `<span class="${t[3] ? 'on' : ''}">${I(t[0])}${t[1]}${t[2] ? `<em>${t[2]}</em>` : ''}</span>`).join('')}</div><span class="hb"></span>`;
+const PAGE = `${SB}<div class="brand"><span class="lg"><img src="img/ui/ic_job.webp">ג'ובאין</span><span class="r"><span class="bell">${I('bell')}<em></em></span><img class="me" src="img/ui/noa_photo.webp"></span></div>
+  <div class="hi"><b>ערב טוב, נועה</b><small>12 משרות חדשות מתאימות לך היום</small></div>
+  <div class="srch">${I('search')}תפקיד, חברה או עיר<span class="f">${I('sliders')}</span></div>
+  <div class="hero"><span class="k">המשרה של היום · מתאים לך 92%</span><div class="hd">${LOGO('pykes').replace('class="co"', 'class="co" ')}<div><h2>מנהלת מוצר בכירה</h2><p>פייקס · פינטק · הרצליה · היברידי</p></div></div>
+    <div class="nums"><div><em>שכר</em><strong>₪26,000</strong></div><div><em>ממה שיש לך</em><strong class="up">+₪7,760</strong></div><div><em>נסיעה</em><strong>40 דק׳</strong></div></div>
+    <div class="bt"><span class="p">להגיש מועמדות</span><span>לפרטים</span></div></div>
+  <div class="pro"><img src="img/pros/recruiter.webp" alt=""><div class="t"><b>מאיה · מגייסת בנובה</b><p>"ראיתי את הפרופיל שלך. יש לנו משרה שנראית תפורה עלייך"</p></div><span class="go2" style="background:#e6efff;color:#1d5bd8">לענות</span></div>
+  <div class="chips"><span class="on">בשבילך</span><span>${I('pin')}קרוב לבית</span><span>שכר גבוה</span><span>היברידי</span></div>
+  <div class="sh"><h3>עוד משרות בשבילך</h3><span>הכל</span></div>${J.map(JC).join('')}${AT}`;
+document.getElementById('root').outerHTML = `<div class="col"><div class="ph">${PAGE}</div><div class="lbl">העמוד המלא<small>ג'ובאין בשפה שלנו</small></div></div><div class="col"><div class="ph view">${PAGE}</div><div class="lbl">המסך הראשון<small>מה רואים כשנכנסים</small></div></div>`;
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>

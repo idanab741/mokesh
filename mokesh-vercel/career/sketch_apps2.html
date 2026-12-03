@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 46px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(60% 22% at 92% 4%, #c9f1d8 0%, transparent 70%), radial-gradient(60% 24% at 0% 40%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 22% at 85% 75%, #ffe0ec 0%, transparent 70%), #f8f5f2; }
+.ph.wp { background: url(img/ui/wall_pastel.webp) center/cover; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.hs { padding: 14px 22px 0; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 0; }
+.app { display: flex; flex-direction: column; align-items: center; position: relative; } .app img { width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 6px 14px rgba(40,30,60,.16); } .app b { font-size: 12px; font-weight: 600; margin-top: 6px; color: #2b2740; }
+.app em { position: absolute; top: -6px; left: 6px; min-width: 22px; height: 22px; border-radius: 11px; background: #ff3b30; color: #fff; font-style: normal; font-size: 12.5px; font-weight: 700; display: grid; place-items: center; padding: 0 6px; }
+.wg { border-radius: 24px; overflow: hidden; position: relative; box-shadow: 0 8px 22px rgba(40,30,60,.14); }
+.wrow { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; } .wsq { height: 164px; }
+.wl { display: block; text-align: center; font-size: 12px; font-weight: 600; margin-top: 6px; color: #2b2740; }
+/* ווידג'טים */
+.w-bank { background: url(img/ui/bank_bg.webp) center/cover; color: #fff; padding: 14px 16px; } .w-bank small { font-size: 12.5px; font-weight: 600; opacity: .9; } .w-bank b { display: block; font-size: 28px; font-weight: 800; margin-top: 4px; direction: ltr; text-align: right; } .w-bank span { font-size: 12px; font-weight: 700; background: rgba(255,255,255,.22); padding: 3px 9px; border-radius: 10px; display: inline-block; margin-top: 6px; }
+.w-bank svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 52px; }
+.w-luck { background: radial-gradient(80% 90% at 100% 0%, #ffd36b 0%, transparent 60%), linear-gradient(140deg, #ff9f1c, #f0a500 40%, #e8590c); color: #fff; padding: 14px 16px; }
+.w-luck small { font-size: 12.5px; font-weight: 700; opacity: .95; } .w-luck b { display: block; font-size: 26px; font-weight: 900; margin-top: 8px; direction: ltr; text-align: right; letter-spacing: -.5px; line-height: 1; } .w-luck p { font-size: 12px; font-weight: 600; margin-top: 4px; opacity: .95; } .w-luck span { position: absolute; bottom: 14px; right: 16px; left: 16px; height: 32px; border-radius: 16px; background: #fff; color: #c2410c; font-size: 13px; font-weight: 800; display: grid; place-items: center; }
+.w-wx { background: linear-gradient(170deg, #5fa8ff, #2f7bff); color: #fff; padding: 14px 16px; } .w-wx small { font-size: 13px; font-weight: 700; } .w-wx b { display: block; font-size: 44px; font-weight: 300; line-height: 1.1; } .w-wx img { position: absolute; left: 10px; top: 12px; width: 64px; } .w-wx p { position: absolute; bottom: 14px; right: 16px; font-size: 12.5px; font-weight: 600; }
+.w-cal { background: #fff; padding: 14px 16px; } .w-cal small { font-size: 12px; font-weight: 800; color: #ff3b30; } .w-cal b { display: block; font-size: 34px; font-weight: 300; line-height: 1.1; } .w-cal p { font-size: 12.5px; font-weight: 700; margin-top: 10px; border-right: 3px solid #5b4bff; padding-right: 7px; } .w-cal p span { display: block; font-weight: 500; color: var(--sub); font-size: 11.5px; }
+.w-wide { height: 160px; margin-bottom: 22px; }
+.dots { display: flex; justify-content: center; gap: 7px; margin: 18px 0 0; } .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(27,23,48,.2); } .dots i.on { background: rgba(27,23,48,.6); }
+.tabs { position: absolute; left: 14px; right: 14px; bottom: 24px; height: 76px; border-radius: 34px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 0 6px; background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.14); z-index: 5; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--sub); position: relative; } .tab img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 5px 12px rgba(40,30,60,.18); } .tab.on { color: var(--ink); } .tab:not(.on) img { opacity: .55; filter: saturate(.6); }
+.tab.on::after { content: ''; position: absolute; bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 6; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+const SB = '<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>';
+const N = { match: 'ניצוץ', ig: 'פיקס', meet: 'מפגשים', phone: 'טלפון', cal: 'יומן', pics: 'גלריה', bank: 'בנק', job: 'קריירה', luck: 'מזל', fly: 'טיסות', maps: 'ניווט', weather: 'מזג אוויר', health: 'בריאות', news: 'חדשות', trophy: 'הישגים' };
+const BD = { match: 3, ig: 1, job: 2, phone: 1, health: 1 };
+const APP = k => `<div class="app"><img src="img/ui/ic_${k}.webp">${BD[k] ? `<em>${BD[k]}</em>` : ''}<b>${N[k]}</b></div>`;
+const GRID = ks => `<div class="grid">${ks.map(APP).join('')}</div>`;
+const TABS = `<div class="tabs">${[["צ'אטים", 'wa'], ['אנשי קשר', 'ppl'], ['אפליקציות', 'apps', 1], ['הגדרות', 'set']].map(t => `<span class="tab ${t[2] ? 'on' : ''}"><img src="img/ui/ic_${t[1]}.webp">${t[0]}</span>`).join('')}</div><span class="hb"></span>`;
+const col = (inner, name, sub, cls = '') => `<div class="col"><div class="ph ${cls}">${SB}<div class="hs">${inner}</div>${TABS}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const BANK = `<div class="wg wsq w-bank"><small>בנק · עו״ש</small><b>₪12,480</b><span>▲ 2,140 החודש</span><svg viewBox="0 0 160 52" preserveAspectRatio="none"><path d="M0 44 L20 40 L40 42 L60 34 L80 36 L100 26 L120 28 L140 16 L160 12 L160 52 L0 52Z" fill="rgba(255,255,255,.18)"/><path d="M0 44 L20 40 L40 42 L60 34 L80 36 L100 26 L120 28 L140 16 L160 12" fill="none" stroke="#fff" stroke-width="2.5"/></svg></div>`;
+const LUCK = `<div class="wg wsq w-luck"><small>מזל · הערב 22:00</small><b>₪28M</b><p>אף אחד לא זכה 6 שבועות</p><span>כרטיס · ₪6</span></div>`;
+const WX = `<div class="wg wsq w-wx"><small>תל אביב</small><b>24°</b><img src="img/ui/wx_partly.webp"><p>מעונן חלקית · 27° / 19°</p></div>`;
+const CAL = `<div class="wg wsq w-cal"><small>יום חמישי</small><b>14</b><p>פגישה עם אבי<span>מחר 9:30 · נובה</span></p></div>`;
+
+const A = col(`<div class="wrow"><div>${WX}<span class="wl">מזג אוויר</span></div><div>${CAL}<span class="wl">יומן</span></div></div>
+  ${GRID(['match', 'ig', 'meet', 'phone', 'bank', 'job', 'luck', 'pics', 'fly', 'maps', 'health', 'news'])}<div class="dots"><i class="on"></i><i></i></div>`,
+  'א. מסך בית נקי', 'שני ווידג׳טים קטנים למעלה ומתחת האייקונים, על הרקע הרך שלנו');
+
+const B = col(`<div class="wrow"><div>${BANK}<span class="wl">בנק</span></div><div>${LUCK}<span class="wl">מזל</span></div></div>
+  ${GRID(['match', 'ig', 'meet', 'phone', 'cal', 'job', 'pics', 'fly', 'maps', 'weather', 'health', 'news'])}<div class="dots"><i class="on"></i><i></i></div>`,
+  'ב. עם הכסף והמזל', 'למעלה הבנק והלוטו עם הסכום, חיים ומתעדכנים');
+
+const C = col(`<div class="wrow"><div>${LUCK}<span class="wl">מזל</span></div><div>${WX}<span class="wl">מזג אוויר</span></div></div>
+  ${GRID(['match', 'ig', 'meet', 'phone', 'bank', 'job', 'cal', 'pics'])}<div class="wrow" style="margin:22px 0 0">${BANK}${CAL}</div><div class="dots"><i class="on"></i><i></i></div>`,
+  'ג. על הטפט', 'אותו מסך על הטפט הפסטלי שלך, ווידג׳טים למעלה ולמטה', 'wp');
+
+document.getElementById('root').outerHTML = [A, B, C].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>

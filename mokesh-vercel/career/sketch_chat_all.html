@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; --hair: rgba(27,23,48,.07); --g1: #3ee27a; --g2: #16ad4b; --gd: #0f7d36; --up: #16a34a; --dn: #e11d48; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: grid; grid-template-columns: repeat(4, 402px); gap: 50px 44px; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; max-width: 380px; }
+.ph { width: 402px; height: 874px; border-radius: 56px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(40,30,20,.25);
+  background: radial-gradient(60% 30% at 100% 0%, #c9f1d8 0%, transparent 70%), radial-gradient(70% 30% at 0% 100%, #ffe0ec 0%, transparent 70%), #f6f4f1; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.sb { position: relative; z-index: 20; height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.sb.w { color: #fff; }
+.hb { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 140px; height: 5px; border-radius: 3px; background: var(--ink); z-index: 40; } .hb.w { background: #fff; }
+.ic { display: inline-flex; } .ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cb { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.88); box-shadow: 0 4px 12px rgba(80,60,120,.1); flex: none; } .cb .ic { width: 20px; height: 20px; }
+.g { border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: inset 0 1px 2px rgba(255,255,255,.6), 0 5px 12px rgba(40,30,60,.14); }
+.g svg { fill: rgba(255,255,255,.3); stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* כותרת שיחה */
+.chh { position: relative; z-index: 10; display: flex; align-items: center; gap: 8px; padding: 2px 12px 10px; }
+.chh .who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; height: 54px; padding: 0 6px 0 12px; border-radius: 27px; background: rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(80,60,120,.08); }
+.chh .who img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; flex: none; }
+.chh .who b { font-size: 15.5px; font-weight: 800; display: block; line-height: 1.15; white-space: nowrap; } .chh .who small { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px; white-space: nowrap; } .chh .who small i { width: 7px; height: 7px; border-radius: 50%; }
+.chh .call { display: flex; gap: 6px; margin-right: auto; } .chh .call span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #f1f0f4; color: var(--ink); } .chh .call .ic { width: 18px; height: 18px; }
+.mood { margin: 0 12px; display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 14px; font-size: 12.5px; font-weight: 700; }
+
+/* בועות */
+.thread { padding: 8px 14px; display: flex; flex-direction: column; gap: 5px; }
+.day { align-self: center; font-size: 11.5px; font-weight: 800; color: var(--sub); background: rgba(255,255,255,.85); padding: 3px 10px; border-radius: 99px; margin: 4px 0; }
+.mb { max-width: 76%; padding: 8px 13px 6px; font-size: 15.5px; line-height: 1.38; border-radius: 20px; }
+.mb small { display: block; font-size: 10.5px; margin-top: 2px; text-align: left; opacity: .7; }
+.them { align-self: flex-start; background: #fff; border-top-right-radius: 6px; box-shadow: 0 2px 6px rgba(80,60,120,.06); }
+.me { align-self: flex-end; background: linear-gradient(160deg, var(--g1), var(--g2)); color: #fff; border-top-left-radius: 6px; box-shadow: 0 6px 14px rgba(22,173,75,.22); } .me small { color: #eafff0; opacity: .95; } .me small b { color: #bff3ff; }
+.pic { align-self: flex-end; width: 58%; border-radius: 20px; border-top-left-radius: 6px; overflow: hidden; box-shadow: 0 6px 14px rgba(22,173,75,.22); padding: 3px; background: linear-gradient(160deg, var(--g1), var(--g2)); } .pic img { width: 100%; height: 120px; object-fit: cover; border-radius: 17px; }
+.voice { align-self: flex-start; display: flex; align-items: center; gap: 9px; background: #fff; padding: 9px 12px; border-radius: 20px; border-top-right-radius: 6px; box-shadow: 0 2px 6px rgba(80,60,120,.06); width: 64%; }
+.voice .pl { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(160deg, var(--g1), var(--g2)); display: grid; place-items: center; flex: none; } .voice .pl svg { width: 14px; height: 14px; fill: #fff; }
+.voice .wv { flex: 1; display: flex; align-items: center; gap: 2px; height: 26px; } .voice .wv i { flex: 1; border-radius: 2px; background: #c9c5d6; } .voice .wv i.p { background: var(--g2); } .voice em { font-style: normal; font-size: 11.5px; color: var(--sub); font-weight: 700; }
+.mem { align-self: center; display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #7a4bd6; background: #f1ebff; padding: 6px 12px; border-radius: 99px; margin: 4px 0; } .mem .ic { width: 14px; height: 14px; }
+.sys { align-self: center; font-size: 12px; font-weight: 700; color: var(--sub); background: rgba(255,255,255,.7); padding: 4px 12px; border-radius: 99px; margin: 3px 0; }
+
+/* בחירת תשובה */
+.comp { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 12px 30px; background: linear-gradient(180deg, rgba(246,244,241,0), #f6f4f1 34px); z-index: 12; }
+.comp .hd { display: flex; justify-content: space-between; align-items: center; margin: 0 6px 8px; font-size: 12.5px; font-weight: 800; color: var(--sub); }
+.opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 20px; background: #fff; box-shadow: 0 3px 10px rgba(80,60,120,.08); margin-bottom: 7px; font-size: 15px; font-weight: 600; }
+.opt .g { width: 30px; height: 30px; } .opt .g svg { width: 16px; height: 16px; }
+.opt em { margin-right: auto; font-style: normal; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.tools { display: flex; gap: 8px; align-items: center; } .tools .tb { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 3px 10px rgba(80,60,120,.08); color: var(--ink); flex: none; } .tools .tb .ic { width: 20px; height: 20px; }
+.tools .mr { flex: 1; height: 44px; border-radius: 22px; background: #fff; box-shadow: 0 3px 10px rgba(80,60,120,.08); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 800; color: #4a4560; } .tools .mr .ic { width: 16px; height: 16px; }
+
+/* תפריט */
+.dim { position: absolute; inset: 0; background: rgba(27,23,48,.28); z-index: 25; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 26; border-radius: 40px; background: #fbfaf8; padding: 10px 14px 26px; box-shadow: 0 -10px 40px rgba(0,0,0,.18); }
+.grab { width: 38px; height: 5px; border-radius: 3px; background: #d8d5e2; margin: 0 auto 12px; }
+.sh-h { display: flex; align-items: center; gap: 10px; padding: 0 6px 12px; } .sh-h img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; } .sh-h b { font-size: 17px; font-weight: 800; display: block; } .sh-h small { font-size: 12.5px; color: var(--sub); }
+.qa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; } .qa div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 10px 0; border-radius: 18px; background: #fff; box-shadow: 0 2px 8px rgba(80,60,120,.06); } .qa .g { width: 40px; height: 40px; } .qa .g svg { width: 20px; height: 20px; }
+.ml { border-radius: 20px; background: #fff; box-shadow: 0 2px 8px rgba(80,60,120,.06); overflow: hidden; }
+.ml div { display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-size: 15px; font-weight: 600; position: relative; } .ml div + div::before { content: ''; position: absolute; top: 0; right: 54px; left: 14px; height: 1px; background: var(--hair); }
+.ml .ic { width: 22px; height: 22px; color: var(--ink); } .ml small { margin-right: auto; font-size: 12.5px; color: var(--sub); font-weight: 600; }
+.ml .red, .ml .red .ic { color: var(--dn); }
+.tg { width: 42px; height: 26px; border-radius: 13px; background: #e4e2ea; position: relative; margin-right: auto; } .tg::after { content: ''; position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); } .tg.on { background: var(--g2); } .tg.on::after { right: auto; left: 3px; }
+
+/* שיחה קולית */
+.vc { background: radial-gradient(80% 50% at 50% 25%, #2a7d58 0%, #0d3b2a 55%, #08241a 100%); color: #fff; }
+.vc .who { text-align: center; padding-top: 50px; } .vc .who .ring { width: 150px; height: 150px; margin: 0 auto; border-radius: 50%; position: relative; } .vc .who .ring::before, .vc .who .ring::after { content: ''; position: absolute; inset: -16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.18); } .vc .who .ring::after { inset: -34px; border-color: rgba(255,255,255,.08); }
+.vc .who img { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; }
+.vc .who b { display: block; font-size: 30px; font-weight: 800; margin-top: 26px; } .vc .who small { font-size: 15px; opacity: .8; } .vc .who time { display: block; font-size: 15px; font-weight: 700; margin-top: 4px; color: #8dffb4; font-variant-numeric: tabular-nums; }
+.vc .said { margin: 26px 22px 0; padding: 12px 14px; border-radius: 20px; background: rgba(255,255,255,.12); font-size: 15px; line-height: 1.45; } .vc .said small { display: block; font-size: 11.5px; opacity: .7; font-weight: 700; margin-bottom: 3px; }
+.vc .cho { margin: 12px 22px 0; display: flex; flex-direction: column; gap: 7px; } .vc .cho div { padding: 11px 14px; border-radius: 18px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 14.5px; font-weight: 700; display: flex; justify-content: space-between; } .vc .cho em { font-style: normal; font-size: 12px; font-weight: 800; }
+.cbar { position: absolute; left: 0; right: 0; bottom: 44px; display: flex; justify-content: center; gap: 22px; }
+.cbar span { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; } .cbar span .ic { width: 26px; height: 26px; } .cbar span.end { background: #ff3b30; }
+
+/* וידאו */
+.vd { background: #111; color: #fff; }
+.vd > img.full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
+.vd::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 45%, rgba(0,0,0,.75) 100%); z-index: 1; }
+.vd .top { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 0 18px; } .vd .top b { font-size: 18px; font-weight: 800; } .vd .top small { font-size: 13px; opacity: .85; } .vd .top .live { margin-right: auto; font-size: 12px; font-weight: 800; background: rgba(255,255,255,.2); padding: 4px 10px; border-radius: 99px; }
+.vd .pip { position: absolute; z-index: 3; top: 110px; left: 16px; width: 96px; height: 136px; border-radius: 20px; overflow: hidden; border: 2px solid rgba(255,255,255,.7); box-shadow: 0 8px 20px rgba(0,0,0,.4); } .vd .pip img { width: 100%; height: 100%; object-fit: cover; }
+.vd .low { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 132px; } .vd .low .said { padding: 11px 14px; border-radius: 18px; background: rgba(0,0,0,.35); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: 15px; } .vd .low .said small { display: block; font-size: 11.5px; opacity: .75; font-weight: 700; }
+.vd .low .cho { display: flex; gap: 7px; margin-top: 9px; } .vd .low .cho span { flex: 1; text-align: center; padding: 10px 6px; border-radius: 16px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 13px; font-weight: 800; } .vd .low .cho span.h { background: linear-gradient(160deg, #ff8fb0, #ff3d71); color: #fff; }
+.vd .cbar { z-index: 3; }
+.vd .warn { position: absolute; z-index: 3; top: 62px; left: 50%; transform: translateX(-50%); font-size: 11.5px; font-weight: 700; background: rgba(0,0,0,.4); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+
+/* קבוצה */
+.gi .hero { text-align: center; padding-top: 6px; } .gi .hero .g { width: 96px; height: 96px; margin: 0 auto; } .gi .hero .g svg { width: 48px; height: 48px; fill: #fff; stroke: none; }
+.gi .hero b { display: block; font-size: 24px; font-weight: 800; margin-top: 10px; } .gi .hero small { font-size: 13.5px; color: var(--sub); }
+.gi .qa { margin: 16px 14px 0; }
+.gi .sh2 { display: flex; justify-content: space-between; padding: 0 24px 8px; margin-top: 18px; font-size: 13.5px; font-weight: 800; color: var(--sub); }
+.gi .mem2 { margin: 0 14px; border-radius: 22px; background: #fff; box-shadow: 0 2px 8px rgba(80,60,120,.06); overflow: hidden; }
+.gi .mem2 > div { display: flex; align-items: center; gap: 12px; padding: 10px 14px; position: relative; } .gi .mem2 > div + div::before { content: ''; position: absolute; top: 0; right: 66px; left: 14px; height: 1px; background: var(--hair); }
+.gi .mem2 img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; } .gi .mem2 b { font-size: 15px; display: block; } .gi .mem2 small { font-size: 12px; color: var(--sub); }
+.gi .mem2 .rm { margin-right: auto; font-size: 12.5px; font-weight: 800; color: var(--dn); background: #fdecee; padding: 5px 11px; border-radius: 99px; } .gi .mem2 .ad { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #eefaf2; color: var(--gd); } .gi .mem2 .ad .ic { width: 20px; height: 20px; }
+.gi .adm { font-size: 11px; font-weight: 800; color: var(--gd); background: #eefaf2; padding: 1px 7px; border-radius: 99px; margin-right: 5px; }
+.gi .leave { margin: 14px 14px 0; height: 50px; border-radius: 25px; display: grid; place-items: center; background: #fff; color: var(--dn); font-size: 15px; font-weight: 800; box-shadow: 0 2px 8px rgba(80,60,120,.06); }
+
+/* סודי */
+.sec { background: radial-gradient(60% 30% at 100% 0%, #e3e0ee 0%, transparent 70%), radial-gradient(70% 30% at 0% 100%, #ecdde6 0%, transparent 70%), #f1eff3; }
+.risk { margin: 0 12px; padding: 10px 14px; border-radius: 18px; background: #fff; box-shadow: 0 3px 10px rgba(80,60,120,.08); display: flex; align-items: center; gap: 12px; }
+.risk .rb { flex: 1; } .risk .rb div { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; } .risk .rb i { display: block; height: 6px; border-radius: 3px; background: #f1eff3; margin-top: 6px; overflow: hidden; } .risk .rb i u { display: block; height: 100%; width: 64%; border-radius: 3px; background: linear-gradient(90deg, #ffb000, #e11d48); }
+.risk .del { flex: none; height: 38px; padding: 0 14px; border-radius: 19px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px; } .risk .del .ic { width: 15px; height: 15px; }
+.sec .me { background: linear-gradient(160deg, #5a5570, #3b3650); box-shadow: 0 6px 14px rgba(27,23,48,.2); }
+.fadeout { opacity: .35; }
+.timer { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: var(--sub); } .timer .ic { width: 11px; height: 11px; }
+.mood .ic { width: 18px; height: 18px; flex: none; }
+.gi .hero .g { width: 76px !important; height: 76px !important; } .gi .hero .g svg { width: 38px !important; height: 38px !important; } .gi .qa { margin-top: 12px !important; } .gi .sh2 { margin-top: 12px !important; } .gi .mem2 > div { padding: 8px 14px !important; } .gi .leave { margin-top: 10px !important; height: 46px !important; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script type="module">
+import { SVG } from './js/icons.js';
+SVG.play = '<path d="M7 4.5v15l12-7.5z"/>';
+SVG.chev = '<path d="m9 5 7 7-7 7"/>'; SVG.ellipsis = '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>';
+const I = n => `<i class="ic"><svg viewBox="0 0 24 24">${SVG[n] || ''}</svg></i>`;
+const G = (n, a, b, s = 40) => `<span class="g" style="width:${s}px;height:${s}px;background:linear-gradient(150deg,${a},${b})"><svg viewBox="0 0 24 24" style="width:${s / 2}px;height:${s / 2}px">${SVG[n] || ''}</svg></span>`;
+const SB = (w = '') => `<div class="isl"></div><div class="sb ${w}"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const col = (inner, name, sub, cls = '') => `<div class="col"><div class="ph ${cls}">${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const HEAD = (img, name, rel, st, stc) => `<div class="chh"><span class="cb">${I('chev')}</span><div class="who"><img src="img/${img}.webp"><div><b>${name}</b><small style="color:${stc}"><i style="background:${stc}"></i>${st} · <span style="color:#6f6a85">${rel}</span></small></div><div class="call"><span>${I('phone')}</span><span>${I('video')}</span></div></div><span class="cb">${I('ellipsis') || '⋯'}</span></div>`;
+const wave = n => Array.from({ length: 26 }, (_, i) => `<i class="${i < n ? 'p' : ''}" style="height:${6 + Math.abs(Math.sin(i * 1.7)) * 18}px"></i>`).join('');
+const OPT = (ic, a, b, t, eff, ec, eb) => `<div class="opt">${G(ic, a, b, 30)}<span>${t}</span>${eff ? `<em style="background:${eb};color:${ec}">${eff}</em>` : ''}</div>`;
+const TOOLS = `<div class="tools"><span class="tb">${I('camera')}</span><span class="tb">${I('mic')}</span><span class="mr">${I('pen-line')}עוד תשובות</span></div>`;
+
+// 1. שיחה רגילה
+const S1 = col(`${SB()}${HEAD('p_m1', 'עומר', 'בן זוג', 'זמין', '#16a34a')}
+  <div class="thread"><span class="day">היום</span>
+    <div class="mb me">בדרך. למה?<small>18:43 <b>✓✓</b></small></div>
+    <div class="mb them">סתם. תלבשי משהו יפה<small>18:43</small></div>
+    <div class="voice"><span class="pl"><svg viewBox="0 0 24 24">${SVG.play}</svg></span><span class="wv">${wave(9)}</span><em>0:14</em></div>
+    <div class="pic"><img src="img/m_greece.webp"></div>
+    <div class="mb them">הזמנתי לנו מקום. שבע וחצי<small>18:44</small></div>
+    <span class="mem">${I('sparkles')}זוכרת? בדייט הראשון הוא אמר "לא טיפוס של חתונות"</span></div>
+  <div class="comp"><div class="hd"><span>מה לכתוב לעומר?</span></div>
+    ${OPT('flame', '#ff8fb0', '#ff3d71', 'מה אתה לובש עכשיו?', 'אהבה +4', '#ff3d71', '#fff0f4')}
+    ${OPT('gift', '#ffd36b', '#f0a500', 'יש לי הפתעה גם בשבילך', 'אהבה +3', '#b77800', '#fff7e0')}
+    ${OPT('message-circle', '#a59dff', '#5b4bff', 'אני קצת לחוצה, מה קורה?', 'שקט נפשי +2', '#5b4bff', '#f1efff')}
+    ${TOOLS}</div><span class="hb"></span>`, '1. השיחה', 'שיחה קולית ווידאו בכותרת, מצב זמינות, הודעה קולית ותמונות, ובלי מגבלת הודעות');
+
+// 2. מתעייף
+const S2 = col(`${SB()}${HEAD('p_m1', 'עומר', 'בן זוג', 'צריך הפסקה', '#e08a00')}
+  <div class="mood" style="background:#fff7e0;color:#9a6a00">${I('hourglass')}<span>כתבת לו 7 הודעות היום. תני לו לנשום, מחר הוא יחזור לעצמו.</span></div>
+  <div class="thread">
+    <div class="mb me">אתה שם?<small>19:02 <b>✓✓</b></small></div><div class="mb them">כן</div>
+    <div class="mb me">למה אתה עונה ככה קצר?<small>19:04 <b>✓✓</b></small></div><div class="mb them">אני באמצע משהו 😅</div>
+    <div class="mb me">טוב...<small>19:05 <b>✓✓</b></small></div><div class="mb me">עומר?<small>19:09 <b>✓✓</b></small></div>
+    <span class="sys">עומר קרא ולא ענה · 19:09</span></div>
+  <div class="comp"><div class="hd"><span>מה לכתוב לעומר?</span></div>
+    ${OPT('heart', '#ff8fb0', '#ff3d71', 'סליחה, נדבר אחר כך ❤️', 'אהבה +1', '#ff3d71', '#fff0f4')}
+    ${OPT('message-circle', '#c4c1cf', '#7a7690', 'אתה כועס עליי?', 'אהבה −2', '#e11d48', '#fdecee')}
+    ${TOOLS}</div><span class="hb"></span>`, '2. כשמציפים', 'התשובות מתקצרות, "קרא ולא ענה", וההשפעה יורדת. מתאפס כשעובר זמן');
+
+// 3. תפריט
+const S3 = col(`${SB()}${HEAD('p_m1', 'עומר', 'בן זוג', 'זמין', '#16a34a')}<div class="dim"></div>
+  <div class="sheet"><div class="grab"></div><div class="sh-h"><img src="img/p_m1.webp"><div><b>עומר</b><small>בן זוג · 3 שנים · 1,284 הודעות</small></div></div>
+    <div class="qa"><div>${G('phone', '#8fe39b', '#16ad4b')}שיחה</div><div>${G('video', '#8fc8ff', '#2f7bff')}וידאו</div><div>${G('camera', '#ffd36b', '#f0a500')}תמונה</div><div>${G('mic', '#a59dff', '#5b4bff')}קולית</div></div>
+    <div class="ml">
+      <div>${I('star')}הצמדה למעלה<span class="tg on"></span></div>
+      <div>${I('bell-off')}השתקה<span class="tg"></span></div>
+      <div>${I('timer')}הודעות נעלמות<small>כבוי</small></div>
+      <div>${I('package')}העברה לארכיון</div>
+      <div class="red">${I('trash-2')}מחיקת השיחה</div>
+      <div class="red">${I('ban')}חסימה</div></div></div><span class="hb"></span>`, '3. התפריט', 'לחיצה על ⋯ או לחיצה ארוכה על שיחה ברשימה');
+
+// 4. שיחה קולית
+const S4 = col(`${SB('w')}<div class="who"><div class="ring"><img src="img/mom.webp"></div><b>אמא</b><small>שיחה קולית</small><time>02:14</time></div>
+  <div class="said"><small>אמא</small>"אבא לא מרגיש טוב כבר שבוע. הוא לא רוצה שאגיד לך, אבל אני דואגת."</div>
+  <div class="cho"><div>"אני באה מחר בבוקר"<em style="color:#ff6a3d">משפחה +6</em></div><div>"למה לא אמרתם לי קודם?"<em style="color:#e11d48">שקט נפשי −3</em></div><div>"תני לי לדבר איתו"<em style="color:#ff6a3d">משפחה +3</em></div></div>
+  <div class="cbar"><span>${I('mic-off')}</span><span class="end">${I('phone-off')}</span><span>${I('ear')}</span></div><span class="hb w"></span>`, '4. שיחה קולית', 'שיחה עם בחירות שמשפיעות יותר מהודעה', 'vc');
+
+// 5. וידאו
+const S5 = col(`<img class="full" src="img/m_date.webp">${SB('w')}<span class="warn">שיחה פרטית · נמחקת בסיום</span>
+  <div class="top"><b>עומר</b><small>· וידאו</small><span class="live">04:51</span></div>
+  <div class="pip"><img src="img/ui/noa_photo.webp"></div>
+  <div class="low"><div class="said"><small>עומר</small>"מתגעגע. מה את לובשת עכשיו? 😏"</div>
+    <div class="cho"><span class="h">לשחק אותה 🔥</span><span>לצחוק ולהחליף נושא</span><span>"לא עכשיו"</span></div></div>
+  <div class="cbar"><span>${I('mic-off')}</span><span class="end">${I('phone-off')}</span><span>${I('video')}</span></div><span class="hb w"></span>`, '5. שיחת וידאו', 'רגעים אינטימיים בטעם טוב, וגם וידאו עם המשפחה או ראיון', 'vd');
+
+// 6. קבוצה
+const MEM = [['friend_m', 'נועם', 'חבר מהשכונה', 1], ['friend_f', 'שירה', 'חברה מהתיכון'], ['p_f4', 'דנה', 'שכנה'], ['co_m', 'רועי', 'מהעבודה']];
+const S6 = col(`${SB()}<div class="chh"><span class="cb">${I('chev')}</span><div style="flex:1"></div><span class="cb">${I('pen-line')}</span></div>
+  <div class="gi"><div class="hero">${G('users', '#8fe39b', '#3fb950', 76)}<b>החבר'ה מהשכונה</b><small>קבוצה · 5 חברים · נפתחה 2019</small></div>
+    <div class="qa">${'<div>' + G('phone', '#8fe39b', '#16ad4b') + 'שיחה</div><div>' + G('video', '#8fc8ff', '#2f7bff') + 'וידאו</div><div>' + G('bell-off', '#c4c1cf', '#7a7690') + 'השתקה</div><div>' + G('search', '#ffd36b', '#f0a500') + 'חיפוש</div>'}</div>
+    <div class="sh2"><span>חברי הקבוצה</span><span>5</span></div>
+    <div class="mem2"><div><span class="ad">${I('user-round')}</span><b style="color:var(--gd)">להוסיף מישהו</b></div><div><img src="img/ui/noa_photo.webp"><div><b>את<span class="adm">מנהלת</span></b><small>נועה כהן</small></div></div>
+      ${MEM.map(m => `<div><img src="img/${m[0]}.webp"><div><b>${m[1]}${m[3] ? '<span class="adm">מנהל</span>' : ''}</b><small>${m[2]}</small></div><span class="rm">להוציא</span></div>`).join('')}</div>
+    <div class="leave">לצאת מהקבוצה</div></div><span class="hb"></span>`, '6. קבוצה', 'להוסיף ולהוציא אנשים, ולצאת מהקבוצה. להוציא מישהו זה רגע עם השלכות');
+
+// 7. צ'אט סודי
+const S7 = col(`${SB()}${HEAD('p_m3', 'דניאל', 'מניצוץ', 'מחובר', '#16a34a').replace('<b>דניאל</b>', '<b><span style="display:inline-flex;width:14px;height:14px;vertical-align:-1px;margin-left:4px">' + I('lock') + '</span>דניאל</b>')}
+  <div class="risk"><div class="rb"><div><span>סיכוי שעומר יגלה</span><span style="color:#e11d48">64%</span></div><i><u></u></i></div><span class="del">${I('trash-2')}למחוק הכל</span></div>
+  <div class="thread"><span class="day">שני</span>
+    <div class="mb them fadeout">היה כיף אתמול...<small>23:40</small></div>
+    <div class="mb me fadeout">גם לי. אבל אסור שזה יקרה שוב<small>23:41 ✓✓</small></div>
+    <span class="day">היום</span>
+    <div class="mb them">את חושבת עליי?<small>21:02 <span class="timer">${I('timer')}נמחקת בעוד 24 ש׳</span></small></div>
+    <span class="sys">הודעות נעלמות פועלות · 24 שעות</span></div>
+  <div class="comp"><div class="hd"><span>מה לכתוב לדניאל?</span><span style="color:#e11d48">כל הודעה מעלה את הסיכון</span></div>
+    ${OPT('flame', '#ff8fb0', '#ff3d71', 'כל הזמן. מתי שוב?', 'ריגוש +6 · סיכון +8%', '#e11d48', '#fdecee')}
+    ${OPT('ban', '#c4c1cf', '#7a7690', 'זה נגמר. אני עם עומר', 'שקט נפשי +5', '#16a34a', '#e8f8ee')}
+    ${TOOLS}</div><span class="hb"></span>`, '7. צ\'אט סודי', 'מד סיכון, "למחוק הכל", והודעות נעלמות. מי שלא מוחקת נתפסת', 'sec');
+
+// 8. חסום / מחיקה
+const S8 = col(`${SB()}${HEAD('p_m2', 'יואב', 'אקס', 'חסם אותך', '#e11d48')}
+  <div class="thread"><span class="day">לפני 3 שנים</span>
+    <div class="mb them">אני לא מאמין שעשית את זה<small>02:13</small></div>
+    <span class="day">היום</span>
+    <div class="mb me">היי, חשבתי עלייך היום<small>20:11 ✓</small></div><div class="mb me">יואב?<small>20:15 ✓</small></div><div class="mb me">אני יודעת שאתה רואה<small>20:30 ✓</small></div>
+    <span class="sys" style="color:#e11d48;background:#fdecee">יואב חסם אותך · ההודעות לא נמסרות</span></div>
+  <div class="comp"><div class="ml"><div class="red">${I('trash-2')}למחוק את השיחה</div><div>${I('user-minus')}להוריד מאנשי הקשר</div><div>${I('ban')}לחסום בחזרה</div></div></div><span class="hb"></span>`, '8. חסימה', 'אם מציפים אקס, הוא חוסם. ✓ אחד = לא נמסר');
+
+document.getElementById('root').outerHTML = [S1, S2, S3, S4, S5, S6, S7, S8].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>

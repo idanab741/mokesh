@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&family=Frank+Ruhl+Libre:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: flex; gap: 44px; align-items: flex-start; width: max-content; -webkit-font-smoothing: antialiased; }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 21px 'Heebo'; color: #2a251f; text-align: center; margin-top: 16px; } .lbl small { display: block; font: 400 14px 'Heebo'; color: #77706a; margin-top: 2px; }
+.ph { width: 402px; border-radius: 44px; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55, 0 30px 60px rgba(20,20,40,.3); padding-bottom: 30px; }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 9; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; position: relative; z-index: 5; }
+.wa-ic { width: 36px; height: 36px; border-radius: 10px; flex: none; position: relative; } .wa-ic img { width: 100%; height: 100%; border-radius: inherit; } .wa-ic .fc { position: absolute; bottom: -4px; left: -4px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+.bankw { position: relative; height: 150px; border-radius: 26px; overflow: hidden; color: #fff; padding: 15px 17px; background: #0b5e3f url(img/ui/bank_bg.webp) left center/cover; display: flex; justify-content: space-between; box-shadow: 0 10px 24px rgba(11,94,63,.25); }
+.bankw small { font-size: 12.5px; opacity: .85; font-weight: 600; } .bankw .n { font-size: 31px; font-weight: 800; letter-spacing: -1px; } .bankw .u { font-size: 12.5px; font-weight: 700; }
+.bankw .tx { width: 47%; display: flex; flex-direction: column; gap: 6px; } .bankw .tx div { display: flex; justify-content: space-between; font-size: 12px; background: rgba(0,0,0,.22); border-radius: 11px; padding: 6px 9px; } .bankw .tx b { font-weight: 800; }
+.bankw svg { position: absolute; left: 0; right: 0; bottom: 8px; width: 100%; height: 30px; }
+</style>
+<style id="s1">
+/* ===== 1. זכוכית על צילום ===== */
+.v1 { background: #1a1410; color: #fff; }
+.v1 .bgp { position: absolute; inset: 0; } .v1 .bgp img { width: 100%; height: 520px; object-fit: cover; object-position: 50% 18%; } .v1 .bgp::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25) 0, rgba(0,0,0,0) 90px, rgba(26,20,16,0) 330px, #1a1410 520px); }
+.v1 .bgp .blur { position: absolute; top: 480px; left: 0; right: 0; bottom: 0; background: radial-gradient(60% 30% at 80% 10%, rgba(214,120,80,.45), transparent 70%), radial-gradient(60% 30% at 10% 50%, rgba(120,90,200,.35), transparent 70%), radial-gradient(70% 30% at 70% 90%, rgba(40,160,110,.3), transparent 70%); }
+.v1 .z { position: relative; z-index: 2; }
+.v1 .gl { background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1px 1px rgba(255,255,255,.35), 0 10px 30px rgba(0,0,0,.25); border-radius: 26px; }
+.v1 .who { padding: 210px 22px 0; } .v1 .who small { font-size: 13px; font-weight: 600; background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 4px 11px; border-radius: 99px; }
+.v1 .who h1 { font-size: 44px; font-weight: 800; letter-spacing: -1.4px; margin-top: 10px; line-height: 1; } .v1 .who p { font-size: 16px; opacity: .85; margin-top: 4px; }
+.v1 .cv { margin: 18px 14px 0; padding: 14px 6px 12px; } .v1 .cv h4 { font-size: 13px; font-weight: 700; opacity: .7; padding: 0 10px 8px; }
+.v1 .cvr { display: flex; gap: 0; position: relative; } .v1 .cvr::before { content: ''; position: absolute; top: 25px; right: 22px; left: 22px; height: 2px; background: rgba(255,255,255,.25); }
+.v1 .cvr div { flex: 1; text-align: center; font-size: 11.5px; line-height: 1.25; position: relative; } .v1 .cvr div b { display: block; font-size: 12px; font-weight: 800; margin-bottom: 6px; } .v1 .cvr div i { display: block; width: 12px; height: 12px; border-radius: 50%; background: #fff; margin: 0 auto 6px; box-shadow: 0 0 0 4px rgba(255,255,255,.15); } .v1 .cvr div.now i { background: #ffb36b; box-shadow: 0 0 0 5px rgba(255,179,107,.3); } .v1 .cvr div span { opacity: .8; }
+.v1 .lv { margin: 12px 14px 0; padding: 14px 8px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.v1 .g { text-align: center; } .v1 .g svg { width: 76px; height: 46px; } .v1 .g b { display: block; font-size: 22px; font-weight: 800; margin-top: -24px; } .v1 .g small { font-size: 12px; opacity: .8; font-weight: 600; display: block; margin-top: 6px; }
+.v1 .push { margin: 12px 14px 0; display: flex; flex-direction: column; gap: 8px; } .v1 .pn { display: flex; gap: 10px; align-items: center; padding: 11px 13px; border-radius: 22px; background: rgba(31,191,74,.55); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 1px 1px rgba(255,255,255,.35); }
+.v1 .pn .t { flex: 1; min-width: 0; } .v1 .pn b { font-size: 14.5px; display: block; } .v1 .pn p { font-size: 13.5px; opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .v1 .pn time { font-size: 11.5px; opacity: .8; align-self: flex-start; }
+.v1 .pn.sm { background: rgba(31,191,74,.3); }
+.v1 .bankw { margin: 12px 14px 0; }
+.v1 .ev { margin: 12px 14px 0; padding: 6px 14px; } .v1 .ev div { display: flex; gap: 12px; align-items: center; padding: 9px 0; } .v1 .ev div + div { border-top: 1px solid rgba(255,255,255,.12); } .v1 .ev i { font-style: normal; width: 44px; text-align: center; font-size: 12px; opacity: .75; line-height: 1.1; } .v1 .ev i b { display: block; font-size: 19px; opacity: 1; } .v1 .ev span b { font-size: 14.5px; display: block; } .v1 .ev span small { font-size: 12.5px; opacity: .7; }
+</style>
+<style id="s2">
+/* ===== 2. שחור וזהב ===== */
+.v2 { background: #0c0b0a; color: #f3ede2; } .v2 .gd { color: #d9b26a; }
+.v2 .who { display: flex; gap: 16px; align-items: center; padding: 14px 22px 0; } .v2 .av { width: 96px; height: 96px; border-radius: 50%; padding: 3px; background: conic-gradient(#f4d79a, #b98a3c, #f4d79a, #8f6a2b, #f4d79a); flex: none; } .v2 .av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 15%; border: 3px solid #0c0b0a; }
+.v2 .who h1 { font: 700 32px 'Frank Ruhl Libre'; line-height: 1; } .v2 .who p { font-size: 14px; color: #a49b8c; margin-top: 6px; } .v2 .who .tag { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; border: 1px solid rgba(217,178,106,.5); color: #d9b26a; padding: 3px 10px; border-radius: 99px; }
+.v2 h4 { font-size: 12px; letter-spacing: .2em; color: #8a8173; font-weight: 600; padding: 0 22px; margin: 24px 0 10px; display: flex; justify-content: space-between; }
+.v2 .cv { padding: 0 22px; } .v2 .cv div { display: grid; grid-template-columns: 50px 1fr; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.07); } .v2 .cv b { font: 700 15px 'Frank Ruhl Libre'; color: #d9b26a; } .v2 .cv span { font-size: 14.5px; } .v2 .cv span small { color: #8a8173; font-size: 12.5px; margin-right: 6px; }
+.v2 .eq { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 0 22px; align-items: end; }
+.v2 .eq div { text-align: center; } .v2 .eq .bars { height: 110px; display: flex; flex-direction: column-reverse; gap: 4px; } .v2 .eq .bars i { height: 8px; border-radius: 2px; background: rgba(255,255,255,.07); } .v2 .eq .bars i.on { background: linear-gradient(90deg, #f4d79a, #b98a3c); box-shadow: 0 0 10px rgba(217,178,106,.3); }
+.v2 .eq b { display: block; font: 700 22px 'Frank Ruhl Libre'; margin-top: 8px; } .v2 .eq small { font-size: 12px; color: #a49b8c; }
+.v2 .pn { margin: 0 14px 8px; display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 20px; background: #10301c; box-shadow: inset 0 0 0 1px rgba(46,204,113,.35); } .v2 .pn .t { flex: 1; min-width: 0; } .v2 .pn b { font-size: 14.5px; color: #6fe39a; display: block; } .v2 .pn p { font-size: 14px; color: #e6f5ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .v2 .pn time { font-size: 11.5px; color: #8fbf9f; align-self: flex-start; }
+.v2 .bankw { margin: 0 14px; filter: saturate(.85); box-shadow: inset 0 0 0 1px rgba(217,178,106,.4); }
+.v2 .ev { padding: 0 22px; } .v2 .ev div { display: flex; gap: 14px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.07); } .v2 .ev i { font: 700 15px 'Frank Ruhl Libre'; font-style: normal; color: #d9b26a; width: 58px; flex: none; } .v2 .ev b { font-size: 14.5px; font-weight: 600; } .v2 .ev small { color: #8a8173; font-size: 12.5px; margin-right: 6px; }
+</style>
+<style id="s3">
+/* ===== 3. בנטו ===== */
+.v3 { background: #eeedf2; color: #15151c; }
+.v3 .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px 12px 0; }
+.v3 .t { background: #fff; border-radius: 24px; padding: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.03), 0 6px 18px rgba(30,30,60,.05); position: relative; overflow: hidden; }
+.v3 .t.w { grid-column: span 2; } .v3 .t h5 { font-size: 12.5px; color: #7d7d8a; font-weight: 700; margin-bottom: 8px; }
+.v3 .me { padding: 0; height: 250px; } .v3 .me img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; } .v3 .me .ov { position: absolute; inset: auto 0 0; padding: 14px; color: #fff; background: linear-gradient(180deg, transparent, rgba(0,0,0,.6)); } .v3 .me b { font-size: 24px; font-weight: 800; display: block; } .v3 .me small { font-size: 13px; opacity: .9; }
+.v3 .age { background: #15151c; color: #fff; display: flex; flex-direction: column; justify-content: space-between; } .v3 .age b { font-size: 76px; font-weight: 800; letter-spacing: -4px; line-height: .9; } .v3 .age span { font-size: 13px; opacity: .7; } .v3 .age .tg { font-size: 12px; background: #ff4f7b; padding: 3px 9px; border-radius: 99px; align-self: flex-start; font-weight: 700; }
+.v3 .radar svg { width: 100%; height: 150px; display: block; }
+.v3 .cv div { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; font-size: 13px; } .v3 .cv div b { font-size: 12px; color: #7d7d8a; width: 34px; flex: none; } .v3 .cv div.now span { font-weight: 800; color: #5b4bff; }
+.v3 .pt { background: linear-gradient(160deg, #2fe06a, #12a83e); color: #fff; } .v3 .pt h5 { color: rgba(255,255,255,.85); } .v3 .pt .m { display: flex; gap: 8px; align-items: center; padding: 7px 0; } .v3 .pt .m + .m { border-top: 1px solid rgba(255,255,255,.2); } .v3 .pt .m img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,.8); } .v3 .pt .m b { font-size: 13.5px; display: block; } .v3 .pt .m p { font-size: 12.5px; opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+.v3 .bankw { grid-column: span 2; height: 140px; }
+.v3 .ev div { display: flex; gap: 8px; align-items: center; padding: 6px 0; font-size: 13px; } .v3 .ev i { width: 6px; height: 26px; border-radius: 3px; flex: none; } .v3 .ev small { display: block; color: #7d7d8a; font-size: 11.5px; }
+</style>
+<style id="s4">
+/* ===== 4. מגזין ===== */
+.v4 { background: #f4efe6; color: #1d1a16; }
+.v4 .cover { position: relative; margin: 6px 16px 0; height: 330px; }
+.v4 .cover img { position: absolute; left: 0; bottom: 0; width: 220px; height: 300px; object-fit: cover; object-position: 50% 15%; border-radius: 160px 160px 18px 18px; }
+.v4 .cover .t { position: absolute; right: 0; top: 10px; width: 160px; } .v4 .cover small { font-size: 11.5px; letter-spacing: .25em; color: #9a8f7e; font-weight: 600; }
+.v4 .cover h1 { font: 900 62px/0.9 'Frank Ruhl Libre'; letter-spacing: -2px; margin-top: 8px; } .v4 .cover h1 span { color: #c4532f; }
+.v4 .cover p { font: 400 15px/1.45 'Frank Ruhl Libre'; color: #5a5246; margin-top: 10px; }
+.v4 .cover .age { position: absolute; right: 0; bottom: 6px; font: 900 96px/0.8 'Frank Ruhl Libre'; color: #c4532f; }
+.v4 h4 { font-size: 11.5px; letter-spacing: .25em; color: #9a8f7e; font-weight: 600; padding: 0 20px; margin: 26px 0 10px; border-top: 1px solid #d9cfbf; padding-top: 10px; display: flex; justify-content: space-between; }
+.v4 .tl { display: flex; padding: 0 20px; position: relative; } .v4 .tl::before { content: ''; position: absolute; top: 7px; right: 26px; left: 26px; height: 1px; background: #1d1a16; }
+.v4 .tl div { flex: 1; text-align: center; position: relative; } .v4 .tl i { display: block; width: 13px; height: 13px; border-radius: 50%; background: #f4efe6; border: 1.5px solid #1d1a16; margin: 0 auto 8px; } .v4 .tl .now i { background: #c4532f; border-color: #c4532f; } .v4 .tl b { font: 700 14px 'Frank Ruhl Libre'; display: block; } .v4 .tl span { font-size: 11px; color: #5a5246; line-height: 1.25; display: block; margin-top: 2px; }
+.v4 .lv { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 20px; } .v4 .lv div { border-right: 1px solid #d9cfbf; padding: 0 10px; } .v4 .lv div:first-child { border: 0; padding-right: 0; } .v4 .lv b { font: 400 40px/1 'Frank Ruhl Libre'; display: block; } .v4 .lv small { font-size: 12px; color: #5a5246; } .v4 .lv em { display: block; font-style: normal; font-size: 11.5px; font-weight: 700; margin-top: 4px; }
+.v4 .pn { margin: 0 16px 8px; display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 6px; background: #1fa855; color: #fff; } .v4 .pn .t { flex: 1; min-width: 0; } .v4 .pn b { font-size: 14px; display: block; } .v4 .pn p { font: 400 15px 'Frank Ruhl Libre'; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .v4 .pn time { font-size: 11.5px; opacity: .85; align-self: flex-start; }
+.v4 .pn.sm { background: #e3efe5; color: #174d2b; }
+.v4 .bankw { margin: 0 16px; border-radius: 6px; }
+.v4 .ev { padding: 0 20px; } .v4 .ev div { display: grid; grid-template-columns: 64px 1fr; padding: 8px 0; border-bottom: 1px solid #e2d8c8; } .v4 .ev i { font: 700 15px 'Frank Ruhl Libre'; font-style: normal; color: #c4532f; } .v4 .ev b { font-size: 14.5px; font-weight: 600; } .v4 .ev small { display: block; color: #7d7466; font-size: 12.5px; }
+</style>
+<style id="s5">
+/* ===== 5. גרדיאנט רך ===== */
+.v5 { color: #1b1730; background: radial-gradient(60% 30% at 90% 3%, #ffd2c2 0%, transparent 70%), radial-gradient(60% 25% at 0% 25%, #d7d0ff 0%, transparent 70%), radial-gradient(70% 25% at 80% 55%, #c8f0e3 0%, transparent 70%), radial-gradient(70% 25% at 10% 85%, #ffe0ec 0%, transparent 70%), #f8f5f2; }
+.v5 .w { background: rgba(255,255,255,.7); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-radius: 28px; box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); margin: 12px 14px 0; }
+.v5 .who { display: flex; align-items: center; gap: 14px; padding: 14px; } .v5 .who img { width: 74px; height: 74px; border-radius: 24px; object-fit: cover; object-position: 50% 15%; } .v5 .who b { font-size: 24px; font-weight: 800; display: block; letter-spacing: -.5px; } .v5 .who small { font-size: 13.5px; color: #6c6780; } .v5 .who .ag { margin-right: auto; text-align: center; line-height: 1; } .v5 .who .ag b { font-size: 40px; font-weight: 200; } .v5 .who .ag small { font-size: 11px; }
+.v5 .rings { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 10px; padding: 14px; } .v5 .rings svg { width: 170px; height: 170px; }
+.v5 .rings .lg div { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid rgba(27,23,48,.07); font-size: 13.5px; font-weight: 600; } .v5 .rings .lg div:last-child { border: 0; } .v5 .rings .lg b { font-size: 20px; font-weight: 800; }
+.v5 .cv { display: flex; gap: 8px; padding: 14px; overflow: hidden; } .v5 .cv div { flex: none; padding: 9px 12px; border-radius: 18px; background: #fff; font-size: 12.5px; line-height: 1.3; box-shadow: 0 2px 8px rgba(80,60,120,.06); } .v5 .cv div b { display: block; font-size: 11.5px; color: #8b84a6; } .v5 .cv div.now { background: #1b1730; color: #fff; } .v5 .cv div.now b { color: #b9b2d6; }
+.v5 .pn { display: flex; gap: 10px; align-items: center; padding: 12px 14px; margin: 8px 14px 0; border-radius: 24px; background: linear-gradient(160deg, #3ee27a, #19b54f); color: #fff; box-shadow: 0 10px 24px rgba(25,181,79,.25); } .v5 .pn .t { flex: 1; min-width: 0; } .v5 .pn b { font-size: 14.5px; display: block; } .v5 .pn p { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .v5 .pn time { font-size: 11.5px; opacity: .85; align-self: flex-start; }
+.v5 .pn.sm { background: rgba(255,255,255,.75); color: #13582c; box-shadow: inset 0 0 0 1px rgba(25,181,79,.25); }
+.v5 .bankw { margin: 12px 14px 0; }
+.v5 .ev { padding: 8px 14px; } .v5 .ev div { display: flex; gap: 12px; align-items: center; padding: 8px 0; } .v5 .ev div + div { border-top: 1px solid rgba(27,23,48,.07); } .v5 .ev i { font-style: normal; width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.05; text-align: center; } .v5 .ev i b { display: block; font-size: 18px; } .v5 .ev span b { font-size: 14.5px; display: block; } .v5 .ev span small { font-size: 12.5px; color: #6c6780; }
+.v5 h4 { font-size: 13px; font-weight: 800; color: #6c6780; padding: 14px 14px 0; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script>
+const SB = c => `<div class="isl"></div><div class="sb" style="color:${c}"><span>21:14</span><span style="display:flex;gap:7px;align-items:center"><svg width="18" height="12" viewBox="0 0 18 12" fill="${c}"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="13" viewBox="0 0 26 13"><rect x=".7" y=".7" width="22" height="11.6" rx="3.5" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="1.4"/><rect x="2.5" y="2.5" width="15" height="8" rx="2" fill="${c}"/></svg></span></div>`;
+const LV = [['שמחה', 78, '#ffb000'], ['אושר', 86, '#ff3d71'], ['קריירה', 64, '#5b4bff'], ['הנאה', 52, '#12b39a']];
+const CV = [['2006', 'נולדה', 'תל אביב'], ['2024', 'צבא', 'קצינה במודיעין'], ['2027', 'הטיול', 'דרום אמריקה'], ['2030', 'תואר', 'מדעי המחשב'], ['2035', 'נובה', 'מפתחת בכירה', 1]];
+const EV = [['מחר', '15', 'פגישה עם אבי', '09:30 · משהו גדול', '#5b4bff'], ['חמישי', '16', "בירה עם החבר'ה", '21:00 · הפטריוט', '#ff9f0a'], ['מאי', '22', 'יום הולדת 60 לאמא', 'צריך מתנה', '#ff3d71'], ['יוני', '3', 'טיסה לכרתים', 'עם עומר', '#12b39a']];
+const PU = [['p_m1', 'עומר', 'אז מה את אומרת? הזמנתי לנו מקום לשבע וחצי', 'עכשיו'], ['mom', 'אמא', 'הבאתי לך אוכל לשבוע, זה במקרר', '17:02'], ['friend_m', "החבר'ה", 'נועם: מי בא לבירה בחמישי?', '16:30']];
+const wa = f => `<span class="wa-ic"><img src="img/ui/ic_wa.webp"><img class="fc" src="img/${f}.webp"></span>`;
+const BANK = `<div class="bankw"><div><small>יתרה בעו"ש</small><div class="n">₪182,400</div><span class="u">▲ 12% השנה</span></div><div class="tx"><div><span>משכורת</span><b>+₪18,240</b></div><div><span>טבעת</span><b>−₪9,800</b></div></div><svg viewBox="0 0 360 30" preserveAspectRatio="none"><path d="M0 27 L45 23 L90 24 L135 17 L180 19 L225 11 L270 13 L315 6 L360 3" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="2.2" stroke-linecap="round"/></svg></div>`;
+const col = (cls, inner, name, sub) => `<div class="col"><div class="ph ${cls}">${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const half = (v, c) => { const L = Math.PI * 32; return `<svg viewBox="0 0 76 46"><path d="M6 40 A32 32 0 0 1 70 40" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="7" stroke-linecap="round"/><path d="M6 40 A32 32 0 0 1 70 40" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - v / 100)}"/></svg>`; };
+
+// 1
+const V1 = col('v1', `<div class="bgp"><img src="img/ui/noa_photo.webp"><div class="blur"></div></div><div class="z">${SB('#fff')}
+  <div class="who"><small>בזוגיות עם עומר · 3 שנים</small><h1>נועה כהן</h1><p>29 · מפתחת בכירה · תל אביב</p></div>
+  <div class="cv gl"><h4>קורות חיים</h4><div class="cvr">${CV.map(c => `<div class="${c[3] ? 'now' : ''}"><b>${c[0]}</b><i></i>${c[1]}<br><span>${c[2]}</span></div>`).join('')}</div></div>
+  <div class="lv gl">${LV.map(l => `<div class="g">${half(l[1], l[2])}<b>${l[1]}</b><small>${l[0]}</small></div>`).join('')}</div>
+  <div class="push">${PU.map((p, i) => `<div class="pn ${i ? 'sm' : ''}">${wa(p[0])}<div class="t"><b>${p[1]}</b><p>${p[2]}</p></div><time>${p[3]}</time></div>`).join('')}</div>
+  ${BANK}
+  <div class="ev gl">${EV.map(e => `<div><i>${e[0]}<b>${e[1]}</b></i><span><b>${e[2]}</b><small>${e[3]}</small></span></div>`).join('')}</div></div>`, '1. זכוכית על צילום', 'הדמות היא הרקע, הכל צף עליה בזכוכית');
+
+// 2
+const V2 = col('v2', `${SB('#f3ede2')}
+  <div class="who"><span class="av"><img src="img/ui/noa_photo.webp"></span><div><h1>נועה כהן</h1><p>29 · מפתחת בכירה · תל אביב</p><span class="tag">♥ בזוגיות עם עומר</span></div></div>
+  <h4>קורות חיים<span class="gd">5</span></h4><div class="cv">${CV.slice().reverse().map(c => `<div><b>${c[0]}</b><span>${c[1]}<small>${c[2]}</small></span></div>`).join('')}</div>
+  <h4>מצב רוח</h4><div class="eq">${LV.map(l => `<div><div class="bars">${Array.from({ length: 10 }, (_, i) => `<i class="${i < Math.round(l[1] / 10) ? 'on' : ''}"></i>`).join('')}</div><b>${l[1]}</b><small>${l[0]}</small></div>`).join('')}</div>
+  <h4>הודעות<span style="color:#6fe39a">3 חדשות</span></h4>${PU.map(p => `<div class="pn">${wa(p[0])}<div class="t"><b>${p[1]}</b><p>${p[2]}</p></div><time>${p[3]}</time></div>`).join('')}
+  <h4>בנק</h4>${BANK}
+  <h4>בקרוב</h4><div class="ev">${EV.map(e => `<div><i>${e[1]} ${e[0]}</i><span><b>${e[2]}</b><small>${e[3]}</small></span></div>`).join('')}</div>`, '2. שחור וזהב', 'יוקרתי, טיפוגרפיה קלאסית, מד אקולייזר');
+
+// 3
+const rad = () => { const c = [80, 75], R = 56, ang = i => -Math.PI / 2 + i * Math.PI / 2, pt = (i, r) => [c[0] + Math.cos(ang(i)) * r, c[1] + Math.sin(ang(i)) * r]; const poly = LV.map((l, i) => pt(i, R * l[1] / 100).join(',')).join(' '); return `<svg viewBox="0 0 160 150">${[1, .66, .33].map(k => `<polygon points="${[0, 1, 2, 3].map(i => pt(i, R * k).join(',')).join(' ')}" fill="none" stroke="#e4e4ee"/>`).join('')}<polygon points="${poly}" fill="rgba(91,75,255,.18)" stroke="#5b4bff" stroke-width="2" stroke-linejoin="round"/>${LV.map((l, i) => { const p = pt(i, R * l[1] / 100), q = pt(i, R + 14); return `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${l[2]}"/><text x="${q[0]}" y="${q[1] + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15151c" font-family="Heebo">${l[0]} ${l[1]}</text>`; }).join('')}</svg>`; };
+const V3 = col('v3', `${SB('#15151c')}<div class="bento">
+  <div class="t me"><img src="img/ui/noa_photo.webp"><div class="ov"><b>נועה כהן</b><small>מפתחת בכירה · תל אביב</small></div></div>
+  <div class="t age"><span class="tg">♥ עם עומר</span><div><b>29</b><span>שנים · 2035</span></div></div>
+  <div class="t radar w"><h5>איך את מרגישה</h5>${rad()}</div>
+  <div class="t cv"><h5>קורות חיים</h5>${CV.slice().reverse().map(c => `<div class="${c[3] ? 'now' : ''}"><b>${c[0]}</b><span>${c[1]} · ${c[2]}</span></div>`).join('')}</div>
+  <div class="t pt"><h5>צ'אטים · 3 חדשות</h5>${PU.map(p => `<div class="m"><img src="img/${p[0]}.webp"><div><b>${p[1]}</b><p>${p[2]}</p></div></div>`).join('')}</div>
+  ${BANK}
+  <div class="t ev w"><h5>בקרוב</h5>${EV.map(e => `<div><i style="background:${e[4]}"></i><span><b>${e[2]}</b><small>${e[0]} ${e[1]} · ${e[3]}</small></span></div>`).join('')}</div>
+  </div>`, '3. בנטו', 'רשת אריחים, תרשים רדאר לרגשות');
+
+// 4
+const V4 = col('v4', `${SB('#1d1a16')}
+  <div class="cover"><img src="img/ui/noa_photo.webp"><div class="t"><small>הגיליון של 2035</small><h1>נועה<br><span>כהן.</span></h1><p>מפתחת בכירה בתל אביב. שלוש שנים עם עומר, ופרק חדש מתחיל.</p></div><span class="age">29</span></div>
+  <h4>קורות חיים<span>1/5</span></h4><div class="tl">${CV.map(c => `<div class="${c[3] ? 'now' : ''}"><i></i><b>${c[0]}</b><span>${c[1]}<br>${c[2]}</span></div>`).join('')}</div>
+  <h4>מצב רוח<span>השנה</span></h4><div class="lv">${LV.map(l => `<div><b>${l[1]}</b><small>${l[0]}</small><em style="color:${l[2]}">● ${l[1] > 75 ? 'גבוה' : l[1] > 60 ? 'טוב' : 'בינוני'}</em></div>`).join('')}</div>
+  <h4>הודעות<span>3</span></h4>${PU.map((p, i) => `<div class="pn ${i ? 'sm' : ''}">${wa(p[0])}<div class="t"><b>${p[1]}</b><p>${p[2]}</p></div><time>${p[3]}</time></div>`).join('')}
+  <h4>בנק</h4>${BANK}
+  <h4>בקרוב</h4><div class="ev">${EV.map(e => `<div><i>${e[1]}.${e[0]}</i><span><b>${e[2]}</b><small>${e[3]}</small></span></div>`).join('')}</div>`, '4. מגזין', 'שער של מגזין, ציר זמן, מספרים גדולים');
+
+// 5
+const rings5 = () => { const R = [74, 58, 42, 26]; return `<svg viewBox="0 0 170 170">${LV.map((l, i) => { const r = R[i], C = 2 * Math.PI * r; return `<circle cx="85" cy="85" r="${r}" fill="none" stroke="${l[2]}" stroke-opacity=".15" stroke-width="12"/><circle cx="85" cy="85" r="${r}" fill="none" stroke="${l[2]}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - l[1] / 100)}" transform="rotate(-90 85 85)"/>`; }).join('')}</svg>`; };
+const V5 = col('v5', `${SB('#1b1730')}
+  <div class="w who"><img src="img/ui/noa_photo.webp"><div><b>נועה כהן</b><small>מפתחת בכירה · עם עומר</small></div><div class="ag"><b>29</b><small>שנים</small></div></div>
+  <div class="w rings">${rings5()}<div class="lg">${LV.map(l => `<div><span style="color:${l[2]}">● ${l[0]}</span><b>${l[1]}</b></div>`).join('')}</div></div>
+  <div class="w"><h4>קורות חיים</h4><div class="cv">${CV.slice().reverse().map(c => `<div class="${c[3] ? 'now' : ''}"><b>${c[0]}</b>${c[1]}</div>`).join('')}</div></div>
+  ${PU.map((p, i) => `<div class="pn ${i ? 'sm' : ''}">${wa(p[0])}<div class="t"><b>${p[1]}</b><p>${p[2]}</p></div><time>${p[3]}</time></div>`).join('')}
+  ${BANK}
+  <div class="w ev">${EV.map(e => `<div><i style="background:${e[4]}">${e[0]}<b>${e[1]}</b></i><span><b>${e[2]}</b><small>${e[3]}</small></span></div>`).join('')}</div>`, '5. גרדיאנט רך', 'ארבע טבעות לרגשות, ווידג\'טים צפים');
+
+document.getElementById('root').outerHTML = [V1, V2, V3, V4, V5].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 800));
+</script>
+</body>
+</html>

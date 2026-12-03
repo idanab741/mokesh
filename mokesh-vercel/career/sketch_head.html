@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #1b1730; --sub: #6f6a85; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #d9d6d0; font-family: 'Heebo', sans-serif; padding: 40px; display: grid; grid-template-columns: repeat(2, 402px); gap: 40px 50px; width: max-content; -webkit-font-smoothing: antialiased; color: var(--ink); }
+.col { display: flex; flex-direction: column; align-items: center; }
+.lbl { font: 800 20px 'Heebo'; color: #2a251f; text-align: center; margin-top: 12px; } .lbl small { display: block; font: 400 13.5px 'Heebo'; color: #77706a; margin-top: 2px; }
+.ph { width: 402px; height: 330px; border-radius: 44px 44px 0 0; overflow: hidden; position: relative; box-shadow: 0 0 0 11px #15151a, 0 0 0 12.5px #4d4d55;
+  background: radial-gradient(60% 50% at 92% 4%, #ffd2c2 0%, transparent 70%), radial-gradient(60% 50% at 0% 60%, #d9d1ff 0%, transparent 70%), radial-gradient(70% 50% at 85% 110%, #c9f1e4 0%, transparent 70%), #f8f5f2; }
+.ph::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(180deg, transparent, rgba(217,214,208,.9)); }
+img { display: block; }
+.isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 9; }
+.sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 8px 36px 0 38px; font-weight: 600; font-size: 17px; direction: ltr; }
+.av { border-radius: 50%; padding: 3px; flex: none; background: conic-gradient(from 200deg, #ffb000, #ff3d71, #9b5cff, #12b39a, #ffb000); box-shadow: 0 8px 20px rgba(80,60,120,.18); position: relative; }
+.av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 3px solid #fbf8f5; }
+.w { background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-radius: 24px; box-shadow: inset 0 1px 1px #fff, 0 10px 28px rgba(80,60,120,.08); }
+
+/* A */
+.a .h { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px 0; }
+.a .nm small { font-size: 13px; color: var(--sub); font-weight: 600; } .a .nm b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.8px; line-height: 1.1; margin-top: 2px; } .a .nm span { font-size: 15px; color: #4a4560; }
+.a .av { width: 68px; height: 68px; }
+.a .chips { display: flex; gap: 7px; padding: 16px 22px 0; flex-wrap: wrap; } .a .chips span { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.75); box-shadow: 0 2px 8px rgba(80,60,120,.06); }
+
+/* B */
+.b .h { display: flex; align-items: center; gap: 14px; padding: 14px 22px 0; flex-direction: row-reverse; justify-content: space-between; }
+.b .av { width: 86px; height: 86px; } .b .age { position: absolute; bottom: -4px; right: -4px; min-width: 32px; height: 32px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 800; display: grid; place-items: center; border: 3px solid #fbf8f5; padding: 0 6px; }
+.b .nm b { display: block; font-size: 28px; font-weight: 800; letter-spacing: -.7px; line-height: 1.1; } .b .nm span { font-size: 14.5px; color: #4a4560; display: block; margin-top: 2px; } .b .nm small { font-size: 12.5px; color: var(--sub); font-weight: 600; display: block; margin-top: 6px; }
+.b .stats { margin: 16px 16px 0; display: grid; grid-template-columns: repeat(3, 1fr); padding: 12px 4px; } .b .stats div { text-align: center; } .b .stats div + div { border-right: 1px solid rgba(27,23,48,.08); } .b .stats b { font-size: 19px; font-weight: 800; display: block; } .b .stats small { font-size: 11.5px; color: var(--sub); font-weight: 600; }
+
+/* C */
+.c .top { display: flex; justify-content: space-between; align-items: center; padding: 10px 22px 0; } .c .top small { font-size: 13.5px; color: var(--sub); font-weight: 600; } .c .top .wx { font-size: 13.5px; font-weight: 700; }
+.c .card { margin: 12px 14px 0; padding: 16px; display: flex; align-items: center; gap: 14px; flex-direction: row-reverse; justify-content: flex-end; }
+.c .av { width: 74px; height: 74px; } .c .nm { flex: 1; } .c .nm b { font-size: 26px; font-weight: 800; letter-spacing: -.6px; display: block; line-height: 1.1; } .c .nm span { font-size: 14px; color: #4a4560; }
+.c .yr { margin-top: 10px; } .c .yr div { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--sub); } .c .yr i { display: block; height: 6px; border-radius: 3px; background: rgba(27,23,48,.07); margin-top: 5px; overflow: hidden; } .c .yr i b { display: block; height: 100%; width: 50%; background: linear-gradient(90deg, #9b5cff, #ff3d71); border-radius: 3px; }
+
+/* D */
+.d .h { text-align: center; padding: 6px 22px 0; display: flex; flex-direction: column; align-items: center; }
+.d .ring { position: relative; width: 112px; height: 112px; } .d .ring svg { position: absolute; inset: 0; width: 112px; height: 112px; } .d .ring img { position: absolute; inset: 12px; width: 88px; height: 88px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; }
+.d .ring .age { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 99px; border: 2px solid #fbf8f5; white-space: nowrap; }
+.d .h b { font-size: 27px; font-weight: 800; letter-spacing: -.6px; margin-top: 10px; } .d .h span { font-size: 14.5px; color: #4a4560; } .d .h small { font-size: 12.5px; color: var(--sub); font-weight: 600; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<script>
+const SB = `<div class="isl"></div><div class="sb"><span>21:14</span><span>▮▮▮ ▭</span></div>`;
+const AV = (c = '', x = '') => `<span class="av ${c}"><img src="img/ui/noa_photo.webp">${x}</span>`;
+const col = (cls, inner, name, sub) => `<div class="col"><div class="ph ${cls}">${SB}${inner}</div><div class="lbl">${name}<small>${sub}</small></div></div>`;
+const yr = 50, C = 2 * Math.PI * 52;
+document.getElementById('root').outerHTML = [
+  col('a', `<div class="h"><div class="nm"><small>יום שלישי, 14 במאי 2035</small><b>נועה כהן</b><span>29 · מפתחת בכירה · תל אביב</span></div>${AV()}</div>
+    <div class="chips"><span>💼 נובה · שנה 4</span><span>📍 פלורנטין</span><span>☀️ 24°</span></div>`, 'א. כמו עכשיו + תגיות', 'שם וגיל מימין, תמונה משמאל, ומתחת תגיות קטנות'),
+  col('b', `<div class="h">${AV('', '<span class="age">29</span>')}<div class="nm"><b>נועה כהן</b><span>מפתחת בכירה · תל אביב</span><small>יום שלישי, 14 במאי 2035</small></div></div>
+    <div class="w stats"><div><b>₪26K</b><small>שכר</small></div><div><b>2/4</b><small>אירועי השנה</small></div><div><b>4</b><small>שנים בנובה</small></div></div>`, 'ב. תמונה עם גיל + שורת נתונים', 'הגיל על התמונה, ושלושה נתונים מתחת'),
+  col('c', `<div class="top"><small>יום שלישי, 14 במאי 2035</small><span class="wx">☀️ 24° תל אביב</span></div>
+    <div class="w card">${AV()}<div class="nm"><b>נועה כהן, 29</b><span>מפתחת בכירה · תל אביב</span><div class="yr"><div><span>השנה ה-29 שלך</span><span>2 מתוך 4</span></div><i><b></b></i></div></div></div>`, 'ג. כרטיס עם התקדמות השנה', 'התאריך ומזג האוויר למעלה, וכרטיס עם פס השנה'),
+  col('d', `<div class="h"><div class="ring"><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="52" fill="none" stroke="rgba(27,23,48,.08)" stroke-width="5"/><circle cx="56" cy="56" r="52" fill="none" stroke="url(#gd)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - yr / 100)}" transform="rotate(-90 56 56)"/><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b5cff"/><stop offset="1" stop-color="#ff3d71"/></linearGradient></defs></svg><img src="img/ui/noa_photo.webp"><span class="age">גיל 29</span></div>
+    <b>נועה כהן</b><span>מפתחת בכירה · תל אביב</span><small>יום שלישי, 14 במאי 2035 · חצי שנה עברה</small></div>`, 'ד. ממורכז, טבעת השנה סביב התמונה', 'הטבעת מתמלאת ככל שהשנה מתקדמת'),
+].join('');
+document.fonts.ready.then(() => setTimeout(() => document.body.dataset.ready = 1, 700));
+</script>
+</body>
+</html>
