@@ -659,9 +659,7 @@ function closeItem(S) {
   pruneInbox(S);
   if (it && isMain(it)) releasePing(S);
   // השנה נגמרת כשפרקי הקו הראשי שלה נגמרים
-  // ...וגם כל השבועות שלה עברו (שבוע אחרי שבוע, 52 בשנה)
-  const weeksLeft = S.wk && S.wk.year === S.year && S.wk.n <= 52;
-  if (S.track && !S.inbox.some(isMain) && !S.ended && !weeksLeft) endTurn(S);
+  if (S.track && !S.inbox.some(isMain) && !S.ended) endTurn(S);
 }
 // יומן הפרקים של השנה: מה קרה, מה בחרת, מה יצא
 function addBeat(S, it, sc) {

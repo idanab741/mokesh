@@ -11,7 +11,6 @@ import { insignia, INSIGNIA_DEFS } from './insignia.js';
 import { countCareers, DOMAINS, QUALS, SECTORS, ROLES, ARMY_RANKS, CLUSTERS, clusterOf, clusterImg, HOBBIES } from './careers.js';
 import { REGIONS } from './events.js';
 import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
-import * as WK from './weeks.js';
 import { corpsBadge, unitBadge, unitOf, corpsOf } from './emblems.js';
 import { unitName } from './army.js';
 
@@ -242,63 +241,11 @@ function home() {
     next = `<div class="h-next">${v.img ? `<img class="hgi" src="${IMG(v.img)}" alt="">` : ICO('sparkles', '#a59dff', '#5b4bff', 'hg big')}<span class="t"><small>${esc(E.THREADS[t].n)} · פרק ${tn}</small><b>${esc(v.title)}</b></span></div>
       <div class="h-eacts"><button class="p" data-chapter="${ni}">לפתוח</button></div>`;
   }
-  const wkc = weekCard();
-  if (wkc) next = wkc;
   const todo = todoList();
   const soon = next || todo.length ? `<div class="h-st"><h3>בקרוב</h3><a data-app="calendar">ליומן ‹</a></div>
     <div class="h-w h-evc">${next}<div class="h-tl">${todo.map(([k, ic, c1, c2, t, cls]) => `<button class="r ${cls || ''}" ${k.startsWith('chat:') ? `data-chat="${k.slice(5)}"` : `data-app="${k}"`}>${ICO(ic, c1, c2)}<span><b>${esc(t)}</b></span><span class="go">‹</span></button>`).join('')}</div></div>` : '';
   const dock = `<div class="h-dock">${DOCK.map(([k, ic, n]) => `<button class="tab" data-app="${k}"><span class="ti"><img src="img/ui/ic_${ic}.webp" alt=""></span>${n}${k === 'whatsapp' && chatsN ? `<em class="num">${chatsN}</em>` : ''}</button>`).join('')}</div>`;
   return `<div class="screen home2">${statusbar()}<div class="h-scroll">${strip}${me}${feel}${ppl}${msgs}${bank}${soon}</div>${dock}</div>`;
-}
-// ---------- שבוע אחרי שבוע ----------
-const DL = { h: ['שמחה', 1], s: ['לחץ', -1], hp: ['בריאות', 1], n: ['קשרים', 1], rep: ['מוניטין', 1] };
-function wkPills(a) {
-  const out = [];
-  for (const [k, v] of a.d || []) {
-    if (k === 'm') { out.push([`${v > 0 ? '+' : '−'}${K(Math.abs(v))}`, v > 0 ? 'p' : 'm']); continue; }
-    const [n, sign] = DL[k]; const good = v * sign > 0; out.push([`${n} ${v > 0 ? '+' : '−'}${Math.abs(Math.round(v * 10) / 10)}`, good ? 'p' : 'm']);
-  }
-  for (const [r, v] of Object.entries(a.cl || {})) { const p = r === 'kids' ? { name: 'הילדים' } : S.people[r]; if (p) out.push([`${p.name} ${v > 0 ? '+' : '−'}${Math.abs(v)}`, v > 0 ? 'p' : 'm']); }
-  return out;
-}
-function weekCard() {
-  if (!S.track || WK.weeksDone(S)) return '';
-  WK.ensureWeeks(S);
-  const ch = WK.chapterOf(S), W = S.wk;
-  return `<div class="h-next wkc">${ICO('calendar-days', '#a59dff', '#5b4bff', 'hg big')}<span class="t"><small>פרק ${ch.no} · ${WK.seasonOf(W.n)} ${S.year}</small><b>שבוע ${ch.week} מתוך ${ch.len}</b><i class="wkc-bar"><u style="width:${Math.round(ch.week / ch.len * 100)}%"></u></i></span></div>
-    <div class="h-eacts"><button class="p" data-app="week">להמשיך את השבוע</button></div>`;
-}
-function weekView() {
-  const W = WK.ensureWeeks(S);
-  if (!W || WK.weeksDone(S)) { V = { app: 'home' }; return home(); }
-  const ch = WK.chapterOf(S), acts = WK.weekActs(S), di = WK.dueItem(S);
-  const [c1, c2, c3, c4, acc] = TH_COL.career;
-  const style = `--a:${acc};background:radial-gradient(70% 40% at 100% 0%,${c3} 0%,transparent 70%),radial-gradient(70% 40% at 0% 60%,${c4} 0%,transparent 70%),linear-gradient(170deg,${c1},${c2})`;
-  let body = '';
-  if (W.chEnd) {
-    body = `<div class="wk-end"><small>סוף פרק ${W.chEnd.no}</small><b>${W.chEnd.weeks} שבועות · ${W.chEnd.acts} החלטות</b><p>${esc(firstName())}, ${S.age}. פרק חדש מתחיל: ${WK.seasonOf(W.n)} ${S.year}.</p><button class="dm-go" id="nextch">לפרק ${W.chEnd.no + 1}</button></div>`;
-  } else {
-    if (di >= 0) {
-      const it = S.inbox[di], v = E.viewOf(S, E.storyById(it.id), it.data), w = v.who && !v.who.group && v.who.img ? v.who : null;
-      body += `<button class="wk-big" data-due="${di}">${w ? `<img src="${IMG(w.img)}" alt="">` : ICO(TH_COL[E.threadOf(it.id)][5], TH_COL[E.threadOf(it.id)][2], TH_COL[E.threadOf(it.id)][4], 'hg')}<span><small>רגע גדול השבוע · ${esc(E.THREADS[E.threadOf(it.id)].n)}</small><b>${esc(v.title)}</b></span><em>לפתוח</em></button>`;
-    }
-    body += acts.map((a, i) => {
-      const p = a.who ? S.people[a.who] : null;
-      const hd = p ? `<img class="wa-av" src="${IMG(p.img)}" alt=""><span><b>${esc(p.name)}</b><small>${esc(a.lb)}</small></span>` : `${ICO(a.ic, a.c[0], a.c[1])}<span><b>${esc(a.lb)}</b></span>`;
-      const q = a.k === 'msg' ? `<p class="wa-bub">${esc(a.q)}</p>` : `<p class="wa-q">${esc(a.q)}</p>`;
-      const done = a.pick != null;
-      const tail = done ? `<div class="wa-r"><em>${esc(a.o[a.pick].t)}</em>${a.res ? `<p>${esc(a.res)}</p>` : ''}${PILLS(wkPills(a))}</div>`
-        : `<div class="wa-o">${a.o.map((o, j) => `<button data-wa="${i}:${j}">${esc(o.t)}</button>`).join('')}</div>`;
-      return `<div class="wa ${done ? 'on' : ''}"><div class="wa-hd">${hd}</div>${q}${tail}</div>`;
-    }).join('');
-  }
-  const ready = WK.weekReady(S);
-  const left = acts.filter(a => a.pick == null).length;
-  return `<div class="screen dm wk" style="${style}">${statusbar(true)}
-    <div class="wk-top"><button class="ap-bk" data-go="home" aria-label="חזרה">${CHEV}</button><div><small>פרק ${ch.no} · ${WK.seasonOf(W.n)} ${S.year} · גיל ${S.age}</small><b>שבוע ${ch.week} מתוך ${ch.len}</b></div></div>
-    <div class="wk-bar">${Array.from({ length: ch.len }, (_, k) => `<i class="${k + 1 < ch.week ? 'd' : k + 1 === ch.week ? 'c' : ''}"></i>`).join('')}</div>
-    <div class="dm-body wk-body">${body}</div>
-    ${W.chEnd ? '' : `<button class="dm-go" id="nextweek" ${ready ? '' : 'disabled'}>${ready ? (W.n >= WK.WEEKS_IN_YEAR ? 'לסוף השנה' : 'לשבוע הבא') : di >= 0 ? 'קודם הרגע הגדול' : `עוד ${left} ${left === 1 ? 'החלטה' : 'החלטות'}`}</button>`}</div>`;
 }
 // כל האפליקציות (מהשורה התחתונה)
 const APPIC = { whatsapp: 'wa', phone: 'phone', insta: 'ig', gps: 'maps', contacts: 'ppl', gallery: 'pics', bank: 'bank', work: 'job', flights: 'fly', calendar: 'cal', prefs: 'set', trophies: 'trophy', match: 'match', meet: 'meet', lotto: 'luck' };
@@ -1240,7 +1187,7 @@ function routeAfter() {
   if (k === 'offers' || k === 'negotiate') V = { app: 'jobs' };
   else if (k === 'study') V = { app: 'study' };
   else if (k === 'mortgage') V = { app: 'bank' };
-  else if (!k) V = { app: S.track && !WK.weeksDone(S) ? 'week' : 'home' };
+  else if (!k) V = { app: 'home' };
 }
 function act(i) {
   const sc = S.screen;
@@ -1271,7 +1218,6 @@ function next() { E.choose(S, 0); V = { app: 'home' }; sel = null; draft = null;
 // החלטות חיים לא מגיעות כהתראה: הן נפתחות כפרק במסך מלא כשחוזרים למסך הבית
 function nextChapter() {
   if (S.screen || V.app !== 'home') return false;
-  if (S.track && !WK.weeksDone(S)) return false;
   if ((S.pings || []).length || (S.inbox || []).some(it => ['chat', 'call', 'insta'].includes(it.kind))) return false;
   const i = (S.inbox || []).findIndex(it => !['chat', 'call', 'insta'].includes(it.kind));
   if (i < 0) return false;
@@ -1283,7 +1229,7 @@ function render() {
   if (!S) return renderStart();
   if (S.ended || (S.screen && S.screen.kind === 'end')) { save(); return renderEnd(); }
   // רשת ביטחון: אם השנה נגמרה ואין יותר אירועים, לעבור לסיכום השנה
-  if (!S.screen && S.track && !(S.inbox || []).length && WK.weeksDone(S)) { E.endTurn(S); V = { app: 'home' }; save(); }
+  if (!S.screen && S.track && !(S.inbox || []).length) { E.endTurn(S); V = { app: 'home' }; save(); }
   if (nextChapter()) return;
   const sc = S.screen;
   let html;
@@ -1295,7 +1241,7 @@ function render() {
   else if (sc && (sc.kind === 'story' || sc.kind === 'outcome')) {
     html = V.app === 'chat' ? chatView() : V.app === 'incoming' ? incomingView() : V.app === 'call' ? callView() : V.app === 'dating' ? datingView() : V.app === 'jobs' ? jobsView() : V.app === 'study' ? studyView() : V.app === 'bank' ? bankView() : sheetView();
   } else {
-    html = ({ week: weekView, chat: chatView, newmsg: newMsgView, match: matchView, lotto: lottoView, meet: meetView, whatsapp: whatsappList, phone: phoneApp, insta: instaView, gps: gpsView, contacts: contactsView, flights: flightsView, calendar: calendarView, prefs: prefsView, work: jobsView, bank: bankView, gallery: galleryView, trophies: trophiesView, apps: appsView }[V.app] || home)();
+    html = ({ chat: chatView, newmsg: newMsgView, match: matchView, lotto: lottoView, meet: meetView, whatsapp: whatsappList, phone: phoneApp, insta: instaView, gps: gpsView, contacts: contactsView, flights: flightsView, calendar: calendarView, prefs: prefsView, work: jobsView, bank: bankView, gallery: galleryView, trophies: trophiesView, apps: appsView }[V.app] || home)();
   }
   // לשמור על מיקום הגלילה כשמשנים משהו באותו מסך
   const sig = (V.app || '') + '|' + (sc ? sc.kind + (sc.id || '') : '');
@@ -1321,10 +1267,6 @@ function bind() {
   app.querySelectorAll('[data-rs]').forEach(b => b.onclick = ev => { ev.stopPropagation(); V.rs = +b.dataset.rs; render(); });
   on('[data-ys]', b => { V.ys = +b.dataset.ys; render(); });
   on('[data-chapter]', b => openItem(+b.dataset.chapter, true));
-  on('[data-wa]', b => { const [i, j] = b.dataset.wa.split(':').map(Number); WK.choose(S, i, j); save(); render(); });
-  on('[data-due]', b => openItem(+b.dataset.due, true));
-  on('#nextch', () => { S.wk.chEnd = false; save(); render(); });
-  on('#nextweek', () => { if (!WK.weekReady(S)) return; const r = WK.nextWeek(S); if (r === 'year') V = { app: 'home' }; save(); render(); const b = app.querySelector('.wk-body'); if (b) b.scrollTop = 0; });
   on('[data-ping]', b => { const p = (S.pings || [])[+b.dataset.ping]; if (!p) return; V = { app: 'chat', key: p.key }; save(); render(); });
   on('[data-pr]', b => { const [i, k] = b.dataset.pr.split(':').map(Number); const key = V.key; E.answerPing(S, i, k); save(); render(); setTimeout(() => { if (V.app === 'chat' && V.key === key && !S.screen) { V = { app: 'home' }; render(); } }, 900); });
   on('[data-i]', b => act(+b.dataset.i));
