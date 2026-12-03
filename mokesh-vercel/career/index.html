@@ -1505,6 +1505,50 @@ img { display: block; max-width: 100%; }
 .ob-reg .on { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #5b4bff, 0 12px 26px rgba(91,75,255,.3); transform: scale(1.02); }
 .ob-foot { padding: 10px 18px 22px; flex: none; } .ob-go { display: block; width: 100%; height: 56px; border-radius: 28px; background: #5b4bff !important; color: #fff; font-weight: 800; font-size: 17px; text-align: center !important; box-shadow: 0 12px 26px rgba(91,75,255,.3); } .ob-go:disabled { opacity: .4; box-shadow: none; }
 .ob-bars { direction: rtl; } .ob-in:focus, .ob-in:focus-visible { outline: none !important; box-shadow: none !important; }
+
+/* פתיחה לפי הסקיצה */
+.sp2 { background: #1a1030; justify-content: space-between; padding: 0; }
+.sp2-bg { position: absolute; inset: 0; background: url('img/feed/beach.webp') center / cover; animation: spzoom 18s ease-out both; }
+@keyframes spzoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+.sp2-sh { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,12,40,.45) 0%, rgba(20,12,40,0) 22%, rgba(20,12,40,0) 40%, rgba(20,12,40,.7) 62%, rgba(14,8,30,.96) 88%); }
+.sp2-logo { position: relative; text-align: center; padding: 54px 20px 0; color: #fff; }
+.sp2-logo b { display: block; font-family: 'Karantina', var(--display); font-weight: 700; font-size: 62px; line-height: .9; letter-spacing: .01em; text-shadow: 0 4px 22px rgba(0,0,0,.35); }
+.sp2-logo small { font-size: 14px; font-weight: 600; opacity: .92; }
+.sp2-body { position: relative; padding: 0 22px 30px; color: #fff; text-align: center; animation: rise .7s .3s ease-out both; }
+.sp2-faces { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin-bottom: 18px; }
+.sp2-faces figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.sp2-faces img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2.5px rgba(255,255,255,.95), 0 8px 18px rgba(0,0,0,.35); }
+.sp2-faces .mid img { width: 72px; height: 72px; box-shadow: 0 0 0 3px #fff, 0 10px 24px rgba(0,0,0,.4); }
+.sp2-faces figcaption { font-size: 12px; font-weight: 800; background: rgba(255,255,255,.18); backdrop-filter: blur(6px); border-radius: 99px; padding: 1px 9px; }
+.sp2 h1 { font-family: 'Heebo', sans-serif; font-weight: 900; font-size: 25px; line-height: 1.25; margin: 0 0 8px; }
+.sp2 p { font-size: 14.5px; line-height: 1.45; opacity: .85; margin: 0 auto 20px; max-width: 30ch; }
+.sp2-go { width: 100%; border: 0; border-radius: 99px; padding: 16px; font: inherit; font-size: 17px; font-weight: 800; background: #fff; color: #1b1730; box-shadow: 0 12px 30px rgba(0,0,0,.3); cursor: pointer; }
+.sp2-res { width: 100%; margin-top: 10px; border: 0; border-radius: 99px; padding: 13px; font: inherit; font-size: 14.5px; font-weight: 700; background: rgba(255,255,255,.14); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); backdrop-filter: blur(8px); cursor: pointer; }
+/* בחירות עם תמונה: יעדים, חוויות, אנשים, ומה אחרי הצבא */
+.dm-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.dm-pics.odd .dm-pic:first-child { grid-column: 1 / -1; height: 118px; }
+.dm-pic { position: relative; height: 128px; border: 0; border-radius: 22px; font: inherit; color: #fff; text-align: right; padding: 10px 12px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.72)), var(--bg) center / cover; box-shadow: 0 8px 20px rgba(0,0,0,.25); transition: transform .18s, box-shadow .18s; cursor: pointer; }
+.dm-pic b { font-size: 14.5px; font-weight: 800; line-height: 1.2; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.dm-pic em { font-style: normal; font-size: 11px; opacity: .85; }
+.dm-pic:disabled { filter: grayscale(.8) brightness(.7); }
+.dm-pic.on { box-shadow: 0 0 0 3px #fff, 0 14px 30px rgba(0,0,0,.35); transform: scale(1.02); }
+.dm-pic.on::after { content: ''; position: absolute; top: 10px; left: 10px; width: 22px; height: 22px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b4bff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.dm-hint { text-align: center; font-size: 13px; opacity: .75; margin: 6px 0; }
+/* סמלי חיל ויחידה */
+.dm-tile.emt { background: rgba(255,255,255,.94); color: #1b1730; min-height: 112px; padding: 12px 4px 10px; box-shadow: 0 8px 18px rgba(0,0,0,.18); }
+.dm-tile.emt .emb { width: 46px; height: 52px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.2)); }
+.dm-tile.emt em { color: #6f6a85; opacity: 1; }
+.dm-tile.emt.on { box-shadow: 0 0 0 3px #5b4bff, 0 12px 26px rgba(91,75,255,.35); transform: scale(1.03); }
+.dm-tile.emt:disabled { opacity: .5; }
+
+/* הפרופיל באמצע: סיכום השנה וסיכום החיים */
+.ys-hd { position: relative; flex-direction: column; gap: 4px; padding-top: 12px; text-align: center; }
+.ys-hd img { width: 52px; height: 52px; box-shadow: 0 0 0 3px rgba(255,255,255,.9); }
+.ys-hd > div { flex: none; }
+.ys-hd .ys-bk { position: absolute; right: 12px; top: 22px; } .ys-hd .ys-skip { position: absolute; left: 14px; top: 26px; }
+.en-nav { flex-direction: column; text-align: center; gap: 6px; padding-top: 14px; }
+.en-nav .en-me { width: 78px; height: 78px; }
+.en-nav h1 { margin: 0; }
 </style>
 </head>
 <body>

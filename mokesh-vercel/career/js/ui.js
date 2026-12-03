@@ -11,6 +11,8 @@ import { insignia, INSIGNIA_DEFS } from './insignia.js';
 import { countCareers, DOMAINS, QUALS, SECTORS, ROLES, ARMY_RANKS, CLUSTERS, clusterOf, clusterImg, HOBBIES } from './careers.js';
 import { REGIONS } from './events.js';
 import { DREAMS, ACH, achTitle, lifeScore, dreamTitle } from './goals.js';
+import { corpsBadge, unitBadge } from './emblems.js';
+import { DESTS } from './trip.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -79,24 +81,23 @@ function itemInfo(it) {
 // ---------- פתיחה ----------
 // ---------- פתיחה: מסך פוסטר, ואז שלוש שאלות נקיות ----------
 let onb = { step: -1, name: '', gender: '', region: 'center' };
+const REG_IMG = { center: 'feed/bauhaus', sharon: 'feed/picnic', jlm: 'feed/jerusalem', haifa: 'feed/haifa', north: 'feed/kinneret', south: 'feed/ramon' };
 function renderStart() {
   const saved = load();
   const canResume = saved && saved.S && !saved.S.ended;
   const go = st => { onb.step = st; renderStart(); };
   if (onb.step < 0) {
-    app.innerHTML = `<div class="phone"><div class="screen splash">
-      <video class="spvid" src="img/intro.mp4" poster="${IMG('intro_first')}" autoplay muted playsinline preload="auto" aria-hidden="true"></video>
-      <div class="spshade"></div>
-      <div class="spbody">
-        <div class="sp-faces">${[78, 56, 35, 22, 18].map((a, i) => `<img src="${IMG(`hero/${i % 2 ? 'm' : 'f'}_${a}`)}" alt="">`).join('')}</div><small class="spk">החיים שלך. החלטה אחת בכל פעם.</small>
-        <h1>מסלול</h1>
-        <p>מהשחרור ועד הפנסיה. <b class="num">${countCareers().toLocaleString('he-IL')}</b> קריירות, ואינסוף דרכים להגיע לשם.</p>
-        <button class="spgo" id="spgo">להתחיל חיים חדשים</button>
-        ${canResume ? `<button class="spres" id="resume">להמשיך עם ${esc(saved.S.name)} · גיל ${saved.S.age}</button>` : ''}
-      </div></div></div>`;
-    // הסרטון מתנגן פעם אחת ונעצר על השקיעה; הטקסט עולה לקראת הסוף
-    const vid = app.querySelector('.spvid');
-    if (vid) { vid.play && vid.play().catch(() => {}); vid.addEventListener('ended', () => app.querySelector('.splash')?.classList.add('done')); setTimeout(() => app.querySelector('.splash')?.classList.add('done'), 10500); }
+    // פתיחה לפי הסקיצה שאושרה: חוף בשקיעה, לוגו למעלה, הדמות בחמישה גילים, וכפתור לבן
+    app.innerHTML = iconize(`<div class="phone"><div class="screen splash sp2">
+      <div class="sp2-bg"></div><div class="sp2-sh"></div>
+      <div class="sp2-logo"><b>מסלול</b><small>חיים שלמים, בחירה אחת בכל פעם</small></div>
+      <div class="sp2-body">
+        <div class="sp2-faces">${[18, 30, 48, 66, 78].map((a, i) => `<figure class="${i === 2 ? 'mid' : ''}"><img src="${IMG('hero/f_' + a)}" alt=""><figcaption>${a}</figcaption></figure>`).join('')}</div>
+        <h1>מהשחרור ועד הפנסיה.<br>החיים שלך, ההחלטות שלך.</h1>
+        <p>עבודה, אהבה, כסף, חברים ומשפחה. כל בחירה משנה את הדרך</p>
+        <button class="sp2-go" id="spgo">להתחיל חיים חדשים</button>
+        ${canResume ? `<button class="sp2-res" id="resume">להמשיך עם ${esc(saved.S.name)} · גיל ${saved.S.age}</button>` : ''}
+      </div></div></div>`);
     $('#spgo').onclick = () => go(0);
     const r = $('#resume'); if (r) r.onclick = () => { S = saved.S; V = saved.V || { app: 'home' }; render(); };
     return;
@@ -117,7 +118,7 @@ function renderStart() {
   } else {
     const keys = Object.keys(REGIONS);
     body = `<div class="ob-q"><h2>איפה ${f ? 'גדלת' : 'גדלת'}, ${esc(first)}?</h2><small class="ob-s">העיר משנה הכול: מחירים, עבודות, אנשים וקצב חיים</small></div>
-      <div class="ob-reg">${keys.map(k => { const X = REGIONS[k]; return `<button class="${onb.region === k ? 'on' : ''}" data-reg="${k}" style="--bg:url('${IMG('r_' + k)}')"><b>${esc(X.n)}</b><small>${esc(regionChips(X).map(c => c.replace(/^\S+\s/, '')).slice(0, 2).join(' · '))}</small></button>`; }).join('')}</div>`;
+      <div class="ob-reg">${keys.map(k => { const X = REGIONS[k]; return `<button class="${onb.region === k ? 'on' : ''}" data-reg="${k}" style="--bg:url('${IMG(REG_IMG[k] || 'r_' + k)}')"><b>${esc(X.n)}</b><small>${esc(regionChips(X).map(c => c.replace(/^\S+\s/, '')).slice(0, 2).join(' · '))}</small></button>`; }).join('')}</div>`;
     foot = `<button class="ob-go" id="qgo">להתחיל את החיים</button>`;
   }
   app.innerHTML = iconize(`<div class="phone"><div class="screen home2 ob">
@@ -664,10 +665,25 @@ function dmHero(v, small) {
   if (who) return `<img class="dm-av ${small ? 'sm' : ''}" src="${IMG(who.img)}" alt="">`;
   return `<div class="dm-ic">${ICO(TH_COL[v._th][5], '#ffffffaa', '#ffffff33', 'dg')}</div>`;
 }
+// תמונות לבחירות הגדולות: השחרור, הטיול הגדול ומה עושים בו
+const DEST_IMG = { sa: 'life/trip_machu_picchu', asia: 'life/trip_thailand', india: 'life/trip_varanasi', oz: 'feed/beach', usa: 'feed/road_trip' };
+const CH_IMG = [['דרום אמריקה', 'life/trip_patagonia'], ['המזרח הרחוק', 'life/trip_halong'], ['הודו ונפאל', 'life/trip_tajmahal'], ['אוסטרליה', 'feed/beach'], ['ארה"ב', 'feed/road_trip'],
+  ['שביל האינקה', 'life/trip_machu_picchu'], ['מדבר המלח', 'life/trip_uyuni'], ['האמזונס', 'life/trip_amazon'], ['הא-ג', 'life/trip_vietnam'], ['ירח מלא', 'life/trip_thailand'], ['לאוס', 'life/trip_bangkok'],
+  ['אנאפורנה', 'life/trip_nepal'], ['בגואה', 'life/trip_goa'], ['בגנגס', 'life/trip_varanasi'], ['שונית', 'feed/pool'], ['קטיף', 'feed/kibbutz'], ['צניחה', 'feed/hiking'], ['גרנד קניון', 'feed/ramon'], ['לאס וגאס', 'feed/lottery'], ['כביש 1', 'feed/road_trip'],
+  ['לחבורה הישראלית', 'life/trip_hostel'], ['רומן של טיול', 'feed/bonfire'], ['לבד, לגמרי', 'life/trip_ladakh'], ['להמשיך עוד', 'life/trip_iguazu'], ['לחזור הביתה', 'feed/airport'],
+  ['טיול גדול', 'life/army_trip_ready'], ['עבודה וחיסכון', 'life/job_first_day'], ['פסיכומטרי', 'life/uni_psychometric'], ['ללמוד', 'life/uni_campus'], ['הייטק', 'life/job_startup_night'], ['לעבוד', 'life/job_apply'], ['לחתום קבע', 'life/army_base_night']];
+const choiceImg = c => (CH_IMG.find(([k]) => (c.t || '').includes(k)) || [])[1];
+const HERO_IMG = { service: 'life/army_uniform', service_unit: 'life/army_base_night', release: 'life/army_release', bt_where: 'life/army_trip_ready' };
+function heroFor(v) {
+  if (HERO_IMG[v.id]) return HERO_IMG[v.id];
+  if (/^bt_/.test(v.id) && S.bigTrip && DEST_IMG[S.bigTrip.dest]) return v.id === 'bt_people' ? 'life/trip_hostel' : DEST_IMG[S.bigTrip.dest];
+  return v.img;
+}
+const emblem = (v, x) => v.id === 'service' ? corpsBadge(x.t) : v.id === 'service_unit' ? unitBadge(S._corps, x.t, S.gender) : '';
 function sheetView() {
   const sc = S.screen;
   let v = V.last;
-  if (sc.kind === 'story') { v = E.storyView(S); V.last = { e: v.e, img: v.img, title: v.title, text: v.text, tone: v.tone, id: v.id, who: v.who && !v.who.group ? { name: v.who.name, img: v.who.img } : null }; }
+  if (sc.kind === 'story') { v = E.storyView(S); v = { ...v, img: heroFor(v) }; V.last = { e: v.e, img: v.img, title: v.title, text: v.text, tone: v.tone, id: v.id, who: v.who && !v.who.group ? { name: v.who.name, img: v.who.img } : null }; }
   v = v || { title: '', e: '', choices: [] };
   const fail = ['bankruptcy', 'collapse', 'health_crisis', 'debt', 'partner_cheated', 'depression'].includes(v.id);
   const th = v.id ? E.threadOf(v.id) : 'career', pre = PRE_IDS.includes(v.id);
@@ -685,10 +701,13 @@ function sheetView() {
     if (BANK_IDS.includes(v.id) || v.choices.some(c => c.cost)) ctx.push(`בחשבון ${K(S.money)} · מסגרת ${K(E.creditLimit(S))}`);
     const TL = S.track && (S.threads || {})[th] && S.threads[th].last;
     const prev = TL && !pre ? `<div class="dm-prev"><small>בפרק הקודם · ${TL.age < S.age ? E.agoText(S.age - TL.age) : 'השנה'}</small><b>${esc(TL.title)}</b><span>${esc(short((TL.chose ? G('בחרת', 'בחרת') + ': ' + TL.chose + '. ' : '') + (TL.text || ''), 90))}</span></div>` : '';
-    const tiles = TILES.includes(v.id) || v.grid;
+    const pics = v.choices.length >= 2 && v.choices.every(x => choiceImg(x));
+    const tiles = !pics && (TILES.includes(v.id) || v.grid);
     const c = sel != null ? v.choices[sel] : null;
-    const opts = tiles
-      ? `<div class="dm-tiles">${v.choices.map((x, i) => `<button class="dm-tile ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}><span class="te">${x.e || ''}</span><b>${esc(x.t)}</b>${x.off ? `<em>${esc(x.need)}</em>` : ''}</button>`).join('')}</div>
+    const detail = c ? `<div class="dm-ch on"><b>${esc(c.t)}</b>${c.hint ? `<small>${esc(c.hint)}</small>` : ''}${PILLS(choicePills(c, v.data))}</div>` : `<p class="dm-hint">${G('בחר', 'בחרי')} אחת כדי לראות מה היא נותנת</p>`;
+    const opts = pics ? `<div class="dm-pics ${v.choices.length % 2 ? 'odd' : ''}">${v.choices.map((x, i) => `<button class="dm-pic ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''} style="--bg:url('${IMG(choiceImg(x))}')"><b>${esc(x.t)}</b>${x.off ? `<em>${esc(x.need)}</em>` : ''}</button>`).join('')}</div>${v.grid ? '' : detail}`
+      : tiles
+      ? `<div class="dm-tiles">${v.choices.map((x, i) => `<button class="dm-tile ${emblem(v, x) ? 'emt' : ''} ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}>${emblem(v, x) || `<span class="te">${x.e || ''}</span>`}<b>${esc(x.t)}</b>${x.off ? `<em>${esc(x.need)}</em>` : ''}</button>`).join('')}</div>
         ${v.grid ? '' : c ? `<div class="dm-ch on"><b>${esc(c.t)}</b>${c.hint ? `<small>${esc(c.hint)}</small>` : ''}${PILLS(choicePills(c, v.data))}</div>` : `<p class="dm-hint">${G('בחר', 'בחרי')} אחת כדי לראות מה היא נותנת</p>`}`
       : v.choices.map((x, i) => `<button class="dm-ch ${sel === i ? 'on' : ''}" data-sel="${i}" ${x.off ? 'disabled' : ''}><b>${esc(x.t)}</b>${x.hint ? `<small>${esc(x.hint)}</small>` : ''}${PILLS(choicePills(x, v.data))}</button>`).join('');
     body = `<div class="dm-body">${prev}${dmHero(v)}<h2>${esc(v.title)}</h2>${v.recall ? `<p class="dm-recall">${esc(v.recall)}</p>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="dm-ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
@@ -1114,7 +1133,7 @@ function renderEnd() {
   const cv = L.jobs.filter(j => j.company !== 'חברת אבטחה').map(j => esc(j.title.split(' · ')[0])).join(' ← ');
   const why = { early: 'פרישה מוקדמת', health: 'פרישה מסיבות בריאות', health_end: 'הגוף אמר די', retire: 'פנסיה' }[S.endWhy] || '';
   app.innerHTML = iconize(`<div class="phone"><div class="screen home2 ap en">${statusbar()}
-    <div class="ap-nav"><img class="en-me" src="${IMG(S.img)}" alt=""><div><h1>סיכום החיים</h1><small class="en-sub">${esc(firstName())} · ${S.age} שנים${why ? ' · ' + why : ''}</small></div></div>
+    <div class="ap-nav en-nav"><img class="en-me" src="${IMG(S.img)}" alt=""><div><h1>סיכום החיים</h1><small class="en-sub">${esc(firstName())} · ${S.age} שנים${why ? ' · ' + why : ''}</small></div></div>
     <div class="h-scroll lp">
       <div class="ap-card en-pod"><div class="en-top"><span>${esc(L.headline)}</span><b><em>${SC.score}</em> ציון החיים</b></div>
         <div class="en-stage">${pod(g2, 2, 118)}${pod(g1, 1, 150)}${pod(g3, 3, 92)}</div></div>
