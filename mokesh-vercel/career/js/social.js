@@ -221,7 +221,7 @@ function moreProfiles(S, D, n) {
   }
 }
 export function matchDeck(S) {
-  if (S.mdeck && S.mdeck.list) { if (S.mdeck.list.length - S.mdeck.i < 3) moreProfiles(S, S.mdeck, 8); return S.mdeck; }
+  if (S.mdeck && S.mdeck.list) { const D = S.mdeck; if (D.i > 40) { D.list.splice(0, 30); D.i -= 30; } if (D.list.length - D.i < 3) moreProfiles(S, D, 8); return D; }
   S.mdeck = { age: S.age, list: [], i: 0, matches: [], dated: 0 };
   moreProfiles(S, S.mdeck, 10);
   return S.mdeck;

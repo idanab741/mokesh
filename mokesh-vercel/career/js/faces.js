@@ -19,12 +19,15 @@ export const heroImg = (g, age) => `hero/${g}_${[...HERO].reverse().find(a => ag
 
 function usedFaces(S) {
   const u = new Set();
-  for (const p of [...Object.values(S.people || {}), ...(S.children || []), ...((S.mdeck && S.mdeck.list) || [])]) if (p && p.face) u.add(p.g + p.face);
+  // מטינגל רק פרופילים שעוד לא ראית וההתאמות, אחרת החפיסה הארוכה תופסת את כל הפנים
+  const D = S.mdeck, deck = D && D.list ? [...D.list.slice(D.i || 0), ...(D.matches || [])] : [];
+  for (const p of [...Object.values(S.people || {}), ...(S.children || []), ...deck]) if (p && p.face) u.add(p.g + p.face);
   return u;
 }
 // מספר פנים פנוי למגדר. מי שעוד לא בן 18 לא מקבל פנים שמופיעות רק אצל מבוגרים.
-export function pickFace(S, g, age, fam = false) {
-  const u = usedFaces(S), ok = n => !u.has(g + n) && (age >= 18 || !ADULT_ONLY[g].includes(n)) && (!fam || !NOT_FAMILY[g].includes(n));
+export function pickFace(S, g, age, fam = false, avoid = null) {
+  const u = usedFaces(S); if (avoid) for (const x of avoid) u.add(x);
+  const ok = n => !u.has(g + n) && (age >= 18 || !ADULT_ONLY[g].includes(n)) && (!fam || !NOT_FAMILY[g].includes(n));
   const free = Array.from({ length: 50 }, (_, i) => i + 1).filter(ok);
   const pool = free.length ? free : Array.from({ length: 50 }, (_, i) => i + 1);
   return pool[Math.floor(Math.random() * pool.length)];
