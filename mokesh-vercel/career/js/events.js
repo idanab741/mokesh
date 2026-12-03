@@ -11,6 +11,7 @@ import { CORPS, unitName } from './army.js';
 import { ABROAD, moveAbroad } from './abroad.js';
 import { SURPRISES } from './surprises.js';
 import { TRIP, DESTS as TRIP_DESTS } from './trip.js';
+import { CH1, ch1Start } from './chapter1.js';
 import { PLOTS } from './plots.js';
 import { SAGAS, sagaActive, sagaKey } from './sagas.js';
 import { STAGES } from './stages.js';
@@ -123,6 +124,8 @@ function coworkerGone(S) {
   S.people.coworker = null;
   (S.later ||= []).push('oldcoworker_news');
 }
+// הדרך שנבחרה ביום השחרור קובעת את הפרק הראשון (chapter1.js)
+const CH1_PATH = { '🎖️': 'keva', '🎒': 'trip', '💰': 'temp', '📝': 'psycho', '🎓': 'study', '🚀': 'work', '💼': 'work' };
 function crossroads(S, release) {
   const t = ARMY_TRACKS[S.track] || {};
   const kevaJob = { d: 'security', spec: t.keva, role: 'pro', lvl: t.pilot ? 1 : 0, sector: 'army', ladder: has(S, 'officer') ? 'officer' : 'nco', bonus: 1, like: 6, company: 'צה"ל' };
@@ -154,7 +157,7 @@ const CORE = [
     init: S => ({ corps: S._corps || 'inf' }),
     choices: (S, d) => (CORPS.find(c => c.id === d.corps) || CORPS[0]).units.map(u => ({ e: (CORPS.find(c => c.id === d.corps) || CORPS[0]).e, t: unitName(u[0], S.gender), hint: unitName(u[2], S.gender), stay: true,
       do: S2 => { applyTrack(S2, u[1]); S2.unit = unitName(u[0], S2.gender); if (u[3]) { S2.tags.push('elite'); S2.network = clamp(S2.network + 8); S2.reputation += 5; } S2.queue.unshift('release'); S2.queue.push('dream'); return ''; } })) },
-  { id: 'release', forced: true, e: '📄', tone: 'life', title: 'יום השחרור', text: S => `החזרת את הנשק והחוגר. בחשבון ${kshekel(S.money)}, כולל מענק השחרור. מה עכשיו?`, choices: S => crossroads(S, true) },
+  { id: 'release', forced: true, e: '📄', tone: 'life', title: 'יום השחרור', text: S => `החזרת את הנשק והחוגר. בחשבון ${kshekel(S.money)}, כולל מענק השחרור. מה עכשיו?`, choices: S => crossroads(S, true).map(c => ({ ...c, do: (S2, api, d) => { const r = c.do(S2, api, d); ch1Start(S2, CH1_PATH[c.e] || 'work'); return r; } })) },
   { id: 'crossroads', forced: true, e: '🧭', tone: 'life', title: '{חזרת|חזרת} מהטיול', text: S => { const t = S.bigTrip; const d = t && TRIP_DESTS[t.dest]; return d ? `${t.months} חודשים ב${d.n}, ועכשיו שוב בחדר אצל ההורים, עם ${(t.stories || []).slice(0, 2).join(' ו')} בראש ותרמיל מלא כביסה. בחשבון ${kshekel(S.money)}. מה הלאה?` : `חצי שנה אחרי, שוב בבית. בחשבון ${kshekel(S.money)}. מה הלאה?`; }, choices: S => crossroads(S, false) },
   { id: 'end_temp', forced: true, e: '💰', tone: 'life', title: 'יש חסכונות', if: { employed: true }, text: 'מה עכשיו?',
     choices: S => [
@@ -580,7 +583,7 @@ function guard(e) {
   if (g) { const t = e.if && e.if.test; o.if = { ...(e.if || {}), test: S => (!t || t(S)) && g(S) }; }
   return o;
 }
-export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES, ...LOVE2, ...ABROAD, ...SURPRISES, ...TRIP, ...PLOTS, ...SAGAS].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
+export const STORY = [...CORE, ...LIFE, ...MOMENTS, ...DRAMA, ...ARCS, ...STAGES, ...LOVE2, ...ABROAD, ...SURPRISES, ...TRIP, ...CH1, ...PLOTS, ...SAGAS].map(e => guard(REWRITES[e.id] ? rewrite(e, REWRITES[e.id]) : e));
 
 // תמונה לכל רגע גדול (מוצגת בכרטיס ונשמרת בגלריה)
 const IMG = {

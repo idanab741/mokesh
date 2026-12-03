@@ -405,7 +405,7 @@ export function storyById(id) { return STORY.find(e => e.id === id); }
 const fresh = (S, e) => !(e.once && S.seen[e.id] != null) && (S.seen[e.id] == null || S.age - S.seen[e.id] >= (e.cool || 4));
 const V_ = (S, v, ...a) => (typeof v === 'function' ? v(S, ...a) : v);
 const W_ = (S, e) => (typeof e.w === 'function' ? e.w(S) : e.w ?? 1);
-const CHAT_ROLES = ['mom', 'dad', 'sib', 'friend', 'partner', 'coworker', 'boss', 'ex', 'kid', 'oldcoworker'];
+const CHAT_ROLES = ['mom', 'dad', 'sib', 'friend', 'partner', 'coworker', 'boss', 'ex', 'kid', 'oldcoworker', 'crush', 'homie', 'buddy2'];
 
 // ---------- תכנון השבוע ורמת חיים ----------
 export const PLAN_KEYS = ['work', 'love', 'friends', 'health', 'me'];
@@ -805,13 +805,17 @@ export function viewOf(S, e, data) {
   const sub = e.sub ? g(S, V_(S, e.sub, data) || '') : '';
   if (sp) return { e: e.e || '✨', who: { name: g(S, sp.name), img: sp.img, g: sp.g, sub: sp.sub || '', key: 'sp' }, lines, sub: sub || sp.sub || '', moment: !!e.m, caller: null, group: null, id: e.id, img: null, msg: '', data,
     title: g(S, V_(S, e.title, data)), text: g(S, V_(S, e.text, data) || ''), recall: '', tone: e.tone || 'career', grid: !!e.grid, choices };
-  if (lines) return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, g: w.g, key } : null, lines, sub, moment: !!e.m, caller: null, group: null, id: e.id, img: null, msg: '', data,
+  if (lines) return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, g: w.g, key } : key ? { name: GROUPS[V_(S, e.group, data)]?.n || '', key, group: true } : null, lines, sub, moment: !!e.m, caller: null, group: null, id: e.id, img: null, msg: '', data,
     title: g(S, V_(S, e.title, data)), text: g(S, V_(S, e.text, data) || ''), recall: '', tone: e.tone || 'career', grid: !!e.grid, choices };
   return { e: e.e || '✨', who: w ? { name: w.name, role: w.role, close: w.close, img: w.img || null, g: w.g, key } : (key ? { name: GROUPS[V_(S, e.group, data)]?.n || '', key, group: true } : null), moment: !!e.m, caller, group: e.group ? V_(S, e.group, data) : null,
            id: e.id, img, msg: e.msg ? g(S, V_(S, e.msg, data)) : '', data,
            title: g(S, V_(S, e.title, data)), text: g(S, V_(S, e.text, data) || ''), recall: g(S, V_(S, e.recall, data) || ''), tone: e.tone || 'career', grid: !!e.grid, choices };
 }
-export function storyView(S) { return viewOf(S, storyById(S.screen.id), S.screen.data); }
+export function storyView(S) {
+  const v = viewOf(S, storyById(S.screen.id), S.screen.data), h = S.screen.hist;
+  if (h && h.length && v.lines) { v.lines = [...h.map(([w, t]) => [w, g(S, t)]), ...v.lines]; v.histN = h.length; }
+  return v;
+}
 
 function snapshot(S) {
   const ppl = {};
@@ -906,7 +910,7 @@ export function choose(S, idx, value) {
     S._evId = sc.id;
     S._evImg = view.img;
     S._chose = c.say || c.t;
-    const before = snapshot(S);
+    let before = snapshot(S);
     let text = '';
     S._next = null;
     let won = null;
@@ -915,6 +919,17 @@ export function choose(S, idx, value) {
     setFact(S, sc.id, c, idx, won);
     checkAch(S);
     if (S.ended) { S.screen = { kind: 'end' }; return; }
+    // שיחה שנמשכת: הבחירה מובילה לשורה הבאה באותה שיחה, בלי מסך תוצאה באמצע
+    const br = won == null ? c : won ? c.win : c.lose;
+    const go = br && br.go != null ? V_(S, br.go, sc.data) : c.go != null ? V_(S, c.go, sc.data) : null;
+    const ne = go ? storyById(go) : null;
+    if (ne && !S._next) {
+      const own = (view.lines || []).slice(view.histN || 0);
+      const hist = [...(sc.hist || []), ...own, ['me', c.say || c.t], ...(text ? [['nar', g(S, text)]] : [])].slice(-8);
+      S.screen = { kind: 'story', id: go, data: { ...initData(S, ne), ...sc.data }, item: sc.item, hist, before: sc.before || before };
+      return;
+    }
+    if (sc.before && !S._next) before = sc.before;
     if (S._next) { S.screen = { ...S._next, item: sc.item, prevText: g(S, text) }; S._next = null; return; }
     if (!text && c.stay) { closeItem(S); return; }
     S.screen = { kind: 'outcome', item: sc.item, e: (won == null ? c.e : won ? '✅' : '❌') || '✨', text: g(S, text), before, chose: c.t };

@@ -688,11 +688,11 @@ function sheetView() {
   if (sc.kind === 'story') { v = E.storyView(S); V.last = { e: v.e, img: v.img, title: v.title, text: v.text, tone: v.tone, id: v.id, who: v.who && !v.who.group ? { name: v.who.name, img: v.who.img } : null }; }
   v = v || { title: '', e: '', choices: [] };
   const fail = ['bankruptcy', 'collapse', 'health_crisis', 'debt', 'partner_cheated', 'depression'].includes(v.id);
-  const th = v.id ? E.threadOf(v.id) : 'career', pre = PRE_IDS.includes(v.id);
+  const th = v.id ? E.threadOf(v.id) : 'career', pre = PRE_IDS.includes(v.id), ch1 = /^c1_/.test(v.id || '');
   v._th = fail ? 'fail' : th;
   const [c1, c2, c3, c4, acc] = TH_COL[v._th];
   const thn = ((S.threads || {})[th] || { n: 0 }).n + 1;
-  const where = pre ? `ההתחלה · גיל ${S.age}` : V.chapter ? `${E.THREADS[th].n} · פרק ${thn} · גיל ${S.age}` : `החלטה · ${E.THREADS[th].n}`;
+  const where = ch1 ? `הפרק הראשון · אחרי השחרור` : pre ? `ההתחלה · גיל ${S.age}` : V.chapter ? `${E.THREADS[th].n} · פרק ${thn} · גיל ${S.age}` : `החלטה · ${E.THREADS[th].n}`;
   const label = (V.app === 'insta' ? 'Pixgram · ' : '') + where;
   const style = `--a:${acc};background:radial-gradient(70% 40% at 100% 0%,${c3} 0%,transparent 70%),radial-gradient(70% 40% at 0% 60%,${c4} 0%,transparent 70%),linear-gradient(170deg,${c1},${c2})`;
   let body;
@@ -702,7 +702,7 @@ function sheetView() {
     if (v.who && !v.who.group) ctx.push(esc(v.who.name));
     if (BANK_IDS.includes(v.id) || v.choices.some(c => c.cost)) ctx.push(`בחשבון ${K(S.money)} · מסגרת ${K(E.creditLimit(S))}`);
     const TL = S.track && (S.threads || {})[th] && S.threads[th].last;
-    const prev = TL && !pre ? `<div class="dm-prev"><small>בפרק הקודם · ${TL.age < S.age ? E.agoText(S.age - TL.age) : 'השנה'}</small><b>${esc(TL.title)}</b><span>${esc(short((TL.chose ? G('בחרת', 'בחרת') + ': ' + TL.chose + '. ' : '') + (TL.text || ''), 90))}</span></div>` : '';
+    const prev = TL && !pre && !ch1 && !(sc.hist && sc.hist.length) ? `<div class="dm-prev"><small>בפרק הקודם · ${TL.age < S.age ? E.agoText(S.age - TL.age) : 'השנה'}</small><b>${esc(TL.title)}</b><span>${esc(short((TL.chose ? G('בחרת', 'בחרת') + ': ' + TL.chose + '. ' : '') + (TL.text || ''), 90))}</span></div>` : '';
     const tiles = TILES.includes(v.id) || v.grid;
     const c = sel != null ? v.choices[sel] : null;
     const opts = tiles
@@ -717,8 +717,11 @@ function sheetView() {
       else if (v.caller && v.caller.img) v = { ...v, who: { name: v.caller.name, img: v.caller.img }, lines: v.msg ? [['them', noEmo(v.msg)]] : [], sub: 'שיחה נכנסת' };
     }
     const chat = v.lines ? `<div class="dm-spk">${v.who && v.who.img ? `<img src="${IMG(v.who.img)}" alt="">` : ''}<div><b>${esc(v.who ? v.who.name : '')}</b>${v.sub ? `<small>${esc(v.sub)}</small>` : ''}</div></div>` : '';
-    const bubbles = v.lines ? `<div class="dm-bub">${v.lines.map(([w, t]) => `<p class="${w === 'me' ? 'me' : 'th'}">${esc(t)}</p>`).join('')}</div>` : '';
-    if (v.lines) body = `<div class="dm-body talk">${prev}${chat}<h2>${esc(v.title)}</h2>${bubbles}${v.text ? `<p class="dm-nar">${esc(v.text)}</p>` : ''}${cands}<div class="dm-opts">${opts}</div></div>
+    // שיחה שנמשכת: מה שכבר נאמר למעלה, ואז מי מדבר עכשיו ומה נאמר
+    const hn = v.histN || 0, bub = (arr, cls) => `<div class="dm-bub ${cls || ''}">${arr.map(([w, t]) => `<p class="${w === 'me' ? 'me' : w === 'nar' ? 'nr' : 'th'}${cls ? ' old' : ''}">${esc(t)}</p>`).join('')}</div>`;
+    const bubbles = v.lines ? bub(v.lines.slice(hn)) : '';
+    const past = v.lines && hn ? bub(v.lines.slice(0, hn), 'past') : '';
+    if (v.lines) body = `<div class="dm-body talk">${prev}${past}<div class="${hn ? 'dm-now' : ''}">${chat}<h2>${esc(v.title)}</h2></div>${bubbles}${v.text ? `<p class="dm-nar">${esc(v.text)}</p>` : ''}${cands}<div class="dm-opts">${opts}</div></div>
       ${v.grid ? '' : `<button class="dm-go" id="decide" ${sel == null ? 'disabled' : ''}>${sel == null ? G('בחר', 'בחרי') + ' אפשרות' : 'להחליט'}</button>`}`;
     else body = `<div class="dm-body">${prev}${dmHero(v)}<h2>${esc(v.title)}</h2>${v.recall ? `<p class="dm-recall">${esc(v.recall)}</p>` : ''}${v.text ? `<p>${esc(v.text)}</p>` : ''}${ctx.length ? `<div class="dm-ctx">${ctx.map(x => `<span>${x}</span>`).join('')}</div>` : ''}${cands}
       <div class="dm-opts">${opts}</div></div>
@@ -1174,7 +1177,8 @@ function openItem(i, chapter) {
     if (it.logged) { save(); return render(); }
     it.logged = true;
     if (v.recall) pushMsg(V.key, 'n', '💭 ' + v.recall);
-    if (v.img) pushMsg(V.key, 'p', v.msg, { img: v.img }); else pushMsg(V.key, 't', v.msg);
+    if (v.lines && v.lines.length) v.lines.forEach(([w, t]) => pushMsg(V.key, w === 'me' ? 'm' : w === 'nar' ? 'n' : 't', t));
+    else if (v.img) pushMsg(V.key, 'p', v.msg, { img: v.img }); else pushMsg(V.key, 't', v.msg);
     typing = true; render();
     setTimeout(() => { typing = false; save(); render(); }, 700);
     return;
@@ -1198,6 +1202,13 @@ function act(i) {
     if (!c || c.off) return;
     pushMsg(V.key, 'm', c.say || `${c.e || ''} ${c.t}`.trim());
     E.choose(S, i);
+    if (S.screen && S.screen.kind === 'story' && S.screen.hist) {
+      const nv = E.storyView(S), own = (nv.lines || []).slice(nv.histN || 0), last = S.screen.hist[S.screen.hist.length - 1];
+      if (last && last[0] === 'nar') pushMsg(V.key, 'n', last[1]);
+      typing = true; save(); render();
+      setTimeout(() => { typing = false; own.forEach(([w, t]) => pushMsg(V.key, w === 'me' ? 'm' : 't', t)); save(); render(); }, 750);
+      return;
+    }
     if (S.screen && S.screen.kind === 'outcome') { typing = true; render(); setTimeout(() => { typing = false; const o = S.screen; pushMsg(V.key, 'n', o.text || '👍', { d: deltas(o.before) + achToast() }); save(); render(); }, 650); return; }
     routeAfter(); save(); return render();
   }
@@ -1253,6 +1264,7 @@ function render() {
   bind();
   const th = $('#thread'); if (th) th.scrollTop = th.scrollHeight;
   const onEl = app.querySelector('.dm-body .dm-ch.on'); if (onEl) onEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  const nb = !keep && app.querySelector('.dm-now'); if (nb) nb.scrollIntoView({ block: 'start' });
 }
 function lightboxHtml() { const m = S.memories[lightbox]; return `<div class="lb" id="lb">${m.img ? `<img src="${IMG(m.img)}" alt="">` : `<span class="pe">${m.e}</span>`}<p><b class="num">גיל ${m.age}</b> · ${esc(m.text)}</p></div>`; }
 
