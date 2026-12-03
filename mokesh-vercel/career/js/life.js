@@ -44,7 +44,7 @@ export function candidates(S, n = 2) {
     const gg = gs[i % 2];
     const name = pick(NAMES[gg].filter(x => !used.has(x)));
     used.add(name);
-    let face = pickFace(S, gg, S.age); while (imgs.has(gg + face)) face = pickFace(S, gg, S.age); imgs.add(gg + face);
+    const face = pickFace(S, gg, S.age, false, imgs); imgs.add(gg + face);
     out.push({ g: gg, name, face, img: faceImg(gg, face, S.age) });
   }
   return out;
