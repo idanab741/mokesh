@@ -611,7 +611,7 @@ export function startYear(S) {
     if (e) pushItem(S, e);
   }
   // רגעים קטנים שקורים מעצמם לפי סדרי העדיפויות
-  for (const p of [0.9, 0.7, 0.4]) {
+  for (const p of [[0.9, 0.7, 0.4, 0.4], [0.9, 0.7, 0.4], [0.8, 0.4]][paceOf(S)] || [0.9, 0.7, 0.4]) {
     if (rnd() > p) continue;
     const e = wpick(pool(S, e => e.m && !e.fork && !e.msg), e => W_(S, e));
     if (e) pushItem(S, e);
@@ -620,9 +620,9 @@ export function startYear(S) {
   if ((S.goals || []).includes('love') && !S.partner && rnd() < 0.8) { const e = wpick(pool(S, e => /^meet_|^dating$|^blind_date$/.test(e.id)), e => W_(S, e)); if (e) pushItem(S, e); }
   // לפעמים שנה עמוסה: פרק שני בקו הראשי
   if (S.inbox.filter(isMain).length <= 1 && rnd() < 0.85) { const used = new Set(S.inbox.map(i => threadOf(i.id))); const r = threadPick(S, used); if (r) pushItem(S, r.e); }
-  if (S.inbox.filter(isMain).length <= 2 && rnd() < 0.45) { const used = new Set(S.inbox.map(i => threadOf(i.id))); const r = threadPick(S, used); if (r) pushItem(S, r.e); }
+  if (paceOf(S) < 2 && S.inbox.filter(isMain).length <= 2 && rnd() < 0.45) { const used = new Set(S.inbox.map(i => threadOf(i.id))); const r = threadPick(S, used); if (r) pushItem(S, r.e); }
   // שנה מלאה: 3-4 דברים משמעותיים, מחוטים שונים של החיים
-  const want = 3 + (rnd() < 0.5 ? 1 : 0);
+  const want = 3 + (rnd() < 0.5 ? 1 : 0) + ([1, 0, -1][paceOf(S)] || 0);
   for (let t = 0; t < 8 && S.inbox.filter(isMain).length < want; t++) {
     const used = new Set(S.inbox.map(i => threadOf(i.id)));
     let r = threadPick(S, used);
@@ -802,6 +802,13 @@ export function endTurn(S) {
   S.screen = { kind: 'recap', age: S.age - 1, feed: S.feed };
 }
 
+// ---------- הגדרות השחקן (מעמוד ההגדרות): רמת קושי וקצב ----------
+// קושי: קל מוסיף 8 נקודות לסיכוי ומוריד 8% מהוצאות המחיה, קשוח הפוך. בלי הגדרה = מציאותי
+const cfgOf = (S, k, d) => (S.cfg && S.cfg[k] != null ? S.cfg[k] : d);
+const diffP = (S, p) => { const d = [0.08, 0, -0.08][cfgOf(S, 'diff', 1)] || 0; return d && typeof p === 'number' && p > 0 && p < 1 ? Math.round(clamp(p + d, 0.05, 0.95) * 100) / 100 : p; };
+// קצב: רגוע = שנה מלאה יותר (עוד פרק ועוד רגעים), מהיר = שנים קצרות יותר
+const paceOf = S => cfgOf(S, 'pace', 1);
+
 // ---------- תצוגת אירוע ----------
 export function viewOf(S, e, data) {
   S._kid = data.kid;
@@ -811,7 +818,7 @@ export function viewOf(S, e, data) {
       let off = c.off ? c.off(S, data) : false, need = off && c.need ? c.need : '';
       const cost = c.cost || (c.eff && typeof c.eff === 'object' && c.eff.money < 0 ? -c.eff.money : 0);
       if (!off && cost && !canAfford(S, cost)) { off = true; need = 'אין מסגרת'; }
-      return { ...c, t: g(S, c.t), say: e.say && e.say[c.t] ? g(S, V_(S, e.say[c.t], data)) : c.say ? g(S, V_(S, c.say, data)) : '', hint: c.hint ? g(S, V_(S, c.hint, data)) : '', off, need, p: c.chance != null ? V_(S, c.chance, data) : null, cost };
+      return { ...c, t: g(S, c.t), say: e.say && e.say[c.t] ? g(S, V_(S, e.say[c.t], data)) : c.say ? g(S, V_(S, c.say, data)) : '', hint: c.hint ? g(S, V_(S, c.hint, data)) : '', off, need, p: c.chance != null ? diffP(S, V_(S, c.chance, data)) : null, cost };
     });
   // כשאין כסף לאף אפשרות: תמיד יש דרך לוותר
   if (choices.length && choices.every(c => c.off)) choices.push({ e: '🤷', t: 'אין כסף לזה כרגע', eff: { happiness: -3 }, text: 'לא הפעם. זה כאב.', off: false, need: '', p: null, cost: 0, hint: '' });
@@ -1271,7 +1278,7 @@ export function yearBudget(S) {
   if (S.study) { side = S.studentJob === 'field' ? 6500 : S.studentJob === 'shift' ? 4200 : S.studentJob === 'parents' ? 2500 : 1500; income += side; }
   const partnerInc = S.partner ? (S.partnerIncome || 9000) : 0;
   income += partnerInc + S.pension + S.sideIncome;
-  living = living * L.mult + Math.max(0, income - 9000) * L.creep;
+  living = (living * L.mult + Math.max(0, income - 9000) * L.creep) * ([0.92, 1, 1.08][cfgOf(S, 'diff', 1)] || 1);
   const tuition = S.study ? QUALS[S.study.q].cost : 0;
   return { income: income * 12, salary: salary * 12, side: side * 12, partner: partnerInc * 12, other: (S.pension + S.sideIncome) * 12, housing: housing * 12, living: living * 12, tuition };
 }
