@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#d9d6d0; font-family:'Heebo',sans-serif; padding:40px; width:max-content; -webkit-font-smoothing:antialiased; color:#1b1730; }
+.col { display:flex; flex-direction:column; align-items:center; }
+.sheet { width:2560px; padding:44px; border-radius:40px; background:#f7f6f1; box-shadow:0 30px 60px rgba(40,30,20,.2); }
+.ttl { display:flex; justify-content:space-between; align-items:flex-end; margin:0 6px 10px; }
+.ttl b { font:900 36px 'Heebo'; } .ttl span { font:500 16px 'Heebo'; color:#6f6a85; }
+.sec { font:800 21px 'Heebo'; margin:30px 6px 14px; display:flex; gap:10px; align-items:baseline; } .sec span { font:500 14px 'Heebo'; color:#8a8598; }
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.card { background:#fff; border-radius:24px; padding:14px 14px 12px; box-shadow:0 6px 18px rgba(60,55,20,.07); position:relative; overflow:hidden; }
+.card:before { content:''; position:absolute; top:0; right:0; left:0; height:4px; background:var(--c); }
+.hd { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.dot { width:34px; height:34px; border-radius:10px; background:linear-gradient(145deg,var(--c2),var(--c)); display:grid; place-items:center; flex:none; }
+.dot svg { width:19px; height:19px; stroke:#fff; }
+.hd b { font:800 16px 'Heebo'; display:block; line-height:1.15; } .hd i { font-style:normal; font:500 11.5px 'Heebo'; color:#6f6a85; }
+.tag { margin-right:auto; font:700 10.5px 'Heebo'; padding:3px 8px; border-radius:20px; background:color-mix(in srgb,var(--c2) 14%,#fff); color:var(--c); white-space:nowrap; }
+.lad { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; }
+.lv { text-align:center; }
+.med { width:46px; height:46px; margin:0 auto; border-radius:50%; display:grid; place-items:center; position:relative; background:radial-gradient(circle at 35% 30%,var(--c2),var(--c)); box-shadow:0 0 0 2.5px #fff,0 0 0 4px #e2b54a,0 4px 10px rgba(0,0,0,.16); }
+.med svg { width:22px; height:22px; margin-top:-5px; } .med.ins svg { width:34px; height:34px; margin:0; }
+.med.top:not(.ins) { background:radial-gradient(circle at 35% 30%,#fff3c4,#e8bd52 55%,#b07d1c); box-shadow:0 0 0 2.5px #fff,0 0 0 4px var(--c),0 4px 12px rgba(176,125,28,.4); }
+.med.ins.top { box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #e2b54a,0 0 0 6.5px #fff,0 0 0 7.5px #e2b54a; }
+.pips { position:absolute; bottom:7px; left:0; right:0; display:flex; justify-content:center; gap:2px; }
+.pips i { width:4px; height:4px; border-radius:50%; background:#f3cf6e; } .top .pips i { background:var(--c); }
+.lv b { display:block; font:700 10.5px 'Heebo'; margin-top:8px; line-height:1.15; min-height:36px; }
+.lbl { font:800 20px 'Heebo'; color:#2a251f; text-align:center; margin-top:18px; } .lbl small { display:block; font:400 13.5px 'Heebo'; color:#77706a; margin-top:2px; }
+</style>
+</head>
+<body>
+<script type="module">
+import { SVG } from './js/icons.js';
+import { DOMAINS, ROLES } from './js/careers.js';
+import { ladder, gt, LOOK } from './js/ladders.js';
+import { insignia, INSIGNIA_DEFS } from './js/insignia.js';
+document.body.insertAdjacentHTML('afterbegin', INSIGNIA_DEFS);
+const ic = (n, top, c) => `<svg viewBox="0 0 24 24" fill="none" stroke="${top ? c : 'url(#insGu)'}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${SVG[n] || ''}</svg>`;
+const RN = { pro: 'שכיר/ה', mgr: 'ניהול', ind: 'עצמאי/ת', own: 'בעלים ויזמות', acad: 'אקדמיה' };
+const card = (j, title, tag) => {
+  const L = ladder(j);
+  return `<div class="card" style="--c:${L.c};--c2:${L.c2}"><div class="hd"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SVG[L.icon]}</svg></div><div><b>${title}</b><i>${tag}</i></div><span class="tag">${{army:'דרגות צה״ל',spec:'סולם ייעודי',domain:'סולם התחום',role:'סולם כללי'}[L.kind]}</span></div>
+  <div class="lad">${L.steps.map((s, i) => `<div class="lv"><div class="med ${s.top ? 'top' : ''} ${s.ins ? 'ins' : ''}">${s.ins ? insignia(s.ins) : ic(L.icon, s.top, L.c) + `<div class="pips">${'<i></i>'.repeat(i + 1)}</div>`}</div><b>${gt(s.t, true)}</b></div>`).join('')}</div></div>`;
+};
+const sec = (t, s, cards) => `<div class="sec">${t}<span>${s}</span></div><div class="grid">${cards.join('')}</div>`;
+const doms = Object.entries(DOMAINS).filter(([k]) => k !== 'academia');
+let H = `<div class="col"><div class="sheet"><div class="ttl"><b>סולם קריירה לכל עבודה במשחק</b><span>${Object.keys(DOMAINS).length} תחומים · 5 מסלולים · 6 דרגות · שמות בלשון נקבה (נועה)</span></div>`;
+H += sec('צבא קבע', 'שני סולמות, דרגות צה״ל האמיתיות', [card({ d: 'security', spec: 'חי"ר', role: 'pro', sector: 'army', ladder: 'officer' }, 'צבא קבע · קצונה', 'סגן עד תת־אלוף'), card({ d: 'security', spec: 'חי"ר', role: 'pro', sector: 'army', ladder: 'nco' }, 'צבא קבע · נגדים', 'סמ״ר עד רב־נגד')]);
+H += sec('התמחויות עם סולם משלהן', 'משטרה, כבאות, טיס, דיילות, מטבח, ספורט', [
+  card({ d: 'security', spec: 'משטרה', role: 'pro', sector: 'pub' }, 'משטרה · שוטרים ונגדים', 'שכיר/ה'),
+  card({ d: 'security', spec: 'משטרה', role: 'mgr', sector: 'pub' }, 'משטרה · קצונה', 'ניהול'),
+  card({ d: 'security', spec: 'כבאות והצלה', role: 'pro', sector: 'pub' }, 'כבאות · לוחמים ונגדים', 'שכיר/ה'),
+  card({ d: 'security', spec: 'כבאות והצלה', role: 'mgr', sector: 'pub' }, 'כבאות · קצונה', 'ניהול'),
+  card({ d: 'transport', spec: 'טיס אזרחי', role: 'pro', sector: 'corp' }, 'טיס אזרחי', 'שכיר/ה'),
+  card({ d: 'transport', spec: 'דיילות אוויר', role: 'pro', sector: 'corp' }, 'דיילות אוויר', 'שכיר/ה'),
+  card({ d: 'hospitality', spec: 'בישול מקצועי', role: 'pro', sector: 'small' }, 'בישול מקצועי', 'שכיר/ה'),
+  card({ d: 'sport', spec: 'ספורט מקצועני', role: 'pro', sector: 'small' }, 'ספורט מקצועני', 'שכיר/ה')]);
+H += sec('כל התחומים · מסלול שכיר', 'לכל תחום סולם משלו', doms.map(([k, d]) => card({ d: k, spec: '', role: 'pro', sector: 'corp' }, d.n, 'שכיר/ה')));
+H += sec('ניהול עם סולם ייעודי', 'פוליטיקה, רפואה, חינוך', ['politics', 'medicine', 'education'].map(k => card({ d: k, spec: '', role: 'mgr', sector: 'pub' }, DOMAINS[k].n + ' · ניהול', 'ניהול')));
+H += sec('מסלולים כלליים', 'כל תחום אחר, לפי המסלול שנבחר', ['mgr', 'ind', 'own', 'acad'].map(r => card({ d: r === 'acad' ? 'academia' : 'business', spec: '', role: r, sector: 'corp' }, RN[r], 'בכל התחומים')));
+H += `</div><div class="lbl">סולם קריירה לכל עבודה<small>אותו מסך מדליון וציר, עם שמות וסמלים שמתאימים לעבודה</small></div></div>`;
+document.body.insertAdjacentHTML('beforeend', H);
+await document.fonts.ready;
+document.body.dataset.ready = 1;
+</script>
+</body>
+</html>
