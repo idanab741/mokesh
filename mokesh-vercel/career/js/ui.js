@@ -301,11 +301,114 @@ function home() {
 }
 // כל האפליקציות (מהשורה התחתונה)
 const APPIC = { news: 'news', whatsapp: 'wa', phone: 'phone', insta: 'ig', gps: 'maps', contacts: 'ppl', gallery: 'pics', bank: 'bank', work: 'job', flights: 'fly', calendar: 'cal', prefs: 'set', trophies: 'trophy', match: 'match', meet: 'meet', lotto: 'luck' };
+// עמוד האפליקציות לפי sketch_apps5: שני עמודי ווידג'טים שמחליקים, ועמוד שלישי עם שאר האפליקציות
+// הגדרות שהשחקן בוחר בעמוד ההגדרות (נשמרות במשחק)
+const CFG0 = { pace: 1, diff: 1, romance: 0, hints: 1, recap: 1, sound: 1, music: 0, vib: 1, ping: 0, night: 0, wall: 0, text: 0, anim: 1, nMsg: 1, nEv: 1, nMoney: 1, nNews: 0, lock: 1, hidePrev: 0 };
+const cfg = () => (S.cfg = { ...CFG0, ...(S.cfg || {}) });
+const NIGHT_OPT = ['לפי השעה', 'תמיד', 'אף פעם'], WALL_OPT = ['פסטל', 'זכוכית'];
+// כהה בערב: לפי השעה במכשיר (19:00 עד 06:00), או תמיד, או אף פעם
+const apxNight = () => { const n = cfg().night, h = new Date().getHours(); return n === 1 || (n === 0 && (h >= 19 || h < 6)); };
+const sr = n => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const nis = n => `${n < 0 ? '−' : ''}₪${Math.abs(Math.round(n)).toLocaleString('he-IL')}`;
+const WX_CITY = { center: 'תל אביב', sharon: 'כפר סבא', jlm: 'ירושלים', haifa: 'חיפה', north: 'קריית שמונה', south: 'באר שבע' };
+const WX_T = { center: 25, sharon: 24, jlm: 20, haifa: 23, north: 21, south: 29 };
+const WX_DAY = [['sunny', 'שמשי', 'night', 'בהיר'], ['sunny', 'שמשי', 'night', 'בהיר'], ['partly', 'מעונן חלקית', 'night_cloudy', 'מעונן חלקית'], ['cloudy', 'מעונן', 'cloudy', 'מעונן'], ['rain', 'גשום', 'rain', 'גשום'], ['storm', 'סופות רעמים', 'rain', 'גשום']];
+function apxWeather() {
+  const seed = S.year * 7 + S.age, w = WX_DAY[Math.floor(sr(seed) * WX_DAY.length)];
+  const t = (WX_T[S.region] || 24) + Math.round(sr(seed + 1) * 6 - 3) - (w[0] === 'rain' || w[0] === 'storm' ? 6 : 0);
+  return { city: S.abroad ? String(S.abroad) : WX_CITY[S.region] || 'תל אביב', w, t };
+}
+function apxWx(night) {
+  const { city, w, t } = apxWeather();
+  const hi = t + 2, lo = t - 8, now = night ? lo + 3 : t;
+  const hrs = night ? [['22', w[2], now], ['23', w[2] === 'night' ? 'night_cloudy' : w[2], now - 1], ['00', w[2] === 'rain' ? 'cloudy' : w[2], now - 2], ['01', 'night', lo]]
+    : [['12', w[0], now + 1], ['13', w[0], now + 2], ['14', w[0] === 'sunny' ? 'partly' : w[0], now + 1], ['15', w[0] === 'sunny' ? 'sunny' : 'cloudy', now - 1]];
+  return `<button class="gw sq wx ${night ? '' : 'wxd'}" data-app="news"><small>${esc(city)}</small><b class="num">${now}°</b><img class="wxi" src="img/ui/wxf_${night ? w[2] : w[0]}.webp" alt=""><p>${night ? w[3] : w[1]} · <span class="num">${hi}° ${lo}°</span></p><span class="hrs">${hrs.map(h => `<span><i class="num">${h[0]}</i><img src="img/ui/wxf_${h[1]}.webp" alt=""><i class="num">${h[2]}°</i></span>`).join('')}</span></button>`;
+}
+function apxBank() {
+  const ys = S.yearStart || {}, dm = ys.cash != null ? S.money - ys.cash : 0;
+  const lim = E.creditLimit(S), tone = S.money < 0 || (dm < 0 && S.money < 3000) ? 'red' : dm < 0 || S.money < Math.max(3000, lim * 0.15) ? 'orange' : '';
+  // קו המגמה: מתחילת השנה ועד היום
+  const a = ys.cash != null ? ys.cash : S.money, pts = Array.from({ length: 9 }, (_, i) => a + (S.money - a) * (i / 8) + (i && i < 8 ? (sr(S.age * 13 + i) - 0.5) * Math.max(800, Math.abs(S.money - a) * 0.35) : 0));
+  const mn = Math.min(...pts), mx = Math.max(...pts), y = v => (mx === mn ? 26 : 44 - ((v - mn) / (mx - mn)) * 34).toFixed(1);
+  const line = pts.map((v, i) => `${i ? 'L' : 'M'}${i * 20} ${y(v)}`).join(' ');
+  return `<button class="gw sq bk ${tone}" data-app="bank"><small><img src="img/ui/ic_bank.webp" alt="">עו״ש</small><b class="num">${nis(S.money)}</b>${dm ? `<span class="dlt">${dm > 0 ? '▲' : '▼'} <i class="num">${Math.abs(Math.round(dm)).toLocaleString('he-IL')}</i> השנה</span>` : `<span class="dlt">מסגרת <i class="num">${K(lim)}</i></span>`}
+    <svg viewBox="0 0 160 50" preserveAspectRatio="none"><path d="${line} L160 50 L0 50Z" fill="currentColor" fill-opacity=".12"/><path d="${line}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-opacity=".8"/></svg></button>`;
+}
+function apxBadges() {
+  const inbox = S.inbox || [], md = S.mdeck;
+  const match = !S.track || S.people.partner || !SO.matchOpen(S) ? 0 : md && md.age === S.age ? md.matches.filter(m => !m.done).length : 2;
+  const ig = (S.notifs || []).filter(n => n.app === 'insta' && !n.read).length + inbox.filter(it => it.kind === 'insta').length;
+  return { match, insta: ig, phone: inbox.filter(it => it.kind === 'call').length, flights: S.track && AP.tripsLeft(S) && !(S.acts && S.acts.trip) ? 1 : 0 };
+}
+const APX_N = { match: 'טינגל', insta: 'פיקסגרם', phone: 'טלפון', flights: 'טיסות', meet: 'מפגשים', gps: 'ניווט', calendar: 'יומן', gallery: 'גלריה', bank: 'בנק', work: 'קריירה', lotto: 'לוטו', news: 'חדשות', trophies: 'הישגים', whatsapp: 'צ׳אטים' };
+const apxIcons = (ks, bd = {}) => `<div class="apx-grid">${ks.map(k => `<button class="app" data-${k === 'lotto' ? 'apx' : 'app'}="${k}"><img src="img/ui/ic_${APPIC[k]}.webp" alt="">${bd[k] ? `<em class="num">${bd[k]}</em>` : ''}<b>${APX_N[k]}</b></button>`).join('')}</div>`;
+function apxLotto() {
+  const jp = 8 + Math.floor(sr(S.year * 3 + 1) * 31), done = S.lastLotto && S.lastLotto.age === S.age, left = AP.gambleLeft(S);
+  const foot = done ? `<span class="lbtn">${S.lastLotto.prize ? `זכית ב-${K(S.lastLotto.prize)}` : 'מילאת טופס'}</span><span class="tm">${S.lastLotto.hit === 1 ? 'פגעת במספר אחד' : `פגעת ב-${S.lastLotto.hit} מספרים`}</span>`
+    : left ? `<span class="lbtn">למלא טופס · ₪6</span><span class="tm">נסגר ב-21:45</span>` : `<span class="lbtn">די להשנה</span><span class="tm">ההגרלה הבאה בשנה הבאה</span>`;
+  return `<button class="gw wide lotto" data-apx="lotto"><span class="lhd"><img src="img/ui/lotto_logo.webp" alt=""><span>לוטו</span></span>
+    <span class="lsum"><small>הפרס הגדול הערב</small><b class="num">${jp}<span>מיליון ₪</span></b></span><span class="lft">${foot}</span></button>`;
+}
+const NEWS_FB = ['סטארטאפ תל אביבי מגייס 40 עובדים', 'מחירי השכירות במרכז קפצו ב-6% השנה', 'הרכבת הקלה תפעל גם בשבת'];
+const NEWS_CAT = [[/בנק|ריבית|שקל|בורסה|שכר|מיליארד|סטארטאפ|סייבר|הייטק|דלק/, 'כלכלה'], [/דיר|שכירות/, 'נדל״ן'], [/רכבת|טיס|נתב״ג|פקקים/, 'תחבורה'], [/חום|גשם|מעלות/, 'מזג אוויר'], [/נבחרת|טורניר/, 'ספורט'], [/פסטיבל|אוכל/, 'תרבות']];
+function apxNews() {
+  const mine = (S.notifs || []).filter(n => n.app === 'news').slice(-3).reverse().map(n => n.x);
+  const L = [...mine, ...NEWS_FB.filter(x => !mine.includes(x))].slice(0, 3);
+  const tm = i => { const m = 21 * 60 + 8 - i * 27 - Math.floor(sr(S.age + i) * 14); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+  return `<button class="gw nw" data-app="news"><span class="nbar"><span class="logo4">חדשות<i>|</i><span class="num">24</span></span><span class="live"><i></i>מבזק</span></span>
+    ${L.map((x, i) => `<span class="pu ${i ? '' : 'hot'}"><time class="num">${tm(i)}</time><span class="tx"><em>${(NEWS_CAT.find(c => c[0].test(x)) || [0, 'בארץ'])[1]}</em><b>${esc(x)}</b></span></span>`).join('')}</button>`;
+}
+function apxFly() {
+  const tr = S.acts && S.acts.trip && AP.DESTS.find(d => d.id === S.acts.trip);
+  const d = tr || AP.DESTS.filter(x => S.money >= AP.tripPrice(S, x, 'alone')).slice(-1)[0] || AP.DESTS[0];
+  return `<button class="gw sq fl" data-app="flights"><small><img src="img/ui/ic_fly.webp" alt="">טיסות</small><b class="num">${d.days}</b><p>ימים ב${esc(d.n.split(',')[0])}</p><span>${tr ? 'טסת השנה' : `מ-${K(AP.tripPrice(S, d, 'alone'))} לאדם`}</span></button>`;
+}
+function apxHealth() {
+  const ring = (v, c) => { const C = 2 * Math.PI * 23; return `<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="23" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="6"/><circle cx="28" cy="28" r="23" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - Math.max(0, Math.min(100, v)) / 100)).toFixed(1)}" transform="rotate(-90 28 28)"/></svg>`; };
+  return `<button class="gw sq hl" data-app="home"><small><img src="img/ui/ic_health.webp" alt="">בריאות</small><span class="hrg"><span>${ring(100 - S.stress, '#ff5a7a')}שינה</span><span>${ring(S.health, '#7dffa8')}כושר</span></span></button>`;
+}
+function apxPix() {
+  const p = (S.posts || [])[0], m = [...(S.memories || [])].reverse().find(x => x.img);
+  const img = p ? p.img : m ? m.img : S.img, t = p ? p.t : m ? m.text : `@${S.name}`;
+  const sub = p ? `${(p.likes || 0).toLocaleString('he-IL')} לייקים` : m ? `גיל ${m.age}` : 'עוד אין פוסטים';
+  return `<button class="gw sq pix" data-app="insta"><img src="${IMG(img)}" alt=""><img class="s" src="img/ui/ic_ig.webp" alt=""><p><b>${esc(t)}</b><span>${esc(sub)}</span></p></button>`;
+}
+function apxJob() {
+  const j = S.job, st = S.study && QUALS[S.study.q];
+  const t = j ? E.levelTitle(S, j) : st ? `${G('לומד', 'לומדת')} ${st.s || st.n}` : `${G('מחפש', 'מחפשת')} עבודה`;
+  const p = j ? `${j.company} · ${WX_CITY[S.region] || ''}` : st ? 'לימודים' : 'הצעות חדשות באפליקציה';
+  const s = j ? `${E.shekel(j.salary)} בחודש` : 'לראות משרות';
+  return `<button class="gw sq jb" data-app="work"><small><img src="img/ui/ic_job.webp" alt="">קריירה</small><b>${esc(t)}</b><p>${esc(p)}</p><span>${esc(s)}</span></button>`;
+}
+const apxW = (w, n) => `<div class="apx-w">${w}<div class="wn">${n}</div></div>`;
+function apxDock(active) {
+  const T = [['whatsapp', 'wa', 'צ׳אטים'], ['contacts', 'ppl', 'אנשי קשר'], ['apps', 'apps', 'אפליקציות'], ['prefs', 'set', 'הגדרות']];
+  return `<div class="h-dock apx-dock">${T.map(([k, ic, n]) => `<button class="tab ${k === active ? 'on' : ''}" data-go="${k === active ? 'home' : k}"><span class="ti"><img src="img/ui/ic_${ic}.webp" alt=""></span>${n}</button>`).join('')}</div>`;
+}
 function appsView() {
-  const list = [...APPS.slice(0, 3), ['match', '', 'Match'], ['meet', '', 'מפגשים'], ['lotto', '', 'מזל'], ['news', '', 'חדשות'], ...APPS.slice(3)];
-  return `<div class="screen home2">${statusbar()}<div class="h-scroll"><div class="h-wk"><b>אפליקציות</b><span></span></div>
-    <div class="h-apps">${list.map(([k, , n]) => `<button data-app="${k}"><img src="img/ui/ic_${APPIC[k]}.webp" alt=""><small>${n}</small></button>`).join('')}</div></div>
-    <div class="h-dock">${DOCK.map(([k, ic, n]) => `<button class="tab ${k === 'apps' ? 'on' : ''}" data-app="${k === 'apps' ? 'home' : k}"><span class="ti"><img src="img/ui/ic_${ic}.webp" alt=""></span>${k === 'apps' ? 'בית' : n}</button>`).join('')}</div></div>`;
+  const night = apxNight(), bd = apxBadges(), pg = V.apg || 0;
+  const p1 = `<div class="apx-two">${apxW(apxBank(), 'בנק')}${apxW(apxWx(night), 'מזג אוויר')}</div>
+    ${apxIcons(['match', 'insta', 'phone', 'flights'], bd)}${apxW(apxLotto(), 'לוטו')}${apxW(apxNews(), 'חדשות')}`;
+  const p2 = `<div class="apx-two">${apxW(apxWx(false), 'מזג אוויר · ביום')}${apxW(apxWx(true), 'מזג אוויר · בלילה')}</div>
+    <div class="apx-two">${apxW(apxFly(), 'טיסות')}${apxW(apxHealth(), 'בריאות')}</div><div class="apx-two">${apxW(apxPix(), 'פיקסגרם')}${apxW(apxJob(), 'קריירה')}</div>`;
+  const p3 = apxIcons(['meet', 'gps', 'calendar', 'gallery', 'bank', 'work', 'lotto', 'news', 'trophies']);
+  return `<div class="screen home2 apx ${night ? 'night' : cfg().wall ? 'glass' : 'pastel'}">${statusbar(night || cfg().wall === 1)}
+    <div class="apx-pages" data-pg="${pg}">${[p1, p2, p3].map(p => `<div class="apx-pg">${p}</div>`).join('')}</div>
+    <div class="apx-dots">${[0, 1, 2].map(i => `<button class="${i === pg ? 'on' : ''}" data-apg="${i}" aria-label="עמוד ${i + 1}"></button>`).join('')}</div>${apxDock('apps')}</div>`;
+}
+// לחיצות בעמוד האפליקציות ובהגדרות (נקרא מתוך bind)
+function bindApx(on) {
+  on('[data-apx]', b => { draft = null; toast = ''; V = b.dataset.apx === 'lotto' ? { app: 'lotto', lt: 'lotto' } : { app: b.dataset.apx }; save(); render(); });
+  const pages = app.querySelector('.apx-pages');
+  if (pages) {
+    const dots = [...app.querySelectorAll('[data-apg]')];
+    const go = (i, smooth) => pages.scrollTo({ left: -i * pages.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
+    if (V.apg) go(V.apg, false);
+    pages.onscroll = () => { const i = Math.round(Math.abs(pages.scrollLeft) / pages.clientWidth); if (i !== V.apg) { V.apg = i; dots.forEach((d, k) => d.classList.toggle('on', k === i)); } };
+    dots.forEach(d => { d.onclick = () => go(+d.dataset.apg, true); });
+  }
+  bindStg(on);
 }
 
 // מה אפשר לעשות השנה בטלפון: הכוונה לאפליקציות
@@ -620,15 +723,83 @@ function calendarView() {
 
 // ---------- העדפות ----------
 const PREF_UI = [['work', '💼', 'עבודה ולימודים', 'קידום, שכר ומיומנות. הרבה = לחץ.'], ['love', '❤️', 'משפחה וזוגיות', 'קרבה להורים, לבן/בת הזוג ולילדים.'], ['friends', '🍻', 'חברים', 'קרבה לחברים, קשרים, הזמנות.'], ['health', '🏃', 'ספורט ובריאות', 'בריאות לאורך שנים, פחות לחץ.'], ['me', '🧘', 'זמן לעצמי', 'אושר, מנוחה, תחביב ותוכן לאינסטגרם.']];
+// ---------- הגדרות (sketch_settings2) ----------
+const SLOTS = 'maslul-slots-v1';
+const slotsGet = () => { try { return JSON.parse(localStorage.getItem(SLOTS) || '[]'); } catch (e) { return []; } };
+const slotsSet = L => { try { localStorage.setItem(SLOTS, JSON.stringify(L.slice(-3))); return true; } catch (e) { return false; } };
+const STG_SV = {
+  'volume-2': '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  vibrate: '<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 9v6M21 9v6"/>',
+  type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  save: '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/>',
+  gauge: '<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  'fast-forward': '<path d="m13 19 9-7-9-7zM2 19l9-7-9-7z"/>',
+  cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>',
+  languages: '<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>',
+  'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M17 14h.01"/>',
+  chev: '<path d="m15 18-6-6 6-6"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+  film: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/>',
+  scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="11" r="3"/><path d="M8 17c1-1.5 2.4-2 4-2s3 .5 4 2"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+};
+const STG_C = { purple: ['#9a8fff', '#5b4bff'], green: ['#8fe39b', '#3fb950'], orange: ['#ffae8a', '#ff6a3d'], pink: ['#ff8fb0', '#ff3d71'], blue: ['#7fb4ff', '#2f7bff'], teal: ['#6fe0c8', '#12a58a'], gray: ['#c2bfcf', '#8e8aa0'], gold: ['#ffd36b', '#f0a500'], red: ['#ff8a9a', '#e11d48'], ink: ['#6f6a85', '#2b2740'] };
+const stgI = n => `<i class="ic"><svg viewBox="0 0 24 24">${STG_SV[n] || SVG[n] || ''}</svg></i>`;
+const stgG = (k, c) => `<span class="g" style="background:linear-gradient(150deg,${STG_C[c][0]},${STG_C[c][1]})"><svg viewBox="0 0 24 24">${STG_SV[k] || SVG[k] || ''}</svg></span>`;
+// שורה: אייקון, כותרת, הסבר, ומה שבצד (מתג, ערך או תגית). attr הופך אותה ללחיצה
+const stgR = (k, c, t, s, right = '', attr = '', cls = '') => `<${attr ? 'button' : 'div'} class="r ${cls}" ${attr}>${stgG(k, c)}<span class="t"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${right}</${attr ? 'button' : 'div'}>`;
+const stgV = t => `<span class="v">${t}${stgI('chev')}</span>`;
+const stgT = k => `<span class="tg ${cfg()[k] ? 'on' : ''}"></span>`;
+const stgTog = (k, ic, c, t, s = '') => stgR(ic, c, t, s, stgT(k), `data-stg="t:${k}" role="switch" aria-checked="${cfg()[k] ? 'true' : 'false'}"`);
+const stgCyc = (k, ic, c, t, s, opts, pill) => stgR(ic, c, t, s, pill ? `<span class="pill">${opts[cfg()[k] % opts.length]}</span>` : stgV(opts[cfg()[k] % opts.length]), `data-stg="c:${k}:${opts.length}"`);
+const stgSeg = (k, ic, c, t, opts) => `<div class="r">${stgG(ic, c)}<span class="t"><b>${t}</b><span class="sg">${opts.map((x, j) => `<button class="${j === cfg()[k] ? 'on' : ''}" data-stg="s:${k}:${j}">${x}</button>`).join('')}</span></span></div>`;
+const stgSec = (h, rows, note = '') => `<div class="sec"><div class="sh"><h3>${h}</h3>${note ? `<span>${note}</span>` : ''}</div><div class="w">${rows.join('')}</div></div>`;
 function prefsView() {
-  const goals = (S.goals || []).map(id => E.GOALS.find(x => x.id === id)).filter(Boolean);
-  return `<div class="screen prefs home2 ap lt">${statusbar()}${bar('⚙️ העדפות החיים')}
-    <div class="scroll"><p class="sub">המטרות והשבוע נקבעים בסוף כל שנה, בסיכום "השנה שלך".</p>
-      <h3>🎯 המטרות לשנה הזו</h3>${goals.length ? goals.map(Gl => `<div class="brow"><span>${Gl.e} ${esc(Gl.t)}</span></div>`).join('') : '<p class="empty">עוד לא הצבת מטרות.</p>'}
-      <h3>⏱️ השבוע שלי</h3>${PREF_UI.map(([k, e, n]) => `<div class="brow"><span>${e} ${n}</span><b class="num">${Math.round(S.plan[k] * 0.7)} ש׳</b></div>`).join('')}
-      <div class="brow"><span>💳 רמת חיים</span><b>${E.LIFESTYLE[S.plan.life].n}</b></div>
-      ${S.hobby ? `<div class="brow"><span>${HOBBIES[S.hobby].e} תחביב</span><b>${HOBBIES[S.hobby].n}</b></div>` : ''}
-      <button class="ghost" id="restart" style="margin-top:18px">🔄 להתחיל חיים חדשים</button></div></div>`;
+  const c = cfg(), sl = slotsGet(), last = sl[sl.length - 1], n = 1 + sl.length;
+  const slot = (s, on, i) => `<button class="slot ${on ? 'on' : ''}" ${on ? '' : `data-stg="load:${i}"`}><img src="${IMG(s.img)}" alt=""><b>${esc((s.name || '').split(' ')[0])}</b><small><span class="num">${s.age}</span> · ${on ? 'עכשיו' : `נשמר ב-<span class="num">${s.year}</span>`}</small></button>`;
+  const help = V.stgHelp;
+  const HELP = { how: `כל שנה בחיים מגיעה עם פרקים: החלטות, הודעות ושיחות. ${G('אתה בוחר', 'את בוחרת')} מה לעשות, והטלפון מראה מה קרה: הכסף בבנק, האנשים בצ׳אטים, והרגעים בפיקסגרם. בסוף כל שנה מסכמים ומתכננים את השנה הבאה.`, about: 'מסלול · משחק חיים בתוך טלפון. גרסה 1.0, נבנה ב-IA STUDIO.' };
+  const helpRow = (k, ic, col, t) => stgR(ic, col, t, help === k ? HELP[k] : '', stgV(''), `data-stg="h:${k}"`, help === k ? 'open' : '');
+  return `<div class="screen home2 stg">${statusbar()}<div class="h-scroll">
+    <div class="top"><h1>הגדרות</h1><small>גרסה 1.0</small></div>
+    <label class="srch">${stgI('search')}<input id="stgq" type="search" placeholder="חיפוש בהגדרות" autocomplete="off"></label>
+    ${toast ? `<p class="stg-toast">${esc(toast)}</p>` : ''}
+    <div class="sec"><div class="sh"><h3>החיים שלי</h3><span><span class="num">${n}</span> ${n === 1 ? 'שמירה' : 'שמירות'}</span></div>
+    <div class="w"><div class="slots">${slot({ img: S.img, name: S.name, age: S.age }, true)}${last ? slot(last, false, sl.length - 1) : ''}<button class="slot new" id="restart"><span>${stgI('plus')}</span>חיים חדשים</button></div>
+      <div class="btns"><button class="p" data-stg="save">${stgI('save')}לשמור עכשיו</button><button data-stg="load:${sl.length - 1}" ${last ? '' : 'disabled'}>${stgI('rotate-ccw')}לחזור לשמירה</button></div>
+      ${stgR('trophy', 'gold', 'ההישגים בחיים האלה', `${(S.ach || []).length ? `${(S.ach || []).length} הישגים עד עכשיו` : 'עוד אין הישגים'} · גיל ${S.age}`, stgV(''), 'data-app="trophies"')}</div></div>
+    ${stgSec('המשחק', [stgSeg('pace', 'fast-forward', 'purple', 'קצב הזמן', ['רגוע', 'רגיל', 'מהיר']), stgSeg('diff', 'gauge', 'orange', 'רמת קושי', ['קל', 'מציאותי', 'קשוח']),
+      stgCyc('romance', 'heart', 'red', 'תוכן רומנטי', 'מה רואים בדייטים ובצ׳אט הסודי', ['עדין', 'מלא'], true), stgTog('hints', 'bulb', 'gold', 'רמזים בהחלטות', 'מראה מה כל בחירה עשויה לשנות'), stgTog('recap', 'film', 'blue', 'סיכום שנה', 'סטוריז של השנה בסוף כל שנה')])}
+    ${stgSec('צליל ורטט', [stgTog('sound', 'volume-2', 'pink', 'צלילים'), stgTog('music', 'music', 'teal', 'מוזיקת רקע', 'שקטה, משתנה לפי מצב הרוח'), stgTog('vib', 'vibrate', 'gray', 'רטט'), stgCyc('ping', 'message-circle', 'green', 'צליל הודעה', '', ['פופ', 'צלצול', 'שקט'])])}
+    ${stgSec('תצוגה', [stgCyc('night', 'moon', 'ink', 'מצב לילה', 'עמוד האפליקציות כהה בערב', NIGHT_OPT), stgCyc('wall', 'image', 'purple', 'טפט', 'ביום, בעמוד האפליקציות', WALL_OPT), stgCyc('text', 'type', 'gray', 'גודל טקסט', '', ['רגיל', 'גדול']), stgTog('anim', 'sparkles', 'blue', 'אנימציות')])}
+    ${stgSec('התראות', [stgTog('nMsg', 'message-circle', 'green', 'הודעות מאנשים'), stgTog('nEv', 'calendar', 'orange', 'אירועים קרובים'), stgTog('nMoney', 'wallet', 'gold', 'כסף ובנק', 'חיובים, משכורת, ירידה ביתרה'), stgTog('nNews', 'newspaper', 'red', 'חדשות')])}
+    ${stgSec('פרטיות', [stgTog('lock', 'scan', 'ink', 'נעילה לצ׳אט הסודי', 'פתיחה בזיהוי פנים'), stgTog('hidePrev', 'eye-off', 'gray', 'הסתרת תצוגות מקדימות', 'לא רואים תוכן הודעה בפושים')])}
+    ${stgSec('חשבון', [stgR('cloud', 'blue', 'שמירה אוטומטית', 'נשמר במכשיר הזה אחרי כל צעד', '<span class="v">פועלת</span>'), stgR('languages', 'teal', 'שפה', '', '<span class="v">עברית</span>'), stgR('user', 'purple', 'שחקן', esc(S.fullName || S.name || ''))])}
+    ${stgSec('עזרה', [helpRow('how', 'circle-help', 'teal', 'איך משחקים'), helpRow('about', 'info', 'gray', 'אודות מסלול')])}
+    <div class="sec"><div class="w red">${stgR('rotate-ccw', 'red', 'להתחיל חיים חדשים', 'החיים הנוכחיים יימחקו', '', 'id="restart2"')}${stgR('trash-2', 'red', 'למחוק את כל השמירות', 'כל החיים והשמירות יימחקו', '', 'data-stg="wipe"')}</div></div>
+    <div class="ft"><b>מסלול</b> · גרסה 1.0 · IA STUDIO</div></div>
+    <div class="fade"></div>${apxDock('prefs')}</div>`;
+}
+function bindStg(on) {
+  on('[data-stg]', b => {
+    const [t, k, x] = b.dataset.stg.split(':'), c = cfg();
+    if (t === 't') c[k] = c[k] ? 0 : 1;
+    else if (t === 'c') c[k] = (c[k] + 1) % +x;
+    else if (t === 's') c[k] = +x;
+    else if (t === 'h') V.stgHelp = V.stgHelp === k ? null : k;
+    else if (t === 'save') { const L = slotsGet(); L.push({ S, V: { app: 'home' }, name: S.name, img: S.img, age: S.age, year: S.year }); toast = slotsSet(L) ? 'החיים נשמרו' : 'לא הצלחנו לשמור במכשיר'; save(); return render(); }
+    else if (t === 'load') { const s = slotsGet()[+k]; if (!s || !confirm(`לחזור לשמירה של ${s.name} מגיל ${s.age}? מה שלא נשמר יימחק`)) return; S = s.S; V = { app: 'home' }; toast = ''; save(); return render(); }
+    else if (t === 'wipe') { if (!confirm('למחוק את כל השמירות ואת החיים הנוכחיים?')) return; try { localStorage.removeItem(SLOTS); } catch (e) {} clearSave(); S = null; V = { app: 'home' }; return renderStart(); }
+    toast = ''; save(); render();
+  });
+  const r2 = $('#restart2'); if (r2) r2.onclick = () => { const r = $('#restart'); if (r) r.click(); };
+  const q = $('#stgq');
+  if (q) q.oninput = () => {
+    const s = q.value.trim();
+    app.querySelectorAll('.stg .sec').forEach(sec => { let any = false; sec.querySelectorAll('.r').forEach(r => { const ok = !s || r.textContent.includes(s); r.hidden = !ok; any ||= ok; }); sec.hidden = !any && !!s; });
+  };
 }
 
 // ---------- גיליון החלטה ----------
@@ -1399,6 +1570,7 @@ function bind() {
   };
   on('[data-go]', b => { if (S.screen && S.screen.kind === 'plan') S.screen = null; else if (S.screen && b.dataset.go === 'home') E.pauseScreen(S); else if (S.screen && S.screen.kind === 'story') E.pauseScreen(S); sel = null; draft = null; toast = ''; V = { app: b.dataset.go }; save(); render(); });
   on('[data-app]', b => { draft = null; toast = ''; V = { app: b.dataset.app }; save(); render(); });
+  bindApx(on);
   // שיחה שמחכה לתשובה (גם כזאת שיצאת ממנה באמצע) נפתחת חיה גם מרשימת הצ'אטים
   on('[data-chat]', b => { const i = S.screen ? -1 : S.inbox.findIndex(it => it.kind === 'chat' && chatKeyOf(it) === b.dataset.chat); if (i >= 0) return openItem(i); V = { app: 'chat', key: b.dataset.chat, readonly: true }; render(); });
   on('[data-ph]', b => { lightbox = +b.dataset.ph; render(); });
