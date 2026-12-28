@@ -10,12 +10,12 @@ const COUNTRIES = [
   { id:'jp', name:'יפן',          tz:'Asia/Tokyo',       img:'1540959733332-eab4deabeeaf' },
   { id:'kr', name:'דרום קוריאה',  tz:'Asia/Seoul',       img:'1538485399081-7191377e8241' },
   { id:'fr', name:'צרפת',         tz:'Europe/Paris',     img:'1502602898657-3e91760cbb34' },
-  { id:'it', name:'איטליה',       tz:'Europe/Rome' },
-  { id:'gr', name:'יוון',         tz:'Europe/Athens' },
-  { id:'de', name:'גרמניה',       tz:'Europe/Berlin' },
-  { id:'au', name:'אוסטרליה',     tz:'Australia/Sydney' },
-  { id:'hk', name:'הונג קונג',    tz:'Asia/Hong_Kong' },
-  { id:'ph', name:'פיליפינים',    tz:'Asia/Manila' }
+  { id:'it', name:'איטליה',       tz:'Europe/Rome',      img:'1552832230-c0197dd311b5' },
+  { id:'gr', name:'יוון',         tz:'Europe/Athens',    img:'1570077188670-e3a8d69ac5ff' },
+  { id:'de', name:'גרמניה',       tz:'Europe/Berlin',    img:'1560969184-10fe8719e047' },
+  { id:'au', name:'אוסטרליה',     tz:'Australia/Sydney', img:'1506973035872-a4ec16b8e8d9' },
+  { id:'hk', name:'הונג קונג',    tz:'Asia/Hong_Kong',   img:'1536599018102-9f803c140fc1' },
+  { id:'ph', name:'פיליפינים',    tz:'Asia/Manila',      img:'1518509562904-e7ef99cdcc86' }
 ];
 const WORLD_ROWS = 5;                                       // countries shown before the reader chooses
 const photoHTML = (a, cls = '') => `<span class="ph ${cls}" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic || '')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt=""></span>`;
@@ -67,14 +67,44 @@ function tickerHTML(arts){
     return d.toDateString() === today ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : `${d.getDate()}.${d.getMonth() + 1}`;
   };
   const run = arts.slice(0, 8).map(a => `<a href="${articleUrl(a)}"><b>${when(a)}</b>${esc(a.title)}</a>`).join('');
-  return `<section class="tick" aria-label="מבזקי NOW"><span class="tk-logo"><img src="/spot/assets/chan-now-m.png" alt="NOW"></span>
+  return `<section class="tick" aria-label="NOW מבזקים"><span class="tk-logo"><img src="/spot/assets/chan-now-m.png" alt="NOW"><b>מבזקים</b></span>
     <div class="tk-win"><div class="tk-run"><div>${run}</div><div aria-hidden="true">${run.replace(/<a /g, '<a tabindex="-1" ')}</div></div></div></section>`;
 }
+// It always rolls by itself; a finger can hold it, or push it forward and back, and it
+// glides from the push into its own pace.
 function mountTicker(){
-  const run = document.querySelector('.tk-run');
+  const win = document.querySelector('.tk-win'), run = document.querySelector('.tk-run');
   if(!run) return;
-  const set = () => run.style.setProperty('--t', Math.round(run.firstElementChild.offsetWidth / 62) + 's');   // 62px a second
-  set(); if(document.fonts) document.fonts.ready.then(set);
+  const PACE = calmMotion() ? 0 : .062;                     // px per ms
+  let w = 0, x = 0, v = PACE, last = 0, id = null, x0 = 0, px = 0, pt = 0, moved = false;
+  const size = () => { w = run.firstElementChild.getBoundingClientRect().width; };
+  const put = () => { if(w) x = ((x % w) + w) % w; run.style.transform = `translate3d(${x}px,0,0)`; };
+  size(); if(document.fonts) document.fonts.ready.then(size); addEventListener('resize', size);
+  requestAnimationFrame(function step(t){
+    const dt = Math.min(50, t - (last || t)); last = t;
+    if(id === null && (v || PACE)){ v += (PACE - v) * Math.min(1, dt / 420); if(Math.abs(v) < .002 && !PACE) v = 0; x += v * dt; put(); }
+    requestAnimationFrame(step);
+  });
+  win.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'mouse' && e.button) return;
+    id = e.pointerId; x0 = px = e.clientX; pt = performance.now(); v = 0; moved = false;
+  });
+  win.addEventListener('pointermove', e => {
+    if(e.pointerId !== id) return;
+    if(!moved){ if(Math.abs(e.clientX - x0) < 6) return; moved = true; try { win.setPointerCapture(id); } catch(_){} }
+    const now = performance.now(), d = e.clientX - px, dt = Math.max(1, now - pt);
+    x += d; put(); v = .6 * v + .4 * (d / dt); px = e.clientX; pt = now;
+  });
+  const up = e => {
+    if(e.pointerId !== id) return;
+    id = null;
+    v = moved && performance.now() - pt < 90 ? Math.max(-3, Math.min(3, v)) : 0;
+  };
+  win.addEventListener('pointerup', up); win.addEventListener('pointercancel', up);
+  win.addEventListener('lostpointercapture', e => { if(e.target === win) up(e); });   // the link under the finger lets go first
+  win.addEventListener('pointerleave', e => { if(!moved) up(e); });
+  win.addEventListener('click', e => { if(moved){ e.preventDefault(); moved = false; } });
+  win.addEventListener('dragstart', e => e.preventDefault());
 }
 
 /* ---------- בשבילך: a deck of five cards ---------- */
@@ -192,18 +222,17 @@ function openCountries(arts, opener){
   const open = worldCountries(arts), on = new Set(chosenCountries(arts).map(c => c.id));
   const d = document.createElement('div');
   d.className = 'cpick'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'בחירת מדינות');
-  d.innerHTML = `<div class="cp-in"><button class="cp-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <h2>איזה עולם<br>מעניין אתכם?</h2><p>בחרו מדינות, ונראה לכם מה מדברים בהן עכשיו.</p>
-    <div class="cp-g">${open.map(c => { const a = arts.find(x => x.country === c.id);
-      return `<button class="cp-c" data-id="${c.id}" aria-pressed="${on.has(c.id)}">${c.img ? `<span class="ph"><img src="https://images.unsplash.com/photo-${c.img}?w=700&q=75&auto=format" alt=""></span>` : photoHTML(a)}<i></i><b>${esc(c.name)}</b></button>`; }).join('')}</div>
-    </div><button class="cp-ok"></button>`;
+  d.innerHTML = `<div class="cp-sheet"><header><h2>בחירת מדינות</h2><button class="cp-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      <p>מאילו מדינות להביא לכם סיפורים?</p></header>
+    <div class="cp-list">${open.map(c => `<button class="cp-c" data-id="${c.id}" aria-pressed="${on.has(c.id)}"><img src="https://images.unsplash.com/photo-${c.img}?w=360&h=250&fit=crop&q=75&fm=jpg" alt=""><b>${esc(c.name)}</b><i></i></button>`).join('')}</div>
+    <button class="cp-ok"></button></div>`;
   const ok = d.querySelector('.cp-ok');
   const count = () => { ok.disabled = !on.size; ok.textContent = !on.size ? 'בחרו לפחות מדינה אחת' : on.size === 1 ? 'שמירה · מדינה אחת' : `שמירה · ${on.size} מדינות`; };
   const close = () => { d.classList.remove('in'); document.documentElement.style.overflow = ''; setTimeout(() => d.remove(), 260); opener.focus({ preventScroll: true }); };
   d.addEventListener('click', e => {
     const c = e.target.closest('.cp-c');
     if(c){ const id = c.dataset.id; on.has(id) ? on.delete(id) : on.add(id); c.setAttribute('aria-pressed', on.has(id)); count(); }
-    if(e.target.closest('.cp-x')) close();
+    if(e.target === d || e.target.closest('.cp-x')) close();
     if(e.target.closest('.cp-ok') && on.size){
       FS.set('countries', [...on]);
       const world = chosenCountries(arts).map(k => ({ c: k, a: arts.find(a => a.country === k.id && !a.pick) || arts.find(a => a.country === k.id) }));
@@ -213,7 +242,7 @@ function openCountries(arts, opener){
   });
   d.addEventListener('keydown', e => { if(e.key === 'Escape') close(); });
   document.body.appendChild(d); document.documentElement.style.overflow = 'hidden';
-  count(); d.querySelectorAll('.ph[data-q]').forEach(loadImage);
+  count();
   requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('in')));
   d.querySelector('.cp-x').focus({ preventScroll: true });
 }
