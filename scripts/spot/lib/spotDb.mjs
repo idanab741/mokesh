@@ -63,6 +63,27 @@ export async function knownUrls() {
   return urls;
 }
 
+/** Keys of the events already covered — so a second report of the same event is not written. */
+export async function knownStories() {
+  return new Set((await selectColumn("story")).map((r) => r.story).filter(Boolean));
+}
+
+/** Written stories that still wait for a photo, newest first. */
+export async function waitingStories(limit) {
+  const r = await fetch(`${REST}?select=id,q&status=eq.draft&order=created_at.desc&limit=${limit}`, { headers: headers() });
+  if (!r.ok) throw new Error(`supabase read ${r.status}: ${await r.text()}`);
+  return r.json();
+}
+
+/** Puts one waiting story online. Its time on the site is the moment it went online. */
+export async function goLive(id, photo) {
+  const r = await fetch(`${REST}?id=eq.${encodeURIComponent(id)}&status=eq.draft`, {
+    method: "PATCH", headers: headers({ Prefer: "return=minimal" }),
+    body: JSON.stringify({ status: "published", photo, created_at: new Date().toISOString() }),
+  });
+  if (!r.ok) throw new Error(`supabase update ${r.status}: ${await r.text()}`);
+}
+
 /** Ids already stored in the DB — so new slugs don't collide. */
 export async function existingIds() {
   return new Set((await selectColumn("id")).map((r) => r.id));

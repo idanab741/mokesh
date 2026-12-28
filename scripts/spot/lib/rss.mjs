@@ -9,7 +9,8 @@ function decodeEntities(s = "") {
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+    .replace(/&nbsp;/g, " ")
+    .replace(/&#(x?)([0-9a-f]+);/gi, (m, x, n) => { const c = parseInt(n, x ? 16 : 10); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : " "; }).replace(/&amp;/g, "&");
 }
 
 function stripTags(s = "") {

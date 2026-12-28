@@ -8,6 +8,11 @@ import { MAGAZINES, BLOCKS, magazineOf } from "./magazines.mjs";
 // the same ids as COUNTRIES in mokesh-vercel/spot/home.js
 const COUNTRY_IDS = ["us", "uk", "jp", "kr", "fr", "it", "gr", "de", "au", "hk", "ph"];
 
+// One name for each place, so stories about it find each other.
+const SAME = { "ארצות הברית": "ארה״ב", "אמריקה": "ארה״ב", "קוריאה הדרומית": "דרום קוריאה", "אנגליה": "בריטניה", "הממלכה המאוחדת": "בריטניה", "גביע העולם": "מונדיאל", "בינה מלאכותית": "כלי AI" };
+// "ארה"ב" -> "ארה״ב": the Hebrew mark, never a plain quote inside a word
+const clean = (s) => String(s || "").trim().replace(/([א-ת])"(?=[א-ת])/g, "$1״").replace(/([א-ת])'/g, "$1׳");
+
 const wordCount = (s) => String(s).trim().split(/\s+/).filter(Boolean).length;
 
 /**
@@ -19,11 +24,11 @@ export function validateDraft(obj, src) {
   if (!obj || typeof obj !== "object") return { ok: false, reason: "not-an-object" };
   if (obj.skip) return { ok: false, reason: `model-skip: ${obj.reason || "thin"}` };
 
-  const title = String(obj.title || "").trim();
-  const sub = String(obj.sub || "").trim();
-  const why = String(obj.why || "").trim();
+  const title = clean(obj.title);
+  const sub = clean(obj.sub);
+  const why = clean(obj.why);
   const q = String(obj.q || "").trim();
-  const body = Array.isArray(obj.body) ? obj.body.map((p) => String(p).trim()).filter(Boolean) : [];
+  const body = Array.isArray(obj.body) ? obj.body.map(clean).filter(Boolean) : [];
 
   if (!title || !sub || !why || body.length === 0) return { ok: false, reason: "missing-fields" };
   if (title.length > LIMITS.MAX_TITLE_CHARS) return { ok: false, reason: "title-too-long" };
@@ -38,9 +43,10 @@ export function validateDraft(obj, src) {
   const mag = obj.mag in MAGAZINES && obj.mag !== "now" ? obj.mag : magazineOf(topic);
   const list = (v) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : []);
   const blocks = [...new Set(list(obj.blocks))].filter((id) => BLOCKS.some((b) => b.id === id && b.mag === mag && !b.need && !b.mine)).slice(0, 3);
-  const ents = [...new Set(list(obj.ents))].filter((e) => e.length <= 30 && !/[<>{}"\\]/.test(e)).slice(0, 5);
+  const ents = [...new Set(list(obj.ents).map(clean).map((e) => SAME[e] || e))].filter((e) => e.length <= 30 && !/[<>{}"\\]/.test(e)).slice(0, 5);
   const kind = ["news", "analysis", "guide", "review"].includes(obj.kind) ? obj.kind : "news";
   const rank = Math.min(5, Math.max(1, Math.round(Number(obj.rank)) || 3));
+  if (rank === 1) return { ok: false, reason: "marginal" };
   const story = String(obj.story || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 60) || null;
 
   // Source + link-out are MANDATORY and come from us, not the model — this is

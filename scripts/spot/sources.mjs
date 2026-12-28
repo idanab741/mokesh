@@ -135,7 +135,7 @@ export const LIMITS = {
   MAX_BODY_WORDS: 130,   // hard cap; longer drafts are rejected, not trimmed
   MAX_TITLE_CHARS: 70,
   MAX_PER_TOPIC_PER_RUN: 4,
-  MAX_PER_RUN: 30,       // an hourly run; each story also needs one photo, and the photo service allows 50 an hour
+  MAX_PER_RUN: 20,       // an hourly run; every story needs a photo, and the photo service allows about 24 an hour
   RUN_MINUTES: 12,       // the job is cut at 20 minutes, and publishing needs its share
   MAX_AGE_DAYS: 4,
   TOPICS: ["travel", "food", "tech", "ai", "cars", "life", "trends", "entertainment", "sport", "science", "health", "money", "odd"],

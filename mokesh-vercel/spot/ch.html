@@ -37,7 +37,6 @@
         const enter = document.getElementById('chanEnter'); if(enter) enter.style.background = bg;
         const nav = document.getElementById('chanNav'); if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', !isLight(bg)); }
         const lg = document.getElementById('chanLogo'); if(lg){ lg.style.visibility = 'hidden'; lg.style.height = logoH(id, 23) + 'px'; lg.src = markOf(ch); lg.alt = ch.name; }
-        if(!ch.logo && nav) nav.insertAdjacentHTML('beforeend', `<b class="chan-word lat">${esc(ch.name)}</b>`);
       } catch(e){}
     })();
     const held = holdSpotLogo();
