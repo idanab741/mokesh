@@ -374,40 +374,59 @@ function mountSpotCube(stageId, dotsId, labelId){
 
 const imgQ2 = a => TOPIC_IMG[a.topic] || 'news';
 
-// tall portrait "story" card for the horizontal הכי-חם rail
-function storyCardHTML(a){
+const chipHTML = a => {
   const ch = channelForTopic(a.topic);
-  const t = topicOf(a.topic);
-  const tag = ch ? ch.name : (t.label || '');
+  if(!ch){ const t = topicOf(a.topic); return `<span class="chip">${esc(t.label)}</span>`; }
+  return `<span class="chip lat" style="background:${ch.accent}">${esc(ch.name)}</span>`;
+};
+
+// tall portrait "story" card for the horizontal הכי-חם rail — sharp corners
+function storyCardHTML(a, noChip){
   return `<a class="scard" href="${articleUrl(a)}">
     <span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}"><span class="empty" aria-hidden="true"></span></span>
     <span class="sc-ov" aria-hidden="true"></span>
-    <span class="sc-tag lat">${esc(tag)}</span>
+    ${noChip ? '' : chipHTML(a)}
     <span class="sc-t">${esc(a.title)}</span>
   </a>`;
 }
 
-// one big landscape feature card
+// section headers + per-category (per-spot) blocks
+function headHTML(title){
+  return `<div class="f2-head"><h2>${esc(title)}</h2><span class="fh-line"></span></div>`;
+}
+function catHeadHTML(ch){
+  return `<div class="f2-head cat"><img class="cat-logo" src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}">
+    <h2>${esc(CUBE_TAGS[ch.id] || ch.heb)}</h2><span class="fh-line"></span></div>`;
+}
+const channelMatch = (ch, topic) => Array.isArray(ch.topics) && ch.topics.includes(topic);
+function categorySectionsHTML(arts){
+  const order = ['bite','pixel','play','go','buzz','gear','frame','cosmos','look','life','deal','glam'];
+  let html = '';
+  for(const id of order){
+    const ch = channelOf(id);
+    if(!ch || !ch.logo) continue;
+    const items = arts.filter(a => channelMatch(ch, a.topic)).slice(0, 8);
+    if(items.length < 3) continue;
+    html += catHeadHTML(ch) + `<div class="srow">${items.map(a => storyCardHTML(a, true)).join('')}</div>`;
+  }
+  return html;
+}
+
+// one big landscape feature card — sharp
 function featureCardHTML(a){
-  const ch = channelForTopic(a.topic);
-  const t = topicOf(a.topic);
-  const ey = ch ? `${ch.name} · ${esc(t.label)}` : esc(t.label);
   return `<a class="fcard" href="${articleUrl(a)}">
     <span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}"><span class="empty" aria-hidden="true"></span></span>
     <span class="fc-ov" aria-hidden="true"></span>
-    <span class="fc-b"><span class="fc-ey lat">${ey}</span><span class="fc-t">${esc(a.title)}</span>
+    <span class="fc-b">${chipHTML(a)}<span class="fc-t">${esc(a.title)}</span>
     <span class="fc-m">${esc(a.source)} · ${readTime(a)} דק׳ קריאה</span></span>
   </a>`;
 }
 
-// clean light "hot" card (flow2 home) — now with a photo-backed thumb
+// editorial list row — headline on the right, sharp thumbnail on the left
 function hotCardHTML(a){
-  const ch = channelForTopic(a.topic);
-  const t = topicOf(a.topic);
-  const ey = ch ? `${ch.name} · ${esc(t.label)}` : esc(t.label);
-  return `<a class="hcard" href="${articleUrl(a)}">
-    <span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}"><span class="empty" aria-hidden="true"></span></span>
-    <span class="hc-b"><span class="hc-ey lat">${ey}</span><h3>${esc(a.title)}</h3>
-    <span class="hc-m">${esc(a.source)} · ${readTime(a)} דק׳ קריאה</span></span>
+  return `<a class="lrow" href="${articleUrl(a)}">
+    <span class="lr-b">${chipHTML(a)}<h3>${esc(a.title)}</h3>
+    <span class="lr-m">${esc(a.source)} · ${readTime(a)} דק׳ קריאה</span></span>
+    <span class="ph lr-thumb" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}"><span class="empty" aria-hidden="true"></span></span>
   </a>`;
 }

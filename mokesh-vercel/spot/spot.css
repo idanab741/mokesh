@@ -420,7 +420,7 @@ img{max-width:100%;display:block}
 .flow2 .f2-nav .f2-search{position:absolute;left:16px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;display:grid;place-items:center}
 .flow2 .f2-nav .f2-search svg{width:20px;height:20px;stroke:#1D1D1F;fill:none;stroke-width:2}
 /* swipe cube */
-.flow2 .cstage{position:relative;width:100%;height:132px;perspective:900px;overflow:hidden;margin-top:14px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.flow2 .cstage{position:relative;width:100%;height:132px;perspective:900px;overflow:hidden;margin-top:10px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .flow2 .cstage:active{cursor:grabbing}
 .flow2 .cube{position:absolute;inset:0;transform-style:preserve-3d}
 .flow2 .cface{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -432,44 +432,49 @@ img{max-width:100%;display:block}
 .flow2 .cdots{display:flex;gap:6px;justify-content:center;margin-top:11px}
 .flow2 .cdots i{width:7px;height:7px;border-radius:9px;background:rgba(0,0,0,.2);transition:width .25s,background .25s}
 .flow2 .cdots i.on{background:rgba(0,0,0,.62);width:20px}
-/* sections + cards */
-.flow2 .f2-sec{padding:30px 22px 4px}
-.flow2 .f2-sec h2{margin:0;font-weight:700;font-size:28px;letter-spacing:-.02em}
-.flow2 .f2-sec p{margin:5px 0 0;font-size:16px;color:#6E6E73}
-.flow2 .f2-grid{padding:18px 18px 120px;display:flex;flex-direction:column;gap:16px}
-.flow2 .hcard{display:block;background:#fff;border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.flow2 .hcard .ph{display:block;position:relative;height:200px;overflow:hidden;background:#ECE9E3}
-.flow2 .hcard .ph img{width:100%;height:100%;object-fit:cover;display:block}
+/* section headers: bold label + hairline (sharp, editorial) */
 .flow2 .ph .empty::after{content:none;display:none}
-.flow2 .hcard .ph .empty{position:absolute;inset:0;background:linear-gradient(135deg,#ECE9E3,#DED9D0)}
-.flow2 .hcard .ph .credit{display:none}
-.flow2 .hcard .hc-b{display:block;padding:17px 20px 21px}
-.flow2 .hcard .hc-ey{font-family:'Inter',sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.05em;color:#6E6E73;text-transform:uppercase}
-.flow2 .hcard h3{margin:8px 0 0;font-weight:700;font-size:22px;line-height:1.22;letter-spacing:-.015em}
-.flow2 .hcard .hc-m{display:block;margin-top:9px;font-size:15px;color:#6E6E73}
-/* horizontal story rail (הכי חם) */
-.flow2 .srow{display:flex;gap:13px;overflow-x:auto;padding:18px 22px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.flow2 .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.flow2 .ph .credit{display:none}
+.flow2 .f2-head{display:flex;align-items:center;gap:11px;padding:20px 18px 4px}
+.flow2 .f2-head h2{margin:0;font-weight:800;font-size:25px;letter-spacing:-.02em;white-space:nowrap}
+.flow2 .f2-head .fh-line{flex:1;height:2px;background:#1D1D1F}
+/* category section header: the spot's own logo tile */
+.flow2 .f2-head.cat{padding-top:26px}
+.flow2 .f2-head.cat h2{font-size:21px}
+.flow2 .cat-logo{flex:0 0 auto;width:42px;height:42px;object-fit:cover;display:block}
+/* category chip — the spot's own brand colour, sharp */
+.flow2 .chip{display:inline-block;font-family:'Inter',sans-serif;font-weight:800;font-size:11px;letter-spacing:.05em;color:#fff;background:#1D1D1F;padding:4px 9px;text-transform:uppercase;line-height:1.1}
+/* editorial list rows (עוד עכשיו) */
+.flow2 .f2-grid{padding:10px 18px 6px;display:flex;flex-direction:column}
+.flow2 .f2-grid.tight{padding-top:2px}
+.flow2 .f2-end{height:96px}
+.flow2 .lrow{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid rgba(0,0,0,.1);text-decoration:none;color:inherit}
+.flow2 .lrow:first-child{padding-top:6px}
+.flow2 .lr-b{flex:1;min-width:0}
+.flow2 .lrow h3{margin:9px 0 0;font-weight:700;font-size:19px;line-height:1.26;letter-spacing:-.01em}
+.flow2 .lr-m{display:block;margin-top:7px;font-size:13.5px;color:#6E6E73}
+.flow2 .lr-thumb{flex:0 0 116px;height:92px;position:relative;overflow:hidden;background:#ECE9E3}
+.flow2 .lr-thumb .empty{position:absolute;inset:0;background:linear-gradient(135deg,#ECE9E3,#DED9D0)}
+/* horizontal story rail (הכי חם) — sharp */
+.flow2 .srow{display:flex;gap:10px;overflow-x:auto;padding:16px 18px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .flow2 .srow::-webkit-scrollbar{display:none}
-.flow2 .scard{position:relative;flex:0 0 152px;height:224px;border-radius:18px;overflow:hidden;text-decoration:none;scroll-snap-align:start;background:#ECE9E3;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.flow2 .scard{position:relative;flex:0 0 150px;height:220px;overflow:hidden;text-decoration:none;scroll-snap-align:start;background:#ECE9E3}
 .flow2 .scard .ph{position:absolute;inset:0;overflow:hidden}
-.flow2 .scard .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .flow2 .scard .ph .empty{position:absolute;inset:0;background:linear-gradient(135deg,#ECE9E3,#DED9D0)}
-.flow2 .scard .ph .credit{display:none}
-.flow2 .scard .sc-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,rgba(0,0,0,.14) 46%,rgba(0,0,0,0) 72%)}
-.flow2 .scard .sc-tag{position:absolute;top:11px;right:11px;font-family:'Inter',sans-serif;font-weight:800;font-size:10.5px;letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.34);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:4px 8px;border-radius:7px}
-.flow2 .scard .sc-t{position:absolute;right:12px;left:12px;bottom:12px;color:#fff;font-weight:700;font-size:15px;line-height:1.28;max-height:3.9em;overflow:hidden}
-/* big feature card */
-.flow2 .f2-wrap{padding:16px 22px 4px}
-.flow2 .fcard{position:relative;display:block;height:300px;border-radius:22px;overflow:hidden;text-decoration:none;background:#ECE9E3;box-shadow:0 4px 18px rgba(0,0,0,.1)}
+.flow2 .scard .sc-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.8) 0%,rgba(0,0,0,.12) 48%,rgba(0,0,0,0) 72%)}
+.flow2 .scard .chip{position:absolute;top:10px;right:10px}
+.flow2 .scard .sc-t{position:absolute;right:11px;left:11px;bottom:11px;color:#fff;font-weight:700;font-size:14.5px;line-height:1.26;max-height:3.9em;overflow:hidden}
+/* big feature card — sharp */
+.flow2 .f2-wrap{padding:14px 18px 4px}
+.flow2 .fcard{position:relative;display:block;height:300px;overflow:hidden;text-decoration:none;background:#ECE9E3}
 .flow2 .fcard .ph{position:absolute;inset:0;overflow:hidden}
-.flow2 .fcard .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .flow2 .fcard .ph .empty{position:absolute;inset:0;background:linear-gradient(135deg,#ECE9E3,#DED9D0)}
-.flow2 .fcard .ph .credit{display:none}
-.flow2 .fcard .fc-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82) 0%,rgba(0,0,0,.2) 50%,rgba(0,0,0,0) 78%)}
-.flow2 .fcard .fc-b{position:absolute;right:20px;left:20px;bottom:20px;color:#fff}
-.flow2 .fcard .fc-ey{font-family:'Inter',sans-serif;font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.85)}
-.flow2 .fcard .fc-t{display:block;margin-top:8px;font-weight:800;font-size:26px;line-height:1.2;letter-spacing:-.02em}
-.flow2 .fcard .fc-m{display:block;margin-top:10px;font-size:14px;color:rgba(255,255,255,.8)}
+.flow2 .fcard .fc-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.84) 0%,rgba(0,0,0,.2) 52%,rgba(0,0,0,0) 78%)}
+.flow2 .fcard .fc-b{position:absolute;right:18px;left:18px;bottom:18px;color:#fff}
+.flow2 .fcard .chip{margin-bottom:10px}
+.flow2 .fcard .fc-t{display:block;font-weight:800;font-size:25px;line-height:1.2;letter-spacing:-.02em}
+.flow2 .fcard .fc-m{display:block;margin-top:9px;font-size:13.5px;color:rgba(255,255,255,.82)}
 /* light bottom tab bar override */
 .flow2 .tabbar{background:rgba(245,245,247,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid #E3E3E6}
 .flow2 .tabbar .tab{color:#AEAEB2}
