@@ -381,9 +381,11 @@ function mountSpotCube(stageId, dotsId, labelId){
     cube.innerHTML = '';
     faces = [faceFor(ids[idx], 0), faceFor(ids[next], -90), faceFor(ids[prev], 90)];
     faces.forEach(f => cube.appendChild(f));
-    apply();
+    apply(); fit();
     dots();
   }
+  // how far the resting corner rises, so the page can space itself from what is seen
+  function fit(){ stage.parentNode.style.setProperty('--rise', Math.max(0, -Math.min(...outline[0].map(p => p[1]))).toFixed(1) + 'px'); }
   // re-point an existing face at a new channel (used for the hidden/edge face only)
   function repaint(f, id, base){
     const ch = channelOf(id);
@@ -472,7 +474,7 @@ function mountSpotCube(stageId, dotsId, labelId){
   }
   stage.addEventListener('pointerup', e => release(e, false));
   stage.addEventListener('pointercancel', e => release(e, true));
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(!busy && !dragging) apply(); }, 120); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(!busy && !dragging){ apply(); if(Math.abs(angle - REST) < 1) fit(); } }, 120); });
 
   // warm the cache so a face swapped in never has to decode on screen
   ids.forEach(id => { const ch = channelOf(id); if(ch){ const im = new Image(); im.src = markOf(ch); } });
