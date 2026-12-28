@@ -50,9 +50,10 @@ async function main() {
   }));
   // One from every magazine's sources in turn, so a run that stops early still feeds them all.
   // The starting point moves with the hour, so no magazine is always last.
-  const topics = [...new Set(sources.map((s) => s.topic))], turn = new Date().getUTCHours() % Math.max(1, topics.length);
+  const laneOf = (s) => s.lane || s.topic;
+  const topics = [...new Set(sources.map(laneOf))], turn = new Date().getUTCHours() % Math.max(1, topics.length);
   const byTopic = [...topics.slice(turn), ...topics.slice(0, turn)].map((t) => {
-    const lists = feeds.filter((f) => f.length && f[0].src.topic === t), out = [];
+    const lists = feeds.filter((f) => f.length && laneOf(f[0].src) === t), out = [];
     for (let k = 0; k < maxPerSource; k++) lists.forEach((l) => l[k] && out.push(l[k]));
     return out;
   });

@@ -21,7 +21,10 @@
 <script src="/spot/spot.js"></script>
 <script>
 (async function () {
-  const MAGS = CHANNELS.filter(c => c.logo && c.id !== 'now');
+  const MAGS = CHANNELS.filter(c => c.logo);
+  // NOW has no stories of its own: it is the important news of every magazine
+  const belongs = (x, id) => id === 'now' ? x.kind === 'news' && (x.rank || 3) >= 4 : magOf(x).id === id;
+  const queryOf = id => id === 'now' ? '' : '?mag=' + id;
   const feed = document.getElementById('feed');
   const params = new URLSearchParams(location.search), subject = params.get('about') || '', magId = params.get('ch') || '';
   // every story loaded so far; each tab only adds what it still misses
@@ -34,7 +37,7 @@
   const first = !subject && !magId && !FS.get('mixSeen').length && !FS.get('mix').length;
   if(first) document.body.classList.add('mix-first');                // white from the first moment, no flash of black
   const one = MAGS.find(c => c.id === magId);                        // opened from one magazine
-  try { await add(subject ? '?about=' + encodeURIComponent(subject) : one ? '?mag=' + one.id : ''); }
+  try { await add(subject ? '?about=' + encodeURIComponent(subject) : one ? queryOf(one.id) : ''); }
   catch (e) {
     document.body.classList.remove('mix-first');
     feed.innerHTML = '<div class="feed-empty"><img src="/spot/assets/flow-logo-static.png" alt=""><h2>רגע, טוענים את FLOW…</h2><p>רעננו את העמוד בעוד רגע.</p></div>';
@@ -56,7 +59,7 @@
         + Math.min(2, (x.ents || []).filter(e => ents.includes(e)).length) + Math.min(1.5, topics.filter(t => t === x.topic).length * .3);
       return all.map(x => [x, score(x)]).sort((p, q) => q[1] - p[1]).map(p => p[0]);
     },
-    mix: all => all.filter(x => only ? magOf(x) === only : mix().includes(magOf(x).id)),
+    mix: all => all.filter(x => only ? belongs(x, only.id) : mix().some(id => belongs(x, id))),
     global: all => all.filter(placeOf).sort((x, y) => (y.rank || 3) - age(y) - (x.rank || 3) + age(x)),
   };
 
@@ -83,7 +86,7 @@
 
   // The mix: pick subjects, then watch only them. Kept on this device. A picked subject turns
   // over and shows its magazine. Opens by itself the first time a reader comes to the reels.
-  const SUBJECTS = [['go', 'תיירות'], ['bite', 'אוכל'], ['play', 'ספורט'], ['frame', 'קולנוע'], ['pixel', 'טכנולוגיה'], ['echo', 'מוזיקה'], ['look', 'אופנה'], ['gear', 'רכבים'],
+  const SUBJECTS = [['now', 'חדשות'], ['go', 'תיירות'], ['bite', 'אוכל'], ['play', 'ספורט'], ['frame', 'קולנוע'], ['pixel', 'טכנולוגיה'], ['echo', 'מוזיקה'], ['look', 'אופנה'], ['gear', 'רכבים'],
     ['cosmos', 'חלל ומדע'], ['rise', 'כלכלה'], ['glam', 'סלבס'], ['life', 'לייפסטייל'], ['buzz', 'טרנדים'], ['deal', 'צרכנות'], ['spot', 'ביזאר']];
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   function openMix(first){
@@ -91,11 +94,11 @@
     let picked = only ? [only.id] : mix();
     const cell = (id, name, bg, logo) => `<button data-id="${id}" aria-label="${name}"><span><b>${name}</b><i style="background:${bg}"><img src="${logo}" alt=""></i></span></button>`;
     document.body.insertAdjacentHTML('beforeend', `<div class="mix" role="dialog" aria-label="מה מעניין אותך?">
-      <button class="mix-x" data-close>${first ? 'דילוג' : 'סגירה'}</button><h2>מה מעניין אותך?</h2>
-      <div class="mix-g">${SUBJECTS.map(([id, name]) => cell(id, name, CHAN_BG[id], markOf(channelOf(id)))).join('')}${cell('all', 'הכול', '#FF3305', '/spot/assets/flow-mark-w.png')}</div>
+      <button class="mix-x" data-close>${first ? 'דילוג' : 'סגירה'}</button><header><h2>מה מעניין אותך?</h2><button class="mix-all"></button></header>
+      <div class="mix-g">${SUBJECTS.map(([id, name]) => cell(id, name, id === 'now' ? CHAN_INK_BAND.now : CHAN_BG[id], markOf(channelOf(id)))).join('')}</div>
       <button class="mix-go"></button></div>`);
     const box = document.querySelector('.mix'), go = box.querySelector('.mix-go'), cells = [...box.querySelectorAll('[data-id]')];
-    const isOn = id => id === 'all' ? picked.length === SUBJECTS.length : picked.includes(id);
+    const isOn = id => picked.includes(id), full = () => picked.length === SUBJECTS.length;
     const paint = still => {
       let order = 0;
       cells.forEach(b => {
@@ -110,6 +113,7 @@
         };
       });
       const n = picked.length;
+      box.querySelector('.mix-all').textContent = full() ? 'ניקוי' : 'הכול';
       go.classList.toggle('show', n > 0); go.disabled = !n;
       if(n) go.textContent = n === 1 ? 'המשך עם נושא אחד' : n === 2 ? 'המשך עם שני נושאים' : n === SUBJECTS.length ? 'המשך עם כל הנושאים' : `המשך עם ${n} נושאים`;
     };
@@ -117,13 +121,14 @@
     box.addEventListener('click', async e => {
       const t = e.target.closest('button'); if(!t) return;
       if('close' in t.dataset){ FS.set('mixSeen', [1]); return closeMix(); }
+      if(t.className === 'mix-all'){ picked = full() ? [] : SUBJECTS.map(x => x[0]); return paint(); }
       const id = t.dataset.id;
       if(id){
-        picked = id === 'all' ? (isOn('all') ? [] : SUBJECTS.map(x => x[0])) : picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id];
+        picked = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id];
         return paint();
       }
       FS.set('mix', picked); FS.set('mixSeen', [1]); only = null; tab = 'mix'; go.disabled = true;
-      await Promise.all(picked.map(id => add('?mag=' + id).catch(() => {})));       // each magazine has its own archive
+      await Promise.all(picked.map(id => add(queryOf(id)).catch(() => {})));       // each magazine has its own archive
       closeMix(); render();
     });
   }
@@ -134,7 +139,7 @@
     const to = b.dataset.tab;
     if(to === 'mix' && (tab === 'mix' || !mix().length)) return openMix();         // nothing picked yet, or a second tap: choose
     closeMix(); tab = to; only = null;
-    await (to === 'mix' ? Promise.all(mix().map(id => add('?mag=' + id).catch(() => {}))) : add('').catch(() => {}));
+    await (to === 'mix' ? Promise.all(mix().map(id => add(queryOf(id)).catch(() => {}))) : add('').catch(() => {}));
     if(tab === to) render();
     feed.focus({ preventScroll:true });
   });

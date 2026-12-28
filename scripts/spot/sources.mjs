@@ -17,7 +17,9 @@
 // topic ids must match the set in lib/validate (LIMITS.TOPICS), the DB check
 // constraint, and the labels in mokesh-vercel/api/spot-data.js.
 
-/** @typedef {{ source: string, url: string, topic: string, lang?: string }} Source */
+// `lane` gives a source its own turn in the writing queue, apart from the rest of its topic,
+// so a magazine with few sources (music, celebrities, shopping, fashion) is not crowded out.
+/** @typedef {{ source: string, url: string, topic: string, lane?: string, lang?: string }} Source */
 
 /** @type {Source[]} */
 export const SOURCES = [
@@ -70,18 +72,18 @@ export const SOURCES = [
   { source: "Design Milk",       url: "https://design-milk.com/feed/",                          topic: "life",   lang: "אנגלית" },
 
   // --- trends (fashion / culture / internet) ---
-  { source: "Fashionista",       url: "https://fashionista.com/.rss/full/",                     topic: "trends", lang: "אנגלית" },
+  { source: "Fashionista",       url: "https://fashionista.com/.rss/full/",                     topic: "trends", lane: "fashion", lang: "אנגלית" },
   { source: "The Verge Culture", url: "https://www.theverge.com/culture/rss/index.xml",         topic: "trends", lang: "אנגלית" },
-  { source: "Hypebeast",         url: "https://hypebeast.com/feed",                             topic: "trends", lang: "אנגלית" },
-  { source: "Highsnobiety",      url: "https://www.highsnobiety.com/feed/",                     topic: "trends", lang: "אנגלית" },
-  { source: "Refinery29",        url: "https://www.refinery29.com/en-us/rss.xml",               topic: "trends", lang: "אנגלית" },
+  { source: "Hypebeast",         url: "https://hypebeast.com/feed",                             topic: "trends", lane: "fashion", lang: "אנגלית" },
+  { source: "Highsnobiety",      url: "https://www.highsnobiety.com/feed/",                     topic: "trends", lane: "fashion", lang: "אנגלית" },
+  { source: "Refinery29",        url: "https://www.refinery29.com/en-us/rss.xml",               topic: "trends", lane: "fashion", lang: "אנגלית" },
 
   // --- entertainment (film / tv / music) ---
   { source: "Variety",           url: "https://variety.com/feed/",                              topic: "entertainment", lang: "אנגלית" },
   { source: "The Hollywood Reporter", url: "https://www.hollywoodreporter.com/feed/",           topic: "entertainment", lang: "אנגלית" },
-  { source: "Rolling Stone",     url: "https://www.rollingstone.com/feed/",                     topic: "entertainment", lang: "אנגלית" },
+  { source: "Rolling Stone",     url: "https://www.rollingstone.com/feed/",                     topic: "entertainment", lane: "music", lang: "אנגלית" },
   { source: "Deadline",          url: "https://deadline.com/feed/",                             topic: "entertainment", lang: "אנגלית" },
-  { source: "Pitchfork",         url: "https://pitchfork.com/rss/news/",                        topic: "entertainment", lang: "אנגלית" },
+  { source: "Pitchfork",         url: "https://pitchfork.com/rss/news/",                        topic: "entertainment", lane: "music", lang: "אנגלית" },
 
   // --- sport ---
   { source: "ESPN",              url: "https://www.espn.com/espn/rss/news",                     topic: "sport",  lang: "אנגלית" },
@@ -117,14 +119,14 @@ export const SOURCES = [
   { source: "Atlas Obscura",     url: "https://www.atlasobscura.com/feeds/latest",              topic: "odd",    lang: "אנגלית" },
 
   // --- music, celebrities, shopping ---
-  { source: "Billboard",         url: "https://www.billboard.com/feed/",                        topic: "entertainment", lang: "אנגלית" },
-  { source: "NME",               url: "https://www.nme.com/feed",                               topic: "entertainment", lang: "אנגלית" },
-  { source: "Page Six",          url: "https://pagesix.com/feed/",                              topic: "entertainment", lang: "אנגלית" },
-  { source: "The Guardian Money", url: "https://www.theguardian.com/uk/money/rss",              topic: "money", lang: "אנגלית" },
+  { source: "Billboard",         url: "https://www.billboard.com/feed/",                        topic: "entertainment", lane: "music", lang: "אנגלית" },
+  { source: "NME",               url: "https://www.nme.com/feed",                               topic: "entertainment", lane: "music", lang: "אנגלית" },
+  { source: "Page Six",          url: "https://pagesix.com/feed/",                              topic: "entertainment", lane: "celebs", lang: "אנגלית" },
+  { source: "The Guardian Money", url: "https://www.theguardian.com/uk/money/rss",              topic: "money", lane: "shopping", lang: "אנגלית" },
 
   // --- life in particular countries (feeds "העולם עכשיו") ---
   { source: "SoraNews24",        url: "https://soranews24.com/feed/",                           topic: "odd", lang: "אנגלית" },
-  { source: "Soompi",            url: "https://www.soompi.com/feed",                            topic: "entertainment", lang: "אנגלית" },
+  { source: "Soompi",            url: "https://www.soompi.com/feed",                            topic: "entertainment", lane: "celebs", lang: "אנגלית" },
   { source: "The Local France",  url: "https://feeds.thelocal.com/rss/fr",                      topic: "life", lang: "אנגלית" },
   { source: "The Local Germany", url: "https://feeds.thelocal.com/rss/de",                      topic: "life", lang: "אנגלית" },
   { source: "The Local Italy",   url: "https://feeds.thelocal.com/rss/it",                      topic: "life", lang: "אנגלית" },
