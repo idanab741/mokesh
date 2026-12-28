@@ -13,11 +13,19 @@
 </head>
 <body class="flow2 has-tabbar">
   <header class="f2-nav">
-    <img class="wm-logo" src="/spot/assets/flow-mark.png" alt="FLOW" width="30" height="30">
+    <video class="wm-logo" autoplay muted loop playsinline preload="auto"
+           poster="/spot/assets/flow-logo-poster.png" aria-label="FLOW">
+      <source src="/spot/assets/flow-logo.webm" type="video/webm">
+      <source src="/spot/assets/flow-logo.mp4" type="video/mp4">
+    </video>
     <button class="f2-search" aria-label="חיפוש">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     </button>
   </header>
+  <script>
+    /* respect reduced-motion: pause the animated logo, show poster */
+    (function(){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){var v=document.querySelector('.f2-nav .wm-logo');if(v&&v.pause){v.removeAttribute('autoplay');v.pause();}}}catch(e){}})();
+  </script>
 
   <!-- swipeable 3D channel cube (replaces story circles) -->
   <section class="cstage" id="cube" aria-label="ערוצי FLOW — החליקו לדפדוף"></section>
