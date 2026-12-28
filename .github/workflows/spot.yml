@@ -70,6 +70,7 @@ jobs:
           node scripts/spot/run.mjs $args
 
       - name: Publish to Supabase
+        if: ${{ !cancelled() }}   # what was written is published even if a later story failed
         env:
           SPOT_SUPABASE_SERVICE_KEY: ${{ secrets.SPOT_SUPABASE_SERVICE_KEY }}
         run: node scripts/spot/publish.mjs

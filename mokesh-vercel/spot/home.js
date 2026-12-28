@@ -18,7 +18,7 @@ const COUNTRIES = [
   { id:'ph', name:'פיליפינים',    tz:'Asia/Manila',      img:'1518509562904-e7ef99cdcc86' }
 ];
 const WORLD_ROWS = 5;                                       // countries shown before the reader chooses
-const photoHTML = (a, cls = '') => `<span class="ph ${cls}" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic || '')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt=""></span>`;
+const photoHTML = photoSpan;
 const labelOf = a => ((SPOT.topics || []).find(t => t.id === a.topic) || {}).label || '';
 
 /* ---------- which story goes where ---------- */
@@ -67,28 +67,22 @@ const tickWhen = at => {
 // The rolling line is one big button: the stories themselves are links in the list under it.
 const tickItem = (at, text) => `<span><b>${tickWhen(at)}</b>${esc(text)}</span>`;
 const tickRun = html => `<div>${html}</div><div>${html}</div>`;
-const byTime = arts => [...arts].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
 const newsRun = arts => byTime(arts).slice(0, 8).map(a => tickItem(a.created_at, a.title)).join('');
-const LIST = 6;                                             // stories in the open list; the NOW channel has them all
-function agoText(at){
-  const d = at && new Date(at);
-  if(!d || isNaN(d)) return '';
-  const min = Math.floor((Date.now() - d) / 60000), clock = d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' });
-  if(min < 1) return 'עכשיו';
-  if(min < 60) return min === 1 ? 'לפני דקה' : `לפני ${min} דקות`;
-  if(d.toDateString() === new Date().toDateString()) return clock;
-  if(d.toDateString() === new Date(Date.now() - 864e5).toDateString()) return `אתמול, ${clock}`;
-  return `${d.getDate()}.${d.getMonth() + 1}, ${clock}`;
-}
+const LIST = 9;                                             // at most; the screen decides how many really fit
 let hotNow = [];                                            // the dramatic events being shown, if any
 function newsList(arts){
-  const card = (href, title, at, hot) => {
-    const out = href && href[0] !== '/', tag = href ? 'a' : 'div';
-    return `<${tag} class="nw${hot ? ' nw-hot' : ''}"${href ? ` href="${esc(href)}"` : ''}${out ? ' target="_blank" rel="noopener"' : ''}><strong>${esc(title)}</strong><time>${agoText(at)}</time></${tag}>`;
-  };
-  return hotNow.map(a => card(/^(https:\/\/|\/spot\/)/.test(a.url || '') ? a.url : '', a.title, a.starts_at, true)).join('')
-    + byTime(arts).slice(0, LIST).map(a => card(articleUrl(a), a.title, a.created_at)).join('')
+  return hotNow.map(a => newsCard(safeLink(a.url), a.title, a.starts_at, true)).join('')
+    + byTime(arts).slice(0, LIST).map(a => newsCard(articleUrl(a), a.title, a.created_at)).join('')
     + '<a class="nw-all" href="/spot/ch?id=now">לכל המבזקים</a>';
+}
+// The open list is exactly one screen: from the line down to the bottom bar, with the button
+// at its foot. As many stories as fit comfortably are kept, and they share the height evenly.
+function fitNewsList(tick, inner){
+  const bar = document.querySelector('.tabbar'), head = document.querySelector('.f2-nav');
+  const room = innerHeight - (bar ? bar.offsetHeight : 0) - tick.offsetHeight - (head ? head.offsetHeight : 0);
+  inner.style.height = 'auto';
+  while(inner.scrollHeight > room && inner.querySelectorAll('.nw:not(.nw-hot)').length > 1) [...inner.querySelectorAll('.nw')].pop().remove();
+  if(inner.scrollHeight <= room) inner.style.height = room + 'px';
 }
 function tickerHTML(arts){
   return `<section class="tick" aria-label="NOW מבזקים"><button class="tk-open" aria-expanded="false" aria-controls="newsList"><span class="tk-logo"><img src="/spot/assets/chan-now-m.png" alt="NOW"><b>מבזקים</b></span>
@@ -103,7 +97,11 @@ function mountNewsList(arts){
   btn.addEventListener('click', e => {
     if(e.defaultPrevented) return;
     const open = !tick.classList.contains('open');
-    if(open) box.querySelector('.nw-in').innerHTML = newsList(arts);
+    if(open){
+      const inner = box.querySelector('.nw-in');
+      inner.innerHTML = newsList(arts); fitNewsList(tick, inner);
+      scrollTo({ top: 0, behavior: calmMotion() ? 'auto' : 'smooth' });
+    }
     tick.classList.toggle('open', open); box.classList.toggle('open', open);
     box.inert = !open; btn.setAttribute('aria-expanded', open);
   });
@@ -127,7 +125,7 @@ function mountAlerts(arts){
       html = once.repeat(Math.max(1, Math.ceil(6 / list.length)));             // enough to fill the line
     }
     run.innerHTML = tickRun(html);
-    if(tick.classList.contains('open')) document.querySelector('.nw-in').innerHTML = newsList(arts);
+    if(tick.classList.contains('open')) { const inner = document.querySelector('.nw-in'); inner.innerHTML = newsList(arts); fitNewsList(tick, inner); }
     say.textContent = list.map(a => a.title).join('. ');
     dispatchEvent(new Event('resize'));                                         // the roller measures itself again
   };
@@ -178,7 +176,7 @@ function mountTicker(){
 
 /* ---------- בשבילך: a deck of five cards ---------- */
 const deckColor = a => {
-  const c = channelForTopic(a.topic), bg = c && CHAN_BG[c.id];
+  const c = magOf(a), bg = c && CHAN_BG[c.id];
   if(!bg) return '#FF3305';
   const [r, g, b] = [1, 3, 5].map(i => parseInt(bg.slice(i, i + 2), 16));
   return r > 235 && g > 235 ? c.accent : bg;               // near-white brand grounds would vanish on the page

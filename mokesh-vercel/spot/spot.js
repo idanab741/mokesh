@@ -1,8 +1,9 @@
 // FLOW: shared helpers for the home page and the article page.
 // Content is served live from Supabase through /api/spot-data (no rebuild per article).
 // loadSpot() fetches it and fills window.SPOT = {topics, hero, flash, articles}.
-async function loadSpot(){
-  const r = await fetch('/api/spot-data', { headers: { 'accept': 'application/json' } });
+// query: '' for the newest of everything, or ?mag= ?id= ?ids= ?about= for part of the archive
+async function loadSpot(query = ''){
+  const r = await fetch('/api/spot-data' + query, { headers: { 'accept': 'application/json' } });
   if(!r.ok) throw new Error('spot-data ' + r.status);
   window.SPOT = await r.json();
   return window.SPOT;
@@ -146,16 +147,17 @@ const CHANNELS = [
   { id:'bite',   name:'BITE',    heb:'אוכל',   accent:'#D61F1F', logo:'chan-bite.png',  topics:['food'],          desc:'אוכל, מסעדות, שף ומתכונים' },
   { id:'buzz',   name:'BUZZ',    heb:'טרנדים', accent:'#F0318C', logo:'chan-buzz.png',  topics:['trends'],        desc:'טרנדים, רשתות, משפיענים וויראלי' },
   { id:'play',   name:'PLAY',    heb:'ספורט',  accent:'#37C871', logo:'chan-play.png',  topics:['sport'],         desc:'ספורט, קבוצות ותחרויות' },
-  { id:'look',   name:'LOOK',    heb:'אופנה',  accent:'#F60E72', logo:'chan-look.png',  topics:['life'],          desc:'אופנה, סטייל, ביוטי וטיפוח' },
+  { id:'look',   name:'LOOK',    heb:'אופנה',  accent:'#F60E72', logo:'chan-look.png',  topics:[],                desc:'אופנה, סטייל, ביוטי וטיפוח' },
   { id:'frame',  name:'FRAME',   heb:'קולנוע', accent:'#FF4A1A', logo:'chan-frame.png', topics:['entertainment'], desc:'קולנוע, טלוויזיה, סטרימינג וסדרות' },
   { id:'pixel',  name:'PIXEL',   heb:'טכנולוגיה', accent:'#5B16D6', logo:'chan-pixel.png', topics:['tech','ai'],  desc:'טכנולוגיה, גאדג׳טס ו-AI' },
   { id:'cosmos', name:'COSMOS',  heb:'מדע וחלל', accent:'#3D4CC0', logo:'chan-cosmos.png', topics:['science'],   desc:'חלל, מדע ותגליות' },
   { id:'gear',   name:'GEAR',    heb:'רכבים',  accent:'#E8A200', logo:'chan-gear.png',  topics:['cars'],          desc:'רכבים, מנועים וטכנולוגיית דרך' },
-  { id:'deal',   name:'DEAL',    heb:'דילים',  accent:'#E8312A', logo:'chan-deal.png',  topics:['money'],         desc:'דילים, קניות, מבצעים וכסף' },
+  { id:'deal',   name:'DEAL',    heb:'צרכנות', accent:'#E8312A', logo:'chan-deal.png',  topics:[],                desc:'צרכנות, קניות ומבצעים' },
+  { id:'rise',   name:'RISE',    heb:'כלכלה',  accent:'#111111', logo:null,              topics:['money'],         desc:'כלכלה ועסקים' },   // its logo has not been supplied yet
   { id:'now',    name:'NOW',     heb:'עכשיו',  accent:'#ED1C24', logo:'chan-now.png',   topics:'__recent',        desc:'מה קורה עכשיו בעולם' },
-  { id:'life',   name:'LIFE',    heb:'לייף',   accent:'#017274', logo:'chan-life.png',  topics:['life'],          desc:'לייפסטייל, השראה ואנשים' },
-  { id:'echo',   name:'ECHO',    heb:'מוזיקה', accent:'#C6F42A', logo:'chan-echo.png',  topics:['entertainment'], desc:'מוזיקה, פודקאסטים ואודיו' },
-  { id:'glam',   name:'GLAM',    heb:'זוהר',   accent:'#5E0139', logo:'chan-glam.png',  topics:['life'],          desc:'ביוטי, סלבס, זוהר ויופי' },
+  { id:'life',   name:'LIFE',    heb:'לייף',   accent:'#017274', logo:'chan-life.png',  topics:['life','health'], desc:'לייפסטייל, השראה ואנשים' },
+  { id:'echo',   name:'ECHO',    heb:'מוזיקה', accent:'#C6F42A', logo:'chan-echo.png',  topics:[],                desc:'מוזיקה, פודקאסטים ואודיו' },
+  { id:'glam',   name:'GLAM',    heb:'זוהר',   accent:'#5E0139', logo:'chan-glam.png',  topics:[],                desc:'ביוטי, סלבס, זוהר ויופי' },
   { id:'spot',   name:'SPOT',    heb:'ביזאר',  accent:'#C6F000', logo:'chan-spot.png',  topics:['odd'],           desc:'ביזאר, סיפורים חריגים ותופעות מוזרות' },
 ];
 const channelOf = id => CHANNELS.find(c => c.id === id) || CHANNELS[0];
@@ -164,11 +166,13 @@ function channelForTopic(topicId){
   const c = CHANNELS.find(c => Array.isArray(c.topics) && c.topics.includes(topicId));
   return c || null;
 }
+// the magazine a story belongs to
+const magOf = a => CHANNELS.find(c => c.id === a.mag) || channelForTopic(a.topic);
 function channelArticles(ch){
   const all = SPOT.articles || [];
   if(ch.topics === null) return all;                       // בשבילך = everything
   if(ch.topics === '__recent') return all;                 // מה חם = all, recency order (already date-desc)
-  return all.filter(a => ch.topics.includes(a.topic));
+  return all.filter(a => magOf(a) === ch);
 }
 
 // estimated read time in minutes from the body
@@ -176,6 +180,24 @@ function readTime(a){
   const words = ((a.body || []).join(' ') + ' ' + (a.sub || '')).trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 170));
 }
+
+const byTime = arts => [...arts].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+const safeLink = u => /^(https:\/\/|\/spot\/)/.test(u || '') ? u : '';
+function agoText(at){
+  const d = at && new Date(at);
+  if(!d || isNaN(d)) return '';
+  const min = Math.floor((Date.now() - d) / 60000), clock = d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' });
+  if(min < 1) return 'עכשיו';
+  if(min < 60) return min === 1 ? 'לפני דקה' : `לפני ${min} דקות`;
+  if(d.toDateString() === new Date().toDateString()) return clock;
+  if(d.toDateString() === new Date(Date.now() - 864e5).toDateString()) return `אתמול, ${clock}`;
+  return `${d.getDate()}.${d.getMonth() + 1}, ${clock}`;
+}
+const newsCard = (href, title, at, hot) => {
+  const tag = href ? 'a' : 'div';
+  return `<${tag} class="nw${hot ? ' nw-hot' : ''}"${href ? ` href="${esc(href)}"` : ''}${href && href[0] !== '/' ? ' target="_blank" rel="noopener"' : ''}><strong>${esc(title)}</strong><time>${agoText(at)}</time></${tag}>`;
+};
+const photoSpan = (a, cls = '') => `<span class="ph ${cls}" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic || '')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt=""></span>`;
 
 // small action-rail icons
 const ACT = {
@@ -196,7 +218,7 @@ const FS = {
 
 function slideHTML(a){
   const t = topicOf(a.topic);
-  const ch = channelForTopic(a.topic);
+  const ch = magOf(a);
   const badge = ch && ch.logo
     ? `<img class="chan-logo" src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}" style="--c:${ch.accent}">`
     : `<span class="chan-badge" style="--c:#D91F58">${esc(t.label)}</span>`;
@@ -283,9 +305,9 @@ const CUBE_CHANNELS = ['buzz','gear','bite','go','play','look','glam','life','ec
 // short descriptive tagline per spot (what the channel is about)
 const CUBE_TAGS = {
   buzz:'טרנדים וויראלי', gear:'רכבים ומנועים', bite:'קולינריה ומסעדות', go:'תיירות ונופש',
-  play:'ספורט ותחרויות', look:'אופנה וסטייל', glam:'סלבס ורכילות', life:'לייפסטייל והשראה',
+  play:'ספורט ותחרויות', look:'אופנה וסטייל', glam:'סלבס ורכילות', life:'בריאות ולייף סטייל',
   echo:'מוזיקה ופודקאסטים', frame:'קולנוע וסדרות', pixel:'טכנולוגיה וגאדג׳טים', cosmos:'מדע וחלל',
-  deal:'דילים וכסף', now:'חדשות מתפרצות', spot:'ביזאר ומוזר'
+  deal:'צרכנות וקניות', rise:'כלכלה ועסקים', now:'חדשות מתפרצות', spot:'ביזאר ומוזר'
 };
 
 // A single horizontal panel that rotates in 3D between channel "spots" as you swipe,
@@ -300,7 +322,7 @@ const LETTER = {
 };
 const logoH = (id, letter) => Math.round(letter / (LETTER[id] || 1) * 10) / 10;
 // transparent wordmark, trimmed to its content
-const markOf = ch => '/spot/assets/' + ch.logo.replace('.png', '-m.png');
+const markOf = ch => !ch.logo ? BLANK : '/spot/assets/' + ch.logo.replace('.png', '-m.png');
 // Size of the logo at the centre of the screen. The home page ends its flight on
 // this exact box and the spot page starts from it, so the page change is invisible.
 function centreBox(id, ratio){
@@ -503,7 +525,7 @@ function mountSpotCube(stageId, dotsId, labelId){
 const imgQ2 = a => TOPIC_IMG[a.topic] || 'news';
 
 const chipHTML = a => {
-  const ch = channelForTopic(a.topic);
+  const ch = magOf(a);
   if(!ch){ const t = topicOf(a.topic); return `<span class="chip">${esc(t.label)}</span>`; }
   return `<span class="chip lat" style="background:${ch.accent}">${esc(ch.name)}</span>`;
 };
@@ -760,30 +782,6 @@ function landSpotLogo(){
   if(enter) enter.animate([{ opacity:1 }, { opacity:0 }], { duration:480, delay:260, easing:'ease-out', fill:'both' });
   main.animate([{ transform:'translate3d(0,36px,0)' }, { transform:'none' }], { duration:700, delay:200, easing:'cubic-bezier(.2,.7,.2,1)', fill:'backwards' });
   land.onfinish = () => { if(enter) enter.remove(); nav.classList.remove('entering'); };
-}
-
-// Render a single spot's own themed page (header colour + logo + its content).
-function renderChannelPage(){
-  const id = new URLSearchParams(location.search).get('id') || 'now';
-  const ch = channelOf(id);
-  const bg = CHAN_BG[id] || '#111';
-  const dark = !isLight(bg);
-  document.body.style.setProperty('--chan', ch.accent);
-  const nav = document.getElementById('chanNav');
-  if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', dark); }
-  document.title = ch.name + ' · FLOW';
-
-  const arts = channelArticles(ch);
-  let html = `<div class="chan-hd"><span class="chan-hd-name lat">${esc(ch.name)}</span><span class="chan-hd-sub">${esc(CUBE_TAGS[id] || ch.heb)}</span></div>`;
-  if(arts[0]){ html += `<div class="f2-wrap">${featureCardHTML(arts[0])}</div>`; }
-  if(arts.length > 1){ html += headHTML('הכי חם'); html += `<div class="srow">${arts.slice(1,9).map(a => storyCardHTML(a, true)).join('')}</div>`; }
-  if(arts.length > 9){ html += headHTML('עוד ב' + ch.name); html += `<div class="f2-grid">${arts.slice(9,24).map(hotCardHTML).join('')}</div>`; }
-  if(arts.length <= 1){ html += `<div class="chan-empty">בקרוב עוד תוכן ב${esc(ch.name)}</div>`; }
-  html += `<div class="f2-end"></div>`;
-  const root = document.getElementById('chan');
-  if(root){ root.innerHTML = html; fillImages(); }
-
-  landSpotLogo();
 }
 
 // editorial list row — headline on the right, sharp thumbnail on the left

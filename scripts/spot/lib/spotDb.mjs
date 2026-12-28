@@ -42,9 +42,14 @@ export function slugify(s, existing = new Set()) {
 }
 
 async function selectColumn(col) {
-  const r = await fetch(`${REST}?select=${col}`, { headers: headers() });
-  if (!r.ok) throw new Error(`supabase read ${r.status}: ${await r.text()}`);
-  return await r.json();
+  const rows = [];                                          // the API gives at most 1000 rows at a time
+  for (;;) {
+    const r = await fetch(`${REST}?select=${col}&order=id&limit=1000&offset=${rows.length}`, { headers: headers() });
+    if (!r.ok) throw new Error(`supabase read ${r.status}: ${await r.text()}`);
+    const page = await r.json();
+    rows.push(...page);
+    if (page.length < 1000) return rows;
+  }
 }
 
 /** URLs already stored in the DB (any status) or sitting in local drafts — for dedupe. */
@@ -73,7 +78,8 @@ export async function publishArticles(articles, { status = "published" } = {}) {
   const rows = articles.map((a) => ({
     id: a.id, topic: a.topic, source: a.source, url: a.url,
     date: a.date || null, q: a.q || null, title: a.title, sub: a.sub,
-    body: a.body, why: a.why || "", lang: a.lang || null, country: a.country || null, photo: a.photo || null, status,
+    body: a.body, why: a.why || "", lang: a.lang || null, country: a.country || null, photo: a.photo || null,
+    mag: a.mag || null, blocks: a.blocks || [], ents: a.ents || [], kind: a.kind || "news", rank: a.rank || 3, story: a.story || null, status,
   }));
   if (!rows.length) return [];
   const r = await fetch(REST, {

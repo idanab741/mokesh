@@ -53,9 +53,10 @@
 <script src="/spot/spot.js"></script>
 <script>
 (async function () {
+  const id = decodeURIComponent(location.pathname.split('/spot/a/')[1] || new URLSearchParams(location.search).get('id') || '').replace(/\/$/, '');
   const main = document.getElementById('main');
   try {
-    await loadSpot();
+    await loadSpot(/^[a-z0-9-]+$/.test(id) ? '?id=' + id : '');
   } catch (e) {
     main.innerHTML = '<div class="missing"><h1>רגע, טוענים את FLOW…</h1><p>התוכן לא נטען. רעננו את העמוד בעוד רגע.</p><a class="btn" href="/spot">לעמוד הראשי</a></div>';
     return;
@@ -64,7 +65,6 @@
   renderTicker();
   renderNav();
 
-  const id = decodeURIComponent(location.pathname.split('/spot/a/')[1] || new URLSearchParams(location.search).get('id') || '').replace(/\/$/, '');
   const a = articleOf(id);
 
   if (!a) {
@@ -75,7 +75,13 @@
     document.title = `${a.title} · FLOW`;
     FS.set('reads', [a.topic, ...FS.get('reads')].slice(0, 40));   // on this device only; orders "בשבילך"
     document.querySelector('meta[name="description"]').setAttribute('content', a.sub);
-    const more = SPOT.articles.filter(x => x.topic === a.topic && x.id !== a.id).slice(0, 3);
+    FS.set('readEnts', [...new Set([...(a.ents || []), ...FS.get('readEnts')])].slice(0, 60));
+    // Only stories that really touch this one: the same event, or the same person, company,
+    // place or subject. Never just the same category; with none, the block is not shown.
+    const shared = x => (x.ents || []).filter(e => (a.ents || []).includes(e));
+    const more = SPOT.articles.filter(x => x.id !== a.id).map(x => ({ x, n: shared(x).length * 2 + (a.story && x.story === a.story ? 5 : 0) }))
+      .filter(o => o.n).sort((p, q) => q.n - p.n || (q.x.date || '').localeCompare(p.x.date || '')).slice(0, 4).map(o => o.x);
+    const subject = (a.ents || []).map(e => [e, more.filter(x => (x.ents || []).includes(e)).length]).sort((p, q) => q[1] - p[1])[0];
     main.innerHTML = `
       <article class="article">
         <nav class="crumbs" aria-label="מיקום"><a href="/spot">FLOW</a><span aria-hidden="true">/</span><a href="/spot#${t.id}">${esc(t.label)}</a></nav>
@@ -88,7 +94,7 @@
         <aside class="why"><strong>מה זה אומר בשבילכם</strong><p>${esc(a.why)}</p></aside>
         <p class="based">הכתבה נכתבה במערכת FLOW על בסיס דיווח של ${esc(a.source)}${a.lang ? ` (${esc(a.lang)})` : ''}. למקור המלא: <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
       </article>
-      ${more.length ? `<section class="wrap topic more"><div class="topic-head"><h2>עוד ב${esc(t.label)}</h2><span class="ln"></span></div><div class="grid">${more.map(cardHTML).join('')}</div></section>` : ''}`;
+      ${more.length ? `<section class="wrap topic more about-more"><div class="topic-head"><h2>עוד בנושא הזה</h2><span class="ln"></span></div><div class="grid">${more.map(cardHTML).join('')}</div>${subject && subject[1] ? `<a class="ab-go" href="/spot/feed?about=${encodeURIComponent(subject[0])}">להחליק בנושא ${esc(subject[0])}</a>` : ''}</section>` : ''}`;
     fillImages();
   }
 })();

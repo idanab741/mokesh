@@ -1,5 +1,6 @@
 // SPOT content feed — served live from Supabase, so a new article appears without a rebuild.
-// GET /api/spot-data -> { topics, hero, flash, articles }
+// GET /api/spot-data            the home page   -> { topics, hero, flash, articles }
+//     ?mag=go | ?id=x | ?ids=x,y | ?about=subject   -> the same shape, for part of the archive
 // Reads are public: RLS on spot_articles allows anon SELECT of rows where status='published'.
 // The Supabase URL and the publishable key below are public by design (client-grade, RLS-guarded).
 
@@ -23,28 +24,54 @@ const TOPICS = [
 ];
 const LABEL = Object.fromEntries(TOPICS.map(t => [t.id, t.label]));
 
-export default async function handler(req, res) {
-  const select = 'id,topic,source,url,date,q,title,sub,body,why,lang,country,pick,created_at,photo';
-  const url = `${SUPABASE_URL}/rest/v1/spot_articles` +
-    `?select=${select}&status=eq.published&order=date.desc.nullslast,created_at.desc`;
+const SELECT = 'id,topic,source,url,date,q,title,sub,body,why,lang,country,pick,created_at,photo,mag,blocks,ents,kind,rank,story';
+const NEWEST = 'order=date.desc.nullslast,created_at.desc';
 
-  let rows;
-  try {
-    const r = await fetch(url, {
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        accept: 'application/json',
-      },
-    });
-    if (!r.ok) {
-      res.setHeader('Cache-Control', 'public, s-maxage=30');
-      return res.status(502).json({ error: `supabase ${r.status}` });
-    }
-    rows = await r.json();
-  } catch (e) {
+async function table(name, query) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${name}?${query}`,
+    { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, accept: 'application/json' } });
+  if (!r.ok) throw new Error(`supabase ${r.status}`);
+  return r.json();
+}
+const stories = q => table('spot_articles', `select=${SELECT}&status=eq.published&${q}`);
+// a value inside a PostgREST list: quoted, without the characters that could end the quotes
+const quoted = v => encodeURIComponent('"' + String(v).replace(/["\\{}]/g, '') + '"');
+const unique = lists => [...new Map(lists.flat().map(a => [a.id, a])).values()];
+
+// Which part of the archive is asked for. Each page loads only what it shows.
+async function pick(query) {
+  const one = k => String([].concat(query[k] || '')[0]).trim().slice(0, 4000);
+  const id = one('id'), ids = one('ids'), mag = one('mag'), about = one('about').slice(0, 60);
+  if (/^[a-z0-9-]+$/.test(id)) {                            // one story, and those that share its subjects
+    const own = await stories(`id=eq.${id}&limit=1`);
+    const ents = (own[0] && own[0].ents) || [];
+    const near = ents.length ? await stories(`ents=ov.{${ents.map(quoted).join(',')}}&${NEWEST}&limit=40`) : [];
+    return { rows: unique([own, near]) };
+  }
+  if (ids) {
+    const list = ids.split(',').filter(x => /^[a-z0-9-]+$/.test(x)).slice(0, 80);
+    return { rows: list.length ? await stories(`id=in.(${list.join(',')})&limit=80`) : [] };
+  }
+  if (/^[a-z]+$/.test(mag)) {
+    const [rows, rules, specials] = await Promise.all([
+      stories(`mag=eq.${mag}&${NEWEST}&limit=200`),
+      table('spot_block_rules', `select=block_id,hidden,position,boost,name,min_items,max_items,starts_at,ends_at&block_id=like.${mag}-*`),
+      table('spot_specials', `select=mag,name,words,color,min_items,ends_at&mag=eq.${mag}`)]);
+    return { rows, rules, specials };
+  }
+  if (about) return { rows: await stories(`ents=cs.{${quoted(about)}}&${NEWEST}&limit=100`) };
+  // the home page: the newest, plus the stories of each country and the editor's pick, however old
+  const [fresh, world, picks] = await Promise.all([
+    stories(`${NEWEST}&limit=200`), stories(`country=not.is.null&${NEWEST}&limit=80`), stories(`pick=is.true&${NEWEST}&limit=2`)]);
+  return { rows: unique([fresh, world, picks]) };
+}
+
+export default async function handler(req, res) {
+  let rows, rules, specials;
+  try { ({ rows, rules, specials } = await pick(req.query || {})); }
+  catch (e) {
     res.setHeader('Cache-Control', 'public, s-maxage=30');
-    return res.status(502).json({ error: 'supabase unreachable' });
+    return res.status(502).json({ error: 'stories unavailable' });
   }
 
   const articles = Array.isArray(rows) ? rows : [];
@@ -56,5 +83,5 @@ export default async function handler(req, res) {
   // article is live within about a minute, with no rebuild and no DB hit per visitor.
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  return res.status(200).json({ topics: TOPICS, hero, flash, articles });
+  return res.status(200).json({ topics: TOPICS, hero, flash, articles, ...(rules && { rules }), ...(specials && { specials }) });
 }

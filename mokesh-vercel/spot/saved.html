@@ -30,7 +30,7 @@
 <script src="/spot/spot.js"></script>
 <script>
 (async function () {
-  try { await loadSpot(); } catch (e) {}
+  try { const ids = [...new Set([...FS.get('saved'), ...FS.get('liked')])].slice(-80); if(ids.length) await loadSpot('?ids=' + ids.join(',')); else window.SPOT = { articles: [], topics: [] }; } catch (e) {}
   mountBottomNav('saved');
   const listEl = document.getElementById('list');
 

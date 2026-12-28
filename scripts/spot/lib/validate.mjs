@@ -3,6 +3,7 @@
 // trimming a too-long body is exactly how you drift toward a translation.
 
 import { LIMITS } from "../sources.mjs";
+import { MAGAZINES, BLOCKS, magazineOf } from "./magazines.mjs";
 
 // the same ids as COUNTRIES in mokesh-vercel/spot/home.js
 const COUNTRY_IDS = ["us", "uk", "jp", "kr", "fr", "it", "gr", "de", "au", "hk", "ph"];
@@ -33,6 +34,15 @@ export function validateDraft(obj, src) {
   // Topic must be from the fixed set; fall back to the source's topic.
   const topic = LIMITS.TOPICS.includes(obj.topic) ? obj.topic : src.topic;
 
+  // The magazine and its blocks: only ids that exist, and only blocks of the chosen magazine.
+  const mag = obj.mag in MAGAZINES && obj.mag !== "now" ? obj.mag : magazineOf(topic);
+  const list = (v) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : []);
+  const blocks = [...new Set(list(obj.blocks))].filter((id) => BLOCKS.some((b) => b.id === id && b.mag === mag && !b.need && !b.mine)).slice(0, 3);
+  const ents = [...new Set(list(obj.ents))].filter((e) => e.length <= 30 && !/[<>{}"\\]/.test(e)).slice(0, 5);
+  const kind = ["news", "analysis", "guide", "review"].includes(obj.kind) ? obj.kind : "news";
+  const rank = Math.min(5, Math.max(1, Math.round(Number(obj.rank)) || 3));
+  const story = String(obj.story || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 60) || null;
+
   // Source + link-out are MANDATORY and come from us, not the model — this is
   // the thing that keeps the item legal, so we never let the model supply it.
   if (!src.source || !/^https?:\/\//.test(src.url || "")) return { ok: false, reason: "no-source-link" };
@@ -55,6 +65,7 @@ export function validateDraft(obj, src) {
       q: qClean || title,
       title, sub, body, why,
       country: COUNTRY_IDS.includes(obj.country) ? obj.country : null,
+      mag, blocks, ents, kind, rank, story,
       ...(src.lang ? { lang: src.lang } : {}),
     },
   };

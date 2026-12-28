@@ -115,6 +115,19 @@ export const SOURCES = [
   { source: "Mental Floss",      url: "https://www.mentalfloss.com/rss.xml",                    topic: "odd",    lang: "אנגלית" },
   { source: "Neatorama",         url: "https://www.neatorama.com/feed/",                        topic: "odd",    lang: "אנגלית" },
   { source: "Atlas Obscura",     url: "https://www.atlasobscura.com/feeds/latest",              topic: "odd",    lang: "אנגלית" },
+
+  // --- music, celebrities, shopping ---
+  { source: "Billboard",         url: "https://www.billboard.com/feed/",                        topic: "entertainment", lang: "אנגלית" },
+  { source: "NME",               url: "https://www.nme.com/feed",                               topic: "entertainment", lang: "אנגלית" },
+  { source: "Page Six",          url: "https://pagesix.com/feed/",                              topic: "entertainment", lang: "אנגלית" },
+  { source: "The Guardian Money", url: "https://www.theguardian.com/uk/money/rss",              topic: "money", lang: "אנגלית" },
+
+  // --- life in particular countries (feeds "העולם עכשיו") ---
+  { source: "SoraNews24",        url: "https://soranews24.com/feed/",                           topic: "odd", lang: "אנגלית" },
+  { source: "Soompi",            url: "https://www.soompi.com/feed",                            topic: "entertainment", lang: "אנגלית" },
+  { source: "The Local France",  url: "https://feeds.thelocal.com/rss/fr",                      topic: "life", lang: "אנגלית" },
+  { source: "The Local Germany", url: "https://feeds.thelocal.com/rss/de",                      topic: "life", lang: "אנגלית" },
+  { source: "The Local Italy",   url: "https://feeds.thelocal.com/rss/it",                      topic: "life", lang: "אנגלית" },
 ];
 
 // Guardrail knobs the pipeline enforces (see lib/generate.mjs + lib/validate.mjs).
@@ -122,5 +135,8 @@ export const LIMITS = {
   MAX_BODY_WORDS: 130,   // hard cap; longer drafts are rejected, not trimmed
   MAX_TITLE_CHARS: 70,
   MAX_PER_TOPIC_PER_RUN: 4,
+  MAX_PER_RUN: 30,       // an hourly run; each story also needs one photo, and the photo service allows 50 an hour
+  RUN_MINUTES: 12,       // the job is cut at 20 minutes, and publishing needs its share
+  MAX_AGE_DAYS: 4,
   TOPICS: ["travel", "food", "tech", "ai", "cars", "life", "trends", "entertainment", "sport", "science", "health", "money", "odd"],
 };
