@@ -181,20 +181,31 @@ img{max-width:100%;display:block}
    ============================================================ */
 .feed-body{--accent:#D91F58;background:#0A060C;height:100dvh;overflow:hidden;padding:0;overscroll-behavior:none}
 
-.feedbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:14px;
-  padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 24px;
-  background:linear-gradient(to bottom,rgba(10,6,12,.85) 10%,rgba(10,6,12,.4) 60%,transparent)}
-.fb-brand{flex-shrink:0;display:flex}
-.fb-brand img{height:30px;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
-.channels{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0}
+.feedbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:flex-start;gap:10px;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 18px;
+  background:linear-gradient(to bottom,rgba(10,6,12,.9) 30%,rgba(10,6,12,.5) 72%,transparent)}
+.fb-brand{flex-shrink:0;display:flex;padding-top:16px}
+.fb-brand img{height:28px;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+
+/* channel stories row */
+.channels{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0}
 .channels::-webkit-scrollbar{display:none}
-.ch{flex-shrink:0;appearance:none;border:0;background:transparent;cursor:pointer;
-  font-family:'Heebo','Manrope',sans-serif;font-weight:800;font-size:16px;color:rgba(255,255,255,.52);
-  padding:7px 12px 9px;position:relative;transition:color .15s;white-space:nowrap}
-.ch .lat{font-family:'Manrope',sans-serif;letter-spacing:.5px}
-.ch:hover{color:rgba(255,255,255,.8)}
-.ch.on{color:#fff}
-.ch.on::after{content:"";position:absolute;bottom:2px;left:12px;right:12px;height:3px;border-radius:3px;background:var(--c,#D91F58)}
+.story-ch{flex-shrink:0;appearance:none;border:0;background:transparent;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;padding:2px 2px 0}
+.story-ch .ring{width:60px;height:60px;border-radius:999px;padding:2.5px;background:rgba(255,255,255,.22);
+  display:block;transition:transform .15s}
+.story-ch.on .ring{background:var(--c,#D91F58)}
+.story-ch:hover .ring{transform:scale(1.05)}
+.story-ch .ring img{width:100%;height:100%;border-radius:999px;object-fit:cover;display:block;background:#1A131E}
+.story-ch .ring img.mark{object-fit:contain;padding:13px;background:#FCE8E8}
+.story-ch .ring .glyph{width:100%;height:100%;border-radius:999px;display:grid;place-items:center;font-size:27px;
+  background:linear-gradient(135deg,#FFB761,#FF654A,#F83A78)}
+.story-ch .s-name{font-size:12px;font-weight:700;color:rgba(255,255,255,.62);white-space:nowrap;max-width:68px;overflow:hidden;text-overflow:ellipsis}
+.story-ch.on .s-name{color:#fff;font-weight:800}
+@media (max-width:420px){
+  .story-ch{width:64px}.story-ch .ring{width:54px;height:54px}
+  .fb-brand img{height:24px}
+}
 
 .feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;
   -webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;background:#0A060C;outline:none}
@@ -214,13 +225,14 @@ img{max-width:100%;display:block}
 .chan-badge{display:inline-flex;align-items:center;background:var(--c,#D91F58);color:#fff;
   font-weight:800;font-size:13px;padding:5px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .chan-badge b{font-weight:800}
+.chan-logo{height:38px;width:auto;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.4);display:block}
 .s-meta{font-size:13px;font-weight:700;color:rgba(255,255,255,.72)}
 .slide h2{margin:0;font-weight:900;font-size:clamp(28px,6.2vw,46px);line-height:1.1;letter-spacing:-.6px;
   text-shadow:0 2px 24px rgba(0,0,0,.5)}
 .s-sub{margin:14px 0 0;font-size:clamp(16px,2.4vw,19px);line-height:1.55;color:rgba(255,255,255,.88);
   text-shadow:0 1px 12px rgba(0,0,0,.5);max-width:620px}
 .s-info{display:flex;gap:16px;margin:18px 0 20px;font-size:13px;font-weight:700;color:rgba(255,255,255,.65)}
-.s-read{display:inline-flex;align-items:center;gap:8px;background:var(--accent,#D91F58);color:#fff;
+.s-read{display:inline-flex;align-items:center;gap:8px;background:var(--grad);color:#fff;
   font-weight:800;font-size:16px;padding:14px 26px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.4);
   transition:transform .14s,filter .14s}
 .s-read:hover{filter:brightness(1.08);transform:translateY(-1px)}
