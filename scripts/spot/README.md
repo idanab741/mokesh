@@ -35,7 +35,7 @@ node scripts/spot/publish.mjs --keep      # מפרסם אבל שומר את הט
 |---|---|---|
 | `ANTHROPIC_API_KEY` | כתיבת הכתבות (Claude) | סביבת ההרצה / CI |
 | `SPOT_SUPABASE_SERVICE_KEY` | כתיבה ל-DB (service_role) — **סוד, לא לדפדפן** | סביבת ההרצה / CI |
-| `SPOT_MODEL` | מודל (ברירת מחדל `claude-opus-5-6`; זול יותר: `claude-haiku-5-5` / `claude-sonnet-5-6`) | רשות |
+| `SPOT_MODEL` | מודל (ברירת מחדל `claude-haiku-5-5` לנפח גבוה; איכות גבוהה יותר: `claude-sonnet-5-6` / `claude-opus-5-6`) | רשות |
 | `UNSPLASH_ACCESS_KEY` | תמונות אוטומטיות בעמוד | Vercel (על אתר מוקש). בלי מפתח — משבצת ריקה. |
 
 > הקריאה באתר (`/api/spot-data`, `/api/spot-image`) משתמשת במפתח **ציבורי** בלבד + RLS,
