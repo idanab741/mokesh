@@ -97,3 +97,81 @@ function fillImages(){
   }), { rootMargin: '400px' });
   slots.forEach(s => io.observe(s));
 }
+
+/* ============================================================
+   FLOW streaming feed — vertical full-screen "בשבילך" + branded channels
+   ============================================================ */
+
+// Branded content channels. Each has its own accent + wordmark, over the shared FLOW language.
+const CHANNELS = [
+  { id:'foryou', name:'בשבילך',  accent:'#D91F58', topics:null,                     desc:'הפיד שלך' },
+  { id:'hot',    name:'מה חם',    accent:'#FF654A', topics:'__recent',               desc:'הכי נצפה עכשיו' },
+  { id:'go',     name:'GO',       accent:'#FFB761', topics:['travel'],               desc:'תיירות וחופשות' },
+  { id:'buzz',   name:'BUZZ',     accent:'#F83A78', topics:['trends','entertainment'], desc:'טרנדים וויראלי' },
+  { id:'play',   name:'PLAY',     accent:'#17C47D', topics:['sport'],                desc:'ספורט' },
+  { id:'look',   name:'LOOK',     accent:'#C53CE6', topics:['life'],                 desc:'אופנה וסטייל' },
+  { id:'spot',   name:'SPOT',     accent:'#8B5CF6', topics:['odd'],                  desc:'ביזאר' },
+];
+const channelOf = id => CHANNELS.find(c => c.id === id) || CHANNELS[0];
+// Which branded channel a topic belongs to (for the badge on each slide)
+function channelForTopic(topicId){
+  const c = CHANNELS.find(c => Array.isArray(c.topics) && c.topics.includes(topicId));
+  return c || null;
+}
+function channelArticles(ch){
+  const all = SPOT.articles || [];
+  if(ch.topics === null) return all;                       // בשבילך = everything
+  if(ch.topics === '__recent') return all;                 // מה חם = all, recency order (already date-desc)
+  return all.filter(a => ch.topics.includes(a.topic));
+}
+
+// estimated read time in minutes from the body
+function readTime(a){
+  const words = ((a.body || []).join(' ') + ' ' + (a.sub || '')).trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 170));
+}
+
+// small action-rail icons
+const ACT = {
+  save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
+  saved:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 15V4M8 8l4-4 4 4"/></svg>',
+  like:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 6.6a5 5 0 0 0-7.1 0L12 8.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 22l8.8-8.3a5 5 0 0 0 0-7.1z"/></svg>',
+  liked:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 6.6a5 5 0 0 0-7.1 0L12 8.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 22l8.8-8.3a5 5 0 0 0 0-7.1z"/></svg>',
+  skip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+// client-side saved / liked / muted state
+const FS = {
+  get(k){ try{ return JSON.parse(localStorage.getItem('flow_'+k) || '[]'); }catch(e){ return []; } },
+  set(k,v){ try{ localStorage.setItem('flow_'+k, JSON.stringify(v)); }catch(e){} },
+  has(k,id){ return this.get(k).includes(id); },
+  toggle(k,id){ const a=this.get(k); const i=a.indexOf(id); if(i<0)a.push(id); else a.splice(i,1); this.set(k,a); return i<0; },
+};
+
+function slideHTML(a){
+  const t = topicOf(a.topic);
+  const ch = channelForTopic(a.topic);
+  const badge = ch
+    ? `<span class="chan-badge" style="--c:${ch.accent}"><b class="lat">${esc(ch.name)}</b></span>`
+    : `<span class="chan-badge" style="--c:#D91F58">${esc(t.label)}</span>`;
+  const saved = FS.has('saved', a.id), liked = FS.has('liked', a.id);
+  return `
+  <article class="slide" data-id="${esc(a.id)}" data-topic="${esc(a.topic)}">
+    <span class="ph bg" data-q="${esc(a.q)}"></span>
+    <span class="scrim" aria-hidden="true"></span>
+    <div class="content">
+      <div class="s-top">${badge}<span class="s-meta">${esc(t.label)} · ${esc(a.source)}</span></div>
+      <h2>${esc(a.title)}</h2>
+      <p class="s-sub">${esc(a.sub)}</p>
+      <div class="s-info"><span>⏱ ${readTime(a)} דק׳ קריאה</span>${a.date ? `<span>${shortDate(a.date)}</span>` : ''}</div>
+      <a class="s-read" href="${articleUrl(a)}">קראו את הסיפור המלא<span aria-hidden="true"> ←</span></a>
+    </div>
+    <div class="rail">
+      <button class="act js-save ${saved?'on':''}" aria-label="שמירה" title="שמירה">${saved?ACT.saved:ACT.save}</button>
+      <button class="act js-like ${liked?'on':''}" aria-label="אהבתי" title="אהבתי">${liked?ACT.liked:ACT.like}</button>
+      <button class="act js-share" aria-label="שיתוף" title="שיתוף">${ACT.share}</button>
+      <button class="act js-skip" aria-label="לא מעניין" title="לא מעניין">${ACT.skip}</button>
+    </div>
+  </article>`;
+}
+
