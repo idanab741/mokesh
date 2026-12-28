@@ -347,6 +347,35 @@ function mountSpotCube(stageId, dotsId, labelId){
     dots();
     label();
   }
+  // re-point an existing face at a new channel (used for the hidden/edge face only)
+  function repaint(f, id, base){
+    const ch = channelOf(id);
+    f.dataset.base = base;
+    f.style.background = CHAN_BG[id] || '#eee';
+    const img = f.querySelector('img');
+    if(img){ img.src = `/spot/assets/${ch.logo}`; img.alt = ch.name; }
+  }
+  // after a snap, recycle the three faces instead of rebuilding — the front
+  // face keeps its exact <img>, so the logo never reloads/flashes
+  function shift(dir){
+    idx = (idx + dir + ids.length) % ids.length;
+    const cur = faces.find(f => Number(f.dataset.base) === 0);
+    const nxt = faces.find(f => Number(f.dataset.base) === -90);
+    const prv = faces.find(f => Number(f.dataset.base) === 90);
+    if(dir === 1){
+      nxt.dataset.base = 0;                                   // old next -> front (same img)
+      cur.dataset.base = 90;                                  // old front -> prev (same img)
+      repaint(prv, ids[(idx + 1) % ids.length], -90);        // hidden face -> new next
+    } else {
+      prv.dataset.base = 0;                                   // old prev -> front (same img)
+      cur.dataset.base = -90;                                 // old front -> next (same img)
+      repaint(nxt, ids[(idx - 1 + ids.length) % ids.length], 90); // hidden face -> new prev
+    }
+    angle = 0;
+    apply();
+    dots();
+    label();
+  }
   function tween(to, done){
     busy = true;
     const from = angle, t0 = performance.now(), dur = 360;
@@ -382,8 +411,8 @@ function mountSpotCube(stageId, dotsId, labelId){
   function settle(){
     if(!dragging) return;
     dragging = false;
-    const next = () => tween(90, () => { idx = (idx + 1) % ids.length; build(); });
-    const prev = () => tween(-90, () => { idx = (idx - 1 + ids.length) % ids.length; build(); });
+    const next = () => tween(90, () => shift(1));
+    const prev = () => tween(-90, () => shift(-1));
     const FLICK = 0.33;                                     // px/ms — a gentle flick is enough
     // a quick flick wins even on a short drag; otherwise fall back to how far it turned
     if(vel <= -FLICK || angle >= 26) next();
@@ -397,6 +426,9 @@ function mountSpotCube(stageId, dotsId, labelId){
   stage.addEventListener('pointercancel', settle);
   stage.addEventListener('pointerleave', () => { if(dragging) settle(); });
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(!busy && !dragging) apply(); }, 120); });
+
+  // warm the cache so a face swapped in never has to decode on screen
+  ids.forEach(id => { const ch = channelOf(id); if(ch){ const im = new Image(); im.src = `/spot/assets/${ch.logo}`; } });
 
   build();
   // gentle one-time nudge so it reads as a solid 3D cube you can turn
