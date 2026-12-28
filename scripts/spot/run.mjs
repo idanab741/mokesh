@@ -75,15 +75,15 @@ async function main() {
         const report = await fullReport(itemSrc.url);
         const facts = { ...item, report }, ask = async (again) => validateDraft(await generateDraft(facts, { ...itemSrc, published, again }), itemSrc);
         let v = await ask(false);
-        if (v.ok && tooClose(v.article, facts)) {
-          v = await ask(true);
-          if (v.ok && tooClose(v.article, facts)) v = { ok: false, reason: "too close to the source's wording" };
+        for (let k = 0, same; v.ok && (same = tooClose(v.article, facts)); k++) {
+          if (k < 2) v = await ask(same);
+          else v = { ok: false, reason: "too close to the source's wording" };
         }
         if (!v.ok) { console.log(`  skip     ${v.reason}  — ${item.title.slice(0, 60)}`); skipped++; continue; }
 
         if (covered.has(v.article.story)) { console.log(`  skip     already covered: ${v.article.story}`); skipped++; continue; }
         if (v.article.story) { covered.add(v.article.story); published.unshift(v.article.story); }
-        v.article.id = slugify(item.title, usedIds);
+        v.article.id = slugify(v.article.story || item.title, usedIds)      /* a Hebrew title has no letters for an address */;
         usedIds.add(v.article.id);
         fs.writeFileSync(`${DRAFTS_DIR}/${v.article.id}.json`, JSON.stringify(v.article, null, 2));
         console.log(`  DRAFT    ${v.article.id}  [${v.article.country || "-"} ${v.article.rank}] [${v.article.mag}: ${v.article.blocks.join(" ") || "-"}]`);

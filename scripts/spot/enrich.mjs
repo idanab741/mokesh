@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Stories written from a short summary get a fuller text and their key details, from the
-// full report. Titles stay as they are. Each story is tried once.
+// Stories written from a short summary get a fuller text from the full report. Titles stay as they are. Each story is tried once.
 import { generateDraft } from "./lib/generate.mjs";
 import { validateDraft, tooClose } from "./lib/validate.mjs";
 import { fullReport } from "./lib/report.mjs";
@@ -16,7 +15,7 @@ async function worker() {
       let v = null;
       if (report) v = validateDraft(await generateDraft({ title: a.title, summary: a.sub, date: a.date, report }, a), a);
       const better = v && v.ok && !tooClose(v.article, { title: "", report }) && v.article.body.join(" ").length > a.body.join(" ").length;
-      await setText(a.id, better ? { body: v.article.body, facts: v.article.facts } : { facts: v && v.ok ? v.article.facts : [] });
+      await setText(a.id, better ? { body: v.article.body, facts: [], photo2_of: v.article.photo2_of } : { facts: [] });
       console.log(`  ${better ? "fuller  " : "as it is"} ${a.id}${report ? (v && !v.ok ? " — " + v.reason : "") : " — report not available"}`);
       if (better) done++;
     } catch (e) { console.warn(`  error    ${a.id}: ${e.message}`); }

@@ -9,7 +9,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { publishArticles, waitingStories, goLive, usedPhotos, wantBetterPhoto, setPhoto, DRAFTS_DIR } from "./lib/spotDb.mjs";
+import { publishArticles, waitingStories, goLive, usedPhotos, wantBetterPhoto, setPhoto, wantSecondPhoto, setText, DRAFTS_DIR } from "./lib/spotDb.mjs";
 import { photoOf } from "./lib/photos.mjs";
 
 const keep = process.argv.includes("--keep");
@@ -48,7 +48,9 @@ async function realPhoto(name) {
 // so after its first refusal the stories that need it wait for the next run.
 const SITE = process.env.SPOT_SITE || "https://mokesh-psi.vercel.app";
 let live = 0, waiting = 0, stockOpen = true;
-for (const a of await waitingStories(60)) {
+// Israel first, then by importance: the photo service may close before the end of the list.
+const queue = (await waitingStories(100)).sort((a, b) => (b.country === "il") - (a.country === "il") || b.rank - a.rank);
+for (const a of queue) {
   let photo = await realPhoto(a.photo_of);
   if (!photo) {
     if (!stockOpen) { waiting++; continue; }
@@ -68,4 +70,13 @@ for (const a of await wantBetterPhoto()) {
   const photo = await realPhoto(a.photo_of);
   await setPhoto(a.id, photo);
   console.log(`  better photo ${a.id}: ${photo ? `${photo.alt} / ${photo.photographer} / ${photo.license}` : "none"}`);
+}
+
+// The second photo, inside the text: always a real one of something in the story, never stock.
+for (const a of await wantSecondPhoto()) {
+  let photo = null;
+  try { photo = await photoOf(a.photo2_of); } catch (e) { console.warn(`  second photo ${a.photo2_of}: ${e.message}`); continue; }
+  if (photo && a.photo && photo.url === a.photo.url) photo = null;
+  await setText(a.id, { photo2_of: null, ...(photo && { photo2: photo }) });
+  console.log(`  second photo ${a.id}: ${photo ? photo.alt : "none for " + a.photo2_of}`);
 }

@@ -170,7 +170,7 @@ export const SOURCES = [
 
 // Guardrail knobs the pipeline enforces (see lib/generate.mjs + lib/validate.mjs).
 export const LIMITS = {
-  MAX_BODY_WORDS: 320,   // hard cap; longer drafts are rejected, not trimmed
+  MAX_BODY_WORDS: 360,   // hard cap; longer drafts are rejected, not trimmed
   MAX_TITLE_CHARS: 70,
   MAX_PER_TOPIC_PER_RUN: 4,
   MAX_PER_RUN: 20,       // an hourly run; every story needs a photo, and the photo service allows about 24 an hour

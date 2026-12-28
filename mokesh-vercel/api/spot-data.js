@@ -25,7 +25,7 @@ const TOPICS = [
 ];
 const LABEL = Object.fromEntries(TOPICS.map(t => [t.id, t.label]));
 
-const SELECT = 'id,topic,source,url,date,q,title,sub,body,why,lang,country,pick,created_at,photo,mag,blocks,ents,kind,rank,story,facts';
+const SELECT = 'id,topic,source,url,date,q,title,sub,body,why,lang,country,pick,created_at,photo,mag,blocks,ents,kind,rank,story,photo2';
 const NEWEST = 'order=date.desc.nullslast,created_at.desc';
 
 async function table(name, query) {
