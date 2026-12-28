@@ -3,25 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SPOT</title>
-<meta name="description" content="SPOT: חדשות החיים הטובים. תיירות, אוכל, לייפסטייל, טרנדים ו-AI.">
-<link rel="icon" type="image/png" href="/spot/assets/app-icon.png">
+<title>FLOW</title>
+<meta name="description" content="FLOW: הסיפורים שזורמים אליך — תיירות, אוכל, טכנולוגיה, טרנדים, ספורט, מדע ועוד.">
+<link rel="icon" type="image/png" href="/spot/assets/flow-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Heebo:wght@400;500;700;800;900&family=Inter:wght@500;600&family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/spot/spot.css">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/spot" aria-label="SPOT, דף הבית">
-      <img src="/spot/assets/logo-white.png" alt="SPOT.">
-      <small>NEWS <b>/</b> STYLE <b>/</b> A BETTER LIFE</small>
-    </a>
+    <a class="brand" href="/spot" aria-label="FLOW, דף הבית"><img src="/spot/assets/flow-mark.png" alt=""><span class="word lat">FLOW</span></a>
     <nav class="nav" id="nav" aria-label="נושאים"></nav>
-    <a class="cta" href="#newsletter">הירשמו לעדכונים</a>
+    <span class="tagline lat">NEWS / STYLE / A BETTER LIFE</span>
   </div>
 </header>
+<div class="rule"></div>
 
 <section class="flash" aria-label="מבזקים">
   <div class="wrap">
@@ -32,27 +31,22 @@
 
 <main id="main"></main>
 
-
 <footer class="foot" id="newsletter">
   <div class="wrap">
     <div class="col" style="flex:1 1 420px">
-      <span class="slogan"><span>GOOD NEWS<br>TASTES BETTER</span><img src="/spot/assets/brush.png" alt=""></span>
-      <p class="line">החדשות שמובילות אותך<br>לחיים טובים יותר.</p>
-      <label for="email" style="font-size:15px;font-weight:700">הניוזלטר של SPOT</label>
+      <span class="slogan"><img src="/spot/assets/flow-mark.png" alt=""><span>STAY IN THE FLOW</span></span>
+      <p class="line">כל מה שקורה בעולם,<br>זורם אליך למקום אחד.</p>
+      <label for="email" style="font-size:15px;font-weight:700">הניוזלטר של FLOW</label>
       <form class="news" onsubmit="event.preventDefault();this.querySelector('button').textContent='נרשמת!'">
         <input id="email" type="email" required placeholder="name@email.com">
         <button type="submit">הרשמה</button>
       </form>
     </div>
     <div class="col" style="flex:0 1 300px">
-      <span style="font-size:15px;font-weight:700">SPOT באפליקציה, בקרוב</span>
-      <div style="display:flex;gap:16px;align-items:center">
-        <img src="/spot/assets/app-icon.png" alt="אייקון האפליקציה של SPOT" style="width:92px;height:92px">
-        <img src="/spot/assets/logo-white.png" alt="SPOT." style="height:54px;width:auto">
-      </div>
+      <span style="font-size:15px;font-weight:700">FLOW באפליקציה, בקרוב</span>
+      <div class="appbox"><img src="/spot/assets/flow-icon.png" alt="אייקון האפליקציה של FLOW"></div>
       <nav aria-label="קישורי תחתית"><a href="#">אודות</a><a href="#">צור קשר</a><a href="#">פרסמו אצלנו</a><a href="#">מדיניות פרטיות</a></nav>
     </div>
-    <div class="photo"><img src="/spot/assets/brand-photo.jpg" alt="אישה במשקפי שמש אוכלת פיצה, בשחור־לבן"></div>
   </div>
 </footer>
 
@@ -63,38 +57,37 @@
   try {
     await loadSpot();
   } catch (e) {
-    main.innerHTML = '<div class="missing"><h1>רגע, טוענים את SPOT…</h1><p>התוכן לא נטען. רעננו את העמוד בעוד רגע.</p><a class="cta" href="/spot">לעמוד הראשי</a></div>';
+    main.innerHTML = '<div class="missing"><h1>רגע, טוענים את FLOW…</h1><p>התוכן לא נטען. רעננו את העמוד בעוד רגע.</p><a class="btn" href="/spot">לעמוד הראשי</a></div>';
     return;
   }
 
   renderTicker();
   renderNav();
 
-  // /spot/a/<id> (rewritten to this file) or /spot/article.html?id=<id>
   const id = decodeURIComponent(location.pathname.split('/spot/a/')[1] || new URLSearchParams(location.search).get('id') || '').replace(/\/$/, '');
   const a = articleOf(id);
 
   if (!a) {
-    document.title = 'SPOT · הכתבה לא נמצאה';
-    main.innerHTML = `<div class="missing"><h1>הכתבה לא נמצאה</h1><p>ייתכן שהקישור שגוי או שהכתבה הוסרה.</p><a class="cta" href="/spot">לעמוד הראשי של SPOT</a></div>`;
+    document.title = 'FLOW · הכתבה לא נמצאה';
+    main.innerHTML = `<div class="missing"><h1>הכתבה לא נמצאה</h1><p>ייתכן שהקישור שגוי או שהכתבה הוסרה.</p><a class="btn" href="/spot">לעמוד הראשי של FLOW</a></div>`;
   } else {
     const t = topicOf(a.topic);
-    document.title = `${a.title} · SPOT`;
+    document.title = `${a.title} · FLOW`;
     document.querySelector('meta[name="description"]').setAttribute('content', a.sub);
-    const more = SPOT.articles.filter(x => x.topic === a.topic && x.id !== a.id).slice(0, 4);
+    const more = SPOT.articles.filter(x => x.topic === a.topic && x.id !== a.id).slice(0, 3);
     main.innerHTML = `
       <article class="article">
-        <nav class="crumbs" aria-label="מיקום"><a href="/spot">SPOT</a><span aria-hidden="true">/</span><a href="/spot#${t.id}">${esc(t.label)}</a></nav>
+        <nav class="crumbs" aria-label="מיקום"><a href="/spot">FLOW</a><span aria-hidden="true">/</span><a href="/spot#${t.id}">${esc(t.label)}</a></nav>
         <span class="tag">${esc(t.label)}</span>
         <h1>${esc(a.title)}</h1>
         <p class="lead">${esc(a.sub)}</p>
-        <div class="meta">${a.date ? `<span>${shortDate(a.date)}</span>` : ''}<span>על פי דיווח של <b>${esc(a.source)}</b></span><span>מערכת SPOT</span></div>
+        <div class="meta">${a.date ? `<span>${shortDate(a.date)}</span>` : ''}<span>על פי דיווח של <b>${esc(a.source)}</b></span><span>מערכת FLOW</span></div>
         <div class="ph" data-q="${esc(a.q)}"></div>
         <div class="text">${a.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
         <aside class="why"><strong>מה זה אומר בשבילכם</strong><p>${esc(a.why)}</p></aside>
-        <p class="based">הכתבה נכתבה במערכת SPOT על בסיס דיווח של ${esc(a.source)}${a.lang ? ` (${esc(a.lang)})` : ''}. למקור המלא: <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
+        <p class="based">הכתבה נכתבה במערכת FLOW על בסיס דיווח של ${esc(a.source)}${a.lang ? ` (${esc(a.lang)})` : ''}. למקור המלא: <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
       </article>
-      ${more.length ? `<section class="wrap topic more"><div class="topic-head"><h2>עוד ב${esc(t.label)}<img src="/spot/assets/brush.png" alt=""></h2></div><div class="grid">${more.map(cardHTML).join('')}</div></section>` : ''}`;
+      ${more.length ? `<section class="wrap topic more"><div class="topic-head"><h2>עוד ב${esc(t.label)}</h2><span class="ln"></span></div><div class="grid">${more.map(cardHTML).join('')}</div></section>` : ''}`;
     fillImages();
   }
 })();

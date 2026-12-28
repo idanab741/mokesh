@@ -3,25 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SPOT — החדשות שמובילות אותך לחיים טובים יותר</title>
-<meta name="description" content="SPOT: חדשות החיים הטובים. תיירות, אוכל, לייפסטייל, טרנדים ו-AI.">
-<link rel="icon" type="image/png" href="/spot/assets/app-icon.png">
+<title>FLOW — כל מה שזורם בעולם, במקום אחד</title>
+<meta name="description" content="FLOW: הסיפורים שזורמים אליך — תיירות, אוכל, טכנולוגיה, טרנדים, ספורט, מדע ועוד.">
+<link rel="icon" type="image/png" href="/spot/assets/flow-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Heebo:wght@400;500;700;800;900&family=Inter:wght@500;600&family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/spot/spot.css">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/spot" aria-label="SPOT, דף הבית">
-      <img src="/spot/assets/logo-white.png" alt="SPOT.">
-      <small>NEWS <b>/</b> STYLE <b>/</b> A BETTER LIFE</small>
-    </a>
+    <a class="brand" href="/spot" aria-label="FLOW, דף הבית"><img src="/spot/assets/flow-mark.png" alt=""><span class="word lat">FLOW</span></a>
     <nav class="nav" id="nav" aria-label="נושאים"></nav>
-    <a class="cta" href="#newsletter">הירשמו לעדכונים</a>
+    <span class="tagline lat">NEWS / STYLE / A BETTER LIFE</span>
   </div>
 </header>
+<div class="rule"></div>
 
 <section class="flash" aria-label="מבזקים">
   <div class="wrap">
@@ -31,13 +30,13 @@
 </section>
 
 <main>
-  <section class="wrap" style="padding-top:0">
-    <div class="hero" id="hero"></div>
-  </section>
+  <nav class="wrap stories" id="stories" aria-label="גלו לפי נושא"></nav>
 
-  <section class="wrap interests">
-    <span class="hand"><span>מה מעניין<br>אותך היום?</span><img src="/spot/assets/brush.png" alt=""></span>
-    <div class="icons" id="icons"></div>
+  <section class="featured" id="featured"></section>
+
+  <section class="wrap" style="padding-bottom:8px">
+    <div class="sec-head"><h2>הכי חם עכשיו</h2><span class="ln"></span><a href="#topics">כל הכתבות ←</a></div>
+    <div class="grid" id="hot"></div>
   </section>
 
   <div id="topics"></div>
@@ -46,23 +45,19 @@
 <footer class="foot" id="newsletter">
   <div class="wrap">
     <div class="col" style="flex:1 1 420px">
-      <span class="slogan"><span>GOOD NEWS<br>TASTES BETTER</span><img src="/spot/assets/brush.png" alt=""></span>
-      <p class="line">החדשות שמובילות אותך<br>לחיים טובים יותר.</p>
-      <label for="email" style="font-size:15px;font-weight:700">הניוזלטר של SPOT</label>
+      <span class="slogan"><img src="/spot/assets/flow-mark.png" alt=""><span>STAY IN THE FLOW</span></span>
+      <p class="line">כל מה שקורה בעולם,<br>זורם אליך למקום אחד.</p>
+      <label for="email" style="font-size:15px;font-weight:700">הניוזלטר של FLOW</label>
       <form class="news" onsubmit="event.preventDefault();this.querySelector('button').textContent='נרשמת!'">
         <input id="email" type="email" required placeholder="name@email.com">
         <button type="submit">הרשמה</button>
       </form>
     </div>
     <div class="col" style="flex:0 1 300px">
-      <span style="font-size:15px;font-weight:700">SPOT באפליקציה, בקרוב</span>
-      <div style="display:flex;gap:16px;align-items:center">
-        <img src="/spot/assets/app-icon.png" alt="אייקון האפליקציה של SPOT" style="width:92px;height:92px">
-        <img src="/spot/assets/logo-white.png" alt="SPOT." style="height:54px;width:auto">
-      </div>
+      <span style="font-size:15px;font-weight:700">FLOW באפליקציה, בקרוב</span>
+      <div class="appbox"><img src="/spot/assets/flow-icon.png" alt="אייקון האפליקציה של FLOW"></div>
       <nav aria-label="קישורי תחתית"><a href="#">אודות</a><a href="#">צור קשר</a><a href="#">פרסמו אצלנו</a><a href="#">מדיניות פרטיות</a></nav>
     </div>
-    <div class="photo"><img src="/spot/assets/brand-photo.jpg" alt="אישה במשקפי שמש אוכלת פיצה, בשחור־לבן"></div>
   </div>
 </footer>
 
@@ -72,39 +67,39 @@
   try {
     await loadSpot();
   } catch (e) {
-    document.getElementById('hero').innerHTML = '<div class="copy"><h1>רגע, טוענים את SPOT…</h1><p>התוכן לא נטען. רעננו את העמוד בעוד רגע.</p></div>';
+    document.getElementById('featured').innerHTML = '<div class="wrap"><h1 style="font-size:32px">רגע, טוענים את FLOW…</h1><p class="lead">התוכן לא נטען. רעננו את העמוד בעוד רגע.</p></div>';
     return;
   }
 
   renderTicker();
   renderNav();
+  renderStories();
 
   const navTopics = topicsWithArticles();
 
-  // hero: the lead story, linking to its article page
+  // featured lead story
   const lead = articleOf(SPOT.hero);
-  document.getElementById('hero').innerHTML = `
-    <div class="ph" data-q="${esc(lead.q)}"></div>
-    <div class="scrim" aria-hidden="true"></div>
-    <div class="copy">
-      <span class="tag">${esc(topicOf(lead.topic).label)}</span>
-      <h1>${esc(lead.title)}</h1>
-      <p>${esc(lead.sub)}</p>
-      <a class="btn" href="${articleUrl(lead)}">לכתבה המלאה</a>
-      <span class="src">על פי ${esc(lead.source)}</span>
+  document.getElementById('featured').innerHTML = `
+    <div class="glow" aria-hidden="true"></div>
+    <div class="wrap inner">
+      <div>
+        <span class="kicker">${esc(topicOf(lead.topic).label)} · הסיפור המוביל</span>
+        <h1>${esc(lead.title)}</h1>
+        <p class="lead">${esc(lead.sub)}</p>
+        <a class="btn" href="${articleUrl(lead)}">לכתבה המלאה</a>
+        <p class="src">על פי ${esc(lead.source)}</p>
+      </div>
+      <div class="ph fimg" data-q="${esc(lead.q)}"></div>
     </div>`;
 
-  // interest icons
-  document.getElementById('icons').innerHTML = navTopics.map(t =>
-    `<a href="#${t.id}"><span class="ring"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[t.id] || ICONS._default}"/></svg></span>${esc(t.label)}</a>`
-  ).join('');
+  // "hottest now" — latest across all topics (excluding the lead)
+  document.getElementById('hot').innerHTML =
+    SPOT.articles.filter(a => a.id !== SPOT.hero).slice(0, 6).map(cardHTML).join('');
 
-  // topic sections (the lead story is already in the hero)
+  // per-topic sections
   document.getElementById('topics').innerHTML = navTopics.map(t => `
     <section class="wrap topic" id="${t.id}">
-      <div class="topic-head">
-        <h2>${esc(t.label)}<img src="/spot/assets/brush.png" alt=""></h2>
-      </div>
+      <div class="topic-head"><h2>${esc(t.label)}</h2><span class="ln"></span></div>
       <div class="grid">
         ${SPOT.articles.filter(a => a.topic === t.id && a.id !== SPOT.hero).map(cardHTML).join('')}
       </div>

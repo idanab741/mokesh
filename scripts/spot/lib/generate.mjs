@@ -12,7 +12,7 @@ const ANTHROPIC_VERSION = "2023-06-01";
 const MODEL = process.env.SPOT_MODEL || "claude-haiku-5-5";
 
 // The whole legal + quality posture lives in this prompt. Read it before editing.
-const SYSTEM = `אתה עורך/ת החדשות של SPOT, מגזין לייפסטייל בעברית.
+const SYSTEM = `אתה עורך/ת החדשות של FLOW, מגזין תוכן בעברית לכל הנושאים (תיירות, אוכל, טכנולוגיה, ספורט, מדע ועוד).
 המשימה: לכתוב פריט תוכן קצר ומקורי בעברית על בסיס העובדות שבדיווח זר שתקבל/י.
 
 חוקי ברזל (הפרה שלהם פוסלת את הפריט):
@@ -34,7 +34,7 @@ function buildUserMessage(item, src) {
 תקציר: ${item.summary || "(אין תקציר — אם אין מספיק עובדות, החזר skip)"}
 תאריך: ${item.date || "(לא ידוע)"}
 
-כתוב/י פריט SPOT לפי החוקים. זכור/י: עובדות בלבד, במילים שלך, לא תרגום.`;
+כתוב/י פריט FLOW לפי החוקים. זכור/י: עובדות בלבד, במילים שלך, לא תרגום.`;
 }
 
 function extractJson(text) {
@@ -58,7 +58,7 @@ export async function generateDraft(item, src, { timeoutMs = 30000 } = {}) {
       topic: src.topic,
       title: (item.title || "כותרת").slice(0, 60),
       sub: "תקציר לדוגמה למצב יבש.",
-      body: ["פסקה ראשונה לדוגמה, במילים של SPOT, על בסיס העובדות שבדיווח.", "פסקה שנייה קצרה."],
+      body: ["פסקה ראשונה לדוגמה, במילים של FLOW, על בסיס העובדות שבדיווח.", "פסקה שנייה קצרה."],
       why: "ככה זה נוגע אליכם בפועל.",
       q: "news desk",
     };
