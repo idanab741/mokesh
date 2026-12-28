@@ -76,15 +76,30 @@ function cardHTML(a){
 
 // automatic images from Unsplash, through our server endpoint (the key and the download_location ping live there).
 // Each slot asks only when it is about to scroll into view, so a visit doesn't burn the whole hourly Unsplash quota at once.
+// broad fallback query per topic, so a too-specific headline still gets a photo
+const TOPIC_IMG = {
+  food:'food', tech:'technology', ai:'artificial intelligence', sport:'stadium sport',
+  travel:'travel landscape', money:'finance money', science:'science lab', cars:'sports car',
+  life:'lifestyle', trends:'fashion street', entertainment:'cinema', odd:'surreal abstract',
+  health:'wellness', world:'city skyline', politics:'city skyline'
+};
+async function fetchImage(q){
+  if(!q) return null;
+  const r = await fetch(`/api/spot-image?q=${encodeURIComponent(q)}`);
+  if(!r.ok) return null;
+  return r.json();
+}
 async function loadImage(slot){
-  try{
-    const r = await fetch(`/api/spot-image?q=${encodeURIComponent(slot.dataset.q)}`);
-    if(!r.ok) throw new Error(r.status);
-    const p = await r.json();
+  const q1 = slot.dataset.q, q2 = slot.dataset.q2;
+  let p = null;
+  try { p = await fetchImage(q1); } catch(e){}
+  if(!p && q2 && q2 !== q1){ try { p = await fetchImage(q2); } catch(e){} }
+  if(p){
     slot.insertAdjacentHTML('afterbegin',
       `<img src="${esc(p.url)}" alt="${esc(p.alt)}">
        <span class="credit">Photo: <a href="${esc(p.photographerUrl)}" target="_blank" rel="noopener">${esc(p.photographer)}</a> / <a href="${esc(p.unsplashUrl)}" target="_blank" rel="noopener">Unsplash</a></span>`);
-  }catch(e){
+    slot.classList.add('has-img');
+  } else {
     slot.insertAdjacentHTML('afterbegin', '<span class="empty" aria-hidden="true"></span>');
   }
 }
@@ -357,13 +372,41 @@ function mountSpotCube(stageId, dotsId, labelId){
   setTimeout(() => { if(!dragging && !busy) tween(-24, () => tween(0)); }, 700);
 }
 
-// clean light "hot" card (flow2 home)
+const imgQ2 = a => TOPIC_IMG[a.topic] || 'news';
+
+// tall portrait "story" card for the horizontal הכי-חם rail
+function storyCardHTML(a){
+  const ch = channelForTopic(a.topic);
+  const t = topicOf(a.topic);
+  const tag = ch ? ch.name : (t.label || '');
+  return `<a class="scard" href="${articleUrl(a)}">
+    <span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}"><span class="empty" aria-hidden="true"></span></span>
+    <span class="sc-ov" aria-hidden="true"></span>
+    <span class="sc-tag lat">${esc(tag)}</span>
+    <span class="sc-t">${esc(a.title)}</span>
+  </a>`;
+}
+
+// one big landscape feature card
+function featureCardHTML(a){
+  const ch = channelForTopic(a.topic);
+  const t = topicOf(a.topic);
+  const ey = ch ? `${ch.name} · ${esc(t.label)}` : esc(t.label);
+  return `<a class="fcard" href="${articleUrl(a)}">
+    <span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}"><span class="empty" aria-hidden="true"></span></span>
+    <span class="fc-ov" aria-hidden="true"></span>
+    <span class="fc-b"><span class="fc-ey lat">${ey}</span><span class="fc-t">${esc(a.title)}</span>
+    <span class="fc-m">${esc(a.source)} · ${readTime(a)} דק׳ קריאה</span></span>
+  </a>`;
+}
+
+// clean light "hot" card (flow2 home) — now with a photo-backed thumb
 function hotCardHTML(a){
   const ch = channelForTopic(a.topic);
   const t = topicOf(a.topic);
   const ey = ch ? `${ch.name} · ${esc(t.label)}` : esc(t.label);
   return `<a class="hcard" href="${articleUrl(a)}">
-    <span class="ph" data-q="${esc(a.q)}"><span class="empty" aria-hidden="true"></span></span>
+    <span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}"><span class="empty" aria-hidden="true"></span></span>
     <span class="hc-b"><span class="hc-ey lat">${ey}</span><h3>${esc(a.title)}</h3>
     <span class="hc-m">${esc(a.source)} · ${readTime(a)} דק׳ קריאה</span></span>
   </a>`;
