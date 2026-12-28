@@ -24,7 +24,7 @@ const SYSTEM = `אתה עורך/ת החדשות של SPOT, מגזין לייפס
 6. q = ביטוי חיפוש תמונה באנגלית, 2–4 מילים, אותיות/מספרים/רווחים בלבד (למשל "seoul city skyline").
 
 פלט: JSON יחיד בלבד, ללא טקסט נוסף, בסכימה:
-{"topic":"<travel|food|life|trends|ai>","title":"...","sub":"...","body":["...","..."],"why":"...","q":"..."}
+{"topic":"<travel|food|tech|ai|cars|life|trends|entertainment|sport|science|health|money|odd>","title":"...","sub":"...","body":["...","..."],"why":"...","q":"..."}
 או {"skip":true,"reason":"..."}`;
 
 function buildUserMessage(item, src) {
