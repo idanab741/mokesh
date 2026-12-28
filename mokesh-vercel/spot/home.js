@@ -59,16 +59,47 @@ function planHome(arts){
 }
 
 /* ---------- NOW: a headline ticker that never ends ---------- */
+const tickWhen = at => {
+  const d = at && new Date(at);
+  if(!d || isNaN(d)) return '';
+  return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : `${d.getDate()}.${d.getMonth() + 1}`;
+};
+const tickItem = (href, at, text) => `<a${href ? ` href="${esc(href)}"${href[0] === '/' ? '' : ' target="_blank" rel="noopener"'}` : ''}><b>${tickWhen(at)}</b>${esc(text)}</a>`;
+const tickRun = html => `<div>${html}</div><div aria-hidden="true">${html.replace(/<a /g, '<a tabindex="-1" ')}</div>`;
+const newsRun = arts => arts.slice(0, 8).map(a => tickItem(articleUrl(a), a.created_at, a.title)).join('');
 function tickerHTML(arts){
-  const today = new Date().toDateString();
-  const when = a => {
-    const d = a.created_at && new Date(a.created_at);
-    if(!d || isNaN(d)) return '';
-    return d.toDateString() === today ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : `${d.getDate()}.${d.getMonth() + 1}`;
-  };
-  const run = arts.slice(0, 8).map(a => `<a href="${articleUrl(a)}"><b>${when(a)}</b>${esc(a.title)}</a>`).join('');
   return `<section class="tick" aria-label="NOW מבזקים"><span class="tk-logo"><img src="/spot/assets/chan-now-m.png" alt="NOW"><b>מבזקים</b></span>
-    <div class="tk-win"><div class="tk-run"><div>${run}</div><div aria-hidden="true">${run.replace(/<a /g, '<a tabindex="-1" ')}</div></div></div></section>`;
+    <div class="tk-win"><div class="tk-run">${tickRun(newsRun(arts))}</div></div><span class="tk-say" role="alert"></span></section>`;
+}
+// When something dramatic happens around the reader the whole line turns red and shows only
+// that, until it is over. Asked once a minute, and only while the page is being looked at.
+function mountAlerts(arts){
+  const tick = document.querySelector('.tick');
+  if(!tick) return;
+  const run = tick.querySelector('.tk-run'), say = tick.querySelector('.tk-say');
+  const demo = new URLSearchParams(location.search).get('alert') === 'demo';
+  let shown = '', asked = 0;
+  const show = list => {
+    const key = list.map(a => a.id + a.title).join('|');
+    if(key === shown) return;
+    shown = key;
+    tick.classList.toggle('hot', !!list.length);
+    let html = newsRun(arts);
+    if(list.length){
+      const once = list.map(a => tickItem(/^(https:\/\/|\/spot\/)/.test(a.url || '') ? a.url : '', a.starts_at, a.title)).join('');
+      html = once.repeat(Math.max(1, Math.ceil(6 / list.length)));             // enough to fill the line
+    }
+    run.innerHTML = tickRun(html);
+    say.textContent = list.map(a => a.title).join('. ');
+    dispatchEvent(new Event('resize'));                                         // the roller measures itself again
+  };
+  const ask = async () => {
+    if(document.hidden || Date.now() - asked < 55000) return;
+    asked = Date.now();
+    try { const r = await fetch('/api/spot-alert'); if(r.ok) show((await r.json()).alerts || []); } catch(e){}   // on a failure, keep what is shown
+  };
+  if(demo){ setTimeout(() => show([{ id:'demo', title:'זו הדגמה בלבד: כך ייראה מבזק דרמטי באזור שלכם', starts_at: new Date() }]), 1500); return; }
+  ask(); setInterval(ask, 5000); document.addEventListener('visibilitychange', ask);
 }
 // It always rolls by itself; a finger can hold it, or push it forward and back, and it
 // glides from the push into its own pace.
@@ -266,6 +297,6 @@ function renderHome(){
   if(tower) html += headHTML('כל הנושאים') + tower;
   document.getElementById('home').innerHTML = html + '<div class="f2-end"></div>';
   mountSpotCube('cube', null, 'clabel');
-  mountTicker(); mountDeck(); mountStories(); mountWorld(arts);
+  mountTicker(); mountAlerts(arts); mountDeck(); mountStories(); mountWorld(arts);
   fillImages(); mountTower();
 }
