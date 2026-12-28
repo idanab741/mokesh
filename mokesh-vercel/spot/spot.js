@@ -242,6 +242,13 @@ const CHAN_BG = {
   spot:'#DFFE00', now:'#FFFFFF', life:'#017274', echo:'#3C026C', glam:'#5E0139'
 };
 const CUBE_CHANNELS = ['buzz','gear','bite','go','play','look','glam','life','echo','frame','pixel','cosmos','deal','now','spot'];
+// short descriptive tagline per spot (what the channel is about)
+const CUBE_TAGS = {
+  buzz:'טרנדים וויראלי', gear:'רכבים ומנועים', bite:'קולינריה ומסעדות', go:'תיירות ונופש',
+  play:'ספורט ותחרויות', look:'אופנה וסטייל', glam:'ביוטי וזוהר', life:'לייפסטייל והשראה',
+  echo:'מוזיקה ופודקאסטים', frame:'קולנוע וסדרות', pixel:'טכנולוגיה וגאדג׳טים', cosmos:'מדע וחלל',
+  deal:'דילים וכסף', now:'חדשות מתפרצות', spot:'ביזאר ומוזר'
+};
 
 // A single horizontal panel that rotates in 3D between channel "spots" as you swipe,
 // exactly like flicking between Instagram stories. Infinite channels via a 3-face cube
@@ -277,7 +284,8 @@ function mountSpotCube(stageId, dotsId, labelId){
   function label(){
     if(!labelEl) return;
     const ch = channelOf(ids[idx]);
-    labelEl.innerHTML = `<span class="cl-name lat">${esc(ch.name)}</span><span class="cl-cat">${esc(ch.heb)}</span>`;
+    const tag = CUBE_TAGS[ids[idx]] || ch.desc || ch.heb;
+    labelEl.innerHTML = `<span class="cl-name lat">${esc(ch.name)}</span><span class="cl-cat">${esc(tag)}</span>`;
   }
   // place each face on the cube and light/shade it by how far it faces away from us
   function apply(){
