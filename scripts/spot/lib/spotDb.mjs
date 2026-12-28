@@ -73,7 +73,7 @@ export async function publishArticles(articles, { status = "published" } = {}) {
   const rows = articles.map((a) => ({
     id: a.id, topic: a.topic, source: a.source, url: a.url,
     date: a.date || null, q: a.q || null, title: a.title, sub: a.sub,
-    body: a.body, why: a.why || "", lang: a.lang || null, status,
+    body: a.body, why: a.why || "", lang: a.lang || null, country: a.country || null, status,
   }));
   if (!rows.length) return [];
   const r = await fetch(REST, {

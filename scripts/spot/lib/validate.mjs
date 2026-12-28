@@ -4,6 +4,9 @@
 
 import { LIMITS } from "../sources.mjs";
 
+// the same ids as COUNTRIES in mokesh-vercel/spot/home.js
+const COUNTRY_IDS = ["us", "uk", "jp", "kr", "fr", "it", "gr", "de", "au", "hk", "ph"];
+
 const wordCount = (s) => String(s).trim().split(/\s+/).filter(Boolean).length;
 
 /**
@@ -51,6 +54,7 @@ export function validateDraft(obj, src) {
       date: src.date || new Date().toISOString().slice(0, 10),
       q: qClean || title,
       title, sub, body, why,
+      country: COUNTRY_IDS.includes(obj.country) ? obj.country : null,
       ...(src.lang ? { lang: src.lang } : {}),
     },
   };

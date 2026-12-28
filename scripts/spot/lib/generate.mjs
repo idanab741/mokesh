@@ -22,9 +22,10 @@ const SYSTEM = `אתה עורך/ת החדשות של FLOW, מגזין תוכן �
 4. בלי לינקים, בלי שמות מקור ובלי HTML בתוך הטקסט — המערכת מוסיפה את הקרדיט והקישור בעצמה.
 5. "why" = "מה זה אומר בשבילכם": זווית פרקטית קצרה לקורא הישראלי.
 6. q = ביטוי חיפוש תמונה באנגלית, 2–4 מילים, אותיות/מספרים/רווחים בלבד (למשל "seoul city skyline"). בלי שמות של אנשים: לתאר מה רואים, ולדייק בענף או בתחום (למשל "basketball player arena" ולא "stephen curry knee").
+7. country = רק אם הסיפור עוסק במה שקורה במדינה אחת מהרשימה: us, uk, jp, kr, fr, it, gr, de, au, hk, ph. מוצר או חברה בינלאומיים, או כמה מדינות — null.
 
 פלט: JSON יחיד בלבד, ללא טקסט נוסף, בסכימה:
-{"topic":"<travel|food|tech|ai|cars|life|trends|entertainment|sport|science|health|money|odd>","title":"...","sub":"...","body":["...","..."],"why":"...","q":"..."}
+{"topic":"<travel|food|tech|ai|cars|life|trends|entertainment|sport|science|health|money|odd>","title":"...","sub":"...","body":["...","..."],"why":"...","q":"...","country":"<us|uk|jp|kr|fr|it|gr|de|au|hk|ph>"|null}
 או {"skip":true,"reason":"..."}`;
 
 function buildUserMessage(item, src) {
