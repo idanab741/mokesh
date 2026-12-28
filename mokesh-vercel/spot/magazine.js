@@ -124,8 +124,8 @@ function subjectsOf(mag, arts){
 }
 function toolsHTML(ch, arts){
   const on = FS.has('follow', ch.id);
-  return `<div class="m-tools"><button class="m-follow" aria-pressed="${on}">${on ? 'במעקב' : 'מעקב'}</button><a class="m-swipe" href="/spot/feed?ch=${ch.id}">לפיד ההחלקה</a></div>
-    <div class="m-subs" role="group" aria-label="נושאים למעקב">${subjectsOf(ch.id, arts).map(s => `<button aria-pressed="${FS.has('subs', s)}" data-sub="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
+  return `<section class="m-tools"><div class="m-fol"><p>עוד מ-${esc(ch.name)} בפיד שלך</p><button class="m-follow" aria-pressed="${on}">${on ? 'במעקב' : 'מעקב'}</button></div>
+    <div class="m-subs" role="group" aria-label="נושאים למעקב">${subjectsOf(ch.id, arts).map(s => `<button aria-pressed="${FS.has('subs', s)}" data-sub="${esc(s)}">${esc(s)}</button>`).join('')}</div></section>`;
 }
 
 /* ---------- the page ---------- */
@@ -134,11 +134,14 @@ function drawMagazine(ch){
   const p = composePage(ch.id, own, readerContext(), SPOT.rules || [], SPOT.specials || []);
   let html = '';
   if(p.lead) html += `<div class="m-lead">${VIEWS.lead([p.lead])}</div>`;
+  html += toolsHTML(ch, own);                              // following comes after the first story, not before it
   if(p.hot.length) html += `<section class="mblock b-hot">${headHTML('חם עכשיו')}${VIEWS.rail(p.hot)}</section>`;
   html += p.blocks.map(blockHTML).join('');
   if(p.more.length) html += `<section class="mblock b-list">${headHTML('עוד ב-' + ch.name)}${VIEWS.list(p.more)}</section>`;
   if(!p.lead) html += `<div class="chan-empty">הסיפורים הראשונים של ${esc(ch.name)} בדרך</div>`;
+  const at = box.querySelector('.m-subs')?.scrollLeft || 0;
   box.innerHTML = html + '<div class="f2-end"></div>';
+  box.querySelector('.m-subs').scrollLeft = at;
   fillImages();
 }
 // NOW: only what is truly breaking. On a quiet day it says so, and shows the latest under its real name.
@@ -157,7 +160,7 @@ function renderChannelPage(){
   document.title = ch.name + ' · FLOW';
   const own = (SPOT.articles || []).filter(a => a.mag === ch.id), root = document.getElementById('chan'), st = document.body.style;
   st.setProperty('--chan', ch.accent); st.setProperty('--mag', CHAN_INK_BAND[ch.id] || bg); st.setProperty('--magink', isLight(CHAN_INK_BAND[ch.id] || bg) ? '#0B0B0C' : '#fff');
-  root.innerHTML = `<div class="chan-hd"><span class="chan-hd-name lat">${esc(ch.name)}</span><span class="chan-hd-sub">${esc(CUBE_TAGS[ch.id] || ch.heb)}</span></div>${ch.id === 'now' ? '' : toolsHTML(ch, own)}<div id="magBody"></div>`;
+  root.innerHTML = `<h1 class="sr">${esc(ch.name)}, ${esc(CUBE_TAGS[ch.id] || ch.heb)}</h1><div id="magBody"></div>`;
   if(ch.id === 'now') drawNow(); else drawMagazine(ch);
   root.addEventListener('click', e => {
     const f = e.target.closest('.m-follow'), s = e.target.closest('[data-sub]');

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=39c33ef4">
+<link rel="stylesheet" href="/spot/spot.css?v=d02ac48c">
 <style>@view-transition{navigation:auto}</style>
 </head>
 <body class="feed-body has-tabbar">
@@ -19,7 +19,8 @@
 
 <div class="feed-hint" id="hint" aria-hidden="true">החליקו למעלה להמשך ↑</div>
 
-<script src="/spot/spot.js?v=fae51e60"></script>
+<script src="/spot/spot.js?v=5dffc5b1"></script>
+<script src="/spot/comments.js?v=afd69aae"></script>
 <script>
 mountBottomNav('feed');
 (async function () {
@@ -54,8 +55,8 @@ mountBottomNav('feed');
   const age = x => (Date.now() - new Date(x.created_at || 0)) / 864e5;
   const LISTS = {
     foryou(all){
-      const subs = FS.get('subs'), ents = FS.get('readEnts'), topics = FS.get('reads');
-      const score = x => heat(x) + (subs.includes(magOf(x).id) ? 2 : 0)
+      const follow = FS.get('follow'), subs = FS.get('subs'), ents = FS.get('readEnts'), topics = FS.get('reads');
+      const score = x => heat(x) + (follow.includes(magOf(x).id) ? 2 : 0) + ((x.ents || []).some(e => subs.includes(e)) ? 2 : 0)
         + Math.min(2, (x.ents || []).filter(e => ents.includes(e)).length) + Math.min(1.5, topics.filter(t => t === x.topic).length * .3);
       return mixed(all, score);
     },
@@ -155,6 +156,7 @@ mountBottomNav('feed');
       }
     }), { root: feed, threshold: [0, 0.6, 1] });
     feed.querySelectorAll('.slide').forEach(s => io.observe(s));
+    commentCounts([...feed.querySelectorAll('.slide')].map(s => s.dataset.id)).then(n => feed.querySelectorAll('.slide').forEach(s => { if(n[s.dataset.id]) s.querySelector('.js-talk i').textContent = n[s.dataset.id]; }));
   }
 
   feed.addEventListener('click', e => {
@@ -166,6 +168,8 @@ mountBottomNav('feed');
     } else if(btn.classList.contains('js-like')){
       const on = FS.toggle('liked', id); btn.classList.toggle('on', on);
       btn.innerHTML = on ? ACT.liked : ACT.like; if(on) burst(btn);
+    } else if(btn.classList.contains('js-talk')){
+      openComments(id, n => { btn.lastElementChild.textContent = n || ''; });
     } else if(btn.classList.contains('js-share')){
       const a = articleOf(id); const url = location.origin + articleUrl(a);
       if(navigator.share){ navigator.share({ title: a.title, text: a.sub, url }).catch(()=>{}); }
