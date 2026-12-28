@@ -1,7 +1,10 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/spot/a/:id", "destination": "/spot/article" }
+    {
+      "source": "/spot/a/:id",
+      "destination": "/spot/article"
+    }
   ],
   "headers": [
     {
@@ -10,6 +13,48 @@
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/spot/(index|feed|discover|saved)?",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=120, s-maxage=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/spot",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=120, s-maxage=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/spot/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/spot/:file(spot.js|spot.css|home.js|blocks.js|magazine.js)",
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     }

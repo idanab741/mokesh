@@ -81,7 +81,7 @@ export default async function handler(req, res) {
 
   // The CDN serves a cached copy for 60s, then refreshes in the background — a new
   // article is live within about a minute, with no rebuild and no DB hit per visitor.
-  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=3600');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   return res.status(200).json({ topics: TOPICS, hero, flash, articles, ...(rules && { rules }), ...(specials && { specials }) });
 }

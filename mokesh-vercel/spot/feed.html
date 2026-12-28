@@ -9,8 +9,9 @@
 <link rel="icon" type="image/png" href="/spot/assets/flow-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@500;600&family=Heebo:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/spot/spot.css?v=762d9d78">
+<style>@view-transition{navigation:auto}</style>
 </head>
 <body class="feed-body has-tabbar">
 
@@ -18,8 +19,9 @@
 
 <div class="feed-hint" id="hint" aria-hidden="true">החליקו למעלה להמשך ↑</div>
 
-<script src="/spot/spot.js"></script>
+<script src="/spot/spot.js?v=4a953127"></script>
 <script>
+mountBottomNav('feed');
 (async function () {
   const MAGS = CHANNELS.filter(c => c.logo);
   // NOW has no stories of its own: it is the important news of every magazine
@@ -41,9 +43,8 @@
   catch (e) {
     document.body.classList.remove('mix-first');
     feed.innerHTML = '<div class="feed-empty"><img src="/spot/assets/flow-logo-static.png" alt=""><h2>רגע, טוענים את FLOW…</h2><p>רעננו את העמוד בעוד רגע.</p></div>';
-    mountBottomNav('feed'); return;
+    return;
   }
-  mountBottomNav('feed');
 
   let io = null, tab = one ? 'mix' : 'foryou', only = one || null;
   const mix = () => FS.get('mix').filter(id => MAGS.some(c => c.id === id));

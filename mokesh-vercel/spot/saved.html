@@ -9,8 +9,9 @@
 <link rel="icon" type="image/png" href="/spot/assets/flow-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/spot/spot.css?v=762d9d78">
+<style>@view-transition{navigation:auto}</style>
 </head>
 <body class="home-body has-tabbar">
 
@@ -27,11 +28,15 @@
   <div id="list"></div>
 </main>
 
-<script src="/spot/spot.js"></script>
+<script src="/spot/spot.js?v=4a953127"></script>
 <script>
+mountBottomNav('saved');
 (async function () {
-  try { const ids = [...new Set([...FS.get('saved'), ...FS.get('liked')])].slice(-80); if(ids.length) await loadSpot('?ids=' + ids.join(',')); else window.SPOT = { articles: [], topics: [] }; } catch (e) {}
-  mountBottomNav('saved');
+  // stories already on the device are drawn at once; only the missing ones are fetched
+  const ids = [...new Set([...FS.get('saved'), ...FS.get('liked')])].slice(-80), kept = spotKept('') || { data:{ articles: [], topics: [] } };
+  window.SPOT = kept.data;
+  const missing = ids.filter(id => !articleOf(id));
+  if(missing.length) try { const have = SPOT.articles, got = await loadSpot('?ids=' + missing.join(',')); SPOT.articles = [...got.articles, ...have]; } catch (e) { window.SPOT = kept.data; }
   const listEl = document.getElementById('list');
 
   function draw(kind){
