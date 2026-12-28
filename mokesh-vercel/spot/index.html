@@ -27,6 +27,12 @@
     <h2>הכי חם עכשיו</h2>
     <p>הסיפורים שכולם מדברים עליהם</p>
   </section>
+  <div id="stories" class="srow"></div>
+
+  <section class="f2-sec"><h2>הסיפור הגדול</h2></section>
+  <div id="feature" class="f2-wrap"></div>
+
+  <section class="f2-sec"><h2>עוד עכשיו</h2></section>
   <div id="hot" class="f2-grid"></div>
 
   <script src="/spot/spot.js"></script>
@@ -35,8 +41,10 @@
       try { await loadSpot(); } catch (e) { console.error(e); }
       mountSpotCube('cube', null, 'clabel');
       try {
-        const arts = (SPOT.articles || []).slice(0, 8);
-        document.getElementById('hot').innerHTML = arts.map(hotCardHTML).join('');
+        const arts = (SPOT.articles || []);
+        document.getElementById('stories').innerHTML = arts.slice(0, 8).map(storyCardHTML).join('');
+        if (arts[8]) document.getElementById('feature').innerHTML = featureCardHTML(arts[8]);
+        document.getElementById('hot').innerHTML = arts.slice(9, 15).map(hotCardHTML).join('');
         fillImages();
       } catch (e) { console.error(e); }
       try { mountBottomNav('home'); } catch (e) {}
