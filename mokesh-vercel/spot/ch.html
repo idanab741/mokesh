@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="/spot/spot.css">
 <!-- in the head on purpose: nothing paints until the brand colour is known, so no dark flash between pages -->
 <script src="/spot/spot.js"></script>
+<script src="/spot/blocks.js"></script>
+<script src="/spot/magazine.js"></script>
 </head>
 <body class="flow2 chan has-tabbar">
   <!-- full-screen brand-colour wash that fades out to reveal the page (continues the tap transition) -->
@@ -35,11 +37,12 @@
         const enter = document.getElementById('chanEnter'); if(enter) enter.style.background = bg;
         const nav = document.getElementById('chanNav'); if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', !isLight(bg)); }
         const lg = document.getElementById('chanLogo'); if(lg){ lg.style.visibility = 'hidden'; lg.style.height = logoH(id, 23) + 'px'; lg.src = markOf(ch); lg.alt = ch.name; }
+        if(!ch.logo && nav) nav.insertAdjacentHTML('beforeend', `<b class="chan-word lat">${esc(ch.name)}</b>`);
       } catch(e){}
     })();
     const held = holdSpotLogo();
     (async () => {
-      try { await loadSpot(); } catch (e) { console.error(e); }
+      try { const id = new URLSearchParams(location.search).get('id') || 'now'; await loadSpot(id === 'now' ? '' : '?mag=' + encodeURIComponent(id)); } catch (e) { console.error(e); }
       window.SPOT = window.SPOT || { articles: [] };   // data failed: still land the logo and show the page
       await held;
       renderChannelPage();

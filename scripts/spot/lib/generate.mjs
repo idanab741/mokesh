@@ -2,6 +2,8 @@
 // object. Raw fetch to the Anthropic API, matching the project convention in
 // src/services/ai/claudeService.ts (x-api-key + anthropic-version, no SDK).
 
+import { guideFor } from "./magazines.mjs";
+
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
 
@@ -23,9 +25,14 @@ const SYSTEM = `אתה עורך/ת החדשות של FLOW, מגזין תוכן �
 5. "why" = "מה זה אומר בשבילכם": זווית פרקטית קצרה לקורא הישראלי.
 6. q = ביטוי חיפוש תמונה באנגלית, 2–4 מילים, אותיות/מספרים/רווחים בלבד (למשל "seoul city skyline"). בלי שמות של אנשים: לתאר מה רואים, ולדייק בענף או בתחום (למשל "basketball player arena" ולא "stephen curry knee").
 7. country = רק אם הסיפור עוסק במה שקורה במדינה אחת מהרשימה: us, uk, jp, kr, fr, it, gr, de, au, hk, ph. מוצר או חברה בינלאומיים, או כמה מדינות — null.
+8. mag = המגזין המתאים ביותר, ו-blocks = 0–3 מזהים מתוך רשימת הבלוקים שבקלט. לשבץ רק אם הסיפור באמת עונה על הגדרת הבלוק; אם אף אחד לא מתאים — רשימה ריקה.
+9. ents = 1–5 שמות בעברית של מי ומה שהסיפור עוסק בו ממש: אדם, חברה, מותג, מדינה, עיר, אירוע או תת-נושא. בשם הקצר והמקובל ("אפל", "יפן"), בלי מילים כלליות כמו "חדשות". אם נושא מרשימת המעקב מתאים — להשתמש בדיוק בשם שלו.
+10. kind = news לידיעה, analysis לפרשנות או דעה, guide למדריך מעשי, review לביקורת או המלצה.
+11. rank = 1–5, חשיבות ועניין אמיתיים לקורא ישראלי: 5 חריג, 3 רגיל, 1 שולי או קידומי. לא לפי פופולריות.
+12. story = 2–5 מילים באנגלית עם מקפים שמזהות את האירוע עצמו, כך ששני דיווחים על אותו אירוע יקבלו אותו מזהה (למשל "curry-knee-injury").
 
 פלט: JSON יחיד בלבד, ללא טקסט נוסף, בסכימה:
-{"topic":"<travel|food|tech|ai|cars|life|trends|entertainment|sport|science|health|money|odd>","title":"...","sub":"...","body":["...","..."],"why":"...","q":"...","country":"<us|uk|jp|kr|fr|it|gr|de|au|hk|ph>"|null}
+{"topic":"<travel|food|tech|ai|cars|life|trends|entertainment|sport|science|health|money|odd>","title":"...","sub":"...","body":["...","..."],"why":"...","q":"...","country":"<us|uk|jp|kr|fr|it|gr|de|au|hk|ph>"|null,"mag":"...","blocks":["..."],"ents":["..."],"kind":"news","rank":3,"story":"..."}
 או {"skip":true,"reason":"..."}`;
 
 function buildUserMessage(item, src) {
@@ -34,6 +41,9 @@ function buildUserMessage(item, src) {
 כותרת: ${item.title}
 תקציר: ${item.summary || "(אין תקציר — אם אין מספיק עובדות, החזר skip)"}
 תאריך: ${item.date || "(לא ידוע)"}
+
+המגזינים והבלוקים האפשריים:
+${guideFor(src.topic)}
 
 כתוב/י פריט FLOW לפי החוקים. זכור/י: עובדות בלבד, במילים שלך, לא תרגום.`;
 }

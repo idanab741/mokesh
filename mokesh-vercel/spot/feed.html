@@ -26,14 +26,15 @@
 <script>
 (async function () {
   const feed = document.getElementById('feed');
-  try { await loadSpot(); }
+  const params = new URLSearchParams(location.search), subject = params.get('about') || '', magId = params.get('ch') || '';
+  const own = ch => !['', 'foryou', 'hot', 'now'].includes(ch);
+  try { await loadSpot(subject ? '?about=' + encodeURIComponent(subject) : own(magId) ? '?mag=' + encodeURIComponent(magId) : ''); }
   catch (e) {
     feed.innerHTML = '<div class="feed-empty"><img src="/spot/assets/flow-mark.png" alt=""><h2>רגע, טוענים את FLOW…</h2><p>רעננו את העמוד בעוד רגע.</p></div>';
     mountBottomNav('feed'); return;
   }
   mountBottomNav('feed');
 
-  const params = new URLSearchParams(location.search);
   let current = channelOf(params.get('ch')).id;
   let io = null;
 
@@ -41,7 +42,8 @@
   const ringInner = c => c.logo
     ? `<img src="/spot/assets/${c.logo}" alt="${esc(c.name)}">`
     : (c.id === 'hot' ? '<span class="glyph">🔥</span>' : `<img class="mark" src="/spot/assets/flow-mark.png" alt="">`);
-  bar.innerHTML = CHANNELS.map(c =>
+  if(subject) bar.innerHTML = `<h1 class="feed-about">${esc(subject)}</h1>`;
+  else bar.innerHTML = CHANNELS.filter(c => c.logo || ['foryou','hot'].includes(c.id)).map(c =>
     `<button class="ch story-ch ${c.id===current?'on':''}" data-ch="${c.id}" style="--c:${c.accent}" title="${esc(c.name)} · ${esc(c.desc)}">
        <span class="ring">${ringInner(c)}</span>
        <span class="s-name">${esc(c.heb)}</span>
@@ -78,7 +80,8 @@
 
   bar.addEventListener('click', e => {
     const b = e.target.closest('.ch'); if(!b) return;
-    render(b.dataset.ch);
+    const go = b.dataset.ch;
+    loadSpot(own(go) ? '?mag=' + go : '').catch(() => {}).then(() => render(go));       // each magazine has its own archive
     feed.focus({ preventScroll:true });
   });
 

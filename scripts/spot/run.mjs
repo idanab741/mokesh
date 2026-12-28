@@ -34,21 +34,34 @@ async function main() {
 
   const sources = SOURCES.filter((s) => !onlyTopic || s.topic === onlyTopic);
   let made = 0, skipped = 0, failed = 0;
+  const until = Date.now() + LIMITS.RUN_MINUTES * 60000;    // stop writing in time to publish what was written
+  const recent = (d) => !d || Date.now() - new Date(d) < LIMITS.MAX_AGE_DAYS * 864e5;
 
-  for (const src of sources) {
-    let items = [];
+  // read all the feeds together
+  const feeds = await Promise.all(sources.map(async (src) => {
     try {
-      items = await fetchFeed(src.url);
-    } catch (e) {
-      console.warn(`feed FAIL  ${src.source}: ${e.message}`);
-      failed++;
-      continue;
-    }
-    const fresh = items.filter((i) => i.link && !seenUrls.has(i.link.trim())).slice(0, maxPerSource);
-    console.log(`feed OK    ${src.source}: ${items.length} items, ${fresh.length} new`);
+      const items = await fetchFeed(src.url);
+      const fresh = items.filter((i) => i.link && !seenUrls.has(i.link.trim()) && recent(i.date)).slice(0, maxPerSource);
+      console.log(`feed OK    ${src.source}: ${items.length} items, ${fresh.length} new`);
+      return fresh.map((item) => ({ item, src }));
+    } catch (e) { console.warn(`feed FAIL  ${src.source}: ${e.message}`); failed++; return []; }
+  }));
+  // One from every magazine's sources in turn, so a run that stops early still feeds them all.
+  // The starting point moves with the hour, so no magazine is always last.
+  const topics = [...new Set(sources.map((s) => s.topic))], turn = new Date().getUTCHours() % Math.max(1, topics.length);
+  const byTopic = [...topics.slice(turn), ...topics.slice(0, turn)].map((t) => {
+    const lists = feeds.filter((f) => f.length && f[0].src.topic === t), out = [];
+    for (let k = 0; k < maxPerSource; k++) lists.forEach((l) => l[k] && out.push(l[k]));
+    return out;
+  });
+  const queue = [];
+  for (let k = 0; byTopic.some((l) => k < l.length); k++) byTopic.forEach((l) => l[k] && queue.push(l[k]));
 
-    for (const item of fresh) {
-      const itemSrc = { ...src, url: item.link.trim(), date: item.date };
+  async function worker() {
+    while (queue.length && made < LIMITS.MAX_PER_RUN && Date.now() < until) {
+      const { item, src } = queue.shift(), itemSrc = { ...src, url: item.link.trim(), date: item.date };
+      if (seenUrls.has(itemSrc.url)) continue;
+      seenUrls.add(itemSrc.url);
       try {
         const raw = await generateDraft(item, itemSrc);
         const v = validateDraft(raw, itemSrc);
@@ -56,10 +69,8 @@ async function main() {
 
         v.article.id = slugify(item.title, usedIds);
         usedIds.add(v.article.id);
-        seenUrls.add(itemSrc.url);
-
         fs.writeFileSync(`${DRAFTS_DIR}/${v.article.id}.json`, JSON.stringify(v.article, null, 2));
-        console.log(`  DRAFT    ${v.article.id}  [${v.article.topic}]`);
+        console.log(`  DRAFT    ${v.article.id}  [${v.article.mag}: ${v.article.blocks.join(" ") || "-"}]`);
         made++;
       } catch (e) {
         console.warn(`  error    ${e.message}  — ${item.title.slice(0, 60)}`);
@@ -67,6 +78,7 @@ async function main() {
       }
     }
   }
+  await Promise.all(Array.from({ length: 4 }, worker));
 
   console.log(`\nDone. ${made} drafts, ${skipped} skipped, ${failed} errors.`);
   console.log(`Review drafts in ${DRAFTS_DIR}, then: node scripts/spot/publish.mjs`);
