@@ -380,7 +380,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     else { tween(0); }
   }
   stage.addEventListener('pointerup', e => {
-    if(dragging && !moved){ dragging = false; location.href = '/spot/feed?ch=' + ids[idx]; return; }
+    if(dragging && !moved){ dragging = false; flyToSpot(ids[idx], faces[0] && faces[0].querySelector('img')); return; }
     settle();
   });
   stage.addEventListener('pointercancel', settle);
@@ -440,6 +440,67 @@ function featureCardHTML(a){
     <span class="fc-b">${chipHTML(a)}<span class="fc-t">${esc(a.title)}</span>
     <span class="fc-m">${esc(a.source)} · ${readTime(a)} דק׳ קריאה</span></span>
   </a>`;
+}
+
+// perceived lightness of a hex colour (0–255) — decides dark/light header text
+function isLight(hex){
+  const c = (hex || '#000').replace('#', '');
+  const r = parseInt(c.substr(0,2),16), g = parseInt(c.substr(2,2),16), b = parseInt(c.substr(4,2),16);
+  return (0.299*r + 0.587*g + 0.114*b) > 150;
+}
+
+// Tapping a spot in the cube: its logo flies up to the header and the spot's
+// brand colour floods the screen, then we land on the themed spot page.
+function flyToSpot(id, frontImg){
+  const ch = channelOf(id);
+  const bg = CHAN_BG[id] || '#111';
+  const go = () => { location.href = '/spot/ch?id=' + id; };
+  const wash = document.createElement('div');
+  Object.assign(wash.style, { position:'fixed', inset:'0', background:bg, zIndex:'9998', opacity:'0', transition:'opacity .42s ease', pointerEvents:'none' });
+  document.body.appendChild(wash);
+  if(frontImg){
+    const from = frontImg.getBoundingClientRect();
+    const header = document.querySelector('.f2-nav .wm-logo');
+    const to = header ? header.getBoundingClientRect() : { left: innerWidth/2 - 19, top: 14, width: 38, height: 38 };
+    const clone = frontImg.cloneNode(true);
+    const tw = Math.max(44, to.width), th = Math.max(44, to.height);
+    Object.assign(clone.style, { position:'fixed', left:from.left+'px', top:from.top+'px', width:from.width+'px', height:from.height+'px', margin:'0', objectFit:'contain', zIndex:'9999', pointerEvents:'none', transition:'left .5s cubic-bezier(.5,0,.15,1),top .5s cubic-bezier(.5,0,.15,1),width .5s cubic-bezier(.5,0,.15,1),height .5s cubic-bezier(.5,0,.15,1)' });
+    document.body.appendChild(clone);
+    requestAnimationFrame(() => {
+      clone.style.left = (to.left + to.width/2 - tw/2) + 'px';
+      clone.style.top  = (to.top + to.height/2 - th/2) + 'px';
+      clone.style.width = tw + 'px'; clone.style.height = th + 'px';
+    });
+  }
+  requestAnimationFrame(() => { wash.style.opacity = '1'; });
+  setTimeout(go, 500);
+}
+
+// Render a single spot's own themed page (header colour + logo + its content).
+function renderChannelPage(){
+  const id = new URLSearchParams(location.search).get('id') || 'now';
+  const ch = channelOf(id);
+  const bg = CHAN_BG[id] || '#111';
+  const dark = !isLight(bg);
+  document.body.style.setProperty('--chan', ch.accent);
+  const nav = document.getElementById('chanNav');
+  if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', dark); }
+  const logo = document.getElementById('chanLogo');
+  if(logo){ logo.src = '/spot/assets/' + ch.logo; logo.alt = ch.name; }
+  const enter = document.getElementById('chanEnter');
+  if(enter) enter.style.background = bg;
+  document.title = ch.name + ' · FLOW';
+
+  const arts = channelArticles(ch);
+  let html = `<div class="chan-hd"><span class="chan-hd-name lat">${esc(ch.name)}</span><span class="chan-hd-sub">${esc(CUBE_TAGS[id] || ch.heb)}</span></div>`;
+  if(arts[0]){ html += `<div class="f2-wrap">${featureCardHTML(arts[0])}</div>`; }
+  if(arts.length > 1){ html += headHTML('הכי חם'); html += `<div class="srow">${arts.slice(1,9).map(a => storyCardHTML(a, true)).join('')}</div>`; }
+  if(arts.length > 9){ html += headHTML('עוד ב' + ch.name); html += `<div class="f2-grid">${arts.slice(9,24).map(hotCardHTML).join('')}</div>`; }
+  if(arts.length <= 1){ html += `<div class="chan-empty">בקרוב עוד תוכן ב${esc(ch.name)}</div>`; }
+  html += `<div class="f2-end"></div>`;
+  const root = document.getElementById('chan');
+  if(root){ root.innerHTML = html; fillImages(); }
+  requestAnimationFrame(() => { if(enter){ enter.style.opacity = '0'; setTimeout(() => enter.remove(), 500); } });
 }
 
 // editorial list row — headline on the right, sharp thumbnail on the left

@@ -480,3 +480,15 @@ img{max-width:100%;display:block}
 .flow2 .tabbar{background:rgba(245,245,247,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid #E3E3E6}
 .flow2 .tabbar .tab{color:#AEAEB2}
 .flow2 .tabbar .tab.on{color:#1D1D1F}
+/* ===== spot (channel) page ===== */
+.flow2.chan .chan-enter{position:fixed;inset:0;z-index:60;background:#111;transition:opacity .5s ease}
+.flow2 .chan-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;height:58px;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+.flow2 .chan-nav .chan-logo{height:42px;width:auto;object-fit:contain;display:block}
+.flow2 .chan-back{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:#1D1D1F;text-decoration:none}
+.flow2 .chan-nav.on-dark .chan-back{color:#fff}
+.flow2 .chan-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.flow2 .chan-hd{display:flex;align-items:baseline;gap:9px;padding:17px 18px 2px}
+.flow2 .chan-hd-name{font-family:Inter;font-weight:800;font-size:18px;letter-spacing:.01em;color:var(--chan,#1D1D1F)}
+.flow2 .chan-hd-sub{font-size:15.5px;color:#6E6E73;font-weight:600}
+.flow2.chan .f2-head .fh-line{background:var(--chan,#1D1D1F)}
+.flow2 .chan-empty{padding:44px 18px;color:#6E6E73;text-align:center;font-size:15px}
