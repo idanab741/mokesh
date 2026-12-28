@@ -772,6 +772,20 @@ function renderChannelPage(){
 }
 
 // editorial list row — headline on the right, sharp thumbnail on the left
+// The home page's opening: one lead story melting into black, then three rows.
+// Topics are plain words here; the channels' colours start with the cube below.
+function leadHTML(arts){
+  const [a, ...rest] = arts;
+  const topic = x => esc(((SPOT.topics || []).find(t => t.id === x.topic) || {}).label || '');
+  const pic = (x, cls) => `<span class="ph ${cls}" data-q="${esc(x.q)}" data-q2="${esc(imgQ2(x))}" data-topic="${esc(x.topic||'')}"><img class="ph-base" src="${esc(cdnFor(x))}" alt=""></span>`;
+  const meta = x => `<span class="ld-m">${esc(x.source)} · ${readTime(x)} דק׳ קריאה</span>`;
+  return `<section class="lead">
+    <a class="ld-main" href="${articleUrl(a)}">${pic(a, 'ld-pic')}
+      <span class="ld-t"><span class="ld-k">${topic(a)}</span><h1${a.title.length > 48 ? ' class="long"' : ''}>${esc(a.title)}</h1><span class="ld-s">${esc(a.sub)}</span></span>
+    </a>
+    ${rest.map(x => `<a class="ld-row" href="${articleUrl(x)}"><span class="ld-b"><span class="ld-k">${topic(x)}</span><h3>${esc(x.title)}</h3>${meta(x)}</span>${pic(x, 'ld-th')}</a>`).join('')}
+  </section>`;
+}
 function hotCardHTML(a){
   return `<a class="lrow" href="${articleUrl(a)}">
     <span class="lr-b">${chipHTML(a)}<h3>${esc(a.title)}</h3>

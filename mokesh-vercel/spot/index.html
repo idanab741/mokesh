@@ -37,10 +37,7 @@
         const arts = (window.SPOT && SPOT.articles) || [];
         let html = '';
         // 1) הכותרות — one big feature + 3 small list rows
-        if (arts[0]) {
-          html += `<div class="f2-wrap">${featureCardHTML(arts[0])}</div>`;
-          html += `<div class="f2-grid tight">${arts.slice(1, 4).map(hotCardHTML).join('')}</div>`;
-        }
+        if (arts[0]) html += leadHTML(arts.slice(0, 4));
         // the swipeable channel cube; shown even when there are no stories
         html += headHTML('לאן מחליקים?');
         html += '<section class="cstage" id="cube" aria-label="ערוצי FLOW, החליקו לדפדוף"></section><div class="clabel" id="clabel"></div>';

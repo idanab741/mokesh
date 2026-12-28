@@ -520,6 +520,20 @@ img{max-width:100%;display:block}
 .flow2 .chan-hd-sub{font-size:15.5px;color:#6E6E73;font-weight:600}
 .flow2.chan .f2-head .fh-line{background:var(--chan,#1D1D1F)}
 .flow2 .chan-empty{padding:44px 18px;color:#6E6E73;text-align:center;font-size:15px}
-/* room around the lead story */
-.flow2 #home > .f2-wrap:first-child{padding-top:22px}
-.flow2 .f2-wrap + .f2-grid.tight{padding-top:20px}
+/* the opening: lead story + three rows on black (leadHTML) */
+.flow2 .lead{background:#0E0E11;color:#fff;padding-bottom:8px}
+.flow2 .lead a{color:inherit;text-decoration:none}
+.flow2 .ld-main{display:block}
+.flow2 .ld-pic{display:block;height:310px;background:#0E0E11}
+.flow2 .ld-pic::after{inset:auto 0 -1px;height:62%;background:linear-gradient(rgba(14,14,17,0),rgba(14,14,17,.55) 45%,rgba(14,14,17,.9) 78%,#0E0E11)}
+.flow2 .ld-t{display:block;position:relative;z-index:1;margin-top:-74px;padding:0 20px 22px}
+.flow2 .ld-k{display:block;font-weight:800;font-size:14px;color:#FF6A45}
+.flow2 .lead h1,.flow2 .lead h3{font-family:Heebo,Assistant,sans-serif;color:inherit}
+.flow2 .lead h1{margin:4px 0 11px;font-weight:900;font-size:39px;line-height:1.06;letter-spacing:-.04em}
+.flow2 .lead h1.long{font-size:33px}
+.flow2 .ld-s{display:block;font-size:17px;line-height:1.38;color:rgba(255,255,255,.8)}
+.flow2 .ld-row{display:flex;gap:16px;margin:0 20px;padding:17px 0;border-top:1px solid rgba(255,255,255,.17)}
+.flow2 .ld-b{flex:1;min-width:0}
+.flow2 .lead h3{margin:3px 0 6px;font-weight:800;font-size:19px;line-height:1.2;letter-spacing:-.025em}
+.flow2 .ld-m{display:block;font-size:14px;color:rgba(255,255,255,.62)}
+.flow2 .ld-th{flex:none;width:116px;height:86px;background:#1C1C21}
