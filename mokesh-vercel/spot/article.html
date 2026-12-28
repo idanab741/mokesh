@@ -81,7 +81,7 @@
         <span class="tag">${esc(t.label)}</span>
         <h1>${esc(a.title)}</h1>
         <p class="lead">${esc(a.sub)}</p>
-        <div class="meta">${a.date ? `<span>${shortDate(a.date)}</span>` : ''}<span>על פי דיווח של <b>${esc(a.source)}</b></span><span>מערכת FLOW</span></div>
+        <div class="meta">${a.date ? `<span>${shortDate(a.date)}</span>` : ''}<span>⏱ ${readTime(a)} דק׳ קריאה</span><span>על פי דיווח של <b>${esc(a.source)}</b></span><span>מערכת FLOW</span></div>
         <div class="ph" data-q="${esc(a.q)}"></div>
         <div class="text">${a.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
         <aside class="why"><strong>מה זה אומר בשבילכם</strong><p>${esc(a.why)}</p></aside>
