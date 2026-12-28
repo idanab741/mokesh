@@ -35,7 +35,7 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -68,6 +68,14 @@ jobs:
           [ -n "$SPOT_TOPIC" ] && args="$args --topic $SPOT_TOPIC"
           [ -n "$SPOT_MAX" ] && args="$args --max $SPOT_MAX"
           node scripts/spot/run.mjs $args
+
+      - name: Fuller text for stories written from a summary
+        if: ${{ !cancelled() }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SPOT_SUPABASE_SERVICE_KEY: ${{ secrets.SPOT_SUPABASE_SERVICE_KEY }}
+          SPOT_MODEL: ${{ vars.SPOT_MODEL }}
+        run: node scripts/spot/enrich.mjs
 
       - name: Publish to Supabase
         if: ${{ !cancelled() }}   # what was written is published even if a later story failed

@@ -12,6 +12,7 @@
 //   node scripts/spot/run.mjs --max 2         # at most N items per source
 
 import fs from "node:fs";
+import { fullReport } from "./lib/report.mjs";
 import { SOURCES, LIMITS } from "./sources.mjs";
 import { fetchFeed } from "./lib/rss.mjs";
 import { generateDraft } from "./lib/generate.mjs";
@@ -64,7 +65,8 @@ async function main() {
       if (seenUrls.has(itemSrc.url)) continue;
       seenUrls.add(itemSrc.url);
       try {
-        const raw = await generateDraft(item, itemSrc);
+        const report = await fullReport(itemSrc.url);
+        const raw = await generateDraft({ ...item, report }, itemSrc);
         const v = validateDraft(raw, itemSrc);
         if (!v.ok) { console.log(`  skip     ${v.reason}  — ${item.title.slice(0, 60)}`); skipped++; continue; }
 

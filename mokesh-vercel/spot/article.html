@@ -4,99 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FLOW</title>
-<meta name="description" content="FLOW: הסיפורים שזורמים אליך — תיירות, אוכל, טכנולוגיה, טרנדים, ספורט, מדע ועוד.">
+<meta name="description" content="FLOW: הסיפורים שזורמים אליך">
+<meta name="theme-color" content="#111113">
 <link rel="icon" type="image/png" href="/spot/assets/flow-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/spot/spot.css">
 </head>
-<body>
-
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="/spot" aria-label="FLOW, דף הבית"><img src="/spot/assets/flow-mark.png" alt=""><span class="word lat">FLOW</span></a>
-    <nav class="nav" id="nav" aria-label="נושאים"></nav>
-    <span class="tagline lat">NEWS / STYLE / A BETTER LIFE</span>
-  </div>
-</header>
-<div class="rule"></div>
-
-<section class="flash" aria-label="מבזקים">
-  <div class="wrap">
-    <span class="flash-label"><span class="dot"></span>מבזקים</span>
-    <div class="track-box"><div class="track" id="track"></div></div>
-  </div>
-</section>
-
+<body class="art-body">
 <main id="main"></main>
-
-<footer class="foot" id="newsletter">
-  <div class="wrap">
-    <div class="col" style="flex:1 1 420px">
-      <span class="slogan"><img src="/spot/assets/flow-mark.png" alt=""><span>STAY IN THE FLOW</span></span>
-      <p class="line">כל מה שקורה בעולם,<br>זורם אליך למקום אחד.</p>
-      <label for="email" style="font-size:15px;font-weight:700">הניוזלטר של FLOW</label>
-      <form class="news" onsubmit="event.preventDefault();this.querySelector('button').textContent='נרשמת!'">
-        <input id="email" type="email" required placeholder="name@email.com">
-        <button type="submit">הרשמה</button>
-      </form>
-    </div>
-    <div class="col" style="flex:0 1 300px">
-      <span style="font-size:15px;font-weight:700">FLOW באפליקציה, בקרוב</span>
-      <div class="appbox"><img src="/spot/assets/flow-icon.png" alt="אייקון האפליקציה של FLOW"></div>
-      <nav aria-label="קישורי תחתית"><a href="#">אודות</a><a href="#">צור קשר</a><a href="#">פרסמו אצלנו</a><a href="#">מדיניות פרטיות</a></nav>
-    </div>
-  </div>
-</footer>
-
 <script src="/spot/spot.js"></script>
 <script>
 (async function () {
   const id = decodeURIComponent(location.pathname.split('/spot/a/')[1] || new URLSearchParams(location.search).get('id') || '').replace(/\/$/, '');
   const main = document.getElementById('main');
-  try {
-    await loadSpot(/^[a-z0-9-]+$/.test(id) ? '?id=' + id : '');
-  } catch (e) {
-    main.innerHTML = '<div class="missing"><h1>רגע, טוענים את FLOW…</h1><p>התוכן לא נטען. רעננו את העמוד בעוד רגע.</p><a class="btn" href="/spot">לעמוד הראשי</a></div>';
-    return;
-  }
-
-  renderTicker();
-  renderNav();
+  const none = (title, text) => { main.innerHTML = `<div class="a-none"><h1>${title}</h1><p>${text}</p><a href="/spot">לעמוד הראשי</a></div>`; };
+  mountBottomNav('home');
+  try { await loadSpot(/^[a-z0-9-]+$/.test(id) ? '?id=' + id : ''); }
+  catch (e) { none('הכתבה לא נטענה', 'בדקו את החיבור ורעננו את העמוד.'); return; }
 
   const a = articleOf(id);
+  if (!a) { document.title = 'FLOW · הכתבה לא נמצאה'; none('הכתבה לא נמצאה', 'ייתכן שהקישור שגוי או שהכתבה הוסרה.'); return; }
 
-  if (!a) {
-    document.title = 'FLOW · הכתבה לא נמצאה';
-    main.innerHTML = `<div class="missing"><h1>הכתבה לא נמצאה</h1><p>ייתכן שהקישור שגוי או שהכתבה הוסרה.</p><a class="btn" href="/spot">לעמוד הראשי של FLOW</a></div>`;
-  } else {
-    const t = topicOf(a.topic);
-    document.title = `${a.title} · FLOW`;
-    FS.set('reads', [a.topic, ...FS.get('reads')].slice(0, 40));   // on this device only; orders "בשבילך"
-    document.querySelector('meta[name="description"]').setAttribute('content', a.sub);
-    FS.set('readEnts', [...new Set([...(a.ents || []), ...FS.get('readEnts')])].slice(0, 60));
-    // Only stories that really touch this one: the same event, or the same person, company,
-    // place or subject. Never just the same category; with none, the block is not shown.
-    const shared = x => (x.ents || []).filter(e => (a.ents || []).includes(e));
-    const more = SPOT.articles.filter(x => x.id !== a.id).map(x => ({ x, n: shared(x).length * 2 + (a.story && x.story === a.story ? 5 : 0) }))
-      .filter(o => o.n).sort((p, q) => q.n - p.n || (q.x.date || '').localeCompare(p.x.date || '')).slice(0, 4).map(o => o.x);
-    const subject = (a.ents || []).map(e => [e, more.filter(x => (x.ents || []).includes(e)).length]).sort((p, q) => q[1] - p[1])[0];
-    main.innerHTML = `
-      <article class="article">
-        <nav class="crumbs" aria-label="מיקום"><a href="/spot">FLOW</a><span aria-hidden="true">/</span><a href="/spot#${t.id}">${esc(t.label)}</a></nav>
-        <span class="tag">${esc(t.label)}</span>
-        <h1>${esc(a.title)}</h1>
-        <p class="lead">${esc(a.sub)}</p>
-        <div class="meta">${a.date ? `<span>${shortDate(a.date)}</span>` : ''}<span>⏱ ${readTime(a)} דק׳ קריאה</span><span>על פי דיווח של <b>${esc(a.source)}</b></span><span>מערכת FLOW</span></div>
-        <div class="ph" data-q="${esc(a.q)}"></div>
-        <div class="text">${a.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
-        <aside class="why"><strong>מה זה אומר בשבילכם</strong><p>${esc(a.why)}</p></aside>
-        <p class="based">הכתבה נכתבה במערכת FLOW על בסיס דיווח של ${esc(a.source)}${a.lang ? ` (${esc(a.lang)})` : ''}. למקור המלא: <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
-      </article>
-      ${more.length ? `<section class="wrap topic more about-more"><div class="topic-head"><h2>עוד בנושא הזה</h2><span class="ln"></span></div><div class="grid">${more.map(cardHTML).join('')}</div>${subject && subject[1] ? `<a class="ab-go" href="/spot/feed?about=${encodeURIComponent(subject[0])}">להחליק בנושא ${esc(subject[0])}</a>` : ''}</section>` : ''}`;
-    fillImages();
-  }
+  document.title = `${a.title} · FLOW`;
+  document.querySelector('meta[name="description"]').setAttribute('content', a.sub);
+  FS.set('reads', [a.topic, ...FS.get('reads')].slice(0, 40));   // on this device only; orders "בשבילך"
+  FS.set('readEnts', [...new Set([...(a.ents || []), ...FS.get('readEnts')])].slice(0, 60));
+
+  const ch = magOf(a), bg = CHAN_BG[ch.id], band = CHAN_INK_BAND[ch.id] || bg, st = document.body.style;
+  st.setProperty('--bg', bg); st.setProperty('--mag', band); st.setProperty('--magink', isLight(band) ? '#0B0B0C' : '#fff');
+
+  // Only stories that really touch this one: the same event, or the same person, company,
+  // place or subject. Never just the same category; with none, the block is not shown.
+  const shared = x => (x.ents || []).filter(e => (a.ents || []).includes(e));
+  const more = SPOT.articles.filter(x => x.id !== a.id).map(x => ({ x, n: shared(x).length * 2 + (a.story && x.story === a.story ? 5 : 0) }))
+    .filter(o => o.n).sort((p, q) => q.n - p.n || (q.x.date || '').localeCompare(p.x.date || '')).slice(0, 4).map(o => o.x);
+  const subject = (a.ents || []).map(e => [e, more.filter(x => (x.ents || []).includes(e)).length]).sort((p, q) => q[1] - p[1])[0];
+
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const SHARE = svg('<path d="M12 15V3M7 8l5-5 5 5M5 13v8h14v-8"/>');
+  const photo = x => `<span class="ph"><img src="${esc(x.photo ? x.photo.url : TOPIC_CDN[x.topic] || TOPIC_CDN._default)}" alt="${esc(x === a && x.photo ? x.photo.alt : '')}"></span>`;
+  const toggle = (k, icon, label, done) => `<button data-k="${k}" data-off="${label}" data-on="${done}" aria-pressed="${FS.has(k, a.id)}">${svg(icon)}<span>${FS.has(k, a.id) ? done : label}</span></button>`;
+  const facts = a.facts || [];
+  main.innerHTML = `
+    <article>
+      <header class="a-hero">
+        ${photo(a)}
+        <a class="a-flag" href="/spot/ch?id=${ch.id}" aria-label="למגזין ${esc(ch.name)}"><img src="${markOf(ch)}" alt="${esc(ch.name)}"></a>
+        <div class="a-top"><button data-back aria-label="חזרה">${svg('<path d="M9 4l8 8-8 8"/>')}</button><button data-share aria-label="שיתוף">${SHARE}</button></div>
+        <div class="a-ht"><h1${a.title.length > 46 ? ' class="long"' : ''}>${esc(a.title)}</h1><p>${esc(a.sub)}</p><small>${readTime(a)} דק׳ קריאה${a.date ? ' · ' + shortDate(a.date) : ''}</small></div>
+      </header>
+      ${a.photo && a.photo.photographer ? `<div class="a-credit">${creditHTML(a.photo)}</div>` : ''}
+      <div class="a-txt">${a.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+      ${facts.length ? `<section class="a-facts"><h2>הפרטים</h2><dl>${facts.map(f => `<div><dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd></div>`).join('')}</dl></section>` : ''}
+      <p class="a-src">נכתב במערכת FLOW על בסיס דיווח של <a href="${esc(safeLink(a.url))}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
+      <div class="a-act">${toggle('saved', '<path d="M6 3h12v18l-6-5-6 5z"/>', 'שמירה', 'נשמר')}${toggle('liked', '<path d="M12 20.500S3.500 15 3.500 8.800C3.500 5.800 5.600 4 8 4c1.800 0 3.200 1 4 2.500C12.800 5 14.200 4 16 4c2.400 0 4.500 1.800 4.500 4.800C20.500 15 12 20.500 12 20.500z"/>', 'אהבתי', 'אהבתי')}<button data-share>${SHARE}<span>שיתוף</span></button></div>
+    </article>
+    ${more.length ? `<section class="a-more"><h2>עוד בנושא הזה</h2>${more.map(x => `<a class="a-m" href="${articleUrl(x)}">${photo(x)}<b>${esc(x.title)}</b></a>`).join('')}${subject && subject[1] ? `<a class="a-go" href="/spot/feed?about=${encodeURIComponent(subject[0])}">להחליק בנושא ${esc(subject[0])}</a>` : ''}</section>` : ''}`;
+
+  main.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ('back' in b.dataset) {                              // back to where the reader came from, or home from an outside link
+      if (document.referrer.startsWith(location.origin) && history.length > 1) history.back(); else location.href = '/spot';
+    } else if ('share' in b.dataset) {
+      try {
+        if (navigator.share) return void await navigator.share({ title: a.title, url: location.href });
+        await navigator.clipboard.writeText(location.href);
+        const s = b.querySelector('span') || main.querySelector('.a-act [data-share] span');
+        s.textContent = 'הועתק'; setTimeout(() => { s.textContent = 'שיתוף'; }, 1800);
+      } catch (err) {}                                      // the reader closed the share sheet
+    } else if (b.dataset.k) {
+      const on = FS.toggle(b.dataset.k, a.id);
+      b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? b.dataset.on : b.dataset.off;
+    }
+  });
 })();
 </script>
 </body>

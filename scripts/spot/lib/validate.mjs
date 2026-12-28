@@ -26,12 +26,16 @@ export function validateDraft(obj, src) {
 
   const title = clean(obj.title);
   const sub = clean(obj.sub);
-  const why = clean(obj.why);
   const q = String(obj.q || "").trim();
   const body = Array.isArray(obj.body) ? obj.body.map(clean).filter(Boolean) : [];
 
-  if (!title || !sub || !why || body.length === 0) return { ok: false, reason: "missing-fields" };
+  if (!title || !sub || body.length === 0) return { ok: false, reason: "missing-fields" };
   if (title.length > LIMITS.MAX_TITLE_CHARS) return { ok: false, reason: "title-too-long" };
+
+  // Key details: short label and short value; a list of fewer than three says too little to show.
+  const pairs = (Array.isArray(obj.facts) ? obj.facts : []).map((f) => ({ k: clean(f && f.k), v: clean(f && f.v) }))
+    .filter((f) => f.k && f.v && f.k.length <= 28 && f.v.length <= 60).slice(0, 6);
+  const facts = pairs.length >= 3 ? pairs : [];
 
   const bodyWords = wordCount(body.join(" "));
   if (bodyWords > LIMITS.MAX_BODY_WORDS) return { ok: false, reason: `body-too-long(${bodyWords}w)` };
@@ -57,7 +61,7 @@ export function validateDraft(obj, src) {
   const qClean = /^[\p{L}\p{N} '-]+$/u.test(q) && q.length <= 80 ? q : "";
 
   // Reject stray markup / HTML that would render as text.
-  const all = [title, sub, why, ...body].join(" ");
+  const all = [title, sub, ...body, ...facts.flatMap((f) => [f.k, f.v])].join(" ");
   if (/<[^>]+>/.test(all)) return { ok: false, reason: "contains-markup" };
 
   return {
@@ -69,7 +73,7 @@ export function validateDraft(obj, src) {
       url: src.url,
       date: src.date || new Date().toISOString().slice(0, 10),
       q: qClean || title,
-      title, sub, body, why,
+      title, sub, body, facts,
       country: COUNTRY_IDS.includes(obj.country) ? obj.country : null,
       mag, blocks, ents, kind, rank, story,
       photo_of: /^[\p{L}\p{N} .,'’()&–-]{2,80}$/u.test(String(obj.photo_of || "")) ? String(obj.photo_of).trim() : null,

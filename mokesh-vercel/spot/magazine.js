@@ -166,5 +166,3 @@ function renderChannelPage(){
   });
   landSpotLogo();
 }
-// the magazine's colour for full bands; near-white brand grounds use the logo's own colour instead
-const CHAN_INK_BAND = { bite:'#C80000', deal:'#E8312A', rise:'#025441', pixel:'#4A00A8', now:'#D00000' };
