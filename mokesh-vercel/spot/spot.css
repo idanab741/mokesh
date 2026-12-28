@@ -415,11 +415,11 @@ img{max-width:100%;display:block}
    ============================================================ */
 .flow2{min-height:100vh;background:radial-gradient(135% 52% at 50% -6%, #FFE6D6 0%, #FBF1EC 38%, #F3F1F6 100%) no-repeat;background-color:#F3F1F6;color:#1D1D1F;font-family:'Assistant',Heebo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;margin:0}
 .flow2 .lat{font-family:'Inter',sans-serif;direction:ltr;display:inline-block}
-.flow2 .f2-nav{display:flex;align-items:center;justify-content:center;position:relative;padding:11px 15px;border-bottom:1px solid rgba(0,0,0,.06);background:#FCFAF8;position:sticky;top:0;z-index:20}
-/* animated FLOW flame — video shares the bar's exact cream, so the whole row is one color */
+.flow2 .f2-nav{display:flex;align-items:center;justify-content:center;position:relative;padding:11px 15px;border-bottom:1px solid rgba(255,255,255,.14);background:#FF3300;position:sticky;top:0;z-index:20}
+/* new FLOW flame — white flame on the bar's exact orange, so the whole row is one color */
 .flow2 .f2-nav .wm-logo{height:60px;width:60px;display:block;object-fit:cover;border:0;border-radius:0}
 .flow2 .f2-nav .f2-search{position:absolute;left:16px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;display:grid;place-items:center}
-.flow2 .f2-nav .f2-search svg{width:20px;height:20px;stroke:#1D1D1F;fill:none;stroke-width:2}
+.flow2 .f2-nav .f2-search svg{width:20px;height:20px;stroke:#FFFFFF;fill:none;stroke-width:2}
 /* swipe cube */
 .flow2 .cstage{position:relative;width:100%;height:132px;perspective:900px;overflow:hidden;margin-top:10px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .flow2 .cstage:active{cursor:grabbing}
