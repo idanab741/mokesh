@@ -510,18 +510,20 @@ const CHAN_INK = {
   pixel:'#4A00A8', frame:'#000000', spot:'#0B0B0C', now:'#D90000', life:'#FFF3DF', echo:'#D8FF00', glam:'#FFF3DF'
 };
 function towerHTML(arts){
-  const used = new Set();
+  const newest = arts[0];                                     // NOW has no topic of its own: it leads with the latest story
+  const used = new Set(newest ? [newest.id] : []);
   let html = '';
   for(const id of TOWER_ORDER){
     const ch = channelOf(id);
     if(!ch || !ch.logo) continue;
-    const a = arts.find(x => !used.has(x.id) && channelMatch(ch, x.topic));   // channels sharing a topic get different stories
-    if(!a) continue;
-    used.add(a.id);
+    // channels sharing a topic get different stories; reuse one only when there is no other
+    const a = id === 'now' ? newest : arts.find(x => !used.has(x.id) && channelMatch(ch, x.topic)) || arts.find(x => channelMatch(ch, x.topic));
+    if(a) used.add(a.id);
     html += `<article class="tw" data-id="${id}" style="--bg:${CHAN_BG[id]};--ink:${CHAN_INK[id]}">
-      <a class="tw-a" href="${articleUrl(a)}">
-        <span class="tw-pic"><span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span></span>
-        <span class="tw-t"><span>${esc(a.title)}</span></span>
+      <a class="tw-a" href="${a ? articleUrl(a) : '/spot/ch?id=' + id}">
+        <span class="tw-pic">${a ? `<span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span>`
+          : `<img class="tw-big" src="${markOf(ch)}" alt="">`}</span>
+        <span class="tw-t"><span>${esc(a ? a.title : CUBE_TAGS[id] || ch.heb)}</span>${a ? '' : '<small>הכתבות הראשונות בדרך</small>'}</span>
       </a>
       <a class="tw-l" href="/spot/ch?id=${id}" aria-label="${esc(ch.name)}"><img src="${markOf(ch)}" alt=""></a>
     </article>`;
