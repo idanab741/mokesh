@@ -119,6 +119,7 @@ const CHANNELS = [
   { id:'now',    name:'NOW',     heb:'עכשיו',  accent:'#ED1C24', logo:'chan-now.png',   topics:'__recent',        desc:'מה קורה עכשיו בעולם' },
   { id:'life',   name:'LIFE',    heb:'לייף',   accent:'#017274', logo:'chan-life.png',  topics:['life'],          desc:'לייפסטייל, השראה ואנשים' },
   { id:'echo',   name:'ECHO',    heb:'מוזיקה', accent:'#C6F42A', logo:'chan-echo.png',  topics:['entertainment'], desc:'מוזיקה, פודקאסטים ואודיו' },
+  { id:'glam',   name:'GLAM',    heb:'זוהר',   accent:'#5E0139', logo:'chan-glam.png',  topics:['life'],          desc:'ביוטי, סלבס, זוהר ויופי' },
   { id:'spot',   name:'SPOT',    heb:'ביזאר',  accent:'#C6F000', logo:'chan-spot.png',  topics:['odd'],           desc:'ביזאר, סיפורים חריגים ותופעות מוזרות' },
 ];
 const channelOf = id => CHANNELS.find(c => c.id === id) || CHANNELS[0];
@@ -238,9 +239,9 @@ function channelRailHTML(ch){
 const CHAN_BG = {
   bite:'#FDF6E6', gear:'#FDBA02', deal:'#FDF7EC', buzz:'#EB0279', go:'#01E2FE',
   look:'#F10264', play:'#023A20', cosmos:'#000C28', pixel:'#F4EEFE', frame:'#FD2C00',
-  spot:'#DFFE00', now:'#FFFFFF', life:'#017274', echo:'#3C026C'
+  spot:'#DFFE00', now:'#FFFFFF', life:'#017274', echo:'#3C026C', glam:'#5E0139'
 };
-const CUBE_CHANNELS = ['now','bite','gear','go','buzz','play','look','life','echo','frame','pixel','cosmos','deal','spot'];
+const CUBE_CHANNELS = ['now','bite','gear','go','buzz','play','look','life','glam','echo','frame','pixel','cosmos','deal','spot'];
 
 // A single horizontal panel that rotates in 3D between channel "spots" as you swipe,
 // exactly like flicking between Instagram stories. Infinite channels via a 3-face cube
@@ -251,62 +252,82 @@ function mountSpotCube(stageId, dotsId){
   const dotsEl = dotsId ? document.getElementById(dotsId) : null;
   const ids = CUBE_CHANNELS.filter(id => channelOf(id) && channelOf(id).logo);
   if(!ids.length) return;
-  let idx = 0, ang = 0, dragging = false, startX = 0, moved = false;
-  const halfW = () => stage.clientWidth / 2;
+  let idx = 0, angle = 0, dragging = false, startX = 0, moved = false, busy = false, raf = 0;
+  const depth = () => stage.clientWidth / 2;              // cube half-width = turn radius
 
   const cube = document.createElement('div');
   cube.className = 'cube';
   stage.appendChild(cube);
+  let faces = [];
 
-  function faceFor(id, rot){
+  function faceFor(id, base){
     const ch = channelOf(id);
     const d = document.createElement('div');
     d.className = 'cface';
+    d.dataset.base = base;
     d.style.background = CHAN_BG[id] || '#eee';
-    d.style.transform = `rotateY(${rot}deg) translateZ(${halfW()}px)`;
-    d.innerHTML = `<img src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}" draggable="false">`;
+    d.innerHTML = `<img src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}" draggable="false"><span class="cshade"></span>`;
     return d;
   }
   function dots(){
     if(!dotsEl) return;
     dotsEl.innerHTML = ids.map((_, i) => `<i class="${i === idx ? 'on' : ''}"></i>`).join('');
   }
+  // place each face on the cube and light/shade it by how far it faces away from us
+  function apply(){
+    const d = depth();
+    cube.style.transform = `translateZ(-${d}px) rotateY(${angle}deg)`;
+    for(const f of faces){
+      const base = Number(f.dataset.base);
+      f.style.transform = `rotateY(${base}deg) translateZ(${d}px)`;
+      const world = (angle + base) * Math.PI / 180;       // 0 = facing viewer
+      const sh = f.querySelector('.cshade');
+      if(sh) sh.style.opacity = Math.min(0.6, (1 - Math.cos(world)) * 0.75).toFixed(3);
+    }
+  }
   function build(){
-    cube.style.transition = 'none';
-    cube.style.transform = 'rotateY(0deg)';
-    ang = 0;
+    angle = 0;
     const prev = (idx - 1 + ids.length) % ids.length;
     const next = (idx + 1) % ids.length;
     cube.innerHTML = '';
-    cube.appendChild(faceFor(ids[idx], 0));
-    cube.appendChild(faceFor(ids[next], -90));
-    cube.appendChild(faceFor(ids[prev], 90));
+    faces = [faceFor(ids[idx], 0), faceFor(ids[next], -90), faceFor(ids[prev], 90)];
+    faces.forEach(f => cube.appendChild(f));
+    apply();
     dots();
   }
-  function setAng(a){ ang = a; cube.style.transform = `rotateY(${a}deg)`; }
+  function tween(to, done){
+    busy = true;
+    const from = angle, t0 = performance.now(), dur = 420;
+    cancelAnimationFrame(raf);
+    (function loop(t){
+      const k = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);                   // easeOutCubic
+      angle = from + (to - from) * e;
+      apply();
+      if(k < 1){ raf = requestAnimationFrame(loop); }
+      else { busy = false; done && done(); }
+    })(t0);
+  }
 
   stage.addEventListener('pointerdown', e => {
+    if(busy) return;
     dragging = true; moved = false; startX = e.clientX;
-    cube.style.transition = 'none';
     try { stage.setPointerCapture(e.pointerId); } catch(_){}
   });
   stage.addEventListener('pointermove', e => {
     if(!dragging) return;
     const dx = e.clientX - startX;
     if(Math.abs(dx) > 6) moved = true;
-    let a = -(dx / (halfW() * 2)) * 90;
-    a = Math.max(-90, Math.min(90, a));
-    setAng(a);
+    angle = Math.max(-90, Math.min(90, -(dx / (depth() * 2)) * 90));
+    apply();
   });
   function settle(){
     if(!dragging) return;
     dragging = false;
-    cube.style.transition = 'transform .36s cubic-bezier(.22,.61,.36,1)';
-    // Snap to whichever face the drag revealed, so the landed channel matches what you saw.
-    // cube at +90 brings the face placed at -90 (next) to front; -90 brings +90 (prev).
-    if(ang >= 36){ cube.style.transform = 'rotateY(90deg)'; idx = (idx + 1) % ids.length; setTimeout(build, 360); }
-    else if(ang <= -36){ cube.style.transform = 'rotateY(-90deg)'; idx = (idx - 1 + ids.length) % ids.length; setTimeout(build, 360); }
-    else { cube.style.transform = 'rotateY(0deg)'; }
+    // land on whichever face the turn revealed: +90 brings the -90 (next) face forward
+    if(angle >= 34){ tween(90, () => { idx = (idx + 1) % ids.length; build(); }); }
+    else if(angle <= -34){ tween(-90, () => { idx = (idx - 1 + ids.length) % ids.length; build(); }); }
+    else { tween(0); }
   }
   stage.addEventListener('pointerup', e => {
     if(dragging && !moved){ dragging = false; location.href = '/spot/feed?ch=' + ids[idx]; return; }
@@ -314,9 +335,11 @@ function mountSpotCube(stageId, dotsId){
   });
   stage.addEventListener('pointercancel', settle);
   stage.addEventListener('pointerleave', () => { if(dragging) settle(); });
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 150); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(!busy && !dragging) apply(); }, 120); });
 
   build();
+  // gentle one-time nudge so it reads as a solid 3D cube you can turn
+  setTimeout(() => { if(!dragging && !busy) tween(-24, () => tween(0)); }, 700);
 }
 
 // clean light "hot" card (flow2 home)

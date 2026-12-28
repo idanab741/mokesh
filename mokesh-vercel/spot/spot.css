@@ -420,11 +420,12 @@ img{max-width:100%;display:block}
 .flow2 .f2-nav .f2-search{position:absolute;left:16px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;display:grid;place-items:center}
 .flow2 .f2-nav .f2-search svg{width:20px;height:20px;stroke:#1D1D1F;fill:none;stroke-width:2}
 /* swipe cube */
-.flow2 .cstage{position:relative;width:100%;height:180px;perspective:1200px;overflow:hidden;margin-top:16px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.flow2 .cstage{position:relative;width:100%;height:188px;perspective:1000px;overflow:hidden;margin-top:16px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .flow2 .cstage:active{cursor:grabbing}
-.flow2 .cube{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(0deg)}
-.flow2 .cface{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-.flow2 .cface img{height:66%;max-width:72%;width:auto;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.flow2 .cube{position:absolute;inset:0;transform-style:preserve-3d}
+.flow2 .cface{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+.flow2 .cface img{height:58%;max-width:66%;width:auto;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.flow2 .cface .cshade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .flow2 .cdots{display:flex;gap:6px;justify-content:center;margin-top:16px}
 .flow2 .cdots i{width:7px;height:7px;border-radius:9px;background:rgba(0,0,0,.2);transition:width .25s,background .25s}
 .flow2 .cdots i.on{background:rgba(0,0,0,.62);width:20px}
