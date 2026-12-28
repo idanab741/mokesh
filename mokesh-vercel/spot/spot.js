@@ -113,6 +113,7 @@ const CHANNELS = [
   { id:'look',   name:'LOOK',    heb:'אופנה',  accent:'#F60E72', logo:'chan-look.png',  topics:['life'],          desc:'אופנה, סטייל, ביוטי וטיפוח' },
   { id:'frame',  name:'FRAME',   heb:'קולנוע', accent:'#FF4A1A', logo:'chan-frame.png', topics:['entertainment'], desc:'קולנוע, טלוויזיה, סטרימינג וסדרות' },
   { id:'pixel',  name:'PIXEL',   heb:'טכנולוגיה', accent:'#5B16D6', logo:'chan-pixel.png', topics:['tech','ai'],  desc:'טכנולוגיה, גאדג׳טס ו-AI' },
+  { id:'cosmos', name:'COSMOS',  heb:'מדע וחלל', accent:'#3D4CC0', logo:'chan-cosmos.png', topics:['science'],   desc:'חלל, מדע ותגליות' },
   { id:'spot',   name:'SPOT',    heb:'ביזאר',  accent:'#C6F000', logo:'chan-spot.png',  topics:['odd'],           desc:'ביזאר, סיפורים חריגים ותופעות מוזרות' },
 ];
 const channelOf = id => CHANNELS.find(c => c.id === id) || CHANNELS[0];
