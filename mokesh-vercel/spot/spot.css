@@ -434,7 +434,8 @@ img{max-width:100%;display:block}
 .flow2 .cdots i.on{background:rgba(0,0,0,.62);width:20px}
 /* section headers: bold label + hairline (sharp, editorial) */
 .flow2 .ph .empty::after{content:none;display:none}
-.flow2 .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.flow2 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.flow2 .ph .ph-top{z-index:1}
 .flow2 .ph .credit{display:none}
 .flow2 .f2-head{display:flex;align-items:center;gap:11px;padding:20px 18px 4px}
 .flow2 .f2-head h2{margin:0;font-weight:800;font-size:25px;letter-spacing:-.02em;white-space:nowrap}
@@ -457,8 +458,9 @@ img{max-width:100%;display:block}
 .flow2 .lr-thumb{flex:0 0 116px;height:92px;position:relative;overflow:hidden;background:#ECE9E3}
 .flow2 .lr-thumb .empty{position:absolute;inset:0;background:linear-gradient(135deg,#ECE9E3,#DED9D0)}
 /* horizontal story rail (הכי חם) — sharp */
-.flow2 .srow{display:flex;gap:10px;overflow-x:auto;padding:16px 18px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.flow2 .srow{display:flex;gap:10px;overflow-x:auto;padding-block:16px 4px;padding-inline-start:18px;scroll-snap-type:x mandatory;scroll-padding-inline-start:18px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .flow2 .srow::-webkit-scrollbar{display:none}
+.flow2 .srow::after{content:"";flex:0 0 18px}/* trailing gutter so the last card keeps a margin on iOS */
 .flow2 .scard{position:relative;flex:0 0 150px;height:220px;overflow:hidden;text-decoration:none;scroll-snap-align:start;background:#ECE9E3}
 .flow2 .scard .ph{position:absolute;inset:0;overflow:hidden}
 .flow2 .scard .ph .empty{position:absolute;inset:0;background:linear-gradient(135deg,#ECE9E3,#DED9D0)}
