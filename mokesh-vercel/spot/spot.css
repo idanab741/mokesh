@@ -405,3 +405,6 @@ img{max-width:100%;display:block}
   .has-tabbar.feed-body .rail{left:calc(50% - 400px);bottom:120px}
   .tabbar{max-width:720px;left:50%;transform:translateX(-50%);border-radius:18px 18px 0 0}
 }
+
+/* hide the photo credit on tiny thumbnails (kept on lead/feed/article) */
+.hot-list .ph .credit,.crail .ph .credit,.home-body .card .ph .credit{display:none}
