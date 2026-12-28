@@ -181,30 +181,31 @@ img{max-width:100%;display:block}
    ============================================================ */
 .feed-body{--accent:#D91F58;background:#0A060C;height:100dvh;overflow:hidden;padding:0;overscroll-behavior:none}
 
-.feedbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:flex-start;gap:10px;
-  padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 18px;
-  background:linear-gradient(to bottom,rgba(10,6,12,.9) 30%,rgba(10,6,12,.5) 72%,transparent)}
-.fb-brand{flex-shrink:0;display:flex;padding-top:16px}
-.fb-brand img{height:28px;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.feedbar{position:fixed;top:0;left:0;right:0;z-index:20;
+  padding:calc(env(safe-area-inset-top,0px) + 18px) 8px 30px;
+  background:linear-gradient(to bottom,rgba(10,6,12,.92) 20%,rgba(10,6,12,.72) 55%,rgba(10,6,12,.25) 82%,transparent)}
 
-/* channel stories row */
-.channels{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0}
+/* channel stories row — Instagram-style, roomy */
+.channels{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  padding:0 16px;scroll-padding:16px}
 .channels::-webkit-scrollbar{display:none}
 .story-ch{flex-shrink:0;appearance:none;border:0;background:transparent;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;padding:2px 2px 0}
-.story-ch .ring{width:60px;height:60px;border-radius:999px;padding:2.5px;background:rgba(255,255,255,.22);
-  display:block;transition:transform .15s}
-.story-ch.on .ring{background:var(--c,#D91F58)}
+  display:flex;flex-direction:column;align-items:center;gap:9px;width:84px;padding:0}
+.story-ch .ring{width:76px;height:76px;border-radius:999px;padding:3px;background:rgba(255,255,255,.26);
+  display:block;transition:transform .16s}
+.story-ch.on .ring{background:var(--c,#D91F58);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .story-ch:hover .ring{transform:scale(1.05)}
+.story-ch:active .ring{transform:scale(.96)}
 .story-ch .ring img{width:100%;height:100%;border-radius:999px;object-fit:cover;display:block;background:#1A131E}
-.story-ch .ring img.mark{object-fit:contain;padding:13px;background:#FCE8E8}
-.story-ch .ring .glyph{width:100%;height:100%;border-radius:999px;display:grid;place-items:center;font-size:27px;
+.story-ch .ring img.mark{object-fit:contain;padding:17px;background:#FCE8E8}
+.story-ch .ring .glyph{width:100%;height:100%;border-radius:999px;display:grid;place-items:center;font-size:34px;
   background:linear-gradient(135deg,#FFB761,#FF654A,#F83A78)}
-.story-ch .s-name{font-size:12px;font-weight:700;color:rgba(255,255,255,.62);white-space:nowrap;max-width:68px;overflow:hidden;text-overflow:ellipsis}
+.story-ch .s-name{font-size:13px;font-weight:700;color:rgba(255,255,255,.66);white-space:nowrap;max-width:82px;overflow:hidden;text-overflow:ellipsis}
 .story-ch.on .s-name{color:#fff;font-weight:800}
 @media (max-width:420px){
-  .story-ch{width:64px}.story-ch .ring{width:54px;height:54px}
-  .fb-brand img{height:24px}
+  .channels{gap:13px}
+  .story-ch{width:76px}.story-ch .ring{width:68px;height:68px}
+  .story-ch .ring img.mark{padding:15px}
 }
 
 .feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;
@@ -220,7 +221,7 @@ img{max-width:100%;display:block}
   background:linear-gradient(to top,rgba(8,4,10,.94) 0%,rgba(8,4,10,.78) 22%,rgba(8,4,10,.28) 52%,rgba(8,4,10,.05) 72%,rgba(8,4,10,.4) 100%)}
 
 .slide .content{position:relative;z-index:3;width:100%;max-width:680px;margin:0 auto;
-  padding:0 24px calc(env(safe-area-inset-bottom,0px) + 56px)}
+  padding:0 24px calc(env(safe-area-inset-bottom,0px) + 70px)}
 .s-top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .chan-badge{display:inline-flex;align-items:center;background:var(--c,#D91F58);color:#fff;
   font-weight:800;font-size:13px;padding:5px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -268,12 +269,18 @@ img{max-width:100%;display:block}
 .feed-empty p{margin:0;color:rgba(255,255,255,.7);font-size:16px}
 
 @media (min-width:900px){
-  .slide .content{padding-bottom:70px}
-  .rail{left:calc(50% - 400px);bottom:70px}
+  .slide .content{padding-bottom:80px}
+  .rail{left:calc(50% - 400px);bottom:80px}
+}
+/* narrow screens: keep text clear of the side action rail */
+@media (max-width:899px){
+  .slide .content{padding-left:98px}
+  .slide h2{font-size:clamp(26px,6vw,40px)}
 }
 @media (max-width:420px){
   .act{width:46px;height:46px}.act svg{width:22px;height:22px}
-  .rail{gap:11px;left:12px}
+  .rail{gap:12px;left:12px}
+  .slide .content{padding-left:84px}
 }
 @media (prefers-reduced-motion:reduce){
   .slide .ph.bg img,.slide.live .ph.bg img{transform:none;transition:none}
