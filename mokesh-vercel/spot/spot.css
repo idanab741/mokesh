@@ -521,10 +521,12 @@ img{max-width:100%;display:block}
 .flow2.chan .f2-head .fh-line{background:var(--chan,#1D1D1F)}
 .flow2 .chan-empty{padding:44px 18px;color:#6E6E73;text-align:center;font-size:15px}
 /* the opening: lead story + three rows on black (leadHTML) */
-.flow2 .lead{background:#0E0E11;color:#fff;position:relative;padding-bottom:26px;margin-bottom:150px}
+.flow2 .lead{background:#0E0E11;color:#fff;position:relative;padding-bottom:0;margin-bottom:84px}
 /* the black melts into the page (eased stops, so no visible band) */
-.flow2 .lead::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:150px;pointer-events:none;background:linear-gradient(#0E0E11,rgba(14,14,17,.96) 9%,rgba(14,14,17,.86) 20%,rgba(14,14,17,.7) 33%,rgba(14,14,17,.5) 47%,rgba(14,14,17,.3) 61%,rgba(14,14,17,.14) 75%,rgba(14,14,17,.04) 89%,rgba(14,14,17,0))}
-.flow2 .lead + .f2-head{padding-top:14px}
+.flow2 .lead::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:84px;pointer-events:none;background:linear-gradient(#0E0E11,rgba(14,14,17,.96) 9%,rgba(14,14,17,.86) 20%,rgba(14,14,17,.7) 33%,rgba(14,14,17,.5) 47%,rgba(14,14,17,.3) 61%,rgba(14,14,17,.14) 75%,rgba(14,14,17,.04) 89%,rgba(14,14,17,0))}
+.flow2 .lead + .f2-head{padding-top:6px}
+.flow2 #home .f2-head + .cstage{margin-top:46px}
+.flow2 #home .cstage + .clabel{padding-bottom:8px}
 .flow2 .lead a{color:inherit;text-decoration:none}
 .flow2 .ld-main{display:block}
 .flow2 .ld-pic{display:block;height:310px;background:#0E0E11}
