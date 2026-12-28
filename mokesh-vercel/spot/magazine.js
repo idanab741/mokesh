@@ -148,7 +148,7 @@ async function drawNow(){
   const hot = alerts.map(a => newsCard(safeLink(a.url), a.title, a.starts_at, true)).join('');
   document.getElementById('magBody').innerHTML =
     (hot ? headHTML(BLOCKS.find(b => b.id === 'now-1').name) + `<div class="v-updates">${hot}</div>` : '<p class="now-quiet">אין כרגע אירוע מתפרץ באזור שלכם</p>')
-    + headHTML('העדכונים האחרונים') + `<div class="v-updates">${byTime(SPOT.articles || []).slice(0, 30).map(a => newsCard(articleUrl(a), a.title, a.created_at)).join('')}</div><div class="f2-end"></div>`;
+    + headHTML('העדכונים האחרונים') + `<div class="v-updates">${byTime(newsOf(SPOT.articles || [])).slice(0, 30).map(a => newsCard(articleUrl(a), a.title, a.created_at)).join('')}</div><div class="f2-end"></div>`;
 }
 function renderChannelPage(){
   const ch = channelOf(new URLSearchParams(location.search).get('id') || 'now'), bg = CHAN_BG[ch.id] || '#111', dark = !isLight(bg);

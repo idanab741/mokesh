@@ -19,14 +19,13 @@
 
 <div class="feed-hint" id="hint" aria-hidden="true">החליקו למעלה להמשך ↑</div>
 
-<script src="/spot/spot.js?v=4a953127"></script>
+<script src="/spot/spot.js?v=fae51e60"></script>
 <script>
 mountBottomNav('feed');
 (async function () {
   const MAGS = CHANNELS.filter(c => c.logo);
-  // NOW has no stories of its own: it is the important news of every magazine
-  const belongs = (x, id) => id === 'now' ? x.kind === 'news' && (x.rank || 3) >= 4 : magOf(x).id === id;
-  const queryOf = id => id === 'now' ? '' : '?mag=' + id;
+  const belongs = (x, id) => magOf(x).id === id;
+  const queryOf = id => '?mag=' + id;
   const feed = document.getElementById('feed');
   const params = new URLSearchParams(location.search), subject = params.get('about') || '', magId = params.get('ch') || '';
   // every story loaded so far; each tab only adds what it still misses
@@ -56,9 +55,9 @@ mountBottomNav('feed');
   const LISTS = {
     foryou(all){
       const subs = FS.get('subs'), ents = FS.get('readEnts'), topics = FS.get('reads');
-      const score = x => (x.rank || 3) - age(x) + (subs.includes(magOf(x).id) ? 2 : 0)
+      const score = x => heat(x) + (subs.includes(magOf(x).id) ? 2 : 0)
         + Math.min(2, (x.ents || []).filter(e => ents.includes(e)).length) + Math.min(1.5, topics.filter(t => t === x.topic).length * .3);
-      return all.map(x => [x, score(x)]).sort((p, q) => q[1] - p[1]).map(p => p[0]);
+      return mixed(all, score);
     },
     mix: all => all.filter(x => only ? belongs(x, only.id) : mix().some(id => belongs(x, id))),
     global: all => all.filter(placeOf).sort((x, y) => (y.rank || 3) - age(y) - (x.rank || 3) + age(x)),

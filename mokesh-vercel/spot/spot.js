@@ -186,7 +186,25 @@ function channelForTopic(topicId){
   return c || null;
 }
 // the magazine a story belongs to
-const magOf = a => CHANNELS.find(c => c.id === a.mag) || channelForTopic(a.topic);
+const magOf = a => CHANNELS.find(c => c.id === a.mag) || channelForTopic(a.topic === 'news' ? '' : a.topic) || channelOf('now');
+// What comes first for a reader in Israel: importance, how fresh it is, and whether it is about here.
+const heat = a => (a.rank || 3) + (a.country === 'il' ? 1.5 : 0) - (Date.now() - new Date(a.created_at || a.date || 0)) / 864e5;
+// The best first, without one magazine filling the top: each repeat among the last three costs a little.
+function mixed(list, score = heat){
+  const left = list.map(a => [a, score(a)]).sort((p, q) => q[1] - p[1]), out = [];
+  while(left.length){
+    const last = out.slice(-3).map(a => magOf(a).id), cost = p => p[1] - last.filter(m => m === magOf(p[0]).id).length * 1.2;
+    let k = 0;
+    for(let i = 1; i < Math.min(left.length, 40); i++) if(cost(left[i]) > cost(left[k])) k = i;
+    out.push(left.splice(k, 1)[0][0]);
+  }
+  return out;
+}
+// The headlines: NOW's stories, and until there are enough of them, the important news of the others.
+function newsOf(arts){
+  const now = arts.filter(a => a.mag === 'now');
+  return now.length >= 9 ? now : arts.filter(a => a.mag === 'now' || (a.kind === 'news' && (a.rank || 3) >= 4));
+}
 function channelArticles(ch){
   const all = SPOT.articles || [];
   if(ch.topics === null) return all;                       // בשבילך = everything
