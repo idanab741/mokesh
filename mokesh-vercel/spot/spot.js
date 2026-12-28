@@ -1,4 +1,4 @@
-// SPOT: shared helpers for the home page and the article page.
+// FLOW: shared helpers for the home page and the article page.
 // Content is served live from Supabase through /api/spot-data (no rebuild per article).
 // loadSpot() fetches it and fills window.SPOT = {topics, hero, flash, articles}.
 async function loadSpot(){
@@ -8,22 +8,24 @@ async function loadSpot(){
   return window.SPOT;
 }
 
-const ICONS = {
-  travel:'M2 16l20-8-6 12-3-5-5-1z',
-  food:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.5 1-4 3.5-4 7 0 2 1 3 4 3',
-  tech:'M7 7h10v10H7zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3',
-  ai:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',
-  cars:'M3 13l2-5h14l2 5v5h-3M8 18H6v-5M6 13h12M16 18h2v-5M8 18a2 2 0 0 0 4 0',
-  life:'M5 8h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2',
-  trends:'M3 17l6-6 4 4 8-8M15 7h6v6',
-  entertainment:'M8 5v14l11-7z',
-  sport:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20',
-  science:'M9 2h6M10 2v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V2M7 16h10',
-  health:'M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z',
-  money:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M15 9a3 3 0 0 0-3-2c-2 0-3 1-3 2.5S10 13 12 13s3 1 3 2.5S14 18 12 18a3 3 0 0 1-3-2M12 5v2M12 17v2',
-  odd:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M9 9a3 3 0 0 1 6 0c0 2-3 2.2-3 4M12 17h.01',
-  _default:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z'
+// Brand dual-tone category icons (ink + raspberry), viewBox 0 0 48 48, keyed by topic id.
+const BRAND_ICONS = {
+  travel:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="15" width="32" height="25" rx="5"/><path d="M18 15V10Q18 7 21 7H27Q30 7 30 10V15M17 15V40M31 15V40"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M33 18L38 23L33 29L28 24Z"/></g>',
+  food:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7V19Q10 25 17 25Q24 25 24 19V7M17 7V40M35 7C29 12 28 19 29 25H36V40"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14H24"/></g>',
+  tech:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="24" height="24" rx="4"/><path d="M18 6V12M30 6V12M18 36V42M30 36V42M6 18H12M6 30H12M36 18H42M36 30H42"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="19" y="19" width="10" height="10" rx="2"/></g>',
+  ai:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 7L28.5 19.5L41 24L28.5 28.5L24 41L19.5 28.5L7 24L19.5 19.5Z"/></g><g fill="none" stroke="#D91F58" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M37 8L38.5 12.5L43 14L38.5 15.5L37 20"/></g>',
+  cars:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 30V24L11 14Q12 11 15 11H33Q36 11 37 14L41 24V30M7 30H41M8 30V35H13V30M41 30V35H36V30"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 24H35"/></g>',
+  life:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14Q18 9 23 6Q29 4 30 9Q30 12 24 16L6 30Q4 34 9 34H39Q44 34 42 30L24 16"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 34V40H34V34"/></g>',
+  trends:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 38V29M18 38V24M28 38V17M38 38V9"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19L17 16L26 21L40 7M31 7H40V16"/></g>',
+  entertainment:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="20" width="32" height="20" rx="3"/><path d="M8 20L5 12L38 4L41 13L8 20M15 10L21 17M27 7L33 14"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 25L30 30L21 35Z"/></g>',
+  sport:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M10 15C23 13 35 21 37 34M31 10C19 19 16 31 21 40"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 24H41M24 7V41"/></g>',
+  science:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 6H29M22 6V20L9 38Q8 42 13 42H35Q40 42 39 38L26 20V6M15 30H33"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="35" r="2"/><circle cx="29" cy="28" r="1"/></g>',
+  health:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 40L8 24C0 12 15 4 24 15C33 4 48 12 40 24Z"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 24H19L22 18L26 30L30 24H36"/></g>',
+  money:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13C5 8 23 8 23 13V29C23 34 5 34 5 29ZM5 13C5 18 23 18 23 13M5 21C5 26 23 26 23 21"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M27 24C27 19 43 19 43 24V37C43 42 27 42 27 37ZM27 24C27 29 43 29 43 24M27 31C27 36 43 36 43 31"/></g>',
+  odd:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M26 5L29 16L40 19L29 23L26 34L22 23L11 19L22 16Z"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5V12M6 8H14M37 32V41M32 36H42"/></g>',
+  _default:'<g fill="none" stroke="#26202A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/></g><g fill="none" stroke="#D91F58" stroke-width="2.8"><circle cx="24" cy="24" r="4"/></g>'
 };
+const brandIcon = id => `<svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">${BRAND_ICONS[id] || BRAND_ICONS._default}</svg>`;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const topicOf = id => SPOT.topics.find(t => t.id === id);
@@ -43,6 +45,14 @@ function renderNav(){
   const nav = document.getElementById('nav');
   if(!nav) return;
   nav.innerHTML = topicsWithArticles().map(t => `<a href="/spot#${t.id}">${esc(t.label)}</a>`).join('');
+}
+
+// story circles: gradient ring + blush inner + brand icon, one per topic-with-articles
+function renderStories(){
+  const el = document.getElementById('stories');
+  if(!el) return;
+  el.innerHTML = topicsWithArticles().map(t =>
+    `<a class="story" href="/spot#${t.id}"><span class="ring">${brandIcon(t.id)}</span><span>${esc(t.label)}</span></a>`).join('');
 }
 
 function renderTicker(){
