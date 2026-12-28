@@ -107,6 +107,7 @@ const CHANNELS = [
   { id:'foryou', name:'בשבילך', heb:'בשבילך', accent:'#D91F58', logo:null,              topics:null,       desc:'הפיד שלך' },
   { id:'hot',    name:'מה חם',   heb:'מה חם',  accent:'#FF654A', logo:null,              topics:'__recent', desc:'הכי נצפה עכשיו' },
   { id:'go',     name:'GO',      heb:'תיירות', accent:'#14D9F0', logo:'chan-go.png',    topics:['travel'],        desc:'תיירות, טיסות, חופשות ויעדים' },
+  { id:'bite',   name:'BITE',    heb:'אוכל',   accent:'#D61F1F', logo:'chan-bite.png',  topics:['food'],          desc:'אוכל, מסעדות, שף ומתכונים' },
   { id:'buzz',   name:'BUZZ',    heb:'טרנדים', accent:'#F0318C', logo:'chan-buzz.png',  topics:['trends'],        desc:'טרנדים, רשתות, משפיענים וויראלי' },
   { id:'play',   name:'PLAY',    heb:'ספורט',  accent:'#37C871', logo:'chan-play.png',  topics:['sport'],         desc:'ספורט, קבוצות ותחרויות' },
   { id:'look',   name:'LOOK',    heb:'אופנה',  accent:'#F60E72', logo:'chan-look.png',  topics:['life'],          desc:'אופנה, סטייל, ביוטי וטיפוח' },
