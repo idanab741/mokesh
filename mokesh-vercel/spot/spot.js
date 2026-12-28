@@ -102,15 +102,16 @@ function fillImages(){
    FLOW streaming feed — vertical full-screen "בשבילך" + branded channels
    ============================================================ */
 
-// Branded content channels. Each has its own accent + wordmark, over the shared FLOW language.
+// Branded content channels. Each has its own logo + accent, over the shared FLOW language.
 const CHANNELS = [
-  { id:'foryou', name:'בשבילך',  accent:'#D91F58', topics:null,                     desc:'הפיד שלך' },
-  { id:'hot',    name:'מה חם',    accent:'#FF654A', topics:'__recent',               desc:'הכי נצפה עכשיו' },
-  { id:'go',     name:'GO',       accent:'#FFB761', topics:['travel'],               desc:'תיירות וחופשות' },
-  { id:'buzz',   name:'BUZZ',     accent:'#F83A78', topics:['trends','entertainment'], desc:'טרנדים וויראלי' },
-  { id:'play',   name:'PLAY',     accent:'#17C47D', topics:['sport'],                desc:'ספורט' },
-  { id:'look',   name:'LOOK',     accent:'#C53CE6', topics:['life'],                 desc:'אופנה וסטייל' },
-  { id:'spot',   name:'SPOT',     accent:'#8B5CF6', topics:['odd'],                  desc:'ביזאר' },
+  { id:'foryou', name:'בשבילך', heb:'בשבילך', accent:'#D91F58', logo:null,              topics:null,       desc:'הפיד שלך' },
+  { id:'hot',    name:'מה חם',   heb:'מה חם',  accent:'#FF654A', logo:null,              topics:'__recent', desc:'הכי נצפה עכשיו' },
+  { id:'go',     name:'GO',      heb:'תיירות', accent:'#14D9F0', logo:'chan-go.png',    topics:['travel'],        desc:'תיירות, טיסות, חופשות ויעדים' },
+  { id:'buzz',   name:'BUZZ',    heb:'טרנדים', accent:'#F0318C', logo:'chan-buzz.png',  topics:['trends'],        desc:'טרנדים, רשתות, משפיענים וויראלי' },
+  { id:'play',   name:'PLAY',    heb:'ספורט',  accent:'#37C871', logo:'chan-play.png',  topics:['sport'],         desc:'ספורט, קבוצות ותחרויות' },
+  { id:'look',   name:'LOOK',    heb:'אופנה',  accent:'#F60E72', logo:'chan-look.png',  topics:['life'],          desc:'אופנה, סטייל, ביוטי וטיפוח' },
+  { id:'frame',  name:'FRAME',   heb:'קולנוע', accent:'#FF4A1A', logo:'chan-frame.png', topics:['entertainment'], desc:'קולנוע, טלוויזיה, סטרימינג וסדרות' },
+  { id:'spot',   name:'SPOT',    heb:'ביזאר',  accent:'#C6F000', logo:'chan-spot.png',  topics:['odd'],           desc:'ביזאר, סיפורים חריגים ותופעות מוזרות' },
 ];
 const channelOf = id => CHANNELS.find(c => c.id === id) || CHANNELS[0];
 // Which branded channel a topic belongs to (for the badge on each slide)
@@ -151,8 +152,8 @@ const FS = {
 function slideHTML(a){
   const t = topicOf(a.topic);
   const ch = channelForTopic(a.topic);
-  const badge = ch
-    ? `<span class="chan-badge" style="--c:${ch.accent}"><b class="lat">${esc(ch.name)}</b></span>`
+  const badge = ch && ch.logo
+    ? `<img class="chan-logo" src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}" style="--c:${ch.accent}">`
     : `<span class="chan-badge" style="--c:#D91F58">${esc(t.label)}</span>`;
   const saved = FS.has('saved', a.id), liked = FS.has('liked', a.id);
   return `

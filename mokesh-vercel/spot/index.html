@@ -15,7 +15,6 @@
 <body class="feed-body">
 
 <div class="feedbar" id="feedbar">
-  <a class="fb-brand" href="/spot" aria-label="FLOW"><img src="/spot/assets/flow-mark.png" alt=""></a>
   <nav class="channels" id="channels" aria-label="ערוצים"></nav>
 </div>
 
@@ -35,11 +34,16 @@
 
   let current = 'foryou';
   let io = null;
-  const BRANDED = new Set(['go','buzz','play','look','spot']);
 
   const bar = document.getElementById('channels');
+  const ringInner = c => c.logo
+    ? `<img src="/spot/assets/${c.logo}" alt="${esc(c.name)}">`
+    : (c.id === 'hot' ? '<span class="glyph">🔥</span>' : `<img class="mark" src="/spot/assets/flow-mark.png" alt="">`);
   bar.innerHTML = CHANNELS.map(c =>
-    `<button class="ch ${c.id===current?'on':''}" data-ch="${c.id}" style="--c:${c.accent}"><span class="${BRANDED.has(c.id)?'lat':''}">${esc(c.name)}</span></button>`).join('');
+    `<button class="ch story-ch ${c.id===current?'on':''}" data-ch="${c.id}" style="--c:${c.accent}" title="${esc(c.name)} · ${esc(c.desc)}">
+       <span class="ring">${ringInner(c)}</span>
+       <span class="s-name">${esc(c.heb)}</span>
+     </button>`).join('');
 
   function render(chId){
     current = chId;
