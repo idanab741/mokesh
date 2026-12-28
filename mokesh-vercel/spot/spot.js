@@ -246,10 +246,11 @@ const CUBE_CHANNELS = ['now','bite','gear','go','buzz','play','look','life','gla
 // A single horizontal panel that rotates in 3D between channel "spots" as you swipe,
 // exactly like flicking between Instagram stories. Infinite channels via a 3-face cube
 // (current + incoming neighbour) that we rebuild after every snap.
-function mountSpotCube(stageId, dotsId){
+function mountSpotCube(stageId, dotsId, labelId){
   const stage = document.getElementById(stageId);
   if(!stage) return;
   const dotsEl = dotsId ? document.getElementById(dotsId) : null;
+  const labelEl = labelId ? document.getElementById(labelId) : null;
   const ids = CUBE_CHANNELS.filter(id => channelOf(id) && channelOf(id).logo);
   if(!ids.length) return;
   let idx = 0, angle = 0, dragging = false, startX = 0, moved = false, busy = false, raf = 0;
@@ -273,6 +274,11 @@ function mountSpotCube(stageId, dotsId){
     if(!dotsEl) return;
     dotsEl.innerHTML = ids.map((_, i) => `<i class="${i === idx ? 'on' : ''}"></i>`).join('');
   }
+  function label(){
+    if(!labelEl) return;
+    const ch = channelOf(ids[idx]);
+    labelEl.innerHTML = `<span class="cl-name lat">${esc(ch.name)}</span><span class="cl-cat">${esc(ch.heb)}</span>`;
+  }
   // place each face on the cube and light/shade it by how far it faces away from us
   function apply(){
     const d = depth();
@@ -294,6 +300,7 @@ function mountSpotCube(stageId, dotsId){
     faces.forEach(f => cube.appendChild(f));
     apply();
     dots();
+    label();
   }
   function tween(to, done){
     busy = true;
