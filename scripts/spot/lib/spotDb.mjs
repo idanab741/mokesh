@@ -102,6 +102,17 @@ export async function setPhoto(id, photo) {
   if (!r.ok) throw new Error(`supabase update ${r.status}: ${await r.text()}`);
 }
 
+/** Stories whose full report was not read yet, newest first; and their new text. */
+export async function thinStories(limit) {
+  const r = await fetch(`${REST}?select=id,title,sub,body,url,source,topic,lang,date&facts=is.null&status=neq.hidden&order=created_at.desc&limit=${limit}`, { headers: headers() });
+  if (!r.ok) throw new Error(`supabase read ${r.status}: ${await r.text()}`);
+  return r.json();
+}
+export async function setText(id, fields) {
+  const r = await fetch(`${REST}?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: headers({ Prefer: "return=minimal" }), body: JSON.stringify(fields) });
+  if (!r.ok) throw new Error(`supabase update ${r.status}: ${await r.text()}`);
+}
+
 /** Ids already stored in the DB — so new slugs don't collide. */
 export async function existingIds() {
   return new Set((await selectColumn("id")).map((r) => r.id));
@@ -117,7 +128,7 @@ export async function publishArticles(articles, { status = "published" } = {}) {
   const rows = articles.map((a) => ({
     id: a.id, topic: a.topic, source: a.source, url: a.url,
     date: a.date || null, q: a.q || null, title: a.title, sub: a.sub,
-    body: a.body, why: a.why || "", lang: a.lang || null, country: a.country || null, photo: a.photo || null, photo_of: a.photo_of || null,
+    body: a.body, why: "", facts: a.facts || null, lang: a.lang || null, country: a.country || null, photo: a.photo || null, photo_of: a.photo_of || null,
     mag: a.mag || null, blocks: a.blocks || [], ents: a.ents || [], kind: a.kind || "news", rank: a.rank || 3, story: a.story || null, status,
   }));
   if (!rows.length) return [];

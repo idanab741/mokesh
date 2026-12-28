@@ -107,6 +107,12 @@ const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
 // A story's own photo is stored with it, so a card shows the right photo from the first
 // moment and never swaps it. A story without one stays plain until its photo is found.
 const cdnFor = a => a && a.photo ? a.photo.url : BLANK;
+function creditHTML(p){
+  const link = (url, text) => url ? `<a href="${esc(safeLink(url))}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
+  return p.license
+    ? `<span class="credit">צילום: ${link(p.photographerUrl, p.photographer)} / ${esc(p.source)} / ${link(p.licenseUrl, p.license)}</span>`
+    : `<span class="credit">צילום: ${link(p.photographerUrl, p.photographer)} / ${link(p.unsplashUrl, 'Unsplash')}</span>`;
+}
 async function loadImage(slot){
   const q1 = slot.dataset.q, base = slot.querySelector('.ph-base');
   const own = ((window.SPOT && SPOT.articles) || []).find(a => a.q === q1 && a.photo);
@@ -114,11 +120,7 @@ async function loadImage(slot){
   if(!p){ if(base) base.src = TOPIC_CDN[slot.dataset.topic] || TOPIC_CDN._default; return; }
   if(!base) slot.insertAdjacentHTML('beforeend', `<img src="${esc(p.url)}" alt="${esc(p.alt)}">`);
   else { if(base.src !== p.url) base.src = p.url; base.alt = p.alt; }
-  if(!p.photographer) return;
-  const link = (url, text) => url ? `<a href="${esc(safeLink(url))}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
-  slot.insertAdjacentHTML('beforeend', p.license
-    ? `<span class="credit">צילום: ${link(p.photographerUrl, p.photographer)} / ${esc(p.source)} / ${link(p.licenseUrl, p.license)}</span>`
-    : `<span class="credit">Photo: ${link(p.photographerUrl, p.photographer)} / ${link(p.unsplashUrl, 'Unsplash')}</span>`);
+  if(p.photographer) slot.insertAdjacentHTML('beforeend', creditHTML(p));
 }
 
 function fillImages(){
@@ -242,15 +244,15 @@ function slideHTML(a){
    App shell: bottom tab bar + home-page helpers
    ============================================================ */
 const BOTTOM_TABS = [
-  { id:'home',     label:'ראשי',  href:'/spot',          icon:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>' },
-  { id:'feed',     label:'בשבילך', href:'/spot/feed',     icon:'<circle cx="12" cy="12" r="9"/><path d="M10.5 8.5l5 3.5-5 3.5z" fill="currentColor" stroke="none"/>' },
-  { id:'discover', label:'גלה',    href:'/spot/discover', icon:'<circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>' },
-  { id:'saved',    label:'שמור',   href:'/spot/saved',    icon:'<path d="M6 4h12v16l-6-4-6 4z"/>' },
+  { id:'home',     label:'ראשי',   href:'/spot',          icon:'<path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z"/>' },
+  { id:'feed',     label:'בשבילך', href:'/spot/feed',     icon:'<path d="M4 3h16v18H4z"/><path d="M10 8l6 4-6 4z" fill="currentColor"/>' },
+  { id:'discover', label:'גלה',    href:'/spot/discover', icon:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>' },
+  { id:'saved',    label:'שמור',   href:'/spot/saved',    icon:'<path d="M6 3h12v18l-6-5-6 5z"/>' },
 ];
 function bottomNavHTML(active){
   return `<nav class="tabbar" aria-label="ניווט ראשי">` + BOTTOM_TABS.map(t =>
     `<a class="tab ${t.id===active?'on':''}" href="${t.href}"${t.id===active?' aria-current="page"':''}>
-       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${t.icon}</svg>
        <span>${esc(t.label)}</span>
      </a>`).join('') + `</nav>`;
 }
@@ -296,6 +298,8 @@ const CHAN_BG = {
   look:'#F10262', play:'#023A20', cosmos:'#000C28', pixel:'#F4EFFE', frame:'#FD2C00',
   spot:'#DFFE00', now:'#FEFEFE', life:'#017173', echo:'#3A036C', glam:'#5D0038'
 };
+// the magazine's colour for full bands; near-white brand grounds use the logo's own colour instead
+const CHAN_INK_BAND = { bite:'#C80000', deal:'#E8312A', rise:'#025441', pixel:'#4A00A8', now:'#D00000' };
 const CUBE_CHANNELS = ['buzz','gear','bite','go','play','look','glam','life','echo','frame','pixel','rise','cosmos','deal','now','spot'];
 // short descriptive tagline per spot (what the channel is about)
 const CUBE_TAGS = {
