@@ -466,20 +466,19 @@ function flyToSpot(id, frontImg){
   const ch = channelOf(id);
   const bg = CHAN_BG[id] || '#111';
   const go = () => { location.href = '/spot/ch?id=' + id; };
-  // Quick colour flood on the home side; the logo "rise" plays on the spot page
-  // itself (reliable — a page navigation would cut a cross-page animation short).
-  const wash = document.createElement('div');
-  Object.assign(wash.style, { position:'fixed', inset:'0', background:bg, zIndex:'9998', opacity:'0', transition:'opacity .3s ease', pointerEvents:'none' });
-  document.body.appendChild(wash);
+  // Natural tap feedback on the spot's own logo: a quick press-and-pop (the logo
+  // stays visible — it must not vanish), then the brand colour floods and we go.
+  // The logo "rise" then plays on the spot page itself.
   if(frontImg){
-    const from = frontImg.getBoundingClientRect();
-    const clone = frontImg.cloneNode(true);
-    Object.assign(clone.style, { position:'fixed', left:from.left+'px', top:from.top+'px', width:from.width+'px', height:from.height+'px', margin:'0', objectFit:'contain', zIndex:'9999', pointerEvents:'none', transition:'transform .32s ease, opacity .32s ease' });
-    document.body.appendChild(clone);
-    requestAnimationFrame(() => { clone.style.transform = 'translateY(-24px) scale(.82)'; clone.style.opacity = '0'; });
+    frontImg.style.transition = 'transform .17s cubic-bezier(.34,1.56,.64,1)';
+    frontImg.style.transform = 'scale(.84)';
+    setTimeout(() => { frontImg.style.transform = 'scale(1.08)'; }, 150);
   }
-  requestAnimationFrame(() => { wash.style.opacity = '1'; });
-  setTimeout(go, 330);
+  const wash = document.createElement('div');
+  Object.assign(wash.style, { position:'fixed', inset:'0', background:bg, zIndex:'9998', opacity:'0', transition:'opacity .34s ease', pointerEvents:'none' });
+  document.body.appendChild(wash);
+  setTimeout(() => { requestAnimationFrame(() => { wash.style.opacity = '1'; }); }, 170);
+  setTimeout(go, 500);
 }
 
 // Render a single spot's own themed page (header colour + logo + its content).

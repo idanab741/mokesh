@@ -416,8 +416,9 @@ img{max-width:100%;display:block}
 .flow2{min-height:100vh;background:radial-gradient(135% 52% at 50% -6%, #FFE6D6 0%, #FBF1EC 38%, #F3F1F6 100%) no-repeat;background-color:#F3F1F6;color:#1D1D1F;font-family:'Assistant',Heebo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;margin:0}
 .flow2 .lat{font-family:'Inter',sans-serif;direction:ltr;display:inline-block}
 .flow2 .f2-nav{display:flex;align-items:center;justify-content:center;position:relative;padding:13px 15px;border-bottom:1px solid rgba(0,0,0,.06);background:rgba(255,251,249,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);position:sticky;top:0;z-index:20}
-.flow2 .f2-nav .wm-logo{height:36px;width:auto;display:block;transform-origin:center bottom;animation:flowFlicker 3.2s ease-in-out infinite}
-@keyframes flowFlicker{0%,100%{transform:rotate(-2deg) scale(1)}25%{transform:rotate(1.5deg) scale(1.06)}50%{transform:rotate(-1deg) scale(.98)}75%{transform:rotate(2.5deg) scale(1.05)}}
+.flow2 .f2-nav .wm-logo{height:40px;width:auto;display:block;animation:flowGlow 2.8s ease-in-out infinite}
+/* natural flame flicker — brightness/opacity only, the logo itself doesn't move */
+@keyframes flowGlow{0%,100%{opacity:1;filter:brightness(1)}35%{opacity:.9;filter:brightness(1.12) saturate(1.08)}60%{opacity:.97;filter:brightness(.97)}80%{opacity:.93;filter:brightness(1.06)}}
 @media (prefers-reduced-motion:reduce){.flow2 .f2-nav .wm-logo{animation:none}}
 .flow2 .f2-nav .f2-search{position:absolute;left:16px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;display:grid;place-items:center}
 .flow2 .f2-nav .f2-search svg{width:20px;height:20px;stroke:#1D1D1F;fill:none;stroke-width:2}
@@ -484,8 +485,8 @@ img{max-width:100%;display:block}
 .flow2 .tabbar .tab.on{color:#1D1D1F}
 /* ===== spot (channel) page ===== */
 .flow2.chan .chan-enter{position:fixed;inset:0;z-index:60;background:#111;transition:opacity .5s ease}
-.flow2 .chan-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;height:66px;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
-.flow2 .chan-nav .chan-logo{height:54px;width:auto;object-fit:contain;display:block;border-radius:0;box-shadow:none}
+.flow2 .chan-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;height:74px;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+.flow2 .chan-nav .chan-logo{height:62px;width:auto;object-fit:contain;display:block;border-radius:0;box-shadow:none}
 .flow2 .chan-back{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:#1D1D1F;text-decoration:none}
 .flow2 .chan-nav.on-dark .chan-back{color:#fff}
 .flow2 .chan-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
