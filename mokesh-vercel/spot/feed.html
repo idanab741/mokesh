@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>FLOW — הפיד</title>
 <meta name="description" content="FLOW: שירות הסטרימינג לתוכן כתוב מכל העולם. גלשו בסיפורים, ערוץ אחרי ערוץ.">
-<meta name="theme-color" content="#0A060C">
+<meta name="theme-color" content="#0B0B0C">
 <link rel="icon" type="image/png" href="/spot/assets/flow-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,10 +13,6 @@
 <link rel="stylesheet" href="/spot/spot.css">
 </head>
 <body class="feed-body has-tabbar">
-
-<div class="feedbar" id="feedbar">
-  <nav class="channels" id="channels" aria-label="ערוצים"></nav>
-</div>
 
 <main class="feed" id="feed" tabindex="-1" aria-label="פיד FLOW"></main>
 
@@ -30,7 +26,7 @@
   const own = ch => !['', 'foryou', 'hot', 'now'].includes(ch);
   try { await loadSpot(subject ? '?about=' + encodeURIComponent(subject) : own(magId) ? '?mag=' + encodeURIComponent(magId) : ''); }
   catch (e) {
-    feed.innerHTML = '<div class="feed-empty"><img src="/spot/assets/flow-mark.png" alt=""><h2>רגע, טוענים את FLOW…</h2><p>רעננו את העמוד בעוד רגע.</p></div>';
+    feed.innerHTML = '<div class="feed-empty"><img src="/spot/assets/flow-logo-static.png" alt=""><h2>רגע, טוענים את FLOW…</h2><p>רעננו את העמוד בעוד רגע.</p></div>';
     mountBottomNav('feed'); return;
   }
   mountBottomNav('feed');
@@ -38,31 +34,21 @@
   let current = channelOf(params.get('ch')).id;
   let io = null;
 
-  const bar = document.getElementById('channels');
-  const ringInner = c => c.logo
-    ? `<img src="/spot/assets/${c.logo}" alt="${esc(c.name)}">`
-    : (c.id === 'hot' ? '<span class="glyph">🔥</span>' : `<img class="mark" src="/spot/assets/flow-mark.png" alt="">`);
-  if(subject) bar.innerHTML = `<h1 class="feed-about">${esc(subject)}</h1>`;
-  else bar.innerHTML = CHANNELS.filter(c => c.logo || ['foryou','hot'].includes(c.id)).map(c =>
-    `<button class="ch story-ch ${c.id===current?'on':''}" data-ch="${c.id}" style="--c:${c.accent}" title="${esc(c.name)} · ${esc(c.desc)}">
-       <span class="ring">${ringInner(c)}</span>
-       <span class="s-name">${esc(c.heb)}</span>
-     </button>`).join('');
+  // a subject opened from a story keeps its name on top; otherwise the photo has the whole screen
+  if(subject) document.body.insertAdjacentHTML('afterbegin', `<div class="feedbar"><h1 class="feed-about">${esc(subject)}</h1></div>`);
 
   function render(chId){
     current = chId;
     const ch = channelOf(chId);
     document.body.style.setProperty('--accent', ch.accent);
-    bar.querySelectorAll('.ch').forEach(b => b.classList.toggle('on', b.dataset.ch === chId));
     const muted = FS.get('muted');
     const list = channelArticles(ch).filter(a => !muted.includes(a.id));
     feed.innerHTML = list.length
       ? list.map(slideHTML).join('')
-      : `<div class="feed-empty"><img src="/spot/assets/flow-mark.png" alt=""><h2>הערוץ ${esc(ch.name)} מתמלא</h2><p>בקרוב יהיו כאן עוד סיפורים. בינתיים נסו ״בשבילך״.</p></div>`;
+      : `<div class="feed-empty"><img src="/spot/assets/flow-logo-static.png" alt=""><h2>הערוץ ${esc(ch.name)} מתמלא</h2><p>בקרוב יהיו כאן עוד סיפורים. בינתיים נסו ״בשבילך״.</p></div>`;
     feed.scrollTo(0, 0);
     fillImages();
     observeSlides();
-    bar.querySelector('.ch.on')?.scrollIntoView({ block:'nearest', inline:'center' });
   }
 
   function observeSlides(){
@@ -77,13 +63,6 @@
     }), { root: feed, threshold: [0, 0.6, 1] });
     feed.querySelectorAll('.slide').forEach(s => io.observe(s));
   }
-
-  bar.addEventListener('click', e => {
-    const b = e.target.closest('.ch'); if(!b) return;
-    const go = b.dataset.ch;
-    loadSpot(own(go) ? '?mag=' + go : '').catch(() => {}).then(() => render(go));       // each magazine has its own archive
-    feed.focus({ preventScroll:true });
-  });
 
   feed.addEventListener('click', e => {
     const btn = e.target.closest('.act'); if(!btn) return;

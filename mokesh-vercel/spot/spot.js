@@ -138,8 +138,8 @@ function fillImages(){
 
 // Branded content channels. Each has its own logo + accent, over the shared FLOW language.
 const CHANNELS = [
-  { id:'foryou', name:'בשבילך', heb:'בשבילך', accent:'#D91F58', logo:null,              topics:null,       desc:'הפיד שלך' },
-  { id:'hot',    name:'מה חם',   heb:'מה חם',  accent:'#FF654A', logo:null,              topics:'__recent', desc:'הכי נצפה עכשיו' },
+  { id:'foryou', name:'בשבילך', heb:'בשבילך', accent:'#FF3305', logo:null,              topics:null,       desc:'הפיד שלך' },
+  { id:'hot',    name:'מה חם',   heb:'מה חם',  accent:'#FF3305', logo:null,              topics:'__recent', desc:'הכי נצפה עכשיו' },
   { id:'go',     name:'GO',      heb:'תיירות', accent:'#14D9F0', logo:'chan-go.png',    topics:['travel'],        desc:'תיירות, טיסות, חופשות ויעדים' },
   { id:'bite',   name:'BITE',    heb:'אוכל',   accent:'#D61F1F', logo:'chan-bite.png',  topics:['food'],          desc:'אוכל, מסעדות, שף ומתכונים' },
   { id:'buzz',   name:'BUZZ',    heb:'טרנדים', accent:'#F0318C', logo:'chan-buzz.png',  topics:['trends'],        desc:'טרנדים, רשתות, משפיענים וויראלי' },
@@ -218,7 +218,7 @@ function slideHTML(a){
   const ch = magOf(a);
   const badge = ch && ch.logo
     ? `<img class="chan-logo" src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}" style="--c:${ch.accent}">`
-    : `<span class="chan-badge" style="--c:#D91F58">${esc(t.label)}</span>`;
+    : `<span class="chan-badge" style="--c:#FF3305">${esc(t.label)}</span>`;
   const saved = FS.has('saved', a.id), liked = FS.has('liked', a.id);
   return `
   <article class="slide" data-id="${esc(a.id)}" data-topic="${esc(a.topic)}">
