@@ -455,25 +455,20 @@ function flyToSpot(id, frontImg){
   const ch = channelOf(id);
   const bg = CHAN_BG[id] || '#111';
   const go = () => { location.href = '/spot/ch?id=' + id; };
+  // Quick colour flood on the home side; the logo "rise" plays on the spot page
+  // itself (reliable — a page navigation would cut a cross-page animation short).
   const wash = document.createElement('div');
-  Object.assign(wash.style, { position:'fixed', inset:'0', background:bg, zIndex:'9998', opacity:'0', transition:'opacity .42s ease', pointerEvents:'none' });
+  Object.assign(wash.style, { position:'fixed', inset:'0', background:bg, zIndex:'9998', opacity:'0', transition:'opacity .3s ease', pointerEvents:'none' });
   document.body.appendChild(wash);
   if(frontImg){
     const from = frontImg.getBoundingClientRect();
-    const header = document.querySelector('.f2-nav .wm-logo');
-    const to = header ? header.getBoundingClientRect() : { left: innerWidth/2 - 19, top: 14, width: 38, height: 38 };
     const clone = frontImg.cloneNode(true);
-    const tw = Math.max(44, to.width), th = Math.max(44, to.height);
-    Object.assign(clone.style, { position:'fixed', left:from.left+'px', top:from.top+'px', width:from.width+'px', height:from.height+'px', margin:'0', objectFit:'contain', zIndex:'9999', pointerEvents:'none', transition:'left .5s cubic-bezier(.5,0,.15,1),top .5s cubic-bezier(.5,0,.15,1),width .5s cubic-bezier(.5,0,.15,1),height .5s cubic-bezier(.5,0,.15,1)' });
+    Object.assign(clone.style, { position:'fixed', left:from.left+'px', top:from.top+'px', width:from.width+'px', height:from.height+'px', margin:'0', objectFit:'contain', zIndex:'9999', pointerEvents:'none', transition:'transform .32s ease, opacity .32s ease' });
     document.body.appendChild(clone);
-    requestAnimationFrame(() => {
-      clone.style.left = (to.left + to.width/2 - tw/2) + 'px';
-      clone.style.top  = (to.top + to.height/2 - th/2) + 'px';
-      clone.style.width = tw + 'px'; clone.style.height = th + 'px';
-    });
+    requestAnimationFrame(() => { clone.style.transform = 'translateY(-24px) scale(.82)'; clone.style.opacity = '0'; });
   }
   requestAnimationFrame(() => { wash.style.opacity = '1'; });
-  setTimeout(go, 500);
+  setTimeout(go, 330);
 }
 
 // Render a single spot's own themed page (header colour + logo + its content).
@@ -500,7 +495,30 @@ function renderChannelPage(){
   html += `<div class="f2-end"></div>`;
   const root = document.getElementById('chan');
   if(root){ root.innerHTML = html; fillImages(); }
-  requestAnimationFrame(() => { if(enter){ enter.style.opacity = '0'; setTimeout(() => enter.remove(), 500); } });
+
+  // Entrance: the spot's logo rises from the centre of the colour wash up into
+  // the header, while the wash fades out to reveal the themed page.
+  if(enter && logo){
+    logo.style.visibility = 'hidden';
+    const fly = document.createElement('img');
+    fly.src = '/spot/assets/' + ch.logo; fly.alt = '';
+    const big = Math.min(innerWidth * 0.44, 188);
+    Object.assign(fly.style, {
+      position:'fixed', left:(innerWidth/2 - big/2)+'px', top:(innerHeight/2 - big/2)+'px',
+      width:big+'px', height:big+'px', objectFit:'contain', zIndex:'70', pointerEvents:'none',
+      transition:'left .55s cubic-bezier(.4,0,.1,1),top .55s cubic-bezier(.4,0,.1,1),width .55s cubic-bezier(.4,0,.1,1),height .55s cubic-bezier(.4,0,.1,1)'
+    });
+    document.body.appendChild(fly);
+    requestAnimationFrame(() => { requestAnimationFrame(() => {
+      const to = logo.getBoundingClientRect();
+      fly.style.left = to.left+'px'; fly.style.top = to.top+'px';
+      fly.style.width = to.width+'px'; fly.style.height = to.height+'px';
+      enter.style.opacity = '0';
+    }); });
+    setTimeout(() => { logo.style.visibility = 'visible'; fly.remove(); if(enter) enter.remove(); }, 600);
+  } else if(enter){
+    requestAnimationFrame(() => { enter.style.opacity = '0'; setTimeout(() => enter.remove(), 500); });
+  }
 }
 
 // editorial list row — headline on the right, sharp thumbnail on the left

@@ -25,6 +25,17 @@
 
   <script src="/spot/spot.js"></script>
   <script>
+    // Paint the spot's brand colour immediately (before data loads) so there's
+    // no flash, then render the content once articles arrive.
+    (function paint(){
+      try {
+        const id = new URLSearchParams(location.search).get('id') || 'now';
+        const ch = channelOf(id), bg = CHAN_BG[id] || '#111';
+        const enter = document.getElementById('chanEnter'); if(enter) enter.style.background = bg;
+        const nav = document.getElementById('chanNav'); if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', !isLight(bg)); }
+        const lg = document.getElementById('chanLogo'); if(lg){ lg.src = '/spot/assets/' + ch.logo; lg.style.visibility = 'hidden'; }
+      } catch(e){}
+    })();
     (async () => {
       try { await loadSpot(); } catch (e) { console.error(e); }
       renderChannelPage();
