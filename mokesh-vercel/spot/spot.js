@@ -213,7 +213,7 @@ const FS = {
   toggle(k,id){ const a=this.get(k); const i=a.indexOf(id); if(i<0)a.push(id); else a.splice(i,1); this.set(k,a); return i<0; },
 };
 
-function slideHTML(a){
+function slideHTML(a, place = ''){
   const t = topicOf(a.topic);
   const ch = magOf(a);
   const badge = ch && ch.logo
@@ -225,7 +225,7 @@ function slideHTML(a){
     <span class="ph bg" data-q="${esc(a.q)}"></span>
     <span class="scrim" aria-hidden="true"></span>
     <div class="content">
-      <div class="s-top">${badge}<span class="s-meta">${esc(t.label)} · ${esc(a.source)}</span></div>
+      <div class="s-top">${badge}<span class="s-meta">${esc(place || t.label)} · ${esc(a.source)}</span></div>
       <h2>${esc(a.title)}</h2>
       <p class="s-sub">${esc(a.sub)}</p>
       <div class="s-info"><span>⏱ ${readTime(a)} דק׳ קריאה</span>${a.date ? `<span>${shortDate(a.date)}</span>` : ''}</div>
@@ -243,9 +243,22 @@ function slideHTML(a){
 /* ============================================================
    App shell: bottom tab bar + home-page helpers
    ============================================================ */
+const COUNTRIES = [
+  { id:'us', name:'ארה״ב',        tz:'America/New_York', img:'1534430480872-3498386e7856' },
+  { id:'uk', name:'בריטניה',      tz:'Europe/London',    img:'1529655683826-aba9b3e77383' },
+  { id:'jp', name:'יפן',          tz:'Asia/Tokyo',       img:'1540959733332-eab4deabeeaf' },
+  { id:'kr', name:'דרום קוריאה',  tz:'Asia/Seoul',       img:'1538485399081-7191377e8241' },
+  { id:'fr', name:'צרפת',         tz:'Europe/Paris',     img:'1502602898657-3e91760cbb34' },
+  { id:'it', name:'איטליה',       tz:'Europe/Rome',      img:'1552832230-c0197dd311b5' },
+  { id:'gr', name:'יוון',         tz:'Europe/Athens',    img:'1570077188670-e3a8d69ac5ff' },
+  { id:'de', name:'גרמניה',       tz:'Europe/Berlin',    img:'1560969184-10fe8719e047' },
+  { id:'au', name:'אוסטרליה',     tz:'Australia/Sydney', img:'1506973035872-a4ec16b8e8d9' },
+  { id:'hk', name:'הונג קונג',    tz:'Asia/Hong_Kong',   img:'1536599018102-9f803c140fc1' },
+  { id:'ph', name:'פיליפינים',    tz:'Asia/Manila',      img:'1518509562904-e7ef99cdcc86' }
+];
 const BOTTOM_TABS = [
   { id:'home',     label:'ראשי',   href:'/spot',          icon:'<path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z"/>' },
-  { id:'feed',     label:'בשבילך', href:'/spot/feed',     icon:'<path d="M4 3h16v18H4z"/><path d="M10 8l6 4-6 4z" fill="currentColor"/>' },
+  { id:'feed',     label:'רילס', href:'/spot/feed',     icon:'<path d="M4 3h16v18H4z"/><path d="M10 8l6 4-6 4z" fill="currentColor"/>' },
   { id:'discover', label:'גלה',    href:'/spot/discover', icon:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>' },
   { id:'saved',    label:'שמור',   href:'/spot/saved',    icon:'<path d="M6 3h12v18l-6-5-6 5z"/>' },
 ];

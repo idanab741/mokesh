@@ -4,19 +4,7 @@
 
 // Countries a reader can choose from in "העולם עכשיו". This list is ours: a country is
 // offered only if it is here AND has a published story marked with it.
-const COUNTRIES = [
-  { id:'us', name:'ארה״ב',        tz:'America/New_York', img:'1534430480872-3498386e7856' },
-  { id:'uk', name:'בריטניה',      tz:'Europe/London',    img:'1529655683826-aba9b3e77383' },
-  { id:'jp', name:'יפן',          tz:'Asia/Tokyo',       img:'1540959733332-eab4deabeeaf' },
-  { id:'kr', name:'דרום קוריאה',  tz:'Asia/Seoul',       img:'1538485399081-7191377e8241' },
-  { id:'fr', name:'צרפת',         tz:'Europe/Paris',     img:'1502602898657-3e91760cbb34' },
-  { id:'it', name:'איטליה',       tz:'Europe/Rome',      img:'1552832230-c0197dd311b5' },
-  { id:'gr', name:'יוון',         tz:'Europe/Athens',    img:'1570077188670-e3a8d69ac5ff' },
-  { id:'de', name:'גרמניה',       tz:'Europe/Berlin',    img:'1560969184-10fe8719e047' },
-  { id:'au', name:'אוסטרליה',     tz:'Australia/Sydney', img:'1506973035872-a4ec16b8e8d9' },
-  { id:'hk', name:'הונג קונג',    tz:'Asia/Hong_Kong',   img:'1536599018102-9f803c140fc1' },
-  { id:'ph', name:'פיליפינים',    tz:'Asia/Manila',      img:'1518509562904-e7ef99cdcc86' }
-];
+// (COUNTRIES itself is in spot.js: the reels page shows the names too)
 const WORLD_ROWS = 5;                                       // countries shown before the reader chooses
 const photoHTML = photoSpan;
 const labelOf = a => ((SPOT.topics || []).find(t => t.id === a.topic) || {}).label || '';
