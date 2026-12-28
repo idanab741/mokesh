@@ -282,7 +282,7 @@ const CUBE_CHANNELS = ['buzz','gear','bite','go','play','look','glam','life','ec
 // short descriptive tagline per spot (what the channel is about)
 const CUBE_TAGS = {
   buzz:'טרנדים וויראלי', gear:'רכבים ומנועים', bite:'קולינריה ומסעדות', go:'תיירות ונופש',
-  play:'ספורט ותחרויות', look:'אופנה וסטייל', glam:'ביוטי וזוהר', life:'לייפסטייל והשראה',
+  play:'ספורט ותחרויות', look:'אופנה וסטייל', glam:'סלבס ורכילות', life:'לייפסטייל והשראה',
   echo:'מוזיקה ופודקאסטים', frame:'קולנוע וסדרות', pixel:'טכנולוגיה וגאדג׳טים', cosmos:'מדע וחלל',
   deal:'דילים וכסף', now:'חדשות מתפרצות', spot:'ביזאר ומוזר'
 };
