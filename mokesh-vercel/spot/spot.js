@@ -490,7 +490,7 @@ function renderChannelPage(){
   document.body.style.setProperty('--chan', ch.accent);
   const nav = document.getElementById('chanNav');
   if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', dark); }
-  const markSrc = '/spot/assets/' + ch.logo; // full-quality tile; blends on the exact-colour header
+  const markSrc = '/spot/assets/' + ch.logo.replace('.png', '-m.png'); // transparent logo mark — only the mark, never a square
   const logo = document.getElementById('chanLogo');
   if(logo){ logo.src = markSrc; logo.alt = ch.name; }
   const enter = document.getElementById('chanEnter');
