@@ -108,20 +108,21 @@ const TOPIC_CDN = {
   food: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8Zm9vZHxlbnwxfDB8fHwxNzk4NDcwMDYwfDA&ixlib=rb-4.1.0&q=80&w=1080',
   _default: 'https://images.unsplash.com/photo-1724627561948-3004cc467dc6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8bmV3c3BhcGVyJTIwY2l0eXxlbnwxfDB8fHwxNzk4NDcwMDU0fDA&ixlib=rb-4.1.0&q=80&w=1080'
 };
-const cdnFor = a => TOPIC_CDN[a && a.topic] || TOPIC_CDN._default;
-// Every card ships with a real topic photo already showing (the .ph-base image).
-// Here we try to upgrade it to a headline-specific photo, laid on top when it loads.
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+// A story's own photo is stored with it, so a card shows the right photo from the first
+// moment and never swaps it. A story without one stays plain until its photo is found.
+const cdnFor = a => a && a.photo ? a.photo.url : BLANK;
 async function loadImage(slot){
-  const q1 = slot.dataset.q, q2 = slot.dataset.q2;
-  let p = null;
-  try { p = await fetchImage(q1); } catch(e){}
+  const q1 = slot.dataset.q, q2 = slot.dataset.q2, base = slot.querySelector('.ph-base');
+  const own = ((window.SPOT && SPOT.articles) || []).find(a => a.q === q1 && a.photo);
+  let p = own && own.photo;
+  if(!p) try { p = await fetchImage(q1); } catch(e){}
   if(!p && q2 && q2 !== q1){ try { p = await fetchImage(q2); } catch(e){} }
-  if(p){
-    slot.insertAdjacentHTML('beforeend',
-      `<img class="ph-top" src="${esc(p.url)}" alt="${esc(p.alt)}">
-       <span class="credit">Photo: <a href="${esc(p.photographerUrl)}" target="_blank" rel="noopener">${esc(p.photographer)}</a> / <a href="${esc(p.unsplashUrl)}" target="_blank" rel="noopener">Unsplash</a></span>`);
-    slot.classList.add('has-img');
-  }
+  if(!p){ if(base) base.src = TOPIC_CDN[slot.dataset.topic] || TOPIC_CDN._default; return; }
+  if(!base) slot.insertAdjacentHTML('beforeend', `<img src="${esc(p.url)}" alt="${esc(p.alt)}">`);
+  else { if(base.src !== p.url) base.src = p.url; base.alt = p.alt; }
+  if(p.photographer) slot.insertAdjacentHTML('beforeend',
+    `<span class="credit">Photo: <a href="${esc(p.photographerUrl)}" target="_blank" rel="noopener">${esc(p.photographer)}</a> / <a href="${esc(p.unsplashUrl)}" target="_blank" rel="noopener">Unsplash</a></span>`);
 }
 
 function fillImages(){
@@ -463,7 +464,7 @@ function mountSpotCube(stageId, dotsId, labelId){
   });
   function release(e, cancelled){
     if(!dragging || e.pointerId !== finger) return;
-    dragging = false; rest(AFTER_TOUCH);
+    dragging = false; hello = 0; rest(AFTER_TOUCH);
     const settle = way => tween(way * 90 - grab - drag);      // measured from the face that was in view
     if(cancelled){ settle(0); return; }                         // the page was scrolled, not the cube
     if(!moved){ flyToSpot(hit.dataset.id, hit.querySelector('img'), hitShape); return; }
@@ -481,13 +482,20 @@ function mountSpotCube(stageId, dotsId, labelId){
 
   build();
   // turns by itself every few seconds; after a touch it leaves more time to read and tap
+  // The moment it comes into view it turns once, and once more shortly after, so it is
+  // clear at a glance that this is a box that turns. Then it settles into the slow pace.
+  let seen = false, hello = 0;
   still = performance.now();
   if(!calmMotion()) setInterval(() => {
     const now = performance.now(), r = stage.getBoundingClientRect();
     if(busy || dragging) return;
-    if(flying || document.hidden || r.bottom < 60 || r.top > innerHeight){ still = now; return; }
+    if(flying || document.hidden || r.bottom < 60 || r.top > innerHeight){ still = now; seen = false; return; }
+    if(!seen){
+      if(r.top + r.height * .6 > innerHeight - 80){ still = now; return; }       // still under the bottom bar
+      seen = true; hello = 1; wait = 0;
+    }
     if(now - still < wait) return;
-    wait = AUTO_TURN;
+    wait = hello-- > 0 ? 1300 : AUTO_TURN;
     turn(dir, 1000, k => k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2);
   }, 100);
 }
@@ -503,7 +511,7 @@ const chipHTML = a => {
 // tall portrait "story" card for the horizontal הכי-חם rail — sharp corners
 function storyCardHTML(a, noChip){
   return `<a class="scard" href="${articleUrl(a)}">
-    <span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span>
+    <span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt=""></span>
     <span class="sc-ov" aria-hidden="true"></span>
     ${noChip ? '' : chipHTML(a)}
     <span class="sc-t">${esc(a.title)}</span>

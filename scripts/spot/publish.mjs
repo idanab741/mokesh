@@ -29,6 +29,18 @@ if (dry) {
   process.exit(0);
 }
 
+// Each story keeps one photo, found once here through the site's own photo service (which
+// holds the Unsplash key). Without one the page looks for a photo by itself.
+const SITE = process.env.SPOT_SITE || "https://mokesh-psi.vercel.app";
+for (const a of articles) {
+  if (a.photo || !a.q) continue;
+  try {
+    const r = await fetch(`${SITE}/api/spot-image?q=${encodeURIComponent(a.q)}`, { signal: AbortSignal.timeout(15000) });
+    if (r.ok) a.photo = await r.json();
+    else console.warn(`  no photo (${r.status}) for ${a.id}`);
+  } catch (e) { console.warn(`  no photo (${e.message}) for ${a.id}`); }
+}
+
 const added = await publishArticles(articles);
 console.log(`Published ${added.length} into Supabase: ${added.join(", ") || "(none — all duplicates)"}`);
 
