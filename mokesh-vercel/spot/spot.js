@@ -241,7 +241,7 @@ const CHAN_BG = {
   look:'#F10264', play:'#023A20', cosmos:'#000C28', pixel:'#F4EEFE', frame:'#FD2C00',
   spot:'#DFFE00', now:'#FFFFFF', life:'#017274', echo:'#3C026C', glam:'#5E0139'
 };
-const CUBE_CHANNELS = ['now','bite','gear','go','buzz','play','look','life','glam','echo','frame','pixel','cosmos','deal','spot'];
+const CUBE_CHANNELS = ['buzz','gear','bite','go','play','look','glam','life','echo','frame','pixel','cosmos','deal','now','spot'];
 
 // A single horizontal panel that rotates in 3D between channel "spots" as you swipe,
 // exactly like flicking between Instagram stories. Infinite channels via a 3-face cube
