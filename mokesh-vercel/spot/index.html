@@ -23,17 +23,7 @@
   <section class="cstage" id="cube" aria-label="ערוצי FLOW — החליקו לדפדוף"></section>
   <div class="clabel" id="clabel"></div>
 
-  <section class="f2-sec">
-    <h2>הכי חם עכשיו</h2>
-    <p>הסיפורים שכולם מדברים עליהם</p>
-  </section>
-  <div id="stories" class="srow"></div>
-
-  <section class="f2-sec"><h2>הסיפור הגדול</h2></section>
-  <div id="feature" class="f2-wrap"></div>
-
-  <section class="f2-sec"><h2>עוד עכשיו</h2></section>
-  <div id="hot" class="f2-grid"></div>
+  <main id="home"></main>
 
   <script src="/spot/spot.js"></script>
   <script>
@@ -42,9 +32,27 @@
       mountSpotCube('cube', null, 'clabel');
       try {
         const arts = (SPOT.articles || []);
-        document.getElementById('stories').innerHTML = arts.slice(0, 8).map(storyCardHTML).join('');
-        if (arts[8]) document.getElementById('feature').innerHTML = featureCardHTML(arts[8]);
-        document.getElementById('hot').innerHTML = arts.slice(9, 15).map(hotCardHTML).join('');
+        let html = '';
+        // 1) הכותרות — one big feature + 3 small list rows
+        if (arts[0]) {
+          html += headHTML('הכותרות');
+          html += `<div class="f2-wrap">${featureCardHTML(arts[0])}</div>`;
+          html += `<div class="f2-grid tight">${arts.slice(1, 4).map(hotCardHTML).join('')}</div>`;
+        }
+        // 2) הכי חם עכשיו — horizontal story rail
+        if (arts.length > 4) {
+          html += headHTML('הכי חם עכשיו');
+          html += `<div class="srow">${arts.slice(4, 12).map(a => storyCardHTML(a)).join('')}</div>`;
+        }
+        // 3) עוד עכשיו — editorial list
+        if (arts.length > 12) {
+          html += headHTML('עוד עכשיו');
+          html += `<div class="f2-grid">${arts.slice(12, 18).map(hotCardHTML).join('')}</div>`;
+        }
+        // 4) לפי הקטגוריות שלנו — a section per spot
+        html += categorySectionsHTML(arts);
+        html += `<div class="f2-end"></div>`;
+        document.getElementById('home').innerHTML = html;
         fillImages();
       } catch (e) { console.error(e); }
       try { mountBottomNav('home'); } catch (e) {}
