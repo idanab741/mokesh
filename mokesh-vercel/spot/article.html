@@ -73,6 +73,7 @@
   } else {
     const t = topicOf(a.topic);
     document.title = `${a.title} · FLOW`;
+    FS.set('reads', [a.topic, ...FS.get('reads')].slice(0, 40));   // on this device only; orders "בשבילך"
     document.querySelector('meta[name="description"]').setAttribute('content', a.sub);
     const more = SPOT.articles.filter(x => x.topic === a.topic && x.id !== a.id).slice(0, 3);
     main.innerHTML = `

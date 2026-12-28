@@ -1,0 +1,242 @@
+// FLOW home page: the blocks only the home page has, and which story goes where.
+// Every block draws from the same published stories; no story appears in two blocks
+// (the NOW ticker is the exception: it is a list of headlines, not a block of stories).
+
+// Countries a reader can choose from in "העולם עכשיו". This list is ours: a country is
+// offered only if it is here AND has a published story marked with it.
+const COUNTRIES = [
+  { id:'us', name:'ארה״ב',        tz:'America/New_York', img:'1534430480872-3498386e7856' },
+  { id:'uk', name:'בריטניה',      tz:'Europe/London',    img:'1529655683826-aba9b3e77383' },
+  { id:'jp', name:'יפן',          tz:'Asia/Tokyo',       img:'1540959733332-eab4deabeeaf' },
+  { id:'kr', name:'דרום קוריאה',  tz:'Asia/Seoul',       img:'1538485399081-7191377e8241' },
+  { id:'fr', name:'צרפת',         tz:'Europe/Paris',     img:'1502602898657-3e91760cbb34' },
+  { id:'it', name:'איטליה',       tz:'Europe/Rome' },
+  { id:'gr', name:'יוון',         tz:'Europe/Athens' },
+  { id:'de', name:'גרמניה',       tz:'Europe/Berlin' },
+  { id:'au', name:'אוסטרליה',     tz:'Australia/Sydney' },
+  { id:'hk', name:'הונג קונג',    tz:'Asia/Hong_Kong' },
+  { id:'ph', name:'פיליפינים',    tz:'Asia/Manila' }
+];
+const WORLD_ROWS = 5;                                       // countries shown before the reader chooses
+const photoHTML = (a, cls = '') => `<span class="ph ${cls}" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic || '')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt=""></span>`;
+const labelOf = a => ((SPOT.topics || []).find(t => t.id === a.topic) || {}).label || '';
+
+/* ---------- which story goes where ---------- */
+function worldCountries(arts){ return COUNTRIES.filter(c => arts.some(a => a.country === c.id)); }
+function chosenCountries(arts){
+  const open = worldCountries(arts), mine = FS.get('countries');
+  const picked = open.filter(c => mine.includes(c.id));
+  return picked.length ? picked : open.slice(0, WORLD_ROWS);
+}
+// Topics the reader opened, saved or liked count towards "בשבילך"; with no history it is a varied mix.
+function forYou(pool, n){
+  const score = {};
+  FS.get('reads').forEach(t => { score[t] = (score[t] || 0) + 1; });
+  [...FS.get('saved'), ...FS.get('liked')].forEach(id => { const a = articleOf(id); if(a) score[a.topic] = (score[a.topic] || 0) + 2; });
+  const out = [], used = {};
+  while(out.length < n && out.length < pool.length){
+    let best = null, top = -Infinity;
+    pool.forEach((a, i) => {
+      if(out.includes(a)) return;
+      const s = (score[a.topic] || 0) / (1 + (used[a.topic] || 0)) - (used[a.topic] || 0) * .6 - i * .01;
+      if(s > top){ top = s; best = a; }
+    });
+    out.push(best); used[best.topic] = (used[best.topic] || 0) + 1;
+  }
+  return out;
+}
+function planHome(arts){
+  let left = [...arts];
+  const take = list => { left = left.filter(a => !list.includes(a)); return list; };
+  const lead = take(left.filter(a => !a.pick).slice(0, 4));
+  const pick = take(left.filter(a => a.pick).slice(0, 1))[0];
+  const world = chosenCountries(arts).map(c => ({ c, a: left.find(a => a.country === c.id) })).filter(w => w.a);
+  take(world.map(w => w.a));
+  const you = take(forYou(left, 5));
+  const five = take([...left].sort((a, b) => readTime(a) - readTime(b)).slice(0, 5));
+  const hot = take(left.slice(0, 8));
+  return { lead, pick, world, you: you.length > 2 ? you : [], five: five.length > 2 ? five : [], hot, more: left.slice(0, 6) };
+}
+
+/* ---------- NOW: a headline ticker that never ends ---------- */
+function tickerHTML(arts){
+  const today = new Date().toDateString();
+  const when = a => {
+    const d = a.created_at && new Date(a.created_at);
+    if(!d || isNaN(d)) return '';
+    return d.toDateString() === today ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : `${d.getDate()}.${d.getMonth() + 1}`;
+  };
+  const run = arts.slice(0, 8).map(a => `<a href="${articleUrl(a)}"><b>${when(a)}</b>${esc(a.title)}</a>`).join('');
+  return `<section class="tick" aria-label="מבזקי NOW"><span class="tk-logo"><img src="/spot/assets/chan-now-m.png" alt="NOW"></span>
+    <div class="tk-win"><div class="tk-run"><div>${run}</div><div aria-hidden="true">${run.replace(/<a /g, '<a tabindex="-1" ')}</div></div></div></section>`;
+}
+function mountTicker(){
+  const run = document.querySelector('.tk-run');
+  if(!run) return;
+  const set = () => run.style.setProperty('--t', Math.round(run.firstElementChild.offsetWidth / 62) + 's');   // 62px a second
+  set(); if(document.fonts) document.fonts.ready.then(set);
+}
+
+/* ---------- בשבילך: a deck of five cards ---------- */
+const deckColor = a => {
+  const c = channelForTopic(a.topic), bg = c && CHAN_BG[c.id];
+  if(!bg) return '#FF3305';
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(bg.slice(i, i + 2), 16));
+  return r > 235 && g > 235 ? c.accent : bg;               // near-white brand grounds would vanish on the page
+};
+function deckHTML(list){
+  return `<section class="deck" aria-label="בשבילך, החליקו לכתבה הבאה">${list.map((a, i) =>
+    `<a class="dk" href="${articleUrl(a)}" style="--c:${deckColor(a)}" draggable="false">${photoHTML(a)}<span class="dk-ov"></span>
+      <span class="dk-n"><b>${i + 1}</b>/${list.length}</span><span class="dk-t"><span>${esc(labelOf(a))}</span><strong>${esc(a.title)}</strong></span><span class="dk-c"></span></a>`).join('')}</section>`;
+}
+function mountDeck(){
+  const box = document.querySelector('.deck');
+  if(!box) return;
+  const cards = [...box.children], n = cards.length;
+  let at = 0, id = null, x0 = 0, y0 = 0, dx = 0, t0 = 0, moved = false, busy = false;
+  const lay = () => cards.forEach((c, i) => {
+    const p = (i - at + n) % n;
+    c.dataset.p = Math.min(p, 3); c.style.zIndex = n - p; c.style.transform = '';
+    c.tabIndex = p ? -1 : 0;
+  });
+  const next = way => {
+    const c = cards[at]; busy = true;
+    c.style.transition = 'transform .32s cubic-bezier(.4,0,.8,.6)';
+    c.style.transform = `translateX(${way * (innerWidth + 40)}px) rotate(${way * 7}deg)`;
+    setTimeout(() => { c.style.transition = 'none'; at = (at + 1) % n; lay(); c.offsetWidth; c.style.transition = ''; busy = false; }, 300);
+  };
+  box.addEventListener('pointerdown', e => {
+    if(busy || (e.pointerType === 'mouse' && e.button)) return;
+    id = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = 0; moved = false; t0 = performance.now();
+  });
+  box.addEventListener('pointermove', e => {
+    if(e.pointerId !== id) return;
+    dx = e.clientX - x0;
+    if(!moved && Math.abs(dx) > 8){ moved = true; try { box.setPointerCapture(id); } catch(_){} }
+    if(moved){ const c = cards[at]; c.style.transition = 'none'; c.style.transform = `translateX(${dx}px) rotate(${dx / 60}deg)`; }
+  });
+  const end = (e, off) => {
+    if(e.pointerId !== id) return;
+    id = null; cards[at].style.transition = '';
+    if(!moved) return;
+    const quick = Math.abs(dx) / (performance.now() - t0) > .35 && Math.abs(dx) > 24;
+    if(!off && (quick || Math.abs(dx) > box.clientWidth * .25)) next(Math.sign(dx)); else cards[at].style.transform = '';
+  };
+  box.addEventListener('pointerup', e => end(e, false));
+  box.addEventListener('pointercancel', e => end(e, true));
+  // a swipe is not a tap; and only the front card opens a story
+  box.addEventListener('click', e => { if(moved || busy){ e.preventDefault(); moved = false; } });
+  box.addEventListener('dragstart', e => e.preventDefault());
+  box.addEventListener('keydown', e => { if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); if(!busy) next(e.key === 'ArrowLeft' ? -1 : 1); } });
+  lay();
+}
+
+/* ---------- 5 דקות פנויות?: five short stories, one screen each ---------- */
+const STORY_MS = 7000;
+function storyHTML(list){
+  return `<section class="st5" aria-label="חמישה סיפורים קצרים" style="--ms:${STORY_MS}ms">
+    ${list.map(a => `<div class="st-s">${photoHTML(a)}<span class="st-ov"></span></div>`).join('')}
+    <div class="st-bars">${list.map(() => '<i><b></b></i>').join('')}</div><div class="st-n"></div>
+    <button class="st-b st-prev" aria-label="הסיפור הקודם"></button><button class="st-b st-next" aria-label="הסיפור הבא"></button>
+    ${list.map((a, i) => `<a class="st-t" href="${articleUrl(a)}"><strong>${esc(a.title)}</strong><span>${esc(a.sub)}</span><em>${i + 1 < list.length ? 'הסיפור הבא: ' + esc(list[i + 1].title) : 'זה הסיפור האחרון להיום'}</em></a>`).join('')}
+  </section>`;
+}
+function mountStories(){
+  const box = document.querySelector('.st5');
+  if(!box) return;
+  const S = [...box.querySelectorAll('.st-s')], T = [...box.querySelectorAll('.st-t')], B = [...box.querySelectorAll('.st-bars i')], n = S.length;
+  let at = 0;
+  const show = i => {
+    at = (i + n) % n;
+    S.forEach((e, k) => e.classList.toggle('on', k === at));
+    T.forEach((e, k) => { e.classList.toggle('on', k === at); e.tabIndex = k === at ? 0 : -1; });
+    B.forEach((e, k) => { e.className = ''; e.offsetWidth; e.className = k < at ? 'full' : k === at ? 'now' : ''; });
+    box.querySelector('.st-n').textContent = `${at + 1} מתוך ${n}`;
+  };
+  box.querySelector('.st-bars').addEventListener('animationend', () => show(at + 1));
+  // sides turn the page (Hebrew reads right to left, so next is on the left); a swipe does too
+  let x0 = null, y0 = 0, swiped = false;
+  box.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; swiped = false; box.classList.add('hold'); });
+  const up = e => {
+    box.classList.remove('hold');
+    if(x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if(e.type === 'pointerup' && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - y0)){ swiped = true; show(at + (dx > 0 ? 1 : -1)); }
+  };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); box.addEventListener('pointerleave', up);
+  box.addEventListener('click', e => { if(swiped){ e.preventDefault(); e.stopPropagation(); swiped = false; } }, true);
+  box.addEventListener('dragstart', e => e.preventDefault());
+  box.querySelector('.st-next').onclick = () => show(at + 1);
+  box.querySelector('.st-prev').onclick = () => show(at - 1);
+  show(0);
+  // the clock runs only while the block is on screen
+  if(!calmMotion() && 'IntersectionObserver' in window)
+    new IntersectionObserver(es => box.classList.toggle('run', es[0].isIntersecting), { threshold: .6 }).observe(box);
+}
+
+/* ---------- העולם עכשיו: one story from each country the reader follows ---------- */
+const clockIn = tz => new Date().toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit', timeZone: tz });
+function worldRows(world){
+  return world.map(({ c, a }) => `<a class="wd" href="${articleUrl(a)}">${photoHTML(a)}<span class="wd-b"><span class="wd-c">${esc(c.name)}<time data-tz="${c.tz}">${clockIn(c.tz)}</time></span><strong>${esc(a.title)}</strong></span></a>`).join('');
+}
+function worldHTML(world){
+  return `<section class="world"><div id="worldRows">${worldRows(world)}</div><button class="wd-pick" id="wdPick">+ בחירת מדינות</button></section>`;
+}
+function mountWorld(arts){
+  const btn = document.getElementById('wdPick');
+  if(!btn) return;
+  setInterval(() => document.querySelectorAll('.wd time').forEach(t => { t.textContent = clockIn(t.dataset.tz); }), 20000);
+  btn.onclick = () => openCountries(arts, btn);
+}
+function openCountries(arts, opener){
+  const open = worldCountries(arts), on = new Set(chosenCountries(arts).map(c => c.id));
+  const d = document.createElement('div');
+  d.className = 'cpick'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'בחירת מדינות');
+  d.innerHTML = `<div class="cp-in"><button class="cp-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2>איזה עולם<br>מעניין אתכם?</h2><p>בחרו מדינות, ונראה לכם מה מדברים בהן עכשיו.</p>
+    <div class="cp-g">${open.map(c => { const a = arts.find(x => x.country === c.id);
+      return `<button class="cp-c" data-id="${c.id}" aria-pressed="${on.has(c.id)}">${c.img ? `<span class="ph"><img src="https://images.unsplash.com/photo-${c.img}?w=700&q=75&auto=format" alt=""></span>` : photoHTML(a)}<i></i><b>${esc(c.name)}</b></button>`; }).join('')}</div>
+    </div><button class="cp-ok"></button>`;
+  const ok = d.querySelector('.cp-ok');
+  const count = () => { ok.disabled = !on.size; ok.textContent = !on.size ? 'בחרו לפחות מדינה אחת' : on.size === 1 ? 'שמירה · מדינה אחת' : `שמירה · ${on.size} מדינות`; };
+  const close = () => { d.classList.remove('in'); document.documentElement.style.overflow = ''; setTimeout(() => d.remove(), 260); opener.focus({ preventScroll: true }); };
+  d.addEventListener('click', e => {
+    const c = e.target.closest('.cp-c');
+    if(c){ const id = c.dataset.id; on.has(id) ? on.delete(id) : on.add(id); c.setAttribute('aria-pressed', on.has(id)); count(); }
+    if(e.target.closest('.cp-x')) close();
+    if(e.target.closest('.cp-ok') && on.size){
+      FS.set('countries', [...on]);
+      const world = chosenCountries(arts).map(k => ({ c: k, a: arts.find(a => a.country === k.id && !a.pick) || arts.find(a => a.country === k.id) }));
+      document.getElementById('worldRows').innerHTML = worldRows(world);
+      fillImages(); close();
+    }
+  });
+  d.addEventListener('keydown', e => { if(e.key === 'Escape') close(); });
+  document.body.appendChild(d); document.documentElement.style.overflow = 'hidden';
+  count(); d.querySelectorAll('.ph[data-q]').forEach(loadImage);
+  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('in')));
+  d.querySelector('.cp-x').focus({ preventScroll: true });
+}
+
+/* ---------- בחירת העורך: only stories marked by the editor ---------- */
+const pickHTML = a => `<a class="edp" href="${articleUrl(a)}">${photoHTML(a)}<span class="ed-t"><span>בחירת העורך</span><strong>${esc(a.title)}</strong><em>${esc(a.sub)}</em></span></a>`;
+
+/* ---------- the page ---------- */
+function renderHome(){
+  const arts = (window.SPOT && SPOT.articles) || [], h = planHome(arts);
+  let html = '';
+  if(arts[0]) html += tickerHTML(arts) + leadHTML(h.lead);
+  html += headHTML('לאן מחליקים?') + '<section class="cstage" id="cube" aria-label="ערוצי FLOW, החליקו לדפדוף"></section><div class="clabel" id="clabel"></div>';
+  if(h.you.length) html += headHTML('בשבילך') + deckHTML(h.you);
+  if(h.hot.length) html += headHTML('הכי חם עכשיו') + `<div class="srow">${h.hot.map(a => storyCardHTML(a)).join('')}</div>`;
+  if(h.five.length) html += headHTML('5 דקות פנויות?') + storyHTML(h.five);
+  if(h.world.length) html += headHTML('העולם עכשיו') + worldHTML(h.world);
+  if(h.pick) html += pickHTML(h.pick);
+  if(h.more.length) html += headHTML('עוד עכשיו') + `<div class="f2-grid">${h.more.map(hotCardHTML).join('')}</div>`;
+  const tower = towerHTML(arts);
+  if(tower) html += headHTML('כל הנושאים') + tower;
+  document.getElementById('home').innerHTML = html + '<div class="f2-end"></div>';
+  mountSpotCube('cube', null, 'clabel');
+  mountTicker(); mountDeck(); mountStories(); mountWorld(arts);
+  fillImages(); mountTower();
+}
