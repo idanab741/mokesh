@@ -1,0 +1,57 @@
+// Guardrails enforced in code (never trust the model to self-police).
+// A draft that fails any check is rejected (skipped), never auto-trimmed —
+// trimming a too-long body is exactly how you drift toward a translation.
+
+import { LIMITS } from "../sources.mjs";
+
+const wordCount = (s) => String(s).trim().split(/\s+/).filter(Boolean).length;
+
+/**
+ * @param {any} obj   parsed model output
+ * @param {{source:string, url:string, topic:string, lang?:string, date?:string}} src
+ * @returns {{ ok: true, article: object } | { ok: false, reason: string }}
+ */
+export function validateDraft(obj, src) {
+  if (!obj || typeof obj !== "object") return { ok: false, reason: "not-an-object" };
+  if (obj.skip) return { ok: false, reason: `model-skip: ${obj.reason || "thin"}` };
+
+  const title = String(obj.title || "").trim();
+  const sub = String(obj.sub || "").trim();
+  const why = String(obj.why || "").trim();
+  const q = String(obj.q || "").trim();
+  const body = Array.isArray(obj.body) ? obj.body.map((p) => String(p).trim()).filter(Boolean) : [];
+
+  if (!title || !sub || !why || body.length === 0) return { ok: false, reason: "missing-fields" };
+  if (title.length > LIMITS.MAX_TITLE_CHARS) return { ok: false, reason: "title-too-long" };
+
+  const bodyWords = wordCount(body.join(" "));
+  if (bodyWords > LIMITS.MAX_BODY_WORDS) return { ok: false, reason: `body-too-long(${bodyWords}w)` };
+
+  // Topic must be from the fixed set; fall back to the source's topic.
+  const topic = LIMITS.TOPICS.includes(obj.topic) ? obj.topic : src.topic;
+
+  // Source + link-out are MANDATORY and come from us, not the model — this is
+  // the thing that keeps the item legal, so we never let the model supply it.
+  if (!src.source || !/^https?:\/\//.test(src.url || "")) return { ok: false, reason: "no-source-link" };
+
+  // Image query must be plain latin (the /spot/api/image route rejects anything else).
+  const qClean = /^[\p{L}\p{N} '-]+$/u.test(q) && q.length <= 80 ? q : "";
+
+  // Reject stray markup / HTML that would render as text.
+  const all = [title, sub, why, ...body].join(" ");
+  if (/<[^>]+>/.test(all)) return { ok: false, reason: "contains-markup" };
+
+  return {
+    ok: true,
+    article: {
+      id: obj.id, // filled in by the caller with a unique slug
+      topic,
+      source: src.source,
+      url: src.url,
+      date: src.date || new Date().toISOString().slice(0, 10),
+      q: qClean || title,
+      title, sub, body, why,
+      ...(src.lang ? { lang: src.lang } : {}),
+    },
+  };
+}
