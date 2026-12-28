@@ -440,10 +440,19 @@ img{max-width:100%;display:block}
 .flow2 .f2-head{display:flex;align-items:center;gap:11px;padding:20px 18px 4px}
 .flow2 .f2-head h2{margin:0;font-family:'Heebo','Assistant',system-ui,sans-serif;font-weight:900;font-size:29px;letter-spacing:-.025em;white-space:nowrap}
 .flow2 .f2-head .fh-line{flex:1;height:2px;background:#1D1D1F}
-/* category section header: the spot's own logo tile */
-.flow2 .f2-head.cat{padding-top:26px}
-.flow2 .f2-head.cat h2{font-size:21px}
-.flow2 .cat-logo{flex:0 0 auto;width:42px;height:42px;object-fit:cover;display:block}
+/* colour tower: stacked channel bands, moved with transforms only (see mountTower) */
+.flow2 .tower{position:relative;overflow:hidden;margin-top:16px}
+.flow2 .tw{position:absolute;top:0;left:0;right:0;background:var(--bg);color:var(--ink);overflow:hidden;will-change:transform}
+.flow2 .tw-a{position:absolute;inset:0;color:inherit;text-decoration:none;pointer-events:none}
+.flow2 .tw.on .tw-a{pointer-events:auto}
+.flow2 .tw-pic{position:absolute;inset:0 26% 0 0;opacity:0}
+.flow2 .tw-pic .ph{position:absolute;inset:0;overflow:hidden}
+.flow2 .tw-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,var(--bg) 4%,color-mix(in srgb,var(--bg) 96%,transparent) 11%,color-mix(in srgb,var(--bg) 82%,transparent) 21%,color-mix(in srgb,var(--bg) 50%,transparent) 36%,color-mix(in srgb,var(--bg) 18%,transparent) 51%,color-mix(in srgb,var(--bg) 4%,transparent) 60%,transparent 68%)}
+.flow2 .tw-t{position:absolute;right:0;left:28px;bottom:26px;font:900 27px/1.4 Heebo,Assistant,sans-serif;letter-spacing:-.03em}
+.flow2 .tw-t span{background:var(--bg);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:1px 18px 3px 12px}
+.flow2 .tw-l{position:absolute;top:0;left:0;right:0;height:78px;-webkit-tap-highlight-color:transparent}
+.flow2 .tw.on .tw-l{left:auto;width:64%;height:160px}
+.flow2 .tw-l img{position:absolute;right:18px;top:20px;width:auto;max-width:none;will-change:transform}
 /* category chip — the spot's own brand colour, sharp */
 .flow2 .chip{display:inline-block;font-family:'Inter',sans-serif;font-weight:800;font-size:11px;letter-spacing:.05em;color:#fff;background:#1D1D1F;padding:4px 9px;text-transform:uppercase;line-height:1.1}
 /* editorial list rows (עוד עכשיו) */

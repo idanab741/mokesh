@@ -467,22 +467,95 @@ function storyCardHTML(a, noChip){
 function headHTML(title){
   return `<div class="f2-head"><h2>${esc(title)}</h2><span class="fh-line"></span></div>`;
 }
-function catHeadHTML(ch){
-  return `<div class="f2-head cat"><img class="cat-logo" src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}">
-    <h2>${esc(CUBE_TAGS[ch.id] || ch.heb)}</h2><span class="fh-line"></span></div>`;
-}
 const channelMatch = (ch, topic) => Array.isArray(ch.topics) && ch.topics.includes(topic);
-function categorySectionsHTML(arts){
-  const order = ['bite','pixel','play','go','buzz','gear','frame','cosmos','look','life','deal','glam'];
+
+// The colour tower: every channel is a full-width band. The band at the middle of
+// the screen is open on its lead story; the others are closed strips.
+const TOWER_ORDER = ['buzz','gear','go','bite','cosmos','look','pixel','play','spot','frame','deal','echo','life','glam','now'];
+// text colour that belongs to each channel's logo, for headlines on its brand colour
+const CHAN_INK = {
+  bite:'#C80000', gear:'#000000', deal:'#000000', buzz:'#FFF3DF', go:'#000A9E', look:'#FFFFFF', play:'#FFF8E8', cosmos:'#FFF3DF',
+  pixel:'#4A00A8', frame:'#000000', spot:'#0B0B0C', now:'#D90000', life:'#FFF3DF', echo:'#D8FF00', glam:'#FFF3DF'
+};
+function towerHTML(arts){
+  const used = new Set();
   let html = '';
-  for(const id of order){
+  for(const id of TOWER_ORDER){
     const ch = channelOf(id);
     if(!ch || !ch.logo) continue;
-    const items = arts.filter(a => channelMatch(ch, a.topic)).slice(0, 8);
-    if(items.length < 3) continue;
-    html += catHeadHTML(ch) + `<div class="srow">${items.map(a => storyCardHTML(a, true)).join('')}</div>`;
+    const a = arts.find(x => !used.has(x.id) && channelMatch(ch, x.topic));   // channels sharing a topic get different stories
+    if(!a) continue;
+    used.add(a.id);
+    html += `<article class="tw" data-id="${id}" style="--bg:${CHAN_BG[id]};--ink:${CHAN_INK[id]}">
+      <a class="tw-a" href="${articleUrl(a)}">
+        <span class="tw-pic"><span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span></span>
+        <span class="tw-t"><span>${esc(a.title)}</span></span>
+      </a>
+      <a class="tw-l" href="/spot/ch?id=${id}" aria-label="${esc(ch.name)}"><img src="${markOf(ch)}" alt=""></a>
+    </article>`;
   }
-  return html;
+  return html ? `<section class="tower" id="tower">${html}</section>` : '';
+}
+function mountTower(){
+  const el = document.getElementById('tower');
+  if(!el) return;
+  const STRIP = 78, OPEN = 390, LOGO = 40;                    // px: closed band, open band, closed logo height
+  const bands = [...el.children].map((n, i) => ({ n, w: i ? 0 : 1, img: n.querySelector('.tw-l img'), pic: n.querySelector('.tw-pic') }));
+  const N = bands.length;
+  el.style.height = (N - 1) * STRIP + OPEN + 'px';            // constant: scrolling never shifts the page
+  bands.forEach((b, i) => { b.n.style.zIndex = i; b.n.style.height = OPEN + 'px'; });
+  let on = 0, raf = 0, last = 0;
+  const calm = calmMotion();
+
+  function draw(){
+    const W = el.clientWidth;
+    let y = 0;
+    bands.forEach((b, i) => {
+      b.n.style.transform = `translate3d(0,${y.toFixed(2)}px,0)`;
+      y += STRIP + (OPEN - STRIP) * b.w;
+      b.pic.style.opacity = b.w;
+      const r = b.img.naturalWidth / b.img.naturalHeight;
+      if(!r) return;
+      // logo is laid out at its open size (top right) and scaled/moved to the strip's centre
+      const h = Math.min(132, W * 0.62 / r), w = h * r, k = 1 - b.w, s = 1 + (LOGO / h - 1) * k;
+      b.img.style.height = h + 'px';
+      const cx = W - 18 - w / 2, cy = 20 + h / 2;
+      b.img.style.transform = `translate3d(${(W / 2 - cx) * k}px,${(STRIP / 2 - cy) * k}px,0) scale(${s})`;
+    });
+  }
+  function target(){
+    const top = el.getBoundingClientRect().top + scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    const s0 = top + OPEN / 2 - innerHeight * 0.52;
+    const s1 = Math.max(s0 + 1, Math.min(s0 + (N - 1) * STRIP, max - 8));   // the last band can always open
+    const p = (scrollY - s0) / (s1 - s0) * (N - 1);
+    // small dead zone, so a band does not flicker at the boundary
+    if(Math.abs(p - on) > 0.62) on = Math.max(0, Math.min(N - 1, Math.round(p)));
+  }
+  function tick(t){
+    const dt = Math.min(48, t - last || 16); last = t;
+    const f = calm ? 1 : 1 - Math.exp(-dt / 85);
+    let moving = false;
+    bands.forEach((b, i) => {
+      const to = i === on ? 1 : 0;
+      b.w += (to - b.w) * f;
+      if(Math.abs(to - b.w) < 0.002) b.w = to; else moving = true;
+      b.n.classList.toggle('on', i === on);
+    });
+    draw();
+    raf = moving ? requestAnimationFrame(tick) : 0;
+  }
+  const kick = () => { const was = on; target(); if(on !== was && !raf){ last = performance.now(); raf = requestAnimationFrame(tick); } };
+  addEventListener('scroll', kick, { passive:true });
+  addEventListener('resize', () => { target(); if(!raf) raf = requestAnimationFrame(tick); });
+  bands.forEach(b => {
+    if(!b.img.complete) b.img.addEventListener('load', draw, { once:true });
+    b.n.querySelector('.tw-l').addEventListener('click', e => {
+      if(e.metaKey || e.ctrlKey) return;
+      e.preventDefault(); flyToSpot(b.n.dataset.id, b.img);
+    });
+  });
+  target(); bands.forEach((b, i) => { b.w = i === on ? 1 : 0; b.n.classList.toggle('on', i === on); });
+  draw();
 }
 
 // one big landscape feature card — sharp
@@ -521,11 +594,12 @@ function flyToSpot(id, frontImg){
     sessionStorage.setItem('flowFly', JSON.stringify({ id, w:cv.width, h:cv.height, src:cv.toDataURL() }));
   } catch(_){}
   const from = frontImg.getBoundingClientRect();
-  const face = frontImg.closest('.cstage').getBoundingClientRect();
+  const face = frontImg.closest('.cstage,.tw-l').getBoundingClientRect();
   const c = centreBox(frontImg.naturalWidth / frontImg.naturalHeight);
   const wash = document.createElement('div');
   Object.assign(wash.style, { position:'fixed', inset:'0', background:bg, zIndex:'9998' });
   const fly = frontImg.cloneNode();
+  fly.style.transform = 'none';
   Object.assign(fly.style, { position:'fixed', left:(c.x - c.w/2)+'px', top:(c.y - c.h/2)+'px',
     width:c.w+'px', height:c.h+'px', maxWidth:'none', zIndex:'9999', pointerEvents:'none', willChange:'transform' });
   document.body.append(wash, fly);
