@@ -9,7 +9,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { publishArticles, waitingStories, goLive, DRAFTS_DIR } from "./lib/spotDb.mjs";
+import { publishArticles, waitingStories, goLive, usedPhotos, wantBetterPhoto, setPhoto, DRAFTS_DIR } from "./lib/spotDb.mjs";
+import { photoOf } from "./lib/photos.mjs";
 
 const keep = process.argv.includes("--keep");
 const dry = process.argv.includes("--dry");
@@ -32,20 +33,39 @@ if (!keep) {
   console.log("Cleared published drafts.");
 }
 
-// The photo service allows 50 requests an hour and each photo takes two, so a run stops
-// at the first refusal and the rest wait.
-const SITE = process.env.SPOT_SITE || "https://mokesh-psi.vercel.app";
-let live = 0;
-const queue = await waitingStories(24);
-for (const a of queue) {
-  let photo = null;
+const used = await usedPhotos();
+// First choice: a real photo of the person, place or product itself, if no other story has it.
+async function realPhoto(name) {
   try {
-    const r = await fetch(`${SITE}/api/spot-image?q=${encodeURIComponent(a.q)}`, { signal: AbortSignal.timeout(15000) });
-    if (r.ok) photo = await r.json();
-    else if (r.status !== 404 && r.status !== 400) { console.warn(`Photo service refused (${r.status}); the rest wait for the next run.`); break; }
-  } catch (e) { console.warn(`Photo service failed (${e.message}); the rest wait for the next run.`); break; }
+    const p = await photoOf(name);
+    if (!p || used.has(p.url)) return null;
+    used.add(p.url);
+    return p;
+  } catch (e) { console.warn(`  real photo of ${name}: ${e.message}`); return null; }
+}
+
+// Otherwise a stock photo. That service allows 50 requests an hour and each photo takes two,
+// so after its first refusal the stories that need it wait for the next run.
+const SITE = process.env.SPOT_SITE || "https://mokesh-psi.vercel.app";
+let live = 0, waiting = 0, stockOpen = true;
+for (const a of await waitingStories(60)) {
+  let photo = await realPhoto(a.photo_of);
+  if (!photo) {
+    if (!stockOpen) { waiting++; continue; }
+    try {
+      const r = await fetch(`${SITE}/api/spot-image?q=${encodeURIComponent(a.q)}`, { signal: AbortSignal.timeout(15000) });
+      if (r.ok) photo = await r.json();
+      else if (r.status !== 404 && r.status !== 400) throw new Error(r.status);
+    } catch (e) { console.warn(`Photo service refused (${e.message})`); stockOpen = false; waiting++; continue; }
+  }
   await goLive(a.id, photo);                                // no photo exists for it: the topic's own picture is used
-  console.log(`  live ${a.id}${photo ? "" : " (no photo found)"}`);
+  console.log(`  live ${a.id} [${photo ? photo.license || "Unsplash" : "no photo found"}]`);
   live++;
 }
-console.log(`${live} stories went online.`);
+console.log(`${live} stories went online, ${waiting} wait for a photo.`);
+
+for (const a of await wantBetterPhoto()) {
+  const photo = await realPhoto(a.photo_of);
+  await setPhoto(a.id, photo);
+  console.log(`  better photo ${a.id}: ${photo ? `${photo.alt} / ${photo.photographer} / ${photo.license}` : "none"}`);
+}

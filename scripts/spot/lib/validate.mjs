@@ -72,6 +72,7 @@ export function validateDraft(obj, src) {
       title, sub, body, why,
       country: COUNTRY_IDS.includes(obj.country) ? obj.country : null,
       mag, blocks, ents, kind, rank, story,
+      photo_of: /^[\p{L}\p{N} .,'’()&–-]{2,80}$/u.test(String(obj.photo_of || "")) ? String(obj.photo_of).trim() : null,
       ...(src.lang ? { lang: src.lang } : {}),
     },
   };
