@@ -1,11 +1,33 @@
+// After any change to a script or stylesheet here, run: node scripts/spot/stamp.mjs
+// Phones keep these files for good; the stamp in the pages is what brings them the new one.
 // FLOW: shared helpers for the home page and the article page.
 // Content is served live from Supabase through /api/spot-data (no rebuild per article).
 // loadSpot() fetches it and fills window.SPOT = {topics, hero, flash, articles}.
 // query: '' for the newest of everything, or ?mag= ?id= ?ids= ?about= for part of the archive
-async function loadSpot(query = ''){
+// The last answers stay on the device for this visit, so moving between pages draws at once.
+// An answer older than a minute is still drawn at once, and a new one is fetched for the next
+// page; after 15 minutes the page waits for the new one, unless the network fails.
+const SPOT_KEEP = 60e3, SPOT_OLD = 15 * 60e3;
+const spotKept = q => { try { return JSON.parse(sessionStorage.getItem('flow_data' + q)); } catch(e){ return null; } };
+async function fetchSpot(query){
   const r = await fetch('/api/spot-data' + query, { headers: { 'accept': 'application/json' } });
   if(!r.ok) throw new Error('spot-data ' + r.status);
-  window.SPOT = await r.json();
+  const data = await r.json(), text = JSON.stringify({ at: Date.now(), data });
+  if(!/^\?ids?=/.test(query)) try { sessionStorage.setItem('flow_data' + query, text); }
+  catch(e){                                                 // full: keep only this one
+    try { Object.keys(sessionStorage).filter(k => k.startsWith('flow_data')).forEach(k => sessionStorage.removeItem(k)); sessionStorage.setItem('flow_data' + query, text); } catch(e2){}
+  }
+  return data;
+}
+async function loadSpot(query = ''){
+  const kept = spotKept(query), age = kept ? Date.now() - kept.at : Infinity;
+  if(age < SPOT_OLD){
+    if(age > SPOT_KEEP) setTimeout(() => fetchSpot(query).catch(() => {}), 1200);
+    window.SPOT = kept.data;
+  } else {
+    try { window.SPOT = await fetchSpot(query); }
+    catch(e){ if(!kept) throw e; window.SPOT = kept.data; }
+  }
   return window.SPOT;
 }
 
@@ -271,6 +293,14 @@ function bottomNavHTML(active){
 }
 function mountBottomNav(active){
   document.body.insertAdjacentHTML('beforeend', bottomNavHTML(active));
+  const bar = document.querySelector('.tabbar'), mark = to => bar.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === to));
+  const here = bar.querySelector('.on');
+  bar.addEventListener('click', e => { const t = e.target.closest('.tab'); if(t && !e.metaKey && !e.ctrlKey) mark(t); });   // answers the finger at once
+  addEventListener('pageshow', e => { if(e.persisted) mark(here); });                                                  // back to a page kept in memory
+  // once this page is quiet, bring the other tabs to the device, so a tap opens them from there
+  const warm = () => { BOTTOM_TABS.filter(t => t.id !== active).forEach(t => fetch(t.href).catch(() => {})); if(!spotKept('')) fetchSpot('').catch(() => {}); };
+  const later = () => setTimeout(warm, 900);
+  if(document.readyState === 'complete') later(); else addEventListener('load', later, { once:true });
 }
 
 // home-page channel stories: circular channel logos linking into the feed
