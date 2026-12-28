@@ -39,7 +39,6 @@
         let html = '';
         // 1) הכותרות — one big feature + 3 small list rows
         if (arts[0]) {
-          html += headHTML('הכותרות');
           html += `<div class="f2-wrap">${featureCardHTML(arts[0])}</div>`;
           html += `<div class="f2-grid tight">${arts.slice(1, 4).map(hotCardHTML).join('')}</div>`;
         }
