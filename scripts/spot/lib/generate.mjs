@@ -1,0 +1,92 @@
+// The heart of the engine: turn ONE feed item (facts) into a Spot article
+// object. Raw fetch to the Anthropic API, matching the project convention in
+// src/services/ai/claudeService.ts (x-api-key + anthropic-version, no SDK).
+
+const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
+const ANTHROPIC_VERSION = "2023-06-01";
+
+// Default model. For high-volume ("all day") runs you can drop to a cheaper
+// current model to cut cost — change this one line:
+//   claude-haiku-5-5  (cheapest)  |  claude-sonnet-5-6 (mid)  |  claude-opus-5-6 (best)
+const MODEL = process.env.SPOT_MODEL || "claude-opus-5-6";
+
+// The whole legal + quality posture lives in this prompt. Read it before editing.
+const SYSTEM = `אתה עורך/ת החדשות של SPOT, מגזין לייפסטייל בעברית.
+המשימה: לכתוב פריט תוכן קצר ומקורי בעברית על בסיס העובדות שבדיווח זר שתקבל/י.
+
+חוקי ברזל (הפרה שלהם פוסלת את הפריט):
+1. כתיבה מקורית בלבד. אל תתרגם/י את הכתבה ואל תנסח/י מחדש משפטים מהמקור. קרא/י את העובדות, ונסח/י אותן מחדש לגמרי במילים שלך, במבנה שלך.
+2. עובדות בלבד. אל תמציא/י עובדות, מספרים, שמות, ציטוטים או פרטים שלא מופיעים בקלט. אם הקלט דליל מכדי לכתוב פריט מדויק — החזר/י {"skip": true, "reason": "..."} ותו לא.
+3. קצר. body: 2–3 פסקאות קצרות, סך הכול עד 120 מילים. title: עד 70 תווים. sub: משפט אחד. why: משפט או שניים.
+4. בלי לינקים, בלי שמות מקור ובלי HTML בתוך הטקסט — המערכת מוסיפה את הקרדיט והקישור בעצמה.
+5. "why" = "מה זה אומר בשבילכם": זווית פרקטית קצרה לקורא הישראלי.
+6. q = ביטוי חיפוש תמונה באנגלית, 2–4 מילים, אותיות/מספרים/רווחים בלבד (למשל "seoul city skyline").
+
+פלט: JSON יחיד בלבד, ללא טקסט נוסף, בסכימה:
+{"topic":"<travel|food|life|trends|ai>","title":"...","sub":"...","body":["...","..."],"why":"...","q":"..."}
+או {"skip":true,"reason":"..."}`;
+
+function buildUserMessage(item, src) {
+  return `דיווח זר (מקור: ${src.source}${src.lang ? `, ${src.lang}` : ""}; תחום מוצע: ${src.topic}):
+
+כותרת: ${item.title}
+תקציר: ${item.summary || "(אין תקציר — אם אין מספיק עובדות, החזר skip)"}
+תאריך: ${item.date || "(לא ידוע)"}
+
+כתוב/י פריט SPOT לפי החוקים. זכור/י: עובדות בלבד, במילים שלך, לא תרגום.`;
+}
+
+function extractJson(text) {
+  // Model should return pure JSON; be defensive about stray prose/code fences.
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const raw = fenced ? fenced[1] : text;
+  const start = raw.indexOf("{");
+  const end = raw.lastIndexOf("}");
+  if (start === -1 || end === -1) throw new Error("no JSON in model output");
+  return JSON.parse(raw.slice(start, end + 1));
+}
+
+/**
+ * @returns {Promise<object>} parsed model output (article fields, or {skip:true})
+ */
+export async function generateDraft(item, src, { timeoutMs = 30000 } = {}) {
+  // Offline dry-run: SPOT_DRY=1 returns a deterministic stub so the pipeline can
+  // be tested end-to-end without an API key or spend.
+  if (process.env.SPOT_DRY === "1") {
+    return {
+      topic: src.topic,
+      title: (item.title || "כותרת").slice(0, 60),
+      sub: "תקציר לדוגמה למצב יבש.",
+      body: ["פסקה ראשונה לדוגמה, במילים של SPOT, על בסיס העובדות שבדיווח.", "פסקה שנייה קצרה."],
+      why: "ככה זה נוגע אליכם בפועל.",
+      q: "news desk",
+    };
+  }
+
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) throw new Error("ANTHROPIC_API_KEY not set");
+
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(ANTHROPIC_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": ANTHROPIC_VERSION },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 1200,
+        system: SYSTEM,
+        messages: [{ role: "user", content: buildUserMessage(item, src) }],
+      }),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) throw new Error(`anthropic ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    const data = await res.json();
+    const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+    return extractJson(text);
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+export { MODEL };
