@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FLOW — גלה</title>
+<meta name="description" content="גלו מה חם בעולם, הטרנד הבא, וסיפורים מתחת לרדאר.">
+<meta name="theme-color" content="#0A060C">
+<link rel="icon" type="image/png" href="/spot/assets/flow-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/spot/spot.css">
+</head>
+<body class="home-body has-tabbar">
+
+<header class="home-top">
+  <a class="ht-brand" href="/spot" aria-label="FLOW"><img src="/spot/assets/flow-mark.png" alt=""><span class="word lat">FLOW</span></a>
+</header>
+
+<main class="home" id="page">
+  <div class="page-h"><h1>גלה</h1></div>
+  <section id="hot" class="hot"></section>
+
+  <section class="soon">
+    <div class="sec-title"><h2>בקרוב ב-FLOW</h2></div>
+    <div class="soon-grid">
+      <div class="soon-card"><span class="soon-ic">🗺️</span><b>מה חם בכל מדינה</b><p>מפת עולם אינטראקטיבית — גלו את הסיפורים הבולטים בכל מדינה, גם כאלה שלא הגיעו לתקשורת הבינלאומית.</p><span class="soon-tag">בפיתוח</span></div>
+      <div class="soon-card"><span class="soon-ic">📈</span><b>הטרנד הבא</b><p>זיהוי מוקדם של נושאים שצוברים עניין במהירות — תופעות תרבותיות וטרנדים לפני שהם מתפוצצים.</p><span class="soon-tag">בפיתוח</span></div>
+      <div class="soon-card"><span class="soon-ic">🔍</span><b>מתחת לרדאר</b><p>סיפורים יוצאי דופן ממקורות מקומיים קטנים ברחבי העולם — מקוריות וסקרנות, לא רק פופולריות.</p><span class="soon-tag">בפיתוח</span></div>
+      <div class="soon-card"><span class="soon-ic">⭐</span><b>מעקב אישי</b><p>עקבו אחרי אנשים, חברות, קבוצות ספורט ומדינות — פיד ייעודי לכל מה שמעניין אתכם.</p><span class="soon-tag">בפיתוח</span></div>
+    </div>
+  </section>
+</main>
+
+<script src="/spot/spot.js"></script>
+<script>
+(async function () {
+  try { await loadSpot(); } catch (e) { mountBottomNav('discover'); return; }
+  mountBottomNav('discover');
+
+  // "what's hot in the world" — ranked by recency (a v1 proxy for popularity)
+  const arts = SPOT.articles.slice(0, 8);
+  document.getElementById('hot').innerHTML = `
+    <div class="sec-title"><span class="flame">🌍</span><h2>מה חם בעולם</h2></div>
+    <ol class="hot-list big">
+      ${arts.map((a,i) => `<li><a href="${articleUrl(a)}"><span class="rank">${i+1}</span>
+        <span class="hli-body"><b>${esc(a.title)}</b><i>${esc(topicOf(a.topic).label)} · ${esc(a.source)} · ${readTime(a)} דק׳</i></span>
+        <span class="ph" data-q="${esc(a.q)}"></span></a></li>`).join('')}
+    </ol>`;
+  fillImages();
+})();
+</script>
+</body>
+</html>

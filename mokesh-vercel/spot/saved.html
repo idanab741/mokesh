@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FLOW — הרשימה שלי</title>
+<meta name="description" content="הסיפורים ששמרת ואהבת ב-FLOW.">
+<meta name="theme-color" content="#0A060C">
+<link rel="icon" type="image/png" href="/spot/assets/flow-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/spot/spot.css">
+</head>
+<body class="home-body has-tabbar">
+
+<header class="home-top">
+  <a class="ht-brand" href="/spot" aria-label="FLOW"><img src="/spot/assets/flow-mark.png" alt=""><span class="word lat">FLOW</span></a>
+</header>
+
+<main class="home" id="page">
+  <div class="page-h"><h1>הרשימה שלי</h1></div>
+  <div class="seg" id="seg">
+    <button class="seg-b on" data-k="saved">שמורים</button>
+    <button class="seg-b" data-k="liked">אהבתי</button>
+  </div>
+  <div id="list"></div>
+</main>
+
+<script src="/spot/spot.js"></script>
+<script>
+(async function () {
+  try { await loadSpot(); } catch (e) {}
+  mountBottomNav('saved');
+  const listEl = document.getElementById('list');
+
+  function draw(kind){
+    const ids = (window.SPOT ? FS.get(kind) : []);
+    const arts = ids.map(articleOf).filter(Boolean).reverse();
+    listEl.innerHTML = arts.length
+      ? `<div class="grid">${arts.map(cardHTML).join('')}</div>`
+      : `<div class="home-empty"><img src="/spot/assets/flow-mark.png" alt="">
+           <h2>${kind==='saved'?'עדיין לא שמרת סיפורים':'עדיין לא סימנת אהבתי'}</h2>
+           <p>בפיד, הקישו על ${kind==='saved'?'🔖 כדי לשמור':'♥ כדי לסמן'} סיפור — והוא יופיע כאן.</p>
+           <a class="btn" href="/spot/feed">לפיד של FLOW</a></div>`;
+    fillImages();
+  }
+
+  document.getElementById('seg').addEventListener('click', e => {
+    const b = e.target.closest('.seg-b'); if(!b) return;
+    document.querySelectorAll('.seg-b').forEach(x => x.classList.toggle('on', x===b));
+    draw(b.dataset.k);
+  });
+
+  draw('saved');
+})();
+</script>
+</body>
+</html>

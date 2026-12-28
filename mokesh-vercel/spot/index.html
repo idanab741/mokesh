@@ -2,9 +2,9 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FLOW — הסיפורים של העולם, זורמים אליך</title>
-<meta name="description" content="FLOW: שירות הסטרימינג לתוכן כתוב מכל העולם. גלשו בסיפורים, ערוץ אחרי ערוץ.">
+<meta name="description" content="FLOW: שירות הסטרימינג לתוכן כתוב מכל העולם. הכותרות החמות, ערוץ אחרי ערוץ.">
 <meta name="theme-color" content="#0A060C">
 <link rel="icon" type="image/png" href="/spot/assets/flow-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,117 +12,58 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/spot/spot.css">
 </head>
-<body class="feed-body">
+<body class="home-body has-tabbar">
 
-<div class="feedbar" id="feedbar">
-  <nav class="channels" id="channels" aria-label="ערוצים"></nav>
-</div>
+<header class="home-top">
+  <a class="ht-brand" href="/spot" aria-label="FLOW"><img src="/spot/assets/flow-mark.png" alt=""><span class="word lat">FLOW</span></a>
+  <a class="ht-live" href="/spot/feed">▶ הפיד</a>
+</header>
 
-<main class="feed" id="feed" tabindex="-1" aria-label="פיד FLOW"></main>
-
-<div class="feed-hint" id="hint" aria-hidden="true">החליקו למעלה להמשך ↑</div>
+<main class="home" id="home">
+  <nav class="home-stories" id="stories" aria-label="ערוצים"></nav>
+  <section id="hot" class="hot"></section>
+  <div id="rails"></div>
+</main>
 
 <script src="/spot/spot.js"></script>
 <script>
 (async function () {
-  const feed = document.getElementById('feed');
+  const home = document.getElementById('home');
   try { await loadSpot(); }
   catch (e) {
-    feed.innerHTML = '<div class="feed-empty"><img src="/spot/assets/flow-mark.png" alt=""><h2>רגע, טוענים את FLOW…</h2><p>רעננו את העמוד בעוד רגע.</p></div>';
-    return;
+    document.getElementById('hot').innerHTML = '<div class="home-empty"><img src="/spot/assets/flow-mark.png" alt=""><h2>רגע, טוענים את FLOW…</h2><p>רעננו בעוד רגע.</p></div>';
+    mountBottomNav('home'); return;
   }
+  mountBottomNav('home');
 
-  let current = 'foryou';
-  let io = null;
+  // channel stories
+  document.getElementById('stories').innerHTML = homeStoriesHTML();
 
-  const bar = document.getElementById('channels');
-  const ringInner = c => c.logo
-    ? `<img src="/spot/assets/${c.logo}" alt="${esc(c.name)}">`
-    : (c.id === 'hot' ? '<span class="glyph">🔥</span>' : `<img class="mark" src="/spot/assets/flow-mark.png" alt="">`);
-  bar.innerHTML = CHANNELS.map(c =>
-    `<button class="ch story-ch ${c.id===current?'on':''}" data-ch="${c.id}" style="--c:${c.accent}" title="${esc(c.name)} · ${esc(c.desc)}">
-       <span class="ring">${ringInner(c)}</span>
-       <span class="s-name">${esc(c.heb)}</span>
-     </button>`).join('');
+  // hot headlines: a big lead + a ranked list
+  const arts = SPOT.articles;
+  const lead = arts[0];
+  const rest = arts.slice(1, 6);
+  const t = topicOf(lead.topic);
+  const ch = channelForTopic(lead.topic);
+  const leadBadge = ch && ch.logo ? `<img class="chan-logo" src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}">` : `<span class="chan-badge">${esc(t.label)}</span>`;
+  document.getElementById('hot').innerHTML = `
+    <div class="sec-title"><span class="flame">🔥</span><h2>הכי חם עכשיו</h2><a href="/spot/discover">הכל ←</a></div>
+    <a class="hot-lead" href="${articleUrl(lead)}">
+      <span class="ph" data-q="${esc(lead.q)}"><span class="hl-grad"></span></span>
+      <span class="hl-body">${leadBadge}<h3>${esc(lead.title)}</h3><p>${esc(lead.sub)}</p>
+        <span class="hl-meta">על פי ${esc(lead.source)} · ${readTime(lead)} דק׳ קריאה</span></span>
+    </a>
+    <ol class="hot-list">
+      ${rest.map((a,i) => `<li><a href="${articleUrl(a)}"><span class="rank">${i+2}</span>
+        <span class="hli-body"><b>${esc(a.title)}</b><i>${esc(topicOf(a.topic).label)} · ${esc(a.source)}</i></span>
+        <span class="ph" data-q="${esc(a.q)}"></span></a></li>`).join('')}
+    </ol>`;
 
-  function render(chId){
-    current = chId;
-    const ch = channelOf(chId);
-    document.body.style.setProperty('--accent', ch.accent);
-    bar.querySelectorAll('.ch').forEach(b => b.classList.toggle('on', b.dataset.ch === chId));
-    const muted = FS.get('muted');
-    const list = channelArticles(ch).filter(a => !muted.includes(a.id));
-    feed.innerHTML = list.length
-      ? list.map(slideHTML).join('')
-      : `<div class="feed-empty"><img src="/spot/assets/flow-mark.png" alt=""><h2>הערוץ ${esc(ch.name)} מתמלא</h2><p>בקרוב יהיו כאן עוד סיפורים. בינתיים נסו ״בשבילך״.</p></div>`;
-    feed.scrollTo(0, 0);
-    fillImages();
-    observeSlides();
-    bar.querySelector('.ch.on')?.scrollIntoView({ block:'nearest', inline:'center' });
-  }
+  // per-channel rails (branded channels that have content)
+  document.getElementById('rails').innerHTML =
+    CHANNELS.filter(c => c.logo).map(channelRailHTML).join('');
 
-  function observeSlides(){
-    if(io) io.disconnect();
-    io = new IntersectionObserver(entries => entries.forEach(e => {
-      if(e.isIntersecting && e.intersectionRatio > 0.6){
-        feed.querySelectorAll('.slide.live').forEach(s => { if(s!==e.target) s.classList.remove('live'); });
-        e.target.classList.add('live');
-        const nx = e.target.nextElementSibling?.querySelector('.ph[data-q]');
-        if(nx && !nx.querySelector('img,.empty')) loadImage(nx);
-      }
-    }), { root: feed, threshold: [0, 0.6, 1] });
-    feed.querySelectorAll('.slide').forEach(s => io.observe(s));
-  }
-
-  bar.addEventListener('click', e => {
-    const b = e.target.closest('.ch'); if(!b) return;
-    render(b.dataset.ch);
-    feed.focus({ preventScroll:true });
-  });
-
-  feed.addEventListener('click', e => {
-    const btn = e.target.closest('.act'); if(!btn) return;
-    const slide = btn.closest('.slide'); const id = slide.dataset.id;
-    if(btn.classList.contains('js-save')){
-      const on = FS.toggle('saved', id); btn.classList.toggle('on', on);
-      btn.innerHTML = on ? ACT.saved : ACT.save; toast(on ? 'נשמר לרשימה שלך' : 'הוסר מהרשימה');
-    } else if(btn.classList.contains('js-like')){
-      const on = FS.toggle('liked', id); btn.classList.toggle('on', on);
-      btn.innerHTML = on ? ACT.liked : ACT.like; if(on) burst(btn);
-    } else if(btn.classList.contains('js-share')){
-      const a = articleOf(id); const url = location.origin + articleUrl(a);
-      if(navigator.share){ navigator.share({ title: a.title, text: a.sub, url }).catch(()=>{}); }
-      else { navigator.clipboard?.writeText(url); toast('הקישור הועתק'); }
-    } else if(btn.classList.contains('js-skip')){
-      FS.toggle('muted', id);
-      const next = slide.nextElementSibling;
-      slide.style.transition = 'opacity .25s'; slide.style.opacity = '0';
-      setTimeout(() => { if(next) next.scrollIntoView({ behavior:'smooth' }); slide.remove(); }, 230);
-    }
-  });
-
-  feed.addEventListener('keydown', e => {
-    if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault();
-    const live = feed.querySelector('.slide.live') || feed.querySelector('.slide');
-    const t = e.key === 'ArrowDown' ? live?.nextElementSibling : live?.previousElementSibling;
-    t?.scrollIntoView({ behavior:'smooth' });
-  });
-
-  let toastT;
-  function toast(msg){
-    let el = document.getElementById('toast');
-    if(!el){ el = document.createElement('div'); el.id='toast'; el.className='toast'; document.body.appendChild(el); }
-    el.textContent = msg; el.classList.add('show');
-    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1600);
-  }
-  function burst(btn){ btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); }
-
-  const hint = document.getElementById('hint');
-  feed.addEventListener('scroll', () => hint.classList.add('gone'), { once:true });
-  setTimeout(() => hint.classList.add('gone'), 5000);
-
-  render(current);
+  fillImages();
 })();
 </script>
 </body>
