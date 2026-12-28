@@ -421,13 +421,13 @@ img{max-width:100%;display:block}
 .flow2 .f2-nav .f2-search{position:absolute;left:16px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;display:grid;place-items:center}
 .flow2 .f2-nav .f2-search svg{width:20px;height:20px;stroke:#FFFFFF;fill:none;stroke-width:2}
 /* swipe cube */
-.flow2 .cstage{position:relative;z-index:1;/* its corner rises over the page, never over the header */width:100%;height:132px;perspective:700px;overflow:visible;overflow-x:clip;margin-top:28px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.flow2 .cstage{position:relative;z-index:1;/* its corner rises over the page, never over the header */width:100%;height:132px;overflow:visible;overflow-x:clip;margin-top:28px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 /* room around the cube section */
 .flow2 .f2-head:has(+ .cstage){padding-top:38px}
-.flow2 .cstage + .clabel{padding-top:10px;padding-bottom:26px}
+.flow2 .cstage + .clabel{padding-top:16px;padding-bottom:26px}
 .flow2 .cstage:active{cursor:grabbing}
-.flow2 .cube{position:absolute;inset:0;transform-style:preserve-3d}
-.flow2 .cface{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.flow2 .cube{position:absolute;inset:0}
+.flow2 .cface{outline:1px solid transparent;/* smooth slanted edges */position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .flow2 .cface img{display:block;max-width:80%;width:auto;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .flow2 .cface .cshade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .flow2 .clabel{display:flex;align-items:baseline;justify-content:center;gap:9px;margin-top:13px}
@@ -521,7 +521,10 @@ img{max-width:100%;display:block}
 .flow2.chan .f2-head .fh-line{background:var(--chan,#1D1D1F)}
 .flow2 .chan-empty{padding:44px 18px;color:#6E6E73;text-align:center;font-size:15px}
 /* the opening: lead story + three rows on black (leadHTML) */
-.flow2 .lead{background:#0E0E11;color:#fff;padding-bottom:8px}
+.flow2 .lead{background:#0E0E11;color:#fff;position:relative;padding-bottom:26px;margin-bottom:150px}
+/* the black melts into the page (eased stops, so no visible band) */
+.flow2 .lead::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:150px;pointer-events:none;background:linear-gradient(#0E0E11,rgba(14,14,17,.96) 9%,rgba(14,14,17,.86) 20%,rgba(14,14,17,.7) 33%,rgba(14,14,17,.5) 47%,rgba(14,14,17,.3) 61%,rgba(14,14,17,.14) 75%,rgba(14,14,17,.04) 89%,rgba(14,14,17,0))}
+.flow2 .lead + .f2-head{padding-top:14px}
 .flow2 .lead a{color:inherit;text-decoration:none}
 .flow2 .ld-main{display:block}
 .flow2 .ld-pic{display:block;height:310px;background:#0E0E11}

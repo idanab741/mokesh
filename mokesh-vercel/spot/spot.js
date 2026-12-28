@@ -309,6 +309,7 @@ function centreBox(id, ratio){
 const calmMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 const CUBE_LETTER = 33, AUTO_TURN = 4000, AFTER_TOUCH = 8000;   // letter height in px; pauses in ms
+const REST = -25;                                          // resting angle, so it always reads as a solid box
 function mountSpotCube(stageId, dotsId, labelId){
   const stage = document.getElementById(stageId);
   if(!stage) return;
@@ -339,39 +340,42 @@ function mountSpotCube(stageId, dotsId, labelId){
   }
   let shown = -1;
   function label(){
-    const i = (idx + (angle > 45 ? 1 : angle < -45 ? -1 : 0) + ids.length) % ids.length;
-    if(!labelEl || i === shown) return;
-    shown = i;
-    const ch = channelOf(ids[i]);
-    const tag = CUBE_TAGS[ids[i]] || ch.desc || ch.heb;
+    if(!labelEl || idx === shown) return;
+    shown = idx;
+    const ch = channelOf(ids[idx]);
+    const tag = CUBE_TAGS[ids[idx]] || ch.desc || ch.heb;
     labelEl.innerHTML = `<span class="cl-name lat">${esc(ch.name)}</span><span class="cl-cat">${esc(tag)}</span>`;
   }
   // place each face on the cube and light/shade it by how far it faces away from us
-  let edge = 0;                                             // screen x of the corner between the two visible faces
+  let edge = 0, outline = {};                               // the near corner's x, and each visible face's shape on screen
   function apply(){
-    const d = depth();
-    // While turning, grow just enough that the cube always reaches both screen edges;
-    // its near corner then rises out of the rectangle, over the header and the page.
-    const P = 700, t = angle * Math.PI / 180;
-    let lo = 0, hi = 0;
-    for(const [x, z] of [[d, d], [-d, d], [d, -d], [-d, -d]]){
-      const px = (x * Math.cos(t) + z * Math.sin(t)) * P / (P + d - (z * Math.cos(t) - x * Math.sin(t)));
-      lo = Math.min(lo, px); hi = Math.max(hi, px);
-    }
-    const grow = Math.max(1, d / Math.min(-lo, hi)), ex = angle > 0 ? -d : d;
-    edge = d + grow * (ex * Math.cos(t) + d * Math.sin(t)) * P / (P + d - (d * Math.cos(t) - ex * Math.sin(t)));
-    cube.style.transform = `scale(${grow}) translateZ(-${d}px) rotateY(${angle}deg)`;
+    // keep the angle within half a turn of the front face; only a hidden face is ever repainted
+    while(angle > 45){ angle -= 90; shift(1); }
+    while(angle <= -45){ angle += 90; shift(-1); }
+    const d = depth(), P = 700, H = stage.clientHeight / 2, t = angle * Math.PI / 180;
+    const at = (x, z) => { const k = P / (P + d - (z * Math.cos(t) - x * Math.sin(t))); return { x: (x * Math.cos(t) + z * Math.sin(t)) * k, k }; };
+    // Grow just enough that the box always reaches both screen edges;
+    // its near corner then rises out of the rectangle.
+    const c = [at(-d, d), at(d, d), at(d, -d), at(-d, -d)], xs = c.map(p => p.x);
+    const grow = Math.max(1, d / Math.min(-Math.min(...xs), Math.max(...xs)));
+    const quad = (l, r) => [[l.x, -l.k], [r.x, -r.k], [r.x, r.k], [l.x, l.k]].map(([x, k]) => [d + x * grow, H + k * H * grow]);
+    outline = { 0: quad(c[0], c[1]), 90: quad(c[1], c[2]), '-90': quad(c[3], c[0]) };
+    edge = d + grow * (angle > 0 ? c[0].x : c[1].x);
+    cube.dataset.angle = angle.toFixed(2);
     for(const f of faces){
       const base = Number(f.dataset.base);
-      f.style.transform = `rotateY(${base}deg) translateZ(${d}px)`;
-      const world = (angle + base) * Math.PI / 180;       // 0 = facing viewer
-      const sh = f.querySelector('.cshade');
-      if(sh) sh.style.opacity = Math.min(0.6, (1 - Math.cos(world)) * 0.75).toFixed(3);
+      // every face is projected on its own (no nested 3D), which browsers draw cleanly
+      const seen = base === 0 || (base === 90 ? angle < 0 : angle > 0);
+      f.style.visibility = seen ? 'visible' : 'hidden';
+      if(!seen) continue;
+      f.style.transform = `scale(${grow}) perspective(${P}px) translateZ(${-d}px) rotateY(${angle + base}deg) translateZ(${d}px)`;
+      const world = (angle + base) * Math.PI / 180;         // 0 = facing viewer
+      f.querySelector('.cshade').style.opacity = Math.min(.5, Math.max(0, .9 - Math.cos(world)) * .64).toFixed(3);
     }
     label();
   }
   function build(){
-    angle = 0;
+    angle = REST;
     const prev = (idx - 1 + ids.length) % ids.length;
     const next = (idx + 1) % ids.length;
     cube.innerHTML = '';
@@ -379,7 +383,6 @@ function mountSpotCube(stageId, dotsId, labelId){
     faces.forEach(f => cube.appendChild(f));
     apply();
     dots();
-    label();
   }
   // re-point an existing face at a new channel (used for the hidden/edge face only)
   function repaint(f, id, base){
@@ -405,18 +408,16 @@ function mountSpotCube(stageId, dotsId, labelId){
       cur.dataset.base = -90;                                 // old front -> next (same img)
       repaint(nxt, ids[(idx - 1 + ids.length) % ids.length], 90); // hidden face -> new prev
     }
-    angle = 0;
-    apply();
     dots();
-    label();
   }
-  function tween(to, done, dur = 360, ease = k => 1 - Math.pow(1 - k, 3)){
+  // turn by a number of degrees from where the box is now
+  function tween(by, done, dur = 360, ease = k => 1 - Math.pow(1 - k, 3)){
     busy = true;
-    const from = angle, t0 = performance.now();
+    const t0 = performance.now(); let gone = 0;
     cancelAnimationFrame(raf);
     (function loop(t){
       const k = Math.max(0, Math.min(1, (t - t0) / dur)), e = ease(k);
-      angle = from + (to - from) * e;
+      angle += by * e - gone; gone = by * e;
       apply();
       if(k < 1){ raf = requestAnimationFrame(loop); }
       else { busy = false; done && done(); }
@@ -432,16 +433,15 @@ function mountSpotCube(stageId, dotsId, labelId){
   }
   // One gesture moves one channel at most, counted from the face that was in view.
   let dir = -1, wait = AUTO_TURN, still = performance.now();   // the cube keeps turning the way it was last swiped
-  let finger = null, startY = 0, lastX = 0, lastT = 0, vel = 0, grab = 0, hit = null;
+  let finger = null, startY = 0, lastX = 0, lastT = 0, vel = 0, grab = 0, drag = 0, hit = null, hitShape = null;
   const rest = ms => { wait = ms; still = performance.now(); };
-  const turn = (to, dur, ease) => tween(to * 90, () => { shift(to); still = performance.now(); }, dur, ease);
+  const turn = (way, dur, ease) => tween(way * 90 + REST - angle, () => { still = performance.now(); }, dur, ease);
   stage.addEventListener('pointerdown', e => {
     if(flying || dragging || (e.pointerType === 'mouse' && e.button)) return;
     cancelAnimationFrame(raf); busy = false;
     hit = faceAt(e.clientX - stage.getBoundingClientRect().left);
-    // caught past halfway: the arriving face is now the front one
-    if(Math.abs(angle) > 45){ const a = angle, s = Math.sign(a); shift(s); angle = a - s * 90; apply(); }
-    grab = angle; finger = e.pointerId;
+    hitShape = outline[hit.dataset.base];
+    grab = angle - REST; drag = 0; finger = e.pointerId;
     dragging = true; moved = false; startX = lastX = e.clientX; startY = e.clientY;
     lastT = performance.now(); vel = 0;
     try { stage.setPointerCapture(e.pointerId); } catch(_){}
@@ -455,18 +455,20 @@ function mountSpotCube(stageId, dotsId, labelId){
     lastX = e.clientX; lastT = now;
     if(!moved) return;
     // a little past half-width already turns a full face
-    angle = Math.max(-90, Math.min(90, grab + dx / (depth() * 1.15) * 90));
+    const to = Math.max(-90, Math.min(90, dx / (depth() * 1.15) * 90));
+    angle += to - drag; drag = to;
     apply();
   });
   function release(e, cancelled){
     if(!dragging || e.pointerId !== finger) return;
     dragging = false; rest(AFTER_TOUCH);
-    if(cancelled){ tween(0); return; }                         // the page was scrolled, not the cube
-    if(!moved){ flyToSpot(hit.dataset.id, hit.querySelector('img')); return; }
+    const settle = way => tween(way * 90 - grab - drag);      // measured from the face that was in view
+    if(cancelled){ settle(0); return; }                         // the page was scrolled, not the cube
+    if(!moved){ flyToSpot(hit.dataset.id, hit.querySelector('img'), hitShape); return; }
     const dx = e.clientX - startX, way = Math.sign(dx);
     const flick = performance.now() - lastT < 90 && vel * way > 0.33 && Math.abs(dx) > 14;
-    if(flick || Math.abs(dx) > depth() * 0.34){ dir = way; turn(way); }
-    else tween(0);
+    if(flick || Math.abs(dx) > depth() * 0.34){ dir = way; settle(way); }
+    else settle(0);
   }
   stage.addEventListener('pointerup', e => release(e, false));
   stage.addEventListener('pointercancel', e => release(e, true));
@@ -666,7 +668,7 @@ function isLight(hex){
 // Tapping a spot in the cube: its logo flies up to the header and the spot's
 // brand colour floods the screen, then we land on the themed spot page.
 let flying = false;
-function flyToSpot(id, frontImg){
+function flyToSpot(id, frontImg, shape){
   if(flying) return;
   flying = true;
   const bg = CHAN_BG[id] || '#111';
@@ -684,7 +686,7 @@ function flyToSpot(id, frontImg){
   const from = frontImg.getBoundingClientRect();
   const stage = frontImg.closest('.cstage');
   const face = stage ? stage.getBoundingClientRect() : from;       // in the tower the colour opens from the logo itself
-  const rot = +frontImg.dataset.rot || 0, side = stage ? 0 : 1;
+  const rot = +frontImg.dataset.rot || 0;
   const c = centreBox(id, frontImg.naturalWidth / frontImg.naturalHeight);
   const wash = document.createElement('div');
   Object.assign(wash.style, { position:'fixed', inset:'0', background:bg, zIndex:'9998' });
@@ -696,9 +698,12 @@ function flyToSpot(id, frontImg){
   frontImg.style.visibility = 'hidden';
   const dx = from.left + from.width/2 - c.x, dy = from.top + from.height/2 - c.y;
   const opt = { duration:460, easing:'cubic-bezier(.5,0,.15,1)', fill:'both' };
+  const poly = pts => 'polygon(' + pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',') + ')';
+  const start = shape ? shape.map(([x, y]) => [face.left + x, face.top + y])
+    : [[face.left, face.top], [face.right, face.top], [face.right, face.bottom], [face.left, face.bottom]];
   wash.animate([
-    { clipPath:`inset(${Math.max(0, face.top)}px ${side * Math.max(0, innerWidth - face.right)}px ${Math.max(0, innerHeight - face.bottom)}px ${side * Math.max(0, face.left)}px)` },
-    { clipPath:'inset(0px 0px 0px 0px)' }
+    { clipPath: poly(start) },
+    { clipPath: poly([[0, 0], [innerWidth, 0], [innerWidth, innerHeight], [0, innerHeight]]) }
   ], opt);
   fly.animate([
     { transform:`translate3d(${dx}px,${dy}px,0) rotate(${rot}deg) scale(${(rot ? from.width : from.height) / c.h})` },
