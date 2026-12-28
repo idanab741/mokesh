@@ -1,0 +1,9 @@
+name: feed check
+on: { push: { branches: ["claude/practical-feynman-jmm4n3"] } }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/spot/feedcheck.mjs
