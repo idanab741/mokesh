@@ -64,12 +64,49 @@ const tickWhen = at => {
   if(!d || isNaN(d)) return '';
   return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : `${d.getDate()}.${d.getMonth() + 1}`;
 };
-const tickItem = (href, at, text) => `<a${href ? ` href="${esc(href)}"${href[0] === '/' ? '' : ' target="_blank" rel="noopener"'}` : ''}><b>${tickWhen(at)}</b>${esc(text)}</a>`;
-const tickRun = html => `<div>${html}</div><div aria-hidden="true">${html.replace(/<a /g, '<a tabindex="-1" ')}</div>`;
-const newsRun = arts => arts.slice(0, 8).map(a => tickItem(articleUrl(a), a.created_at, a.title)).join('');
+// The rolling line is one big button: the stories themselves are links in the list under it.
+const tickItem = (at, text) => `<span><b>${tickWhen(at)}</b>${esc(text)}</span>`;
+const tickRun = html => `<div>${html}</div><div>${html}</div>`;
+const byTime = arts => [...arts].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+const newsRun = arts => byTime(arts).slice(0, 8).map(a => tickItem(a.created_at, a.title)).join('');
+const LIST = 6;                                             // stories in the open list; the NOW channel has them all
+function agoText(at){
+  const d = at && new Date(at);
+  if(!d || isNaN(d)) return '';
+  const min = Math.floor((Date.now() - d) / 60000), clock = d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' });
+  if(min < 1) return 'עכשיו';
+  if(min < 60) return min === 1 ? 'לפני דקה' : `לפני ${min} דקות`;
+  if(d.toDateString() === new Date().toDateString()) return clock;
+  if(d.toDateString() === new Date(Date.now() - 864e5).toDateString()) return `אתמול, ${clock}`;
+  return `${d.getDate()}.${d.getMonth() + 1}, ${clock}`;
+}
+let hotNow = [];                                            // the dramatic events being shown, if any
+function newsList(arts){
+  const card = (href, title, at, hot) => {
+    const out = href && href[0] !== '/', tag = href ? 'a' : 'div';
+    return `<${tag} class="nw${hot ? ' nw-hot' : ''}"${href ? ` href="${esc(href)}"` : ''}${out ? ' target="_blank" rel="noopener"' : ''}><strong>${esc(title)}</strong><time>${agoText(at)}</time></${tag}>`;
+  };
+  return hotNow.map(a => card(/^(https:\/\/|\/spot\/)/.test(a.url || '') ? a.url : '', a.title, a.starts_at, true)).join('')
+    + byTime(arts).slice(0, LIST).map(a => card(articleUrl(a), a.title, a.created_at)).join('')
+    + '<a class="nw-all" href="/spot/ch?id=now">לכל המבזקים</a>';
+}
 function tickerHTML(arts){
-  return `<section class="tick" aria-label="NOW מבזקים"><span class="tk-logo"><img src="/spot/assets/chan-now-m.png" alt="NOW"><b>מבזקים</b></span>
-    <div class="tk-win"><div class="tk-run">${tickRun(newsRun(arts))}</div></div><span class="tk-say" role="alert"></span></section>`;
+  return `<section class="tick" aria-label="NOW מבזקים"><button class="tk-open" aria-expanded="false" aria-controls="newsList"><span class="tk-logo"><img src="/spot/assets/chan-now-m.png" alt="NOW"><b>מבזקים</b></span>
+    <span class="tk-win" aria-hidden="true"><span class="tk-run">${tickRun(newsRun(arts))}</span></span><span class="tk-close">סגירה</span><svg class="tk-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg></button><span class="tk-say" role="alert"></span></section>
+    <div class="nw-box" id="newsList" inert><div><div class="nw-in"></div></div></div>`;
+}
+// A tap anywhere on the line opens the list under it and pushes the page down; a push only rolls it.
+function mountNewsList(arts){
+  const tick = document.querySelector('.tick'), box = document.getElementById('newsList');
+  if(!tick) return;
+  const btn = tick.querySelector('.tk-open');
+  btn.addEventListener('click', e => {
+    if(e.defaultPrevented) return;
+    const open = !tick.classList.contains('open');
+    if(open) box.querySelector('.nw-in').innerHTML = newsList(arts);
+    tick.classList.toggle('open', open); box.classList.toggle('open', open);
+    box.inert = !open; btn.setAttribute('aria-expanded', open);
+  });
 }
 // When something dramatic happens around the reader the whole line turns red and shows only
 // that, until it is over. Asked once a minute, and only while the page is being looked at.
@@ -82,14 +119,15 @@ function mountAlerts(arts){
   const show = list => {
     const key = list.map(a => a.id + a.title).join('|');
     if(key === shown) return;
-    shown = key;
+    shown = key; hotNow = list;
     tick.classList.toggle('hot', !!list.length);
     let html = newsRun(arts);
     if(list.length){
-      const once = list.map(a => tickItem(/^(https:\/\/|\/spot\/)/.test(a.url || '') ? a.url : '', a.starts_at, a.title)).join('');
+      const once = list.map(a => tickItem(a.starts_at, a.title)).join('');
       html = once.repeat(Math.max(1, Math.ceil(6 / list.length)));             // enough to fill the line
     }
     run.innerHTML = tickRun(html);
+    if(tick.classList.contains('open')) document.querySelector('.nw-in').innerHTML = newsList(arts);
     say.textContent = list.map(a => a.title).join('. ');
     dispatchEvent(new Event('resize'));                                         // the roller measures itself again
   };
@@ -297,6 +335,6 @@ function renderHome(){
   if(tower) html += headHTML('כל הנושאים') + tower;
   document.getElementById('home').innerHTML = html + '<div class="f2-end"></div>';
   mountSpotCube('cube', null, 'clabel');
-  mountTicker(); mountAlerts(arts); mountDeck(); mountStories(); mountWorld(arts);
+  mountTicker(); mountNewsList(arts); mountAlerts(arts); mountDeck(); mountStories(); mountWorld(arts);
   fillImages(); mountTower();
 }
