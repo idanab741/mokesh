@@ -27,25 +27,23 @@
     (function(){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){var v=document.querySelector('.f2-nav .wm-logo');if(v&&v.pause){v.removeAttribute('autoplay');v.pause();}}}catch(e){}})();
   </script>
 
-  <!-- swipeable 3D channel cube (replaces story circles) -->
-  <section class="cstage" id="cube" aria-label="ערוצי FLOW — החליקו לדפדוף"></section>
-  <div class="clabel" id="clabel"></div>
-
   <main id="home"></main>
 
   <script src="/spot/spot.js"></script>
   <script>
     (async () => {
       try { await loadSpot(); } catch (e) { console.error(e); }
-      mountSpotCube('cube', null, 'clabel');
       try {
-        const arts = (SPOT.articles || []);
+        const arts = (window.SPOT && SPOT.articles) || [];
         let html = '';
         // 1) הכותרות — one big feature + 3 small list rows
         if (arts[0]) {
           html += `<div class="f2-wrap">${featureCardHTML(arts[0])}</div>`;
           html += `<div class="f2-grid tight">${arts.slice(1, 4).map(hotCardHTML).join('')}</div>`;
         }
+        // the swipeable channel cube; shown even when there are no stories
+        html += headHTML('לאן מחליקים?');
+        html += '<section class="cstage" id="cube" aria-label="ערוצי FLOW, החליקו לדפדוף"></section><div class="clabel" id="clabel"></div>';
         // 2) הכי חם עכשיו — horizontal story rail
         if (arts.length > 4) {
           html += headHTML('הכי חם עכשיו');
@@ -61,6 +59,7 @@
         if (tower) html += headHTML('כל הנושאים') + tower;
         html += `<div class="f2-end"></div>`;
         document.getElementById('home').innerHTML = html;
+        mountSpotCube('cube', null, 'clabel');
         fillImages();
         mountTower();
       } catch (e) { console.error(e); }
