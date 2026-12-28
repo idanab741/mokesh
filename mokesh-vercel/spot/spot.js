@@ -517,7 +517,7 @@ function mountTower(){
       const r = b.img.naturalWidth / b.img.naturalHeight;
       if(!r) return;
       // logo is laid out at its open size (top right) and scaled/moved to the strip's centre
-      const h = Math.min(132, W * 0.62 / r), w = h * r, k = 1 - b.w, s = 1 + (LOGO / h - 1) * k;
+      const h = Math.min(66, W * 0.34 / r), w = h * r, k = 1 - b.w, s = 1 + (LOGO / h - 1) * k;
       b.img.style.height = h + 'px';
       const cx = W - 18 - w / 2, cy = 20 + h / 2;
       b.img.style.transform = `translate3d(${(W / 2 - cx) * k}px,${(STRIP / 2 - cy) * k}px,0) scale(${s})`;
