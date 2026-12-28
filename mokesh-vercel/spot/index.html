@@ -5,20 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FLOW</title>
 <meta name="theme-color" content="#F5F5F7">
-<link rel="icon" href="/spot/assets/flow-icon.png">
+<link rel="icon" type="image/png" href="/spot/assets/flow-app-192.png">
+<link rel="apple-touch-icon" href="/spot/assets/flow-app-180.png">
+<link rel="manifest" href="/spot/app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="FLOW">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=d02ac48c">
+<link rel="stylesheet" href="/spot/spot.css?v=57b88204">
 <style>@view-transition{navigation:auto}</style>
 </head>
 <body class="flow2 has-tabbar">
-  <header class="f2-nav">
+  <header class="f2-nav" id="topBar">
     <video class="wm-logo" autoplay muted loop playsinline preload="auto"
            poster="/spot/assets/flow-logo-poster.png" aria-label="FLOW">
       <source src="/spot/assets/flow-logo.webm" type="video/webm">
       <source src="/spot/assets/flow-logo.mp4" type="video/mp4">
     </video>
+    <img class="gl-w" src="/spot/assets/flow-flame-w.png" alt="" aria-hidden="true"><img class="gl-o" src="/spot/assets/flow-flame-o.png" alt="" aria-hidden="true">
     <button class="f2-search" aria-label="חיפוש">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     </button>
@@ -31,7 +35,7 @@
   <main id="home"></main>
 
   <script src="/spot/spot.js?v=5dffc5b1"></script>
-  <script src="/spot/home.js?v=999d1af9"></script>
+  <script src="/spot/home.js?v=3b567f85"></script>
   <script>
     mountBottomNav('home');
     (async () => {

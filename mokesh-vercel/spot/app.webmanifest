@@ -1,0 +1,33 @@
+{
+  "name": "FLOW",
+  "short_name": "FLOW",
+  "description": "כל מה שמעניין, במקום אחד",
+  "lang": "he",
+  "dir": "rtl",
+  "id": "/spot",
+  "start_url": "/spot",
+  "scope": "/spot",
+  "display": "standalone",
+  "background_color": "#FF3305",
+  "theme_color": "#FF3305",
+  "icons": [
+    {
+      "src": "/spot/assets/flow-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/spot/assets/flow-app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/spot/assets/flow-app-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

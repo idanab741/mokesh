@@ -44,7 +44,7 @@
       ]
     },
     {
-      "source": "/spot/:file(spot.js|spot.css|home.js|blocks.js|magazine.js)",
+      "source": "/spot/:file(spot.js|spot.css|home.js|blocks.js|magazine.js|comments.js)",
       "has": [
         {
           "type": "query",

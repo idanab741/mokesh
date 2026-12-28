@@ -324,3 +324,19 @@ function renderHome(){
   mountTicker(); mountNewsList(arts); mountAlerts(arts); mountDeck(); mountStories(); mountWorld(arts);
   fillImages(); mountTower();
 }
+
+// The top bar turns to glass when the page moves, and its flame follows what is behind it: white over dark, orange over light.
+(function(){
+  const bar = document.getElementById('topBar'), home = document.getElementById('home'); let due = false;
+  const isDark = el => { const c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g).map(Number); return (c[3] ?? 1) > .5 && c[0] * .3 + c[1] * .59 + c[2] * .11 < 110; };
+  const look = () => {
+    due = false;
+    const on = scrollY > 6; bar.classList.toggle('glass', on);
+    if(!on) return bar.classList.remove('over-light');
+    const under = [...home.children].find(el => { const r = el.getBoundingClientRect(); return r.top <= 32 && r.bottom > 32; });
+    bar.classList.toggle('over-light', !(under && isDark(under)));
+  };
+  addEventListener('scroll', () => { if(!due){ due = true; requestAnimationFrame(look); } }, { passive:true });
+  new MutationObserver(look).observe(home, { childList:true });
+  look();
+})();
