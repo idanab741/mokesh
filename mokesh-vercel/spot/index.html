@@ -56,11 +56,13 @@
           html += headHTML('עוד עכשיו');
           html += `<div class="f2-grid">${arts.slice(12, 18).map(hotCardHTML).join('')}</div>`;
         }
-        // 4) לפי הקטגוריות שלנו — a section per spot
-        html += categorySectionsHTML(arts);
+        // 4) כל הנושאים — the colour tower, one band per channel
+        const tower = towerHTML(arts);
+        if (tower) html += headHTML('כל הנושאים') + tower;
         html += `<div class="f2-end"></div>`;
         document.getElementById('home').innerHTML = html;
         fillImages();
+        mountTower();
       } catch (e) { console.error(e); }
       try { mountBottomNav('home'); } catch (e) {}
     })();
