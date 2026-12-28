@@ -486,9 +486,6 @@ function mountSpotCube(stageId, dotsId, labelId){
     wait = AUTO_TURN;
     turn(dir, 1000, k => k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2);
   }, 100);
-  // at the top of the page the cube's corner passes over the header; once scrolled it goes under it
-  const lift = () => { stage.style.zIndex = scrollY < 6 ? 21 : 1; };
-  addEventListener('scroll', lift, { passive:true }); lift();
 }
 
 const imgQ2 = a => TOPIC_IMG[a.topic] || 'news';
