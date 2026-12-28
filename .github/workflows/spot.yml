@@ -1,0 +1,75 @@
+# SPOT — מנוע תוכן אוטומטי.
+# מריץ את המנוע על תזמון: מושך מקורות → Claude כותב כתבה מקורית בעברית מהעובדות →
+# ולידציה → INSERT ל-Supabase. הכתבות מופיעות באתר תוך ~דקה, בלי deploy.
+#
+# Secrets נדרשים (Settings → Secrets and variables → Actions → "Secrets"):
+#   ANTHROPIC_API_KEY          - מפתח ה-API של Claude (כתיבת הכתבות)
+#   SPOT_SUPABASE_SERVICE_KEY  - מפתח ה-service_role של פרויקט Supabase של מוקש (כתיבה ל-DB)
+#
+# אופציונלי (Settings → Secrets and variables → Actions → "Variables"):
+#   SPOT_MODEL  - מודל Claude (ברירת מחדל: claude-opus-5-6). לחיסכון: claude-sonnet-5-6 / claude-haiku-5-5
+#   SPOT_MAX    - כמה פריטים לכל היותר לכל מקור בכל הרצה (ברירת מחדל 4)
+#
+# הרצה ידנית: Actions → "SPOT content" → Run workflow (אפשר לבחור נושא וכמות).
+name: SPOT content
+
+on:
+  schedule:
+    - cron: "37 * * * *" # כל שעה (דקה 37). לשנות קצב — לערוך את השורה הזו.
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "נושא יחיד (travel/food/life/trends/ai). ריק = כל הנושאים"
+        required: false
+        default: ""
+      max:
+        description: "מקסימום פריטים לכל מקור בהרצה (ריק = ברירת המחדל)"
+        required: false
+        default: ""
+
+# הרצה אחת בכל רגע — שלא ייווצרו כפילויות משתי הרצות במקביל.
+concurrency:
+  group: spot-content
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Guard — secrets present
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SPOT_SUPABASE_SERVICE_KEY: ${{ secrets.SPOT_SUPABASE_SERVICE_KEY }}
+        run: |
+          missing=""
+          [ -z "$ANTHROPIC_API_KEY" ] && missing="$missing ANTHROPIC_API_KEY"
+          [ -z "$SPOT_SUPABASE_SERVICE_KEY" ] && missing="$missing SPOT_SUPABASE_SERVICE_KEY"
+          if [ -n "$missing" ]; then
+            echo "חסרים Secrets:$missing — הוסיפו אותם ב-Settings → Secrets and variables → Actions." >&2
+            exit 1
+          fi
+
+      - name: Generate drafts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SPOT_SUPABASE_SERVICE_KEY: ${{ secrets.SPOT_SUPABASE_SERVICE_KEY }}
+          SPOT_MODEL: ${{ vars.SPOT_MODEL }}
+          SPOT_TOPIC: ${{ github.event.inputs.topic }}
+          SPOT_MAX: ${{ github.event.inputs.max || vars.SPOT_MAX }}
+        run: |
+          args=""
+          [ -n "$SPOT_TOPIC" ] && args="$args --topic $SPOT_TOPIC"
+          [ -n "$SPOT_MAX" ] && args="$args --max $SPOT_MAX"
+          node scripts/spot/run.mjs $args
+
+      - name: Publish to Supabase
+        env:
+          SPOT_SUPABASE_SERVICE_KEY: ${{ secrets.SPOT_SUPABASE_SERVICE_KEY }}
+        run: node scripts/spot/publish.mjs
