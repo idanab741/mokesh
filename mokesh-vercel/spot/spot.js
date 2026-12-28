@@ -274,6 +274,7 @@ function slideHTML(a, place = ''){
     <div class="rail">
       <button class="act js-save ${saved?'on':''}" aria-label="שמירה" title="שמירה">${saved?ACT.saved:ACT.save}</button>
       <button class="act js-like ${liked?'on':''}" aria-label="אהבתי" title="אהבתי">${liked?ACT.liked:ACT.like}</button>
+      <button class="act js-talk" aria-label="תגובות" title="תגובות">${CM_ICON}<i></i></button>
       <button class="act js-share" aria-label="שיתוף" title="שיתוף">${ACT.share}</button>
       <button class="act js-skip" aria-label="לא מעניין" title="לא מעניין">${ACT.skip}</button>
     </div>

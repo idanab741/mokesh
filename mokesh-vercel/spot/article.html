@@ -10,11 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=39c33ef4">
+<link rel="stylesheet" href="/spot/spot.css?v=d02ac48c">
 </head>
 <body class="art-body">
 <main id="main"></main>
-<script src="/spot/spot.js?v=fae51e60"></script>
+<script src="/spot/spot.js?v=5dffc5b1"></script>
+<script src="/spot/comments.js?v=afd69aae"></script>
 <script>
 (async function () {
   const id = decodeURIComponent(location.pathname.split('/spot/a/')[1] || new URLSearchParams(location.search).get('id') || '').replace(/\/$/, '');
@@ -60,14 +61,17 @@
       ${a.photo && a.photo.photographer ? `<div class="a-credit">${creditHTML(a.photo)}</div>` : ''}
       <div class="a-txt">${second ? text(a.body.slice(0, cut)) + second + text(a.body.slice(cut)) : text(a.body)}</div>
       <p class="a-src">נכתב במערכת FLOW על בסיס דיווח של <a href="${esc(safeLink(a.url))}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
-      <div class="a-act">${toggle('saved', '<path d="M6 3h12v18l-6-5-6 5z"/>', 'שמירה', 'נשמר')}${toggle('liked', '<path d="M12 20.500S3.500 15 3.500 8.800C3.500 5.800 5.600 4 8 4c1.800 0 3.200 1 4 2.500C12.800 5 14.200 4 16 4c2.400 0 4.500 1.800 4.500 4.800C20.500 15 12 20.500 12 20.500z"/>', 'אהבתי', 'אהבתי')}<button data-share>${SHARE}<span>שיתוף</span></button></div>
+      <div class="a-act">${toggle('saved', '<path d="M6 3h12v18l-6-5-6 5z"/>', 'שמירה', 'נשמר')}${toggle('liked', '<path d="M12 20.500S3.500 15 3.500 8.800C3.500 5.800 5.600 4 8 4c1.800 0 3.200 1 4 2.500C12.800 5 14.200 4 16 4c2.400 0 4.500 1.800 4.500 4.800C20.500 15 12 20.500 12 20.500z"/>', 'אהבתי', 'אהבתי')}<button data-talk>${CM_ICON}<span>תגובות</span></button><button data-share>${SHARE}<span>שיתוף</span></button></div>
     </article>
     ${more.length ? `<section class="a-more"><h2>עוד בנושא הזה</h2>${more.map(x => `<a class="a-m" href="${articleUrl(x)}">${photo(x)}<b>${esc(x.title)}</b></a>`).join('')}${subject && subject[1] ? `<a class="a-go" href="/spot/feed?about=${encodeURIComponent(subject[0])}">להחליק בנושא ${esc(subject[0])}</a>` : ''}</section>` : ''}`;
 
+  const talk = main.querySelector('[data-talk] span'), count = n => { talk.textContent = n ? `תגובות ${n}` : 'תגובות'; };
+  commentCounts([a.id]).then(n => count(n[a.id]));
   main.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
     if ('back' in b.dataset) {                              // back to where the reader came from, or home from an outside link
       if (document.referrer.startsWith(location.origin) && history.length > 1) history.back(); else location.href = '/spot';
+    } else if ('talk' in b.dataset) { openComments(a.id, count);
     } else if ('share' in b.dataset) {
       try {
         if (navigator.share) return void await navigator.share({ title: a.title, url: location.href });
