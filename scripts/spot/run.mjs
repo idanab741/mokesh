@@ -16,8 +16,8 @@ import { fullReport } from "./lib/report.mjs";
 import { SOURCES, LIMITS } from "./sources.mjs";
 import { fetchFeed } from "./lib/rss.mjs";
 import { generateDraft } from "./lib/generate.mjs";
-import { validateDraft } from "./lib/validate.mjs";
-import { knownUrls, existingIds, knownStories, slugify, DRAFTS_DIR } from "./lib/spotDb.mjs";
+import { validateDraft, tooClose } from "./lib/validate.mjs";
+import { knownUrls, existingIds, knownStories, recentStories, slugify, DRAFTS_DIR } from "./lib/spotDb.mjs";
 
 const arg = (name, def) => {
   const i = process.argv.indexOf(name);
@@ -34,7 +34,7 @@ async function main() {
   for (const f of fs.readdirSync(DRAFTS_DIR).filter((f) => f.endsWith(".json"))) usedIds.add(f.replace(/\.json$/, ""));
 
   const sources = SOURCES.filter((s) => !onlyTopic || s.topic === onlyTopic);
-  const covered = await knownStories();
+  const covered = await knownStories(), published = await recentStories();
   let made = 0, skipped = 0, failed = 0;
   const until = Date.now() + LIMITS.RUN_MINUTES * 60000;    // stop writing in time to publish what was written
   const recent = (d) => !d || Date.now() - new Date(d) < LIMITS.MAX_AGE_DAYS * 864e5;
@@ -52,13 +52,19 @@ async function main() {
   // The starting point moves with the hour, so no magazine is always last.
   const laneOf = (s) => s.lane || s.topic;
   const topics = [...new Set(sources.map(laneOf))], turn = new Date().getUTCHours() % Math.max(1, topics.length);
-  const byTopic = [...topics.slice(turn), ...topics.slice(0, turn)].map((t) => {
-    const lists = feeds.filter((f) => f.length && laneOf(f[0].src) === t), out = [];
-    for (let k = 0; k < maxPerSource; k++) lists.forEach((l) => l[k] && out.push(l[k]));
+  const inTurn = (mine) => {
+    const lanes = [...topics.slice(turn), ...topics.slice(0, turn)].map((t) => {
+      const lists = feeds.filter((f) => f.length && laneOf(f[0].src) === t && mine(f[0].src)), out = [];
+      for (let k = 0; k < maxPerSource; k++) lists.forEach((l) => l[k] && out.push(l[k]));
+      return out;
+    });
+    const out = [];
+    for (let k = 0; lanes.some((l) => k < l.length); k++) lanes.forEach((l) => l[k] && out.push(l[k]));
     return out;
-  });
-  const queue = [];
-  for (let k = 0; byTopic.some((l) => k < l.length); k++) byTopic.forEach((l) => l[k] && queue.push(l[k]));
+  };
+  // Every second story is from Israel: the readers are here.
+  const home = inTurn((s) => s.il), abroad = inTurn((s) => !s.il), queue = [];
+  while (home.length || abroad.length) { if (home.length) queue.push(home.shift()); if (abroad.length) queue.push(abroad.shift()); }
 
   async function worker() {
     while (queue.length && made < LIMITS.MAX_PER_RUN && Date.now() < until) {
@@ -67,16 +73,20 @@ async function main() {
       seenUrls.add(itemSrc.url);
       try {
         const report = await fullReport(itemSrc.url);
-        const raw = await generateDraft({ ...item, report }, itemSrc);
-        const v = validateDraft(raw, itemSrc);
+        const facts = { ...item, report }, ask = async (again) => validateDraft(await generateDraft(facts, { ...itemSrc, published, again }), itemSrc);
+        let v = await ask(false);
+        if (v.ok && tooClose(v.article, facts)) {
+          v = await ask(true);
+          if (v.ok && tooClose(v.article, facts)) v = { ok: false, reason: "too close to the source's wording" };
+        }
         if (!v.ok) { console.log(`  skip     ${v.reason}  — ${item.title.slice(0, 60)}`); skipped++; continue; }
 
         if (covered.has(v.article.story)) { console.log(`  skip     already covered: ${v.article.story}`); skipped++; continue; }
-        if (v.article.story) covered.add(v.article.story);
+        if (v.article.story) { covered.add(v.article.story); published.unshift(v.article.story); }
         v.article.id = slugify(item.title, usedIds);
         usedIds.add(v.article.id);
         fs.writeFileSync(`${DRAFTS_DIR}/${v.article.id}.json`, JSON.stringify(v.article, null, 2));
-        console.log(`  DRAFT    ${v.article.id}  [${v.article.mag}: ${v.article.blocks.join(" ") || "-"}]`);
+        console.log(`  DRAFT    ${v.article.id}  [${v.article.country || "-"} ${v.article.rank}] [${v.article.mag}: ${v.article.blocks.join(" ") || "-"}]`);
         made++;
       } catch (e) {
         console.warn(`  error    ${e.message}  — ${item.title.slice(0, 60)}`);

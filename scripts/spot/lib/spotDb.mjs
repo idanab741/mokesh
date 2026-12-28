@@ -68,6 +68,13 @@ export async function knownStories() {
   return new Set((await selectColumn("story")).map((r) => r.story).filter(Boolean));
 }
 
+/** The latest of those keys, for the writer: another report of the same event gets the same key. */
+export async function recentStories(limit = 120) {
+  const r = await fetch(`${REST}?select=story&story=not.is.null&order=created_at.desc&limit=${limit}`, { headers: headers() });
+  if (!r.ok) throw new Error(`supabase read ${r.status}: ${await r.text()}`);
+  return (await r.json()).map((x) => x.story);
+}
+
 /** Written stories that still wait for a photo, newest first. */
 export async function waitingStories(limit) {
   const r = await fetch(`${REST}?select=id,q,photo_of&status=eq.draft&order=created_at.desc&limit=${limit}`, { headers: headers() });

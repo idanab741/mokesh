@@ -19,7 +19,7 @@
 
 // `lane` gives a source its own turn in the writing queue, apart from the rest of its topic,
 // so a magazine with few sources (music, celebrities, shopping, fashion) is not crowded out.
-/** @typedef {{ source: string, url: string, topic: string, lane?: string, lang?: string }} Source */
+/** @typedef {{ source: string, url: string, topic: string, lane?: string, il?: boolean, lang?: string }} Source */
 
 /** @type {Source[]} */
 export const SOURCES = [
@@ -130,6 +130,42 @@ export const SOURCES = [
   { source: "The Local France",  url: "https://feeds.thelocal.com/rss/fr",                      topic: "life", lang: "אנגלית" },
   { source: "The Local Germany", url: "https://feeds.thelocal.com/rss/de",                      topic: "life", lang: "אנגלית" },
   { source: "The Local Italy",   url: "https://feeds.thelocal.com/rss/it",                      topic: "life", lang: "אנגלית" },
+
+  // --- Israel: half of every run (see run.mjs). Outlets that refuse automated readers are left out. ---
+  { source: "ynet", url: "https://www.ynet.co.il/Integration/StoryRss2.xml", topic: "news", lane: "il-news-1", il: true, lang: "עברית" },
+  { source: "ישראל היום", url: "https://www.israelhayom.co.il/rss.xml", topic: "news", lane: "il-news-1", il: true, lang: "עברית" },
+  { source: "סרוגים", url: "https://www.srugim.co.il/feed", topic: "news", lane: "il-news-1", il: true, lang: "עברית" },
+  { source: "וואלה", url: "https://rss.walla.co.il/feed/1", topic: "news", lane: "il-news-2", il: true, lang: "עברית" },
+  { source: "מעריב", url: "https://www.maariv.co.il/rss/rsschadashot", topic: "news", lane: "il-news-2", il: true, lang: "עברית" },
+  { source: "mako", url: "https://rcs.mako.co.il/rss/news-israel.xml", topic: "news", lane: "il-news-3", il: true, lang: "עברית" },
+  { source: "The Jerusalem Post", url: "https://www.jpost.com/rss/rssfeedsfrontpage.aspx", topic: "news", lane: "il-news-3", il: true, lang: "אנגלית" },
+  { source: "גלובס", url: "https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=2", topic: "money", lane: "il-money", il: true, lang: "עברית" },
+  { source: "ynet כלכלה", url: "https://www.ynet.co.il/Integration/StoryRss6.xml", topic: "money", lane: "il-money", il: true, lang: "עברית" },
+  { source: "מעריב עסקים", url: "https://www.maariv.co.il/Rss/RssFeedsAsakim", topic: "money", lane: "il-money", il: true, lang: "עברית" },
+  { source: "גלובס צרכנות", url: "https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=821", topic: "money", lane: "il-deal", il: true, lang: "עברית" },
+  { source: "ice", url: "https://www.ice.co.il/rss", topic: "money", lane: "il-deal", il: true, lang: "עברית" },
+  { source: "גיקטיים", url: "https://www.geektime.co.il/feed/", topic: "tech", lane: "il-tech", il: true, lang: "עברית" },
+  { source: "ynet דיגיטל", url: "https://www.ynet.co.il/Integration/StoryRss544.xml", topic: "tech", lane: "il-tech", il: true, lang: "עברית" },
+  { source: "גלובס טכנולוגיה", url: "https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=594", topic: "tech", lane: "il-tech", il: true, lang: "עברית" },
+  { source: "ynet ספורט", url: "https://www.ynet.co.il/Integration/StoryRss3.xml", topic: "sport", lane: "il-sport", il: true, lang: "עברית" },
+  { source: "וואלה ספורט", url: "https://rss.walla.co.il/feed/3", topic: "sport", lane: "il-sport", il: true, lang: "עברית" },
+  { source: "ynet תרבות", url: "https://www.ynet.co.il/Integration/StoryRss538.xml", topic: "entertainment", lane: "il-culture", il: true, lang: "עברית" },
+  { source: "מעריב תרבות", url: "https://www.maariv.co.il/Rss/RssFeedsTarbot", topic: "entertainment", lane: "il-culture", il: true, lang: "עברית" },
+  { source: "וואלה תרבות", url: "https://rss.walla.co.il/feed/4", topic: "entertainment", lane: "il-culture", il: true, lang: "עברית" },
+  { source: "ynet אוכל", url: "https://www.ynet.co.il/Integration/StoryRss975.xml", topic: "food", lane: "il-food", il: true, lang: "עברית" },
+  { source: "ynet חופש", url: "https://www.ynet.co.il/Integration/StoryRss598.xml", topic: "travel", lane: "il-travel", il: true, lang: "עברית" },
+  { source: "IAS", url: "https://www.ias.co.il/feed/", topic: "travel", lane: "il-travel", il: true, lang: "עברית" },
+  { source: "ynet רכב", url: "https://www.ynet.co.il/Integration/StoryRss550.xml", topic: "cars", lane: "il-cars", il: true, lang: "עברית" },
+  { source: "TheCar", url: "https://thecar.co.il/feed/", topic: "cars", lane: "il-cars", il: true, lang: "עברית" },
+  { source: "ynet בריאות", url: "https://www.ynet.co.il/Integration/StoryRss1208.xml", topic: "health", lane: "il-health", il: true, lang: "עברית" },
+  { source: "הידען", url: "https://www.hayadan.org.il/feed", topic: "science", lane: "il-science", il: true, lang: "עברית" },
+
+  // --- world news ---
+  { source: "BBC World", url: "https://feeds.bbci.co.uk/news/world/rss.xml", topic: "news", lane: "world", lang: "אנגלית" },
+  { source: "BBC Middle East", url: "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml", topic: "news", lane: "world", lang: "אנגלית" },
+  { source: "The Guardian World", url: "https://www.theguardian.com/world/rss", topic: "news", lane: "world", lang: "אנגלית" },
+  { source: "France 24", url: "https://www.france24.com/en/rss", topic: "news", lane: "world", lang: "אנגלית" },
+  { source: "Sky News", url: "https://feeds.skynews.com/feeds/rss/world.xml", topic: "news", lane: "world", lang: "אנגלית" },
 ];
 
 // Guardrail knobs the pipeline enforces (see lib/generate.mjs + lib/validate.mjs).
@@ -140,5 +176,5 @@ export const LIMITS = {
   MAX_PER_RUN: 20,       // an hourly run; every story needs a photo, and the photo service allows about 24 an hour
   RUN_MINUTES: 10,       // the job is cut at 20 minutes, and publishing needs its share
   MAX_AGE_DAYS: 4,
-  TOPICS: ["travel", "food", "tech", "ai", "cars", "life", "trends", "entertainment", "sport", "science", "health", "money", "odd"],
+  TOPICS: ["news", "travel", "food", "tech", "ai", "cars", "life", "trends", "entertainment", "sport", "science", "health", "money", "odd"],
 };

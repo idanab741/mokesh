@@ -8,6 +8,7 @@ const SUPABASE_URL = process.env.SPOT_SUPABASE_URL || 'https://tbnhqvabnzuxaxtrl
 const SUPABASE_KEY = process.env.SPOT_SUPABASE_ANON_KEY || 'sb_publishable_uTj27DrHLr05T-dBY12jMw_6ZVa0WDj';
 
 const TOPICS = [
+  { id: 'news',          label: 'חדשות' },
   { id: 'travel',        label: 'תיירות' },
   { id: 'food',          label: 'אוכל' },
   { id: 'tech',          label: 'טכנולוגיה' },
@@ -62,7 +63,7 @@ async function pick(query) {
   if (about) return { rows: await stories(`ents=cs.{${quoted(about)}}&${NEWEST}&limit=100`) };
   // the home page: the newest, plus the stories of each country and the editor's pick, however old
   const [fresh, world, picks] = await Promise.all([
-    stories(`${NEWEST}&limit=200`), stories(`country=not.is.null&${NEWEST}&limit=80`), stories(`pick=is.true&${NEWEST}&limit=2`)]);
+    stories(`${NEWEST}&limit=200`), stories(`country=not.is.null&country=neq.il&${NEWEST}&limit=80`), stories(`pick=is.true&${NEWEST}&limit=2`)]);
   return { rows: unique([fresh, world, picks]) };
 }
 

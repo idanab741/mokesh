@@ -34,7 +34,7 @@ function forYou(pool, n){
   return out;
 }
 function planHome(arts){
-  let left = [...arts];
+  let left = mixed(arts);
   const take = list => { left = left.filter(a => !list.includes(a)); return list; };
   const lead = take(left.filter(a => !a.pick).slice(0, 4));
   const pick = take(left.filter(a => a.pick).slice(0, 1))[0];
@@ -55,12 +55,12 @@ const tickWhen = at => {
 // The rolling line is one big button: the stories themselves are links in the list under it.
 const tickItem = (at, text) => `<span><b>${tickWhen(at)}</b>${esc(text)}</span>`;
 const tickRun = html => `<div>${html}</div><div>${html}</div>`;
-const newsRun = arts => byTime(arts).slice(0, 8).map(a => tickItem(a.created_at, a.title)).join('');
+const newsRun = arts => byTime(newsOf(arts)).slice(0, 8).map(a => tickItem(a.created_at, a.title)).join('');
 const LIST = 9;                                             // at most; the screen decides how many really fit
 let hotNow = [];                                            // the dramatic events being shown, if any
 function newsList(arts){
   return hotNow.map(a => newsCard(safeLink(a.url), a.title, a.starts_at, true)).join('')
-    + byTime(arts).slice(0, LIST).map(a => newsCard(articleUrl(a), a.title, a.created_at)).join('')
+    + byTime(newsOf(arts)).slice(0, LIST).map(a => newsCard(articleUrl(a), a.title, a.created_at)).join('')
     + '<a class="nw-all" href="/spot/ch?id=now">לכל המבזקים</a>';
 }
 // The open list is exactly one screen: from the line down to the bottom bar, with the button
