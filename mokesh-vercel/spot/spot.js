@@ -309,7 +309,7 @@ function centreBox(id, ratio){
 const calmMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 const CUBE_LETTER = 33, AUTO_TURN = 4000, AFTER_TOUCH = 8000;   // letter height in px; pauses in ms
-const REST = -25;                                          // resting angle, so it always reads as a solid box
+const REST = -20;                                          // resting angle, so it always reads as a solid box
 function mountSpotCube(stageId, dotsId, labelId){
   const stage = document.getElementById(stageId);
   if(!stage) return;
