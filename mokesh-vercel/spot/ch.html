@@ -34,7 +34,7 @@
         const ch = channelOf(id), bg = CHAN_BG[id] || '#111';
         const enter = document.getElementById('chanEnter'); if(enter) enter.style.background = bg;
         const nav = document.getElementById('chanNav'); if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', !isLight(bg)); }
-        const lg = document.getElementById('chanLogo'); if(lg){ lg.style.visibility = 'hidden'; lg.src = markOf(ch); lg.alt = ch.name; }
+        const lg = document.getElementById('chanLogo'); if(lg){ lg.style.visibility = 'hidden'; lg.style.height = logoH(id, 23) + 'px'; lg.src = markOf(ch); lg.alt = ch.name; }
       } catch(e){}
     })();
     const held = holdSpotLogo();

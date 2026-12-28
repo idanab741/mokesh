@@ -290,16 +290,25 @@ const CUBE_TAGS = {
 // A single horizontal panel that rotates in 3D between channel "spots" as you swipe,
 // exactly like flicking between Instagram stories. Infinite channels via a 3-face cube
 // (current + incoming neighbour) that we rebuild after every snap.
-// transparent wordmark, trimmed to its content: equal CSS height = equal logo height
+// How much of each logo's height one letter takes (measured on the artwork). Logos are
+// sized by their LETTERS, so NOW's bubble or FRAME's border doesn't shrink the word.
+// Narrow alphabets (LIFE, GLAM, PIXEL, BITE) are set a touch lower so they look equal too.
+const LETTER = {
+  bite:.92, buzz:.48, cosmos:.485, deal:.56, echo:.46, frame:.4, gear:.89, glam:.86,
+  go:.96, life:.86, look:.9, now:.46, pixel:.87, play:1, spot:.78
+};
+const logoH = (id, letter) => Math.round(letter / (LETTER[id] || 1) * 10) / 10;
+// transparent wordmark, trimmed to its content
 const markOf = ch => '/spot/assets/' + ch.logo.replace('.png', '-m.png');
 // Size of the logo at the centre of the screen. The home page ends its flight on
 // this exact box and the spot page starts from it, so the page change is invisible.
-function centreBox(ratio){
-  const h = Math.min(104, innerWidth * 0.78 / ratio);
+function centreBox(id, ratio){
+  const h = Math.min(logoH(id, 48), innerWidth * 0.78 / ratio);
   return { h, w: h * ratio, x: innerWidth / 2, y: innerHeight * 0.45 };
 }
 const calmMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+const CUBE_LETTER = 33, AUTO_TURN = 4000;                 // letter height in px; pause between turns in ms
 function mountSpotCube(stageId, dotsId, labelId){
   const stage = document.getElementById(stageId);
   if(!stage) return;
@@ -321,23 +330,34 @@ function mountSpotCube(stageId, dotsId, labelId){
     d.className = 'cface';
     d.dataset.base = base;
     d.style.background = CHAN_BG[id] || '#eee';
-    d.innerHTML = `<img src="${markOf(ch)}" alt="${esc(ch.name)}" draggable="false"><span class="cshade"></span>`;
+    d.innerHTML = `<img src="${markOf(ch)}" alt="${esc(ch.name)}" style="height:${logoH(id, CUBE_LETTER)}px" draggable="false"><span class="cshade"></span>`;
     return d;
   }
   function dots(){
     if(!dotsEl) return;
     dotsEl.innerHTML = ids.map((_, i) => `<i class="${i === idx ? 'on' : ''}"></i>`).join('');
   }
+  let shown = -1;
   function label(){
-    if(!labelEl) return;
-    const ch = channelOf(ids[idx]);
-    const tag = CUBE_TAGS[ids[idx]] || ch.desc || ch.heb;
+    const i = (idx + (angle > 45 ? 1 : angle < -45 ? -1 : 0) + ids.length) % ids.length;
+    if(!labelEl || i === shown) return;
+    shown = i;
+    const ch = channelOf(ids[i]);
+    const tag = CUBE_TAGS[ids[i]] || ch.desc || ch.heb;
     labelEl.innerHTML = `<span class="cl-name lat">${esc(ch.name)}</span><span class="cl-cat">${esc(tag)}</span>`;
   }
   // place each face on the cube and light/shade it by how far it faces away from us
   function apply(){
     const d = depth();
-    cube.style.transform = `translateZ(-${d}px) rotateY(${angle}deg)`;
+    // While turning, grow just enough that the cube always reaches both screen edges;
+    // its near corner then rises out of the rectangle, over the header and the page.
+    const P = 700, t = angle * Math.PI / 180;
+    let lo = 0, hi = 0;
+    for(const [x, z] of [[d, d], [-d, d], [d, -d], [-d, -d]]){
+      const px = (x * Math.cos(t) + z * Math.sin(t)) * P / (P + d - (z * Math.cos(t) - x * Math.sin(t)));
+      lo = Math.min(lo, px); hi = Math.max(hi, px);
+    }
+    cube.style.transform = `scale(${Math.max(1, d / Math.min(-lo, hi))}) translateZ(-${d}px) rotateY(${angle}deg)`;
     for(const f of faces){
       const base = Number(f.dataset.base);
       f.style.transform = `rotateY(${base}deg) translateZ(${d}px)`;
@@ -345,6 +365,7 @@ function mountSpotCube(stageId, dotsId, labelId){
       const sh = f.querySelector('.cshade');
       if(sh) sh.style.opacity = Math.min(0.6, (1 - Math.cos(world)) * 0.75).toFixed(3);
     }
+    label();
   }
   function build(){
     angle = 0;
@@ -363,7 +384,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     f.dataset.base = base;
     f.style.background = CHAN_BG[id] || '#eee';
     const img = f.querySelector('img');
-    if(img){ img.src = markOf(ch); img.alt = ch.name; }
+    if(img){ img.src = markOf(ch); img.alt = ch.name; img.style.height = logoH(id, CUBE_LETTER) + 'px'; }
   }
   // after a snap, recycle the three faces instead of rebuilding — the front
   // face keeps its exact <img>, so the logo never reloads/flashes
@@ -386,13 +407,12 @@ function mountSpotCube(stageId, dotsId, labelId){
     dots();
     label();
   }
-  function tween(to, done){
+  function tween(to, done, dur = 360, ease = k => 1 - Math.pow(1 - k, 3)){
     busy = true;
-    const from = angle, t0 = performance.now(), dur = 360;
+    const from = angle, t0 = performance.now();
     cancelAnimationFrame(raf);
     (function loop(t){
-      const k = Math.min(1, (t - t0) / dur);
-      const e = 1 - Math.pow(1 - k, 3);                   // easeOutCubic
+      const k = Math.max(0, Math.min(1, (t - t0) / dur)), e = ease(k);
       angle = from + (to - from) * e;
       apply();
       if(k < 1){ raf = requestAnimationFrame(loop); }
@@ -400,9 +420,11 @@ function mountSpotCube(stageId, dotsId, labelId){
     })(t0);
   }
 
-  let lastX = 0, lastT = 0, vel = 0;                       // for flick detection
+  let lastX = 0, lastT = 0, vel = 0, grab = 0;                       // for flick detection
   stage.addEventListener('pointerdown', e => {
-    if(busy) return;
+    if(flying) return;
+    cancelAnimationFrame(raf); busy = false;                  // a touch catches the cube, even mid-turn
+    grab = angle;
     dragging = true; moved = false; startX = e.clientX;
     lastX = e.clientX; lastT = performance.now(); vel = 0;
     try { stage.setPointerCapture(e.pointerId); } catch(_){}
@@ -415,7 +437,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     if(dt > 0){ vel = 0.72 * vel + 0.28 * ((lastX - e.clientX) / dt); } // px/ms, smoothed (reversed)
     lastX = e.clientX; lastT = now;
     // lighter mapping: a little past half-width already turns a full face
-    angle = Math.max(-90, Math.min(90, -(dx / (depth() * 1.15)) * 90));
+    angle = Math.max(-90, Math.min(90, grab - (dx / (depth() * 1.15)) * 90));
     apply();
   });
   function settle(){
@@ -430,7 +452,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     else tween(0);
   }
   stage.addEventListener('pointerup', e => {
-    if(dragging && !moved){ dragging = false; flyToSpot(ids[idx], faces[0] && faces[0].querySelector('img')); return; }
+    if(dragging && !moved && Math.abs(grab) < 8){ dragging = false; flyToSpot(ids[idx], faces[0] && faces[0].querySelector('img')); return; }
     settle();
   });
   stage.addEventListener('pointercancel', settle);
@@ -441,8 +463,18 @@ function mountSpotCube(stageId, dotsId, labelId){
   ids.forEach(id => { const ch = channelOf(id); if(ch){ const im = new Image(); im.src = markOf(ch); } });
 
   build();
-  // gentle one-time nudge so it reads as a solid 3D cube you can turn
-  setTimeout(() => { if(!dragging && !busy) tween(-24, () => tween(0)); }, 700);
+  // turns by itself every few seconds; any touch or turn restarts the wait
+  let still = performance.now();
+  if(!calmMotion()) setInterval(() => {
+    const now = performance.now(), r = stage.getBoundingClientRect();
+    if(busy || dragging || flying || document.hidden || r.bottom < 60 || r.top > innerHeight){ still = now; return; }
+    if(now - still < AUTO_TURN) return;
+    still = now;
+    tween(90, () => shift(1), 1000, k => k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2);
+  }, 100);
+  // at the top of the page the cube's corner passes over the header; once scrolled it goes under it
+  const lift = () => { stage.style.zIndex = scrollY < 6 ? 21 : 1; };
+  addEventListener('scroll', lift, { passive:true }); lift();
 }
 
 const imgQ2 = a => TOPIC_IMG[a.topic] || 'news';
@@ -499,7 +531,7 @@ function towerHTML(arts){
 function mountTower(){
   const el = document.getElementById('tower');
   if(!el) return;
-  const STRIP = 78, OPEN = 390, LOGO = 40;                    // px: closed band, open band, closed logo height
+  const STRIP = 78, OPEN = 390;                               // px: closed band, open band
   const bands = [...el.children].map((n, i) => ({ n, w: i ? 0 : 1, img: n.querySelector('.tw-l img'), pic: n.querySelector('.tw-pic') }));
   const N = bands.length;
   el.style.height = (N - 1) * STRIP + OPEN + 'px';            // constant: scrolling never shifts the page
@@ -517,7 +549,7 @@ function mountTower(){
       const r = b.img.naturalWidth / b.img.naturalHeight;
       if(!r) return;
       // logo is laid out at its open size (top right) and scaled/moved to the strip's centre
-      const h = Math.min(66, W * 0.34 / r), w = h * r, k = 1 - b.w, s = 1 + (LOGO / h - 1) * k;
+      const id = b.n.dataset.id, h = logoH(id, 31), w = h * r, k = 1 - b.w, s = 1 + (20 / 31 - 1) * k;   // letters: 31px open, 20px closed
       b.img.style.height = h + 'px';
       const cx = W - 18 - w / 2, cy = 20 + h / 2;
       b.img.style.transform = `translate3d(${(W / 2 - cx) * k}px,${(STRIP / 2 - cy) * k}px,0) scale(${s})`;
@@ -595,7 +627,7 @@ function flyToSpot(id, frontImg){
   } catch(_){}
   const from = frontImg.getBoundingClientRect();
   const face = frontImg.closest('.cstage,.tw-l').getBoundingClientRect();
-  const c = centreBox(frontImg.naturalWidth / frontImg.naturalHeight);
+  const c = centreBox(id, frontImg.naturalWidth / frontImg.naturalHeight);
   const wash = document.createElement('div');
   Object.assign(wash.style, { position:'fixed', inset:'0', background:bg, zIndex:'9998' });
   const fly = frontImg.cloneNode();
@@ -626,16 +658,17 @@ function holdSpotLogo(){
   const nav = document.getElementById('chanNav'), logo = document.getElementById('chanLogo');
   if(!nav || !logo || calmMotion()) return Promise.resolve();
   nav.classList.add('entering');                              // header sits above the colour wash
+  const id = new URLSearchParams(location.search).get('id') || 'now';
   const place = ratio => {
     logo.style.aspectRatio = ratio;
-    const r = logo.getBoundingClientRect(), c = centreBox(ratio);
+    const r = logo.getBoundingClientRect(), c = centreBox(id, ratio);
     logo._from = `translate3d(${c.x - (r.left + r.width/2)}px,${c.y - (r.top + r.height/2)}px,0) scale(${c.h / r.height})`;
     logo.style.transform = logo._from;
     logo.style.visibility = 'visible';
   };
   let sent = null;
   try { sent = JSON.parse(sessionStorage.getItem('flowFly')); sessionStorage.removeItem('flowFly'); } catch(_){}
-  if(sent && sent.id === (new URLSearchParams(location.search).get('id') || 'now')){
+  if(sent && sent.id === id){
     logo.decoding = 'sync'; logo.src = sent.src;
     place(sent.w / sent.h);
     return logo.decode().catch(() => {});
