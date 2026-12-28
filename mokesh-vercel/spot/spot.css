@@ -520,3 +520,6 @@ img{max-width:100%;display:block}
 .flow2 .chan-hd-sub{font-size:15.5px;color:#6E6E73;font-weight:600}
 .flow2.chan .f2-head .fh-line{background:var(--chan,#1D1D1F)}
 .flow2 .chan-empty{padding:44px 18px;color:#6E6E73;text-align:center;font-size:15px}
+/* room around the lead story */
+.flow2 #home > .f2-wrap:first-child{padding-top:22px}
+.flow2 .f2-wrap + .f2-grid.tight{padding-top:20px}
