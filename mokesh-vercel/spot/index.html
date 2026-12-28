@@ -18,13 +18,7 @@
       <img src="/spot/assets/logo-white.png" alt="SPOT.">
       <small>NEWS <b>/</b> STYLE <b>/</b> A BETTER LIFE</small>
     </a>
-    <nav class="nav" aria-label="נושאים">
-      <a href="/spot#travel">תיירות</a>
-      <a href="/spot#food">אוכל</a>
-      <a href="/spot#life">לייפסטייל</a>
-      <a href="/spot#trends">טרנדים</a>
-      <a href="/spot#ai">AI</a>
-    </nav>
+    <nav class="nav" id="nav" aria-label="נושאים"></nav>
     <a class="cta" href="#newsletter">הירשמו לעדכונים</a>
   </div>
 </header>
@@ -83,6 +77,9 @@
   }
 
   renderTicker();
+  renderNav();
+
+  const navTopics = topicsWithArticles();
 
   // hero: the lead story, linking to its article page
   const lead = articleOf(SPOT.hero);
@@ -98,12 +95,12 @@
     </div>`;
 
   // interest icons
-  document.getElementById('icons').innerHTML = SPOT.topics.map(t =>
-    `<a href="#${t.id}"><span class="ring"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[t.id]}"/></svg></span>${esc(t.label)}</a>`
+  document.getElementById('icons').innerHTML = navTopics.map(t =>
+    `<a href="#${t.id}"><span class="ring"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[t.id] || ICONS._default}"/></svg></span>${esc(t.label)}</a>`
   ).join('');
 
   // topic sections (the lead story is already in the hero)
-  document.getElementById('topics').innerHTML = SPOT.topics.map(t => `
+  document.getElementById('topics').innerHTML = navTopics.map(t => `
     <section class="wrap topic" id="${t.id}">
       <div class="topic-head">
         <h2>${esc(t.label)}<img src="/spot/assets/brush.png" alt=""></h2>

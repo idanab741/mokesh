@@ -7,11 +7,19 @@ const SUPABASE_URL = process.env.SPOT_SUPABASE_URL || 'https://tbnhqvabnzuxaxtrl
 const SUPABASE_KEY = process.env.SPOT_SUPABASE_ANON_KEY || 'sb_publishable_uTj27DrHLr05T-dBY12jMw_6ZVa0WDj';
 
 const TOPICS = [
-  { id: 'travel', label: 'תיירות' },
-  { id: 'food',   label: 'אוכל' },
-  { id: 'life',   label: 'לייפסטייל' },
-  { id: 'trends', label: 'טרנדים' },
-  { id: 'ai',     label: 'AI' },
+  { id: 'travel',        label: 'תיירות' },
+  { id: 'food',          label: 'אוכל' },
+  { id: 'tech',          label: 'טכנולוגיה' },
+  { id: 'ai',            label: 'AI' },
+  { id: 'cars',          label: 'רכבים' },
+  { id: 'life',          label: 'לייפסטייל' },
+  { id: 'trends',        label: 'טרנדים' },
+  { id: 'entertainment', label: 'בידור' },
+  { id: 'sport',         label: 'ספורט' },
+  { id: 'science',       label: 'מדע' },
+  { id: 'health',        label: 'בריאות' },
+  { id: 'money',         label: 'כסף' },
+  { id: 'odd',           label: 'ביזאר' },
 ];
 const LABEL = Object.fromEntries(TOPICS.map(t => [t.id, t.label]));
 

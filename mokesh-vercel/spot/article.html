@@ -18,13 +18,7 @@
       <img src="/spot/assets/logo-white.png" alt="SPOT.">
       <small>NEWS <b>/</b> STYLE <b>/</b> A BETTER LIFE</small>
     </a>
-    <nav class="nav" aria-label="נושאים">
-      <a href="/spot#travel">תיירות</a>
-      <a href="/spot#food">אוכל</a>
-      <a href="/spot#life">לייפסטייל</a>
-      <a href="/spot#trends">טרנדים</a>
-      <a href="/spot#ai">AI</a>
-    </nav>
+    <nav class="nav" id="nav" aria-label="נושאים"></nav>
     <a class="cta" href="#newsletter">הירשמו לעדכונים</a>
   </div>
 </header>
@@ -74,6 +68,7 @@
   }
 
   renderTicker();
+  renderNav();
 
   // /spot/a/<id> (rewritten to this file) or /spot/article.html?id=<id>
   const id = decodeURIComponent(location.pathname.split('/spot/a/')[1] || new URLSearchParams(location.search).get('id') || '').replace(/\/$/, '');
