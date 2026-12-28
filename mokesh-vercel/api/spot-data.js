@@ -24,7 +24,7 @@ const TOPICS = [
 const LABEL = Object.fromEntries(TOPICS.map(t => [t.id, t.label]));
 
 export default async function handler(req, res) {
-  const select = 'id,topic,source,url,date,q,title,sub,body,why,lang';
+  const select = 'id,topic,source,url,date,q,title,sub,body,why,lang,country,pick,created_at';
   const url = `${SUPABASE_URL}/rest/v1/spot_articles` +
     `?select=${select}&status=eq.published&order=date.desc.nullslast,created_at.desc`;
 
