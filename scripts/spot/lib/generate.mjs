@@ -5,10 +5,11 @@
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
 
-// Default model. For high-volume ("all day") runs you can drop to a cheaper
-// current model to cut cost — change this one line:
-//   claude-haiku-5-5  (cheapest)  |  claude-sonnet-5-6 (mid)  |  claude-opus-5-6 (best)
-const MODEL = process.env.SPOT_MODEL || "claude-opus-5-6";
+// Default model. Haiku is the default for high-volume ("all day") runs — ~1000
+// articles/day costs roughly $15-30/month. Override per-run with SPOT_MODEL
+// (e.g. a GitHub Actions variable) to trade cost for quality:
+//   claude-haiku-5-5  (cheapest, default)  |  claude-sonnet-5-6 (mid)  |  claude-opus-5-6 (best)
+const MODEL = process.env.SPOT_MODEL || "claude-haiku-5-5";
 
 // The whole legal + quality posture lives in this prompt. Read it before editing.
 const SYSTEM = `אתה עורך/ת החדשות של SPOT, מגזין לייפסטייל בעברית.
