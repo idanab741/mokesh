@@ -114,6 +114,11 @@ const CHANNELS = [
   { id:'frame',  name:'FRAME',   heb:'קולנוע', accent:'#FF4A1A', logo:'chan-frame.png', topics:['entertainment'], desc:'קולנוע, טלוויזיה, סטרימינג וסדרות' },
   { id:'pixel',  name:'PIXEL',   heb:'טכנולוגיה', accent:'#5B16D6', logo:'chan-pixel.png', topics:['tech','ai'],  desc:'טכנולוגיה, גאדג׳טס ו-AI' },
   { id:'cosmos', name:'COSMOS',  heb:'מדע וחלל', accent:'#3D4CC0', logo:'chan-cosmos.png', topics:['science'],   desc:'חלל, מדע ותגליות' },
+  { id:'gear',   name:'GEAR',    heb:'רכבים',  accent:'#E8A200', logo:'chan-gear.png',  topics:['cars'],          desc:'רכבים, מנועים וטכנולוגיית דרך' },
+  { id:'deal',   name:'DEAL',    heb:'דילים',  accent:'#E8312A', logo:'chan-deal.png',  topics:['money'],         desc:'דילים, קניות, מבצעים וכסף' },
+  { id:'now',    name:'NOW',     heb:'עכשיו',  accent:'#ED1C24', logo:'chan-now.png',   topics:'__recent',        desc:'מה קורה עכשיו בעולם' },
+  { id:'life',   name:'LIFE',    heb:'לייף',   accent:'#017274', logo:'chan-life.png',  topics:['life'],          desc:'לייפסטייל, השראה ואנשים' },
+  { id:'echo',   name:'ECHO',    heb:'מוזיקה', accent:'#C6F42A', logo:'chan-echo.png',  topics:['entertainment'], desc:'מוזיקה, פודקאסטים ואודיו' },
   { id:'spot',   name:'SPOT',    heb:'ביזאר',  accent:'#C6F000', logo:'chan-spot.png',  topics:['odd'],           desc:'ביזאר, סיפורים חריגים ותופעות מוזרות' },
 ];
 const channelOf = id => CHANNELS.find(c => c.id === id) || CHANNELS[0];
@@ -225,4 +230,103 @@ function channelRailHTML(ch){
   return `<section class="crail">
     <div class="rail-head">${head}<span class="rail-heb">${esc(ch.heb)}</span><a class="rail-more" href="/spot/feed?ch=${ch.id}">הכל ←</a></div>
     <div class="rail-row">${arts.map(railCardHTML).join('')}</div></section>`;
+}
+
+/* ============================================================
+   FLOW v2 — swipeable 3D channel cube (Instagram-story style)
+   ============================================================ */
+const CHAN_BG = {
+  bite:'#FDF6E6', gear:'#FDBA02', deal:'#FDF7EC', buzz:'#EB0279', go:'#01E2FE',
+  look:'#F10264', play:'#023A20', cosmos:'#000C28', pixel:'#F4EEFE', frame:'#FD2C00',
+  spot:'#DFFE00', now:'#FFFFFF', life:'#017274', echo:'#3C026C'
+};
+const CUBE_CHANNELS = ['now','bite','gear','go','buzz','play','look','life','echo','frame','pixel','cosmos','deal','spot'];
+
+// A single horizontal panel that rotates in 3D between channel "spots" as you swipe,
+// exactly like flicking between Instagram stories. Infinite channels via a 3-face cube
+// (current + incoming neighbour) that we rebuild after every snap.
+function mountSpotCube(stageId, dotsId){
+  const stage = document.getElementById(stageId);
+  if(!stage) return;
+  const dotsEl = dotsId ? document.getElementById(dotsId) : null;
+  const ids = CUBE_CHANNELS.filter(id => channelOf(id) && channelOf(id).logo);
+  if(!ids.length) return;
+  let idx = 0, ang = 0, dragging = false, startX = 0, moved = false;
+  const halfW = () => stage.clientWidth / 2;
+
+  const cube = document.createElement('div');
+  cube.className = 'cube';
+  stage.appendChild(cube);
+
+  function faceFor(id, rot){
+    const ch = channelOf(id);
+    const d = document.createElement('div');
+    d.className = 'cface';
+    d.style.background = CHAN_BG[id] || '#eee';
+    d.style.transform = `rotateY(${rot}deg) translateZ(${halfW()}px)`;
+    d.innerHTML = `<img src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}" draggable="false">`;
+    return d;
+  }
+  function dots(){
+    if(!dotsEl) return;
+    dotsEl.innerHTML = ids.map((_, i) => `<i class="${i === idx ? 'on' : ''}"></i>`).join('');
+  }
+  function build(){
+    cube.style.transition = 'none';
+    cube.style.transform = 'rotateY(0deg)';
+    ang = 0;
+    const prev = (idx - 1 + ids.length) % ids.length;
+    const next = (idx + 1) % ids.length;
+    cube.innerHTML = '';
+    cube.appendChild(faceFor(ids[idx], 0));
+    cube.appendChild(faceFor(ids[next], -90));
+    cube.appendChild(faceFor(ids[prev], 90));
+    dots();
+  }
+  function setAng(a){ ang = a; cube.style.transform = `rotateY(${a}deg)`; }
+
+  stage.addEventListener('pointerdown', e => {
+    dragging = true; moved = false; startX = e.clientX;
+    cube.style.transition = 'none';
+    try { stage.setPointerCapture(e.pointerId); } catch(_){}
+  });
+  stage.addEventListener('pointermove', e => {
+    if(!dragging) return;
+    const dx = e.clientX - startX;
+    if(Math.abs(dx) > 6) moved = true;
+    let a = -(dx / (halfW() * 2)) * 90;
+    a = Math.max(-90, Math.min(90, a));
+    setAng(a);
+  });
+  function settle(){
+    if(!dragging) return;
+    dragging = false;
+    cube.style.transition = 'transform .36s cubic-bezier(.22,.61,.36,1)';
+    // Snap to whichever face the drag revealed, so the landed channel matches what you saw.
+    // cube at +90 brings the face placed at -90 (next) to front; -90 brings +90 (prev).
+    if(ang >= 36){ cube.style.transform = 'rotateY(90deg)'; idx = (idx + 1) % ids.length; setTimeout(build, 360); }
+    else if(ang <= -36){ cube.style.transform = 'rotateY(-90deg)'; idx = (idx - 1 + ids.length) % ids.length; setTimeout(build, 360); }
+    else { cube.style.transform = 'rotateY(0deg)'; }
+  }
+  stage.addEventListener('pointerup', e => {
+    if(dragging && !moved){ dragging = false; location.href = '/spot/feed?ch=' + ids[idx]; return; }
+    settle();
+  });
+  stage.addEventListener('pointercancel', settle);
+  stage.addEventListener('pointerleave', () => { if(dragging) settle(); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 150); });
+
+  build();
+}
+
+// clean light "hot" card (flow2 home)
+function hotCardHTML(a){
+  const ch = channelForTopic(a.topic);
+  const t = topicOf(a.topic);
+  const ey = ch ? `${ch.name} · ${esc(t.label)}` : esc(t.label);
+  return `<a class="hcard" href="${articleUrl(a)}">
+    <span class="ph" data-q="${esc(a.q)}"><span class="empty" aria-hidden="true"></span></span>
+    <span class="hc-b"><span class="hc-ey lat">${ey}</span><h3>${esc(a.title)}</h3>
+    <span class="hc-m">${esc(a.source)} · ${readTime(a)} דק׳ קריאה</span></span>
+  </a>`;
 }

@@ -3,68 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FLOW — הסיפורים של העולם, זורמים אליך</title>
-<meta name="description" content="FLOW: שירות הסטרימינג לתוכן כתוב מכל העולם. הכותרות החמות, ערוץ אחרי ערוץ.">
-<meta name="theme-color" content="#0A060C">
-<link rel="icon" type="image/png" href="/spot/assets/flow-icon.png">
+<title>FLOW</title>
+<meta name="theme-color" content="#F5F5F7">
+<link rel="icon" href="/spot/assets/flow-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/spot/spot.css">
 </head>
-<body class="home-body has-tabbar">
+<body class="flow2 has-tabbar">
+  <header class="f2-nav">
+    <span class="wm">FLOW</span>
+    <button class="f2-search" aria-label="חיפוש">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    </button>
+  </header>
 
-<header class="home-top">
-  <a class="ht-brand" href="/spot" aria-label="FLOW"><img src="/spot/assets/flow-mark.png" alt=""><span class="word lat">FLOW</span></a>
-  <a class="ht-live" href="/spot/feed">▶ הפיד</a>
-</header>
+  <!-- swipeable 3D channel cube (replaces story circles) -->
+  <section class="cstage" id="cube" aria-label="ערוצי FLOW — החליקו לדפדוף"></section>
+  <div class="cdots" id="cdots"></div>
 
-<main class="home" id="home">
-  <nav class="home-stories" id="stories" aria-label="ערוצים"></nav>
-  <section id="hot" class="hot"></section>
-  <div id="rails"></div>
-</main>
+  <section class="f2-sec">
+    <h2>הכי חם עכשיו</h2>
+    <p>הסיפורים שכולם מדברים עליהם</p>
+  </section>
+  <div id="hot" class="f2-grid"></div>
 
-<script src="/spot/spot.js"></script>
-<script>
-(async function () {
-  const home = document.getElementById('home');
-  try { await loadSpot(); }
-  catch (e) {
-    document.getElementById('hot').innerHTML = '<div class="home-empty"><img src="/spot/assets/flow-mark.png" alt=""><h2>רגע, טוענים את FLOW…</h2><p>רעננו בעוד רגע.</p></div>';
-    mountBottomNav('home'); return;
-  }
-  mountBottomNav('home');
-
-  // channel stories
-  document.getElementById('stories').innerHTML = homeStoriesHTML();
-
-  // hot headlines: a big lead + a ranked list
-  const arts = SPOT.articles;
-  const lead = arts[0];
-  const rest = arts.slice(1, 6);
-  const t = topicOf(lead.topic);
-  const ch = channelForTopic(lead.topic);
-  const leadBadge = ch && ch.logo ? `<img class="chan-logo" src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}">` : `<span class="chan-badge">${esc(t.label)}</span>`;
-  document.getElementById('hot').innerHTML = `
-    <div class="sec-title"><span class="flame">🔥</span><h2>הכי חם עכשיו</h2><a href="/spot/discover">הכל ←</a></div>
-    <a class="hot-lead" href="${articleUrl(lead)}">
-      <span class="ph" data-q="${esc(lead.q)}"><span class="hl-grad"></span></span>
-      <span class="hl-body">${leadBadge}<h3>${esc(lead.title)}</h3><p>${esc(lead.sub)}</p>
-        <span class="hl-meta">על פי ${esc(lead.source)} · ${readTime(lead)} דק׳ קריאה</span></span>
-    </a>
-    <ol class="hot-list">
-      ${rest.map((a,i) => `<li><a href="${articleUrl(a)}"><span class="rank">${i+2}</span>
-        <span class="hli-body"><b>${esc(a.title)}</b><i>${esc(topicOf(a.topic).label)} · ${esc(a.source)}</i></span>
-        <span class="ph" data-q="${esc(a.q)}"></span></a></li>`).join('')}
-    </ol>`;
-
-  // per-channel rails (branded channels that have content)
-  document.getElementById('rails').innerHTML =
-    CHANNELS.filter(c => c.logo).map(channelRailHTML).join('');
-
-  fillImages();
-})();
-</script>
+  <script src="/spot/spot.js"></script>
+  <script>
+    (async () => {
+      try { await loadSpot(); } catch (e) { console.error(e); }
+      mountSpotCube('cube', 'cdots');
+      try {
+        const arts = (SPOT.articles || []).slice(0, 8);
+        document.getElementById('hot').innerHTML = arts.map(hotCardHTML).join('');
+        fillImages();
+      } catch (e) { console.error(e); }
+      try { mountBottomNav('home'); } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
