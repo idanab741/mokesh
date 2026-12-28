@@ -480,8 +480,9 @@ function renderChannelPage(){
   document.body.style.setProperty('--chan', ch.accent);
   const nav = document.getElementById('chanNav');
   if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', dark); }
+  const markSrc = '/spot/assets/' + ch.logo.replace('.png', '-m.png'); // logo mark only, no colour box
   const logo = document.getElementById('chanLogo');
-  if(logo){ logo.src = '/spot/assets/' + ch.logo; logo.alt = ch.name; }
+  if(logo){ logo.src = markSrc; logo.alt = ch.name; }
   const enter = document.getElementById('chanEnter');
   if(enter) enter.style.background = bg;
   document.title = ch.name + ' · FLOW';
@@ -501,8 +502,8 @@ function renderChannelPage(){
   if(enter && logo){
     logo.style.visibility = 'hidden';
     const fly = document.createElement('img');
-    fly.src = '/spot/assets/' + ch.logo; fly.alt = '';
-    const big = Math.min(innerWidth * 0.44, 188);
+    fly.src = markSrc; fly.alt = '';
+    const big = Math.min(innerWidth * 0.52, 220);
     Object.assign(fly.style, {
       position:'fixed', left:(innerWidth/2 - big/2)+'px', top:(innerHeight/2 - big/2)+'px',
       width:big+'px', height:big+'px', objectFit:'contain', zIndex:'70', pointerEvents:'none',
