@@ -33,9 +33,10 @@ const SYSTEM = `אתה עורך/ת החדשות של FLOW, מגזין תוכן �
 13. עברית של עורך ישראלי: לקרוא כל משפט שוב ולוודא שכך באמת אומרים בעברית. "מונדיאל" ולא "קאפ העולם", התאמה מלאה בין זכר לנקבה, בלי תרגום מילולי של ביטויים ובלי שמות מוזרים בתעתיק כשיש שם מקובל.
 14. להחזיר skip בכל אחד מאלה: האשמות פליליות, מיניות או משפטיות נגד אדם בשמו; תוכן מיני; מבצע או הטבה שיפוגו תוך יום-יומיים; טור דעה אישי או מכתבי קוראים בלי חדשה.
 15. בתוך הטקסטים להשתמש רק בגרשיים עבריים (״) ובגרש עברי (׳), ולעולם לא ב-" או ב-' בתוך ערך.
+16. photo_of = השם המדויק של הערך בוויקיפדיה האנגלית של מה שנכון לראות בתמונה הראשית: האדם, המקום, המבנה, הדגם או המנה שהסיפור עוסק בהם ממש (למשל "Stephen Curry", "Arc de Triomphe"). רק אם הסיפור באמת עליו; לחברה או לנושא כללי, ולאדם שהסיפור מציג באור שלילי — null.
 
 פלט: JSON יחיד בלבד, ללא טקסט נוסף, בסכימה:
-{"topic":"<travel|food|tech|ai|cars|life|trends|entertainment|sport|science|health|money|odd>","title":"...","sub":"...","body":["...","..."],"why":"...","q":"...","country":"<us|uk|jp|kr|fr|it|gr|de|au|hk|ph>"|null,"mag":"...","blocks":["..."],"ents":["..."],"kind":"news","rank":3,"story":"..."}
+{"topic":"<travel|food|tech|ai|cars|life|trends|entertainment|sport|science|health|money|odd>","title":"...","sub":"...","body":["...","..."],"why":"...","q":"...","country":"<us|uk|jp|kr|fr|it|gr|de|au|hk|ph>"|null,"mag":"...","blocks":["..."],"ents":["..."],"kind":"news","rank":3,"story":"...","photo_of":"..."|null}
 או {"skip":true,"reason":"..."}`;
 
 function buildUserMessage(item, src) {

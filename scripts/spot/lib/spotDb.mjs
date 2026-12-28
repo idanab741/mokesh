@@ -70,7 +70,7 @@ export async function knownStories() {
 
 /** Written stories that still wait for a photo, newest first. */
 export async function waitingStories(limit) {
-  const r = await fetch(`${REST}?select=id,q&status=eq.draft&order=created_at.desc&limit=${limit}`, { headers: headers() });
+  const r = await fetch(`${REST}?select=id,q,photo_of&status=eq.draft&order=created_at.desc&limit=${limit}`, { headers: headers() });
   if (!r.ok) throw new Error(`supabase read ${r.status}: ${await r.text()}`);
   return r.json();
 }
@@ -79,7 +79,25 @@ export async function waitingStories(limit) {
 export async function goLive(id, photo) {
   const r = await fetch(`${REST}?id=eq.${encodeURIComponent(id)}&status=eq.draft`, {
     method: "PATCH", headers: headers({ Prefer: "return=minimal" }),
-    body: JSON.stringify({ status: "published", photo, created_at: new Date().toISOString() }),
+    body: JSON.stringify({ status: "published", photo, photo_of: null, created_at: new Date().toISOString() }),
+  });
+  if (!r.ok) throw new Error(`supabase update ${r.status}: ${await r.text()}`);
+}
+
+/** Photos in use, so two stories do not carry the same one. */
+export async function usedPhotos() {
+  return new Set((await selectColumn("photo")).map((r) => r.photo && r.photo.url).filter(Boolean));
+}
+
+/** Stories already online that asked for a better photo, and the answer to that request. */
+export async function wantBetterPhoto() {
+  const r = await fetch(`${REST}?select=id,photo_of&status=eq.published&photo_of=not.is.null&limit=40`, { headers: headers() });
+  if (!r.ok) throw new Error(`supabase read ${r.status}: ${await r.text()}`);
+  return r.json();
+}
+export async function setPhoto(id, photo) {
+  const r = await fetch(`${REST}?id=eq.${encodeURIComponent(id)}`, {
+    method: "PATCH", headers: headers({ Prefer: "return=minimal" }), body: JSON.stringify({ photo_of: null, ...(photo && { photo }) }),
   });
   if (!r.ok) throw new Error(`supabase update ${r.status}: ${await r.text()}`);
 }
@@ -99,7 +117,7 @@ export async function publishArticles(articles, { status = "published" } = {}) {
   const rows = articles.map((a) => ({
     id: a.id, topic: a.topic, source: a.source, url: a.url,
     date: a.date || null, q: a.q || null, title: a.title, sub: a.sub,
-    body: a.body, why: a.why || "", lang: a.lang || null, country: a.country || null, photo: a.photo || null,
+    body: a.body, why: a.why || "", lang: a.lang || null, country: a.country || null, photo: a.photo || null, photo_of: a.photo_of || null,
     mag: a.mag || null, blocks: a.blocks || [], ents: a.ents || [], kind: a.kind || "news", rank: a.rank || 3, story: a.story || null, status,
   }));
   if (!rows.length) return [];

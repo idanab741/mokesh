@@ -114,8 +114,11 @@ async function loadImage(slot){
   if(!p){ if(base) base.src = TOPIC_CDN[slot.dataset.topic] || TOPIC_CDN._default; return; }
   if(!base) slot.insertAdjacentHTML('beforeend', `<img src="${esc(p.url)}" alt="${esc(p.alt)}">`);
   else { if(base.src !== p.url) base.src = p.url; base.alt = p.alt; }
-  if(p.photographer) slot.insertAdjacentHTML('beforeend',
-    `<span class="credit">Photo: <a href="${esc(p.photographerUrl)}" target="_blank" rel="noopener">${esc(p.photographer)}</a> / <a href="${esc(p.unsplashUrl)}" target="_blank" rel="noopener">Unsplash</a></span>`);
+  if(!p.photographer) return;
+  const link = (url, text) => url ? `<a href="${esc(safeLink(url))}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
+  slot.insertAdjacentHTML('beforeend', p.license
+    ? `<span class="credit">צילום: ${link(p.photographerUrl, p.photographer)} / ${esc(p.source)} / ${link(p.licenseUrl, p.license)}</span>`
+    : `<span class="credit">Photo: ${link(p.photographerUrl, p.photographer)} / ${link(p.unsplashUrl, 'Unsplash')}</span>`);
 }
 
 function fillImages(){
