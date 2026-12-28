@@ -421,11 +421,11 @@ img{max-width:100%;display:block}
 .flow2 .f2-nav .f2-search{position:absolute;left:16px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;display:grid;place-items:center}
 .flow2 .f2-nav .f2-search svg{width:20px;height:20px;stroke:#FFFFFF;fill:none;stroke-width:2}
 /* swipe cube */
-.flow2 .cstage{position:relative;width:100%;height:132px;perspective:900px;overflow:hidden;margin-top:10px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.flow2 .cstage{position:relative;width:100%;height:132px;perspective:700px;overflow:visible;overflow-x:clip;margin-top:10px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .flow2 .cstage:active{cursor:grabbing}
 .flow2 .cube{position:absolute;inset:0;transform-style:preserve-3d}
 .flow2 .cface{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.flow2 .cface img{display:block;height:68px;max-width:80%;width:auto;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.flow2 .cface img{display:block;max-width:80%;width:auto;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .flow2 .cface .cshade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .flow2 .clabel{display:flex;align-items:baseline;justify-content:center;gap:9px;margin-top:13px}
 .flow2 .clabel .cl-name{font-family:Inter,sans-serif;font-weight:800;font-size:15px;letter-spacing:.02em;color:#1D1D1F}
@@ -493,11 +493,10 @@ img{max-width:100%;display:block}
 /* ===== spot (channel) page ===== */
 .flow2.chan .chan-enter{position:fixed;inset:0;z-index:60;background:#F3F1F6}
 .flow2 .chan-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;height:74px;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
-/* marks are trimmed to the wordmark, so a fixed height = uniform wordmark height across every channel */
 .flow2 .chan-nav.entering{z-index:70;border-bottom-color:transparent}
 .flow2 .chan-nav.entering .chan-back{opacity:0}
 .flow2 .chan-back{transition:opacity .3s ease}
-.flow2 .chan-nav .chan-logo{height:50px;width:auto;object-fit:contain;display:block;border-radius:0;box-shadow:none}
+.flow2 .chan-nav .chan-logo{/* height: by letter size, set in ch.html */width:auto;object-fit:contain;display:block;border-radius:0;box-shadow:none}
 .flow2 .chan-back{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:#1D1D1F;text-decoration:none}
 .flow2 .chan-nav.on-dark .chan-back{color:#fff}
 .flow2 .chan-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
