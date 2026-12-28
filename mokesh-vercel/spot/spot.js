@@ -509,6 +509,18 @@ const CHAN_INK = {
   bite:'#C80000', gear:'#000000', deal:'#000000', buzz:'#FFF3DF', go:'#000A9E', look:'#FFFFFF', play:'#FFF8E8', cosmos:'#FFF3DF',
   pixel:'#4A00A8', frame:'#000000', spot:'#0B0B0C', now:'#D90000', life:'#FFF3DF', echo:'#D8FF00', glam:'#FFF3DF'
 };
+// How each band opens. Neighbours never share a move.
+//  side   logo slides to the right, photo melts into the colour
+//  tag    the whole colour strip shrinks into a tag in the corner, photo behind it
+//  wedge  colour tears away along a diagonal
+//  poster logo grows in place, photo rises from below
+//  floor  photo drops from above and pushes the logo to the bottom
+//  column logo turns upright on a colour column, photo slides in beside it
+//  solo   no stories yet: the logo itself grows to fill the band
+const TOWER_MOVE = {
+  buzz:'tag', gear:'wedge', go:'poster', bite:'floor', cosmos:'column', look:'side', pixel:'poster', play:'wedge',
+  spot:'tag', frame:'floor', deal:'column', echo:'wedge', life:'side', glam:'tag', now:'poster'
+};
 function towerHTML(arts){
   const newest = arts[0];                                     // NOW has no topic of its own: it leads with the latest story
   const used = new Set(newest ? [newest.id] : []);
@@ -519,10 +531,9 @@ function towerHTML(arts){
     // channels sharing a topic get different stories; reuse one only when there is no other
     const a = id === 'now' ? newest : arts.find(x => !used.has(x.id) && channelMatch(ch, x.topic)) || arts.find(x => channelMatch(ch, x.topic));
     if(a) used.add(a.id);
-    html += `<article class="tw" data-id="${id}" style="--bg:${CHAN_BG[id]};--ink:${CHAN_INK[id]}">
+    html += `<article class="tw m-${a ? TOWER_MOVE[id] : 'solo'}" data-id="${id}" data-move="${a ? TOWER_MOVE[id] : 'solo'}" style="--bg:${CHAN_BG[id]};--ink:${CHAN_INK[id]}">
       <a class="tw-a" href="${a ? articleUrl(a) : '/spot/ch?id=' + id}">
-        <span class="tw-pic">${a ? `<span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span>`
-          : `<img class="tw-big" src="${markOf(ch)}" alt="">`}</span>
+        ${a ? `<span class="tw-pic"><span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span></span><span class="tw-plate"></span>` : ''}
         <span class="tw-t"><span>${esc(a ? a.title : CUBE_TAGS[id] || ch.heb)}</span>${a ? '' : '<small>הכתבות הראשונות בדרך</small>'}</span>
       </a>
       <a class="tw-l" href="/spot/ch?id=${id}" aria-label="${esc(ch.name)}"><img src="${markOf(ch)}" alt=""></a>
@@ -534,27 +545,59 @@ function mountTower(){
   const el = document.getElementById('tower');
   if(!el) return;
   const STRIP = 78, OPEN = 390;                               // px: closed band, open band
-  const bands = [...el.children].map((n, i) => ({ n, w: i ? 0 : 1, img: n.querySelector('.tw-l img'), pic: n.querySelector('.tw-pic') }));
+  const bands = [...el.children].map((n, i) => ({ n, w: i ? 0 : 1, img: n.querySelector('.tw-l img'), pic: n.querySelector('.tw-pic'), plate: n.querySelector('.tw-plate'), move: n.dataset.move }));
   const N = bands.length;
   el.style.height = (N - 1) * STRIP + OPEN + 'px';            // constant: scrolling never shifts the page
   bands.forEach((b, i) => { b.n.style.zIndex = i; b.n.style.height = OPEN + 'px'; });
   let on = 0, raf = 0, last = 0;
   const calm = calmMotion();
 
+  // open state of the logo for each move: centre, height, turn
+  function pose(b, W, r){
+    const id = b.n.dataset.id;
+    const fit = (letter, maxH, maxW) => Math.min(logoH(id, letter), maxH, maxW / r);
+    let h, rot = 0, cx, cy;
+    switch(b.move){
+      case 'tag':    h = fit(34, 76, W * .5); cx = 16 + h * r / 2; cy = 14 + h / 2; break;
+      case 'wedge':  h = fit(34, 78, W * .34); cx = W - 18 - h * r / 2; cy = 18 + h / 2; break;
+      case 'poster': h = fit(54, 88, W * .7); cx = W / 2; cy = 59; break;
+      case 'floor':  h = fit(30, 60, W * .5); cx = W - 18 - h * r / 2; cy = 226 + h / 2; break;
+      case 'column': h = fit(46, 72, 300); cx = 52; cy = OPEN / 2; rot = -90; break;
+      case 'solo':   h = Math.min(210, W * .76 / r); cx = W / 2; cy = 150; break;
+      default:       h = fit(31, 78, W * .34); cx = W - 18 - h * r / 2; cy = 20 + h / 2;
+    }
+    return { h, w: h * r, cx, cy, rot };
+  }
   function draw(){
     const W = el.clientWidth;
     let y = 0;
-    bands.forEach((b, i) => {
+    bands.forEach(b => {
+      const w = b.w, k = 1 - w;
       b.n.style.transform = `translate3d(0,${y.toFixed(2)}px,0)`;
-      y += STRIP + (OPEN - STRIP) * b.w;
-      b.pic.style.opacity = b.w;
+      y += STRIP + (OPEN - STRIP) * w;
       const r = b.img.naturalWidth / b.img.naturalHeight;
       if(!r) return;
-      // logo is laid out at its open size (top right) and scaled/moved to the strip's centre
-      const id = b.n.dataset.id, h = logoH(id, 31), w = h * r, k = 1 - b.w, s = 1 + (20 / 31 - 1) * k;   // letters: 31px open, 20px closed
-      b.img.style.height = h + 'px';
-      const cx = W - 18 - w / 2, cy = 20 + h / 2;
-      b.img.style.transform = `translate3d(${(W / 2 - cx) * k}px,${(STRIP / 2 - cy) * k}px,0) scale(${s})`;
+      const o = pose(b, W, r), s = 1 + (logoH(b.n.dataset.id, 20) / o.h - 1) * k;   // closed strip: 20px letters
+      b.img.style.height = o.h + 'px';
+      b.img.dataset.rot = w > .5 ? o.rot : 0;
+      const cx = W / 2 + (o.cx - W / 2) * w, cy = STRIP / 2 + (o.cy - STRIP / 2) * w;
+      b.img.style.transform = `translate3d(${cx - o.w / 2}px,${cy - o.h / 2}px,0) rotate(${o.rot * w}deg) scale(${s})`;
+      if(!b.pic) return;
+      const st = b.pic.style;
+      if(w === 0){ st.visibility = 'hidden'; } else st.visibility = 'visible';
+      if(b.move === 'tag'){
+        const right = Math.max(0, W - o.w - 32), low = Math.max(0, OPEN - o.h - 28);
+        b.plate.style.clipPath = `inset(0px ${right * w}px ${low * w}px 0px)`;
+      }
+      else if(b.move === 'wedge'){
+        const l = k * 100, rr = 46 + k * 100;
+        st.clipPath = `polygon(0% ${l}%,100% ${rr}%,100% 100%,0% 100%)`;
+        if(l >= 100) st.visibility = 'hidden';
+      }
+      else if(b.move === 'poster') st.transform = `translate3d(0,${k * 100}%,0)`;
+      else if(b.move === 'floor')  st.transform = `translate3d(0,${-k * 100}%,0)`;
+      else if(b.move === 'column') st.transform = `translate3d(${k * 100}%,0,0)`;
+      else st.opacity = w;
     });
   }
   function target(){
@@ -628,7 +671,9 @@ function flyToSpot(id, frontImg){
     sessionStorage.setItem('flowFly', JSON.stringify({ id, w:cv.width, h:cv.height, src:cv.toDataURL() }));
   } catch(_){}
   const from = frontImg.getBoundingClientRect();
-  const face = frontImg.closest('.cstage,.tw-l').getBoundingClientRect();
+  const stage = frontImg.closest('.cstage');
+  const face = stage ? stage.getBoundingClientRect() : from;       // in the tower the colour opens from the logo itself
+  const rot = +frontImg.dataset.rot || 0, side = stage ? 0 : 1;
   const c = centreBox(id, frontImg.naturalWidth / frontImg.naturalHeight);
   const wash = document.createElement('div');
   Object.assign(wash.style, { position:'fixed', inset:'0', background:bg, zIndex:'9998' });
@@ -641,12 +686,12 @@ function flyToSpot(id, frontImg){
   const dx = from.left + from.width/2 - c.x, dy = from.top + from.height/2 - c.y;
   const opt = { duration:460, easing:'cubic-bezier(.5,0,.15,1)', fill:'both' };
   wash.animate([
-    { clipPath:`inset(${Math.max(0, face.top)}px 0px ${Math.max(0, innerHeight - face.bottom)}px 0px)` },
+    { clipPath:`inset(${Math.max(0, face.top)}px ${side * Math.max(0, innerWidth - face.right)}px ${Math.max(0, innerHeight - face.bottom)}px ${side * Math.max(0, face.left)}px)` },
     { clipPath:'inset(0px 0px 0px 0px)' }
   ], opt);
   fly.animate([
-    { transform:`translate3d(${dx}px,${dy}px,0) scale(${from.height / c.h})` },
-    { transform:'none' }
+    { transform:`translate3d(${dx}px,${dy}px,0) rotate(${rot}deg) scale(${(rot ? from.width : from.height) / c.h})` },
+    { transform:'translate3d(0,0,0) rotate(0deg) scale(1)' }
   ], opt);
   setTimeout(go, 470);
   // coming back with the browser's back button restores this page as it was left

@@ -445,17 +445,26 @@ img{max-width:100%;display:block}
 .flow2 .tw{position:absolute;top:0;left:0;right:0;background:var(--bg);color:var(--ink);overflow:hidden;will-change:transform}
 .flow2 .tw-a{position:absolute;inset:0;color:inherit;text-decoration:none;pointer-events:none}
 .flow2 .tw.on .tw-a{pointer-events:auto}
-.flow2 .tw-pic{position:absolute;inset:0 12% 0 0;opacity:0}
+.flow2 .tw-pic{position:absolute;inset:0;visibility:hidden}
+.flow2 .tw-pic .ph{position:absolute;inset:0}
+.flow2 .tw-plate{display:none}
+.flow2 .m-side .tw-pic{right:12%}
+.flow2 .m-tag .tw-plate{display:block;position:absolute;inset:0;background:var(--bg)}
+.flow2 .m-poster .tw-pic{top:118px}
+.flow2 .m-floor .tw-pic{bottom:180px}
+.flow2 .m-column .tw-pic{left:104px}
 /* the photo itself fades out, so its edge is always the band's exact colour */
-.flow2 .tw-pic .ph{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(to left,transparent 2%,rgba(0,0,0,.05) 8%,rgba(0,0,0,.2) 15%,rgba(0,0,0,.5) 25%,rgba(0,0,0,.8) 34%,rgba(0,0,0,.95) 41%,#000 47%);mask-image:linear-gradient(to left,transparent 2%,rgba(0,0,0,.05) 8%,rgba(0,0,0,.2) 15%,rgba(0,0,0,.5) 25%,rgba(0,0,0,.8) 34%,rgba(0,0,0,.95) 41%,#000 47%)}
+.flow2 .m-side .ph{-webkit-mask-image:linear-gradient(to left,transparent 2%,rgba(0,0,0,.05) 8%,rgba(0,0,0,.2) 15%,rgba(0,0,0,.5) 25%,rgba(0,0,0,.8) 34%,rgba(0,0,0,.95) 41%,#000 47%);mask-image:linear-gradient(to left,transparent 2%,rgba(0,0,0,.05) 8%,rgba(0,0,0,.2) 15%,rgba(0,0,0,.5) 25%,rgba(0,0,0,.8) 34%,rgba(0,0,0,.95) 41%,#000 47%)}
 .flow2 .tw-t{position:absolute;right:18px;left:40px;bottom:26px;font:900 27px/1.4 Heebo,Assistant,sans-serif;letter-spacing:-.03em}
 .flow2 .tw-t span{background:var(--bg);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:1px 0 3px;box-shadow:18px 0 0 var(--bg),-12px 0 0 var(--bg)}/* side padding as shadow: iOS misplaces per-line padding in RTL */
-/* channel with no stories yet: its own logo, oversized, stands in for the photo */
-.flow2 .tw-big{position:absolute;left:-7%;top:50%;width:112%;max-width:none;transform:translateY(-50%) rotate(-8deg);opacity:.13}
 .flow2 .tw-t small{display:block;font:600 16px/1.3 Assistant,sans-serif;letter-spacing:0;margin-top:6px}
 .flow2 .tw-l{position:absolute;top:0;left:0;right:0;height:78px;-webkit-tap-highlight-color:transparent}
-.flow2 .tw.on .tw-l{left:auto;width:48%;height:112px}
-.flow2 .tw-l img{position:absolute;right:18px;top:20px;width:auto;max-width:none;will-change:transform}
+.flow2 .tw.on .tw-l{height:0}/* open: only the logo itself is the channel link */
+.flow2 .m-column .tw-t{left:128px;font-size:25px}
+.flow2 .m-floor .tw-t{left:18px;bottom:20px;font-size:25px;line-height:1.25}
+.flow2 .m-floor .tw-t span,.flow2 .m-solo .tw-t span{background:none;box-shadow:none}
+.flow2 .m-solo .tw-t{left:18px;text-align:center}
+.flow2 .tw-l img{position:absolute;left:0;top:0;width:auto;max-width:none;will-change:transform}
 /* category chip — the spot's own brand colour, sharp */
 .flow2 .chip{display:inline-block;font-family:'Inter',sans-serif;font-weight:800;font-size:11px;letter-spacing:.05em;color:#fff;background:#1D1D1F;padding:4px 9px;text-transform:uppercase;line-height:1.1}
 /* editorial list rows (עוד עכשיו) */
