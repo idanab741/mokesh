@@ -50,7 +50,7 @@ function extractJson(text) {
 /**
  * @returns {Promise<object>} parsed model output (article fields, or {skip:true})
  */
-export async function generateDraft(item, src, { timeoutMs = 30000 } = {}) {
+export async function generateDraft(item, src, { timeoutMs = 90000 } = {}) {
   // Offline dry-run: SPOT_DRY=1 returns a deterministic stub so the pipeline can
   // be tested end-to-end without an API key or spend.
   if (process.env.SPOT_DRY === "1") {
@@ -75,7 +75,10 @@ export async function generateDraft(item, src, { timeoutMs = 30000 } = {}) {
       headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": ANTHROPIC_VERSION },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 1200,
+        // The model thinks before it writes, and that counts here: at 1200 full
+        // articles were cut off with no text at all, while short skips got through.
+        max_tokens: 8000,
+        output_config: { effort: "low" },
         system: SYSTEM,
         messages: [{ role: "user", content: buildUserMessage(item, src) }],
       }),
@@ -84,6 +87,7 @@ export async function generateDraft(item, src, { timeoutMs = 30000 } = {}) {
     if (!res.ok) throw new Error(`anthropic ${res.status}: ${(await res.text()).slice(0, 300)}`);
     const data = await res.json();
     const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+    if (data.stop_reason === "max_tokens") throw new Error("cut off at max_tokens");
     return extractJson(text);
   } finally {
     clearTimeout(t);
