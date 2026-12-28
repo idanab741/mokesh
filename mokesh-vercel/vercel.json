@@ -1,7 +1,7 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/spot/a/:id", "destination": "/spot/article.html" }
+    { "source": "/spot/a/:id", "destination": "/spot/article" }
   ],
   "headers": [
     {
