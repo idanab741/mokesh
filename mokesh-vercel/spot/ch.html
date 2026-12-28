@@ -33,7 +33,7 @@
         const ch = channelOf(id), bg = CHAN_BG[id] || '#111';
         const enter = document.getElementById('chanEnter'); if(enter) enter.style.background = bg;
         const nav = document.getElementById('chanNav'); if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', !isLight(bg)); }
-        const lg = document.getElementById('chanLogo'); if(lg){ lg.src = '/spot/assets/' + ch.logo.replace('.png','-m.png'); lg.style.visibility = 'hidden'; }
+        const lg = document.getElementById('chanLogo'); if(lg){ lg.src = '/spot/assets/' + ch.logo; lg.style.visibility = 'hidden'; }
       } catch(e){}
     })();
     (async () => {

@@ -271,10 +271,12 @@ function channelRailHTML(ch){
 /* ============================================================
    FLOW v2 — swipeable 3D channel cube (Instagram-story style)
    ============================================================ */
+// exact background colour sampled from each logo tile, so a tile placed on a
+// header/wash of this colour has no visible edge (the square blends seamlessly).
 const CHAN_BG = {
-  bite:'#FDF6E6', gear:'#FDBA02', deal:'#FDF7EC', buzz:'#EB0279', go:'#01E2FE',
-  look:'#F10264', play:'#023A20', cosmos:'#000C28', pixel:'#F4EEFE', frame:'#FD2C00',
-  spot:'#DFFE00', now:'#FFFFFF', life:'#017274', echo:'#3C026C', glam:'#5E0139'
+  bite:'#FEF5E6', gear:'#FCB901', deal:'#FEF6EE', buzz:'#EB0178', go:'#01E2FE',
+  look:'#F10262', play:'#023A20', cosmos:'#000C28', pixel:'#F4EFFE', frame:'#FD2C00',
+  spot:'#DFFE00', now:'#FEFEFE', life:'#017173', echo:'#3A036C', glam:'#5D0038'
 };
 const CUBE_CHANNELS = ['buzz','gear','bite','go','play','look','glam','life','echo','frame','pixel','cosmos','deal','now','spot'];
 // short descriptive tagline per spot (what the channel is about)
@@ -347,7 +349,7 @@ function mountSpotCube(stageId, dotsId, labelId){
   }
   function tween(to, done){
     busy = true;
-    const from = angle, t0 = performance.now(), dur = 420;
+    const from = angle, t0 = performance.now(), dur = 360;
     cancelAnimationFrame(raf);
     (function loop(t){
       const k = Math.min(1, (t - t0) / dur);
@@ -359,25 +361,34 @@ function mountSpotCube(stageId, dotsId, labelId){
     })(t0);
   }
 
+  let lastX = 0, lastT = 0, vel = 0;                       // for flick detection
   stage.addEventListener('pointerdown', e => {
     if(busy) return;
     dragging = true; moved = false; startX = e.clientX;
+    lastX = e.clientX; lastT = performance.now(); vel = 0;
     try { stage.setPointerCapture(e.pointerId); } catch(_){}
   });
   stage.addEventListener('pointermove', e => {
     if(!dragging) return;
     const dx = e.clientX - startX;
-    if(Math.abs(dx) > 6) moved = true;
-    angle = Math.max(-90, Math.min(90, -(dx / (depth() * 2)) * 90));
+    if(Math.abs(dx) > 5) moved = true;
+    const now = performance.now(), dt = now - lastT;
+    if(dt > 0){ vel = 0.72 * vel + 0.28 * ((e.clientX - lastX) / dt); } // px/ms, smoothed
+    lastX = e.clientX; lastT = now;
+    // lighter mapping: a little past half-width already turns a full face
+    angle = Math.max(-90, Math.min(90, -(dx / (depth() * 1.15)) * 90));
     apply();
   });
   function settle(){
     if(!dragging) return;
     dragging = false;
-    // land on whichever face the turn revealed: +90 brings the -90 (next) face forward
-    if(angle >= 34){ tween(90, () => { idx = (idx + 1) % ids.length; build(); }); }
-    else if(angle <= -34){ tween(-90, () => { idx = (idx - 1 + ids.length) % ids.length; build(); }); }
-    else { tween(0); }
+    const next = () => tween(90, () => { idx = (idx + 1) % ids.length; build(); });
+    const prev = () => tween(-90, () => { idx = (idx - 1 + ids.length) % ids.length; build(); });
+    const FLICK = 0.33;                                     // px/ms — a gentle flick is enough
+    // a quick flick wins even on a short drag; otherwise fall back to how far it turned
+    if(vel <= -FLICK || angle >= 26) next();
+    else if(vel >= FLICK || angle <= -26) prev();
+    else tween(0);
   }
   stage.addEventListener('pointerup', e => {
     if(dragging && !moved){ dragging = false; flyToSpot(ids[idx], faces[0] && faces[0].querySelector('img')); return; }
@@ -480,7 +491,7 @@ function renderChannelPage(){
   document.body.style.setProperty('--chan', ch.accent);
   const nav = document.getElementById('chanNav');
   if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', dark); }
-  const markSrc = '/spot/assets/' + ch.logo.replace('.png', '-m.png'); // logo mark only, no colour box
+  const markSrc = '/spot/assets/' + ch.logo; // full-quality tile; blends on the exact-colour header
   const logo = document.getElementById('chanLogo');
   if(logo){ logo.src = markSrc; logo.alt = ch.name; }
   const enter = document.getElementById('chanEnter');
