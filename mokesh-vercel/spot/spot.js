@@ -89,18 +89,38 @@ async function fetchImage(q){
   if(!r.ok) return null;
   return r.json();
 }
+// guaranteed real-photo fallback per topic — Unsplash CDN urls (no rate limit).
+const TOPIC_CDN = {
+  travel: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8dHJhdmVsJTIwbGFuZHNjYXBlfGVufDF8MHx8fDE3OTg0NzAwMTJ8MA&ixlib=rb-4.1.0&q=80&w=1080',
+  trends: 'https://images.unsplash.com/photo-1538329972958-465d6d2144ed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8c3RyZWV0JTIwZmFzaGlvbnxlbnwxfDB8fHwxNzk4NDcwMDE2fDA&ixlib=rb-4.1.0&q=80&w=1080',
+  tech: 'https://images.unsplash.com/photo-1644088379091-d574269d422f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8dGVjaG5vbG9neXxlbnwxfDB8fHwxNzk4NDcwMDE5fDA&ixlib=rb-4.1.0&q=80&w=1080',
+  ai: 'https://images.unsplash.com/photo-1697577418970-95d99b5a55cf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8YXJ0aWZpY2lhbCUyMGludGVsbGlnZW5jZXxlbnwxfDB8fHwxNzk4NDcwMDIzfDA&ixlib=rb-4.1.0&q=80&w=1080',
+  health: 'https://images.unsplash.com/photo-1488345979593-09db0f85545f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8d2VsbG5lc3MlMjBzcGF8ZW58MXwwfHx8MTc5ODQ3MDAyNnww&ixlib=rb-4.1.0&q=80&w=1080',
+  money: 'https://images.unsplash.com/photo-1579621970795-87facc2f976d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8ZmluYW5jZSUyMG1vbmV5fGVufDF8MHx8fDE3OTg0NzAwMzB8MA&ixlib=rb-4.1.0&q=80&w=1080',
+  world: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8Y2l0eSUyMHNreWxpbmV8ZW58MXwwfHx8MTc5ODQ3MDAzM3ww&ixlib=rb-4.1.0&q=80&w=1080',
+  sport: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8c3RhZGl1bSUyMHNwb3J0fGVufDF8MHx8fDE3OTg0Njg3NDB8MA&ixlib=rb-4.1.0&q=80&w=1080',
+  science: 'https://images.unsplash.com/photo-1614935151651-0bea6508db6b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8c2NpZW5jZSUyMGxhYm9yYXRvcnl8ZW58MXwwfHx8MTc5ODQ3MDA0MHww&ixlib=rb-4.1.0&q=80&w=1080',
+  odd: 'https://images.unsplash.com/photo-1533050401931-2900b7627a11?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8c3VycmVhbCUyMGFic3RyYWN0fGVufDF8MHx8fDE3OTg0NzAwNDN8MA&ixlib=rb-4.1.0&q=80&w=1080',
+  cars: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8c3BvcnRzJTIwY2FyfGVufDF8MHx8fDE3OTg0NzAwNDZ8MA&ixlib=rb-4.1.0&q=80&w=1080',
+  entertainment: 'https://images.unsplash.com/photo-1608170825938-a8ea0305d46c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8Y2luZW1hJTIwdGhlYXRlcnxlbnwxfDB8fHwxNzk4NDcwMDUwfDA&ixlib=rb-4.1.0&q=80&w=1080',
+  news: 'https://images.unsplash.com/photo-1724627561948-3004cc467dc6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8bmV3c3BhcGVyJTIwY2l0eXxlbnwxfDB8fHwxNzk4NDcwMDU0fDA&ixlib=rb-4.1.0&q=80&w=1080',
+  life: 'https://images.unsplash.com/photo-1559294170-f7e6a2f1f0fd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8bGlmZXN0eWxlfGVufDF8MHx8fDE3OTg0NzAwNTd8MA&ixlib=rb-4.1.0&q=80&w=1080',
+  food: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8Zm9vZHxlbnwxfDB8fHwxNzk4NDcwMDYwfDA&ixlib=rb-4.1.0&q=80&w=1080',
+  _default: 'https://images.unsplash.com/photo-1724627561948-3004cc467dc6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8bmV3c3BhcGVyJTIwY2l0eXxlbnwxfDB8fHwxNzk4NDcwMDU0fDA&ixlib=rb-4.1.0&q=80&w=1080'
+};
+const cdnFor = a => TOPIC_CDN[a && a.topic] || TOPIC_CDN._default;
+// Every card ships with a real topic photo already showing (the .ph-base image).
+// Here we try to upgrade it to a headline-specific photo, laid on top when it loads.
 async function loadImage(slot){
   const q1 = slot.dataset.q, q2 = slot.dataset.q2;
   let p = null;
   try { p = await fetchImage(q1); } catch(e){}
   if(!p && q2 && q2 !== q1){ try { p = await fetchImage(q2); } catch(e){} }
   if(p){
-    slot.insertAdjacentHTML('afterbegin',
-      `<img src="${esc(p.url)}" alt="${esc(p.alt)}">
+    slot.insertAdjacentHTML('beforeend',
+      `<img class="ph-top" src="${esc(p.url)}" alt="${esc(p.alt)}">
        <span class="credit">Photo: <a href="${esc(p.photographerUrl)}" target="_blank" rel="noopener">${esc(p.photographer)}</a> / <a href="${esc(p.unsplashUrl)}" target="_blank" rel="noopener">Unsplash</a></span>`);
     slot.classList.add('has-img');
-  } else {
-    slot.insertAdjacentHTML('afterbegin', '<span class="empty" aria-hidden="true"></span>');
   }
 }
 
@@ -383,7 +403,7 @@ const chipHTML = a => {
 // tall portrait "story" card for the horizontal הכי-חם rail — sharp corners
 function storyCardHTML(a, noChip){
   return `<a class="scard" href="${articleUrl(a)}">
-    <span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}"><span class="empty" aria-hidden="true"></span></span>
+    <span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span>
     <span class="sc-ov" aria-hidden="true"></span>
     ${noChip ? '' : chipHTML(a)}
     <span class="sc-t">${esc(a.title)}</span>
@@ -415,7 +435,7 @@ function categorySectionsHTML(arts){
 // one big landscape feature card — sharp
 function featureCardHTML(a){
   return `<a class="fcard" href="${articleUrl(a)}">
-    <span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}"><span class="empty" aria-hidden="true"></span></span>
+    <span class="ph" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span>
     <span class="fc-ov" aria-hidden="true"></span>
     <span class="fc-b">${chipHTML(a)}<span class="fc-t">${esc(a.title)}</span>
     <span class="fc-m">${esc(a.source)} · ${readTime(a)} דק׳ קריאה</span></span>
@@ -427,6 +447,6 @@ function hotCardHTML(a){
   return `<a class="lrow" href="${articleUrl(a)}">
     <span class="lr-b">${chipHTML(a)}<h3>${esc(a.title)}</h3>
     <span class="lr-m">${esc(a.source)} · ${readTime(a)} דק׳ קריאה</span></span>
-    <span class="ph lr-thumb" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}"><span class="empty" aria-hidden="true"></span></span>
+    <span class="ph lr-thumb" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span>
   </a>`;
 }
