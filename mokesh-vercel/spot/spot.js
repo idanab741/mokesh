@@ -370,10 +370,10 @@ function mountSpotCube(stageId, dotsId, labelId){
   });
   stage.addEventListener('pointermove', e => {
     if(!dragging) return;
-    const dx = e.clientX - startX;
+    const dx = startX - e.clientX;   // reversed: swipe matches the rectangle's direction
     if(Math.abs(dx) > 5) moved = true;
     const now = performance.now(), dt = now - lastT;
-    if(dt > 0){ vel = 0.72 * vel + 0.28 * ((e.clientX - lastX) / dt); } // px/ms, smoothed
+    if(dt > 0){ vel = 0.72 * vel + 0.28 * ((lastX - e.clientX) / dt); } // px/ms, smoothed (reversed)
     lastX = e.clientX; lastT = now;
     // lighter mapping: a little past half-width already turns a full face
     angle = Math.max(-90, Math.min(90, -(dx / (depth() * 1.15)) * 90));
