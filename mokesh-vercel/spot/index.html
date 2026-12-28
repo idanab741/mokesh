@@ -22,7 +22,6 @@
   <!-- swipeable 3D channel cube (replaces story circles) -->
   <section class="cstage" id="cube" aria-label="ערוצי FLOW — החליקו לדפדוף"></section>
   <div class="clabel" id="clabel"></div>
-  <div class="cdots" id="cdots"></div>
 
   <section class="f2-sec">
     <h2>הכי חם עכשיו</h2>
@@ -34,7 +33,7 @@
   <script>
     (async () => {
       try { await loadSpot(); } catch (e) { console.error(e); }
-      mountSpotCube('cube', 'cdots', 'clabel');
+      mountSpotCube('cube', null, 'clabel');
       try {
         const arts = (SPOT.articles || []).slice(0, 8);
         document.getElementById('hot').innerHTML = arts.map(hotCardHTML).join('');
