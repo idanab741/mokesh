@@ -61,6 +61,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SPOT_SUPABASE_SERVICE_KEY: ${{ secrets.SPOT_SUPABASE_SERVICE_KEY }}
           SPOT_MODEL: ${{ vars.SPOT_MODEL }}
+          SPOT_EDITOR_MODEL: ${{ vars.SPOT_EDITOR_MODEL }}
           SPOT_TOPIC: ${{ github.event.inputs.topic }}
           SPOT_MAX: ${{ github.event.inputs.max || vars.SPOT_MAX }}
         run: |
@@ -69,12 +70,13 @@ jobs:
           [ -n "$SPOT_MAX" ] && args="$args --max $SPOT_MAX"
           node scripts/spot/run.mjs $args
 
-      - name: Fuller text for stories written from a summary
+      - name: The editor's pass on stories that did not have one
         if: ${{ !cancelled() }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SPOT_SUPABASE_SERVICE_KEY: ${{ secrets.SPOT_SUPABASE_SERVICE_KEY }}
           SPOT_MODEL: ${{ vars.SPOT_MODEL }}
+          SPOT_EDITOR_MODEL: ${{ vars.SPOT_EDITOR_MODEL }}
         run: node scripts/spot/enrich.mjs
 
       - name: Publish to Supabase
