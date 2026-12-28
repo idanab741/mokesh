@@ -308,7 +308,7 @@ function centreBox(id, ratio){
 }
 const calmMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-const CUBE_LETTER = 33, AUTO_TURN = 4000;                 // letter height in px; pause between turns in ms
+const CUBE_LETTER = 33, AUTO_TURN = 4000, AFTER_TOUCH = 8000;   // letter height in px; pauses in ms
 function mountSpotCube(stageId, dotsId, labelId){
   const stage = document.getElementById(stageId);
   if(!stage) return;
@@ -328,7 +328,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     const ch = channelOf(id);
     const d = document.createElement('div');
     d.className = 'cface';
-    d.dataset.base = base;
+    d.dataset.base = base; d.dataset.id = id;
     d.style.background = CHAN_BG[id] || '#eee';
     d.innerHTML = `<img src="${markOf(ch)}" alt="${esc(ch.name)}" style="height:${logoH(id, CUBE_LETTER)}px" draggable="false"><span class="cshade"></span>`;
     return d;
@@ -347,6 +347,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     labelEl.innerHTML = `<span class="cl-name lat">${esc(ch.name)}</span><span class="cl-cat">${esc(tag)}</span>`;
   }
   // place each face on the cube and light/shade it by how far it faces away from us
+  let edge = 0;                                             // screen x of the corner between the two visible faces
   function apply(){
     const d = depth();
     // While turning, grow just enough that the cube always reaches both screen edges;
@@ -357,7 +358,9 @@ function mountSpotCube(stageId, dotsId, labelId){
       const px = (x * Math.cos(t) + z * Math.sin(t)) * P / (P + d - (z * Math.cos(t) - x * Math.sin(t)));
       lo = Math.min(lo, px); hi = Math.max(hi, px);
     }
-    cube.style.transform = `scale(${Math.max(1, d / Math.min(-lo, hi))}) translateZ(-${d}px) rotateY(${angle}deg)`;
+    const grow = Math.max(1, d / Math.min(-lo, hi)), ex = angle > 0 ? -d : d;
+    edge = d + grow * (ex * Math.cos(t) + d * Math.sin(t)) * P / (P + d - (d * Math.cos(t) - ex * Math.sin(t)));
+    cube.style.transform = `scale(${grow}) translateZ(-${d}px) rotateY(${angle}deg)`;
     for(const f of faces){
       const base = Number(f.dataset.base);
       f.style.transform = `rotateY(${base}deg) translateZ(${d}px)`;
@@ -381,7 +384,7 @@ function mountSpotCube(stageId, dotsId, labelId){
   // re-point an existing face at a new channel (used for the hidden/edge face only)
   function repaint(f, id, base){
     const ch = channelOf(id);
-    f.dataset.base = base;
+    f.dataset.base = base; f.dataset.id = id;
     f.style.background = CHAN_BG[id] || '#eee';
     const img = f.querySelector('img');
     if(img){ img.src = markOf(ch); img.alt = ch.name; img.style.height = logoH(id, CUBE_LETTER) + 'px'; }
@@ -420,57 +423,68 @@ function mountSpotCube(stageId, dotsId, labelId){
     })(t0);
   }
 
-  let lastX = 0, lastT = 0, vel = 0, grab = 0;                       // for flick detection
+  // the face the finger is on: always the one actually seen there, even mid-turn
+  function faceAt(x){
+    let base = 0;
+    if(angle > 1 && x < edge) base = -90;
+    else if(angle < -1 && x > edge) base = 90;
+    return faces.find(f => Number(f.dataset.base) === base);
+  }
+  // One gesture moves one channel at most, counted from the face that was in view.
+  let dir = -1, wait = AUTO_TURN, still = performance.now();   // the cube keeps turning the way it was last swiped
+  let finger = null, startY = 0, lastX = 0, lastT = 0, vel = 0, grab = 0, hit = null;
+  const rest = ms => { wait = ms; still = performance.now(); };
+  const turn = (to, dur, ease) => tween(to * 90, () => { shift(to); still = performance.now(); }, dur, ease);
   stage.addEventListener('pointerdown', e => {
-    if(flying) return;
-    cancelAnimationFrame(raf); busy = false;                  // a touch catches the cube, even mid-turn
-    grab = angle;
-    dragging = true; moved = false; startX = e.clientX;
-    lastX = e.clientX; lastT = performance.now(); vel = 0;
+    if(flying || dragging || (e.pointerType === 'mouse' && e.button)) return;
+    cancelAnimationFrame(raf); busy = false;
+    hit = faceAt(e.clientX - stage.getBoundingClientRect().left);
+    // caught past halfway: the arriving face is now the front one
+    if(Math.abs(angle) > 45){ const a = angle, s = Math.sign(a); shift(s); angle = a - s * 90; apply(); }
+    grab = angle; finger = e.pointerId;
+    dragging = true; moved = false; startX = lastX = e.clientX; startY = e.clientY;
+    lastT = performance.now(); vel = 0;
     try { stage.setPointerCapture(e.pointerId); } catch(_){}
   });
   stage.addEventListener('pointermove', e => {
-    if(!dragging) return;
-    const dx = startX - e.clientX;   // reversed: swipe matches the rectangle's direction
-    if(Math.abs(dx) > 5) moved = true;
+    if(!dragging || e.pointerId !== finger) return;
+    const dx = e.clientX - startX;
+    if(Math.hypot(dx, e.clientY - startY) > 8) moved = true;
     const now = performance.now(), dt = now - lastT;
-    if(dt > 0){ vel = 0.72 * vel + 0.28 * ((lastX - e.clientX) / dt); } // px/ms, smoothed (reversed)
+    if(dt > 0) vel = 0.72 * vel + 0.28 * ((e.clientX - lastX) / dt);   // px/ms, smoothed
     lastX = e.clientX; lastT = now;
-    // lighter mapping: a little past half-width already turns a full face
-    angle = Math.max(-90, Math.min(90, grab - (dx / (depth() * 1.15)) * 90));
+    if(!moved) return;
+    // a little past half-width already turns a full face
+    angle = Math.max(-90, Math.min(90, grab + dx / (depth() * 1.15) * 90));
     apply();
   });
-  function settle(){
-    if(!dragging) return;
-    dragging = false;
-    const next = () => tween(90, () => shift(1));
-    const prev = () => tween(-90, () => shift(-1));
-    const FLICK = 0.33;                                     // px/ms — a gentle flick is enough
-    // a quick flick wins even on a short drag; otherwise fall back to how far it turned
-    if(vel <= -FLICK || angle >= 26) next();
-    else if(vel >= FLICK || angle <= -26) prev();
+  function release(e, cancelled){
+    if(!dragging || e.pointerId !== finger) return;
+    dragging = false; rest(AFTER_TOUCH);
+    if(cancelled){ tween(0); return; }                         // the page was scrolled, not the cube
+    if(!moved){ flyToSpot(hit.dataset.id, hit.querySelector('img')); return; }
+    const dx = e.clientX - startX, way = Math.sign(dx);
+    const flick = performance.now() - lastT < 90 && vel * way > 0.33 && Math.abs(dx) > 14;
+    if(flick || Math.abs(dx) > depth() * 0.34){ dir = way; turn(way); }
     else tween(0);
   }
-  stage.addEventListener('pointerup', e => {
-    if(dragging && !moved && Math.abs(grab) < 8){ dragging = false; flyToSpot(ids[idx], faces[0] && faces[0].querySelector('img')); return; }
-    settle();
-  });
-  stage.addEventListener('pointercancel', settle);
-  stage.addEventListener('pointerleave', () => { if(dragging) settle(); });
+  stage.addEventListener('pointerup', e => release(e, false));
+  stage.addEventListener('pointercancel', e => release(e, true));
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(!busy && !dragging) apply(); }, 120); });
 
   // warm the cache so a face swapped in never has to decode on screen
   ids.forEach(id => { const ch = channelOf(id); if(ch){ const im = new Image(); im.src = markOf(ch); } });
 
   build();
-  // turns by itself every few seconds; any touch or turn restarts the wait
-  let still = performance.now();
+  // turns by itself every few seconds; after a touch it leaves more time to read and tap
+  still = performance.now();
   if(!calmMotion()) setInterval(() => {
     const now = performance.now(), r = stage.getBoundingClientRect();
-    if(busy || dragging || flying || document.hidden || r.bottom < 60 || r.top > innerHeight){ still = now; return; }
-    if(now - still < AUTO_TURN) return;
-    still = now;
-    tween(90, () => shift(1), 1000, k => k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2);
+    if(busy || dragging) return;
+    if(flying || document.hidden || r.bottom < 60 || r.top > innerHeight){ still = now; return; }
+    if(now - still < wait) return;
+    wait = AUTO_TURN;
+    turn(dir, 1000, k => k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2);
   }, 100);
   // at the top of the page the cube's corner passes over the header; once scrolled it goes under it
   const lift = () => { stage.style.zIndex = scrollY < 6 ? 21 : 1; };
