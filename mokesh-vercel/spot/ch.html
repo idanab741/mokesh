@@ -7,14 +7,16 @@
 <link rel="icon" href="/spot/assets/flow-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/spot/spot.css">
+<!-- in the head on purpose: nothing paints until the brand colour is known, so no dark flash between pages -->
+<script src="/spot/spot.js"></script>
 </head>
 <body class="flow2 chan has-tabbar">
   <!-- full-screen brand-colour wash that fades out to reveal the page (continues the tap transition) -->
   <div class="chan-enter" id="chanEnter"></div>
 
-  <header class="f2-nav chan-nav" id="chanNav">
+  <header class="f2-nav chan-nav entering" id="chanNav">
     <a class="chan-back" href="/spot" aria-label="חזרה">
       <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
     </a>
@@ -23,7 +25,6 @@
 
   <main id="chan"></main>
 
-  <script src="/spot/spot.js"></script>
   <script>
     // Paint the spot's brand colour immediately (before data loads) so there's
     // no flash, then render the content once articles arrive.
@@ -33,11 +34,14 @@
         const ch = channelOf(id), bg = CHAN_BG[id] || '#111';
         const enter = document.getElementById('chanEnter'); if(enter) enter.style.background = bg;
         const nav = document.getElementById('chanNav'); if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', !isLight(bg)); }
-        const lg = document.getElementById('chanLogo'); if(lg){ lg.src = '/spot/assets/' + ch.logo.replace('.png','-m.png'); lg.style.visibility = 'hidden'; }
+        const lg = document.getElementById('chanLogo'); if(lg){ lg.style.visibility = 'hidden'; lg.src = markOf(ch); lg.alt = ch.name; }
       } catch(e){}
     })();
+    const held = holdSpotLogo();
     (async () => {
       try { await loadSpot(); } catch (e) { console.error(e); }
+      window.SPOT = window.SPOT || { articles: [] };   // data failed: still land the logo and show the page
+      await held;
       renderChannelPage();
     })();
   </script>

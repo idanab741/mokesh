@@ -290,6 +290,16 @@ const CUBE_TAGS = {
 // A single horizontal panel that rotates in 3D between channel "spots" as you swipe,
 // exactly like flicking between Instagram stories. Infinite channels via a 3-face cube
 // (current + incoming neighbour) that we rebuild after every snap.
+// transparent wordmark, trimmed to its content: equal CSS height = equal logo height
+const markOf = ch => '/spot/assets/' + ch.logo.replace('.png', '-m.png');
+// Size of the logo at the centre of the screen. The home page ends its flight on
+// this exact box and the spot page starts from it, so the page change is invisible.
+function centreBox(ratio){
+  const h = Math.min(104, innerWidth * 0.78 / ratio);
+  return { h, w: h * ratio, x: innerWidth / 2, y: innerHeight * 0.45 };
+}
+const calmMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+
 function mountSpotCube(stageId, dotsId, labelId){
   const stage = document.getElementById(stageId);
   if(!stage) return;
@@ -311,7 +321,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     d.className = 'cface';
     d.dataset.base = base;
     d.style.background = CHAN_BG[id] || '#eee';
-    d.innerHTML = `<img src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}" draggable="false"><span class="cshade"></span>`;
+    d.innerHTML = `<img src="${markOf(ch)}" alt="${esc(ch.name)}" draggable="false"><span class="cshade"></span>`;
     return d;
   }
   function dots(){
@@ -353,7 +363,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     f.dataset.base = base;
     f.style.background = CHAN_BG[id] || '#eee';
     const img = f.querySelector('img');
-    if(img){ img.src = `/spot/assets/${ch.logo}`; img.alt = ch.name; }
+    if(img){ img.src = markOf(ch); img.alt = ch.name; }
   }
   // after a snap, recycle the three faces instead of rebuilding — the front
   // face keeps its exact <img>, so the logo never reloads/flashes
@@ -428,7 +438,7 @@ function mountSpotCube(stageId, dotsId, labelId){
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(!busy && !dragging) apply(); }, 120); });
 
   // warm the cache so a face swapped in never has to decode on screen
-  ids.forEach(id => { const ch = channelOf(id); if(ch){ const im = new Image(); im.src = `/spot/assets/${ch.logo}`; } });
+  ids.forEach(id => { const ch = channelOf(id); if(ch){ const im = new Image(); im.src = markOf(ch); } });
 
   build();
   // gentle one-time nudge so it reads as a solid 3D cube you can turn
@@ -494,23 +504,82 @@ function isLight(hex){
 
 // Tapping a spot in the cube: its logo flies up to the header and the spot's
 // brand colour floods the screen, then we land on the themed spot page.
+let flying = false;
 function flyToSpot(id, frontImg){
-  const ch = channelOf(id);
+  if(flying) return;
+  flying = true;
   const bg = CHAN_BG[id] || '#111';
   const go = () => { location.href = '/spot/ch?id=' + id; };
-  // Natural tap feedback on the spot's own logo: a quick press-and-pop (the logo
-  // stays visible — it must not vanish), then the brand colour floods and we go.
-  // The logo "rise" then plays on the spot page itself.
-  if(frontImg){
-    frontImg.style.transition = 'transform .17s cubic-bezier(.34,1.56,.64,1)';
-    frontImg.style.transform = 'scale(.84)';
-    setTimeout(() => { frontImg.style.transform = 'scale(1.08)'; }, 150);
-  }
+  if(calmMotion() || !frontImg || !frontImg.naturalWidth){ go(); return; }
+  // The tapped logo itself lifts off the rectangle and travels to the centre while
+  // its brand colour opens up from the rectangle to fill the screen.
+  // Hand the already-loaded logo to the next page, so it is there on the first frame.
+  try {
+    const cv = document.createElement('canvas');
+    cv.width = frontImg.naturalWidth; cv.height = frontImg.naturalHeight;
+    cv.getContext('2d').drawImage(frontImg, 0, 0);
+    sessionStorage.setItem('flowFly', JSON.stringify({ id, w:cv.width, h:cv.height, src:cv.toDataURL() }));
+  } catch(_){}
+  const from = frontImg.getBoundingClientRect();
+  const face = frontImg.closest('.cstage').getBoundingClientRect();
+  const c = centreBox(frontImg.naturalWidth / frontImg.naturalHeight);
   const wash = document.createElement('div');
-  Object.assign(wash.style, { position:'fixed', inset:'0', background:bg, zIndex:'9998', opacity:'0', transition:'opacity .34s ease', pointerEvents:'none' });
-  document.body.appendChild(wash);
-  setTimeout(() => { requestAnimationFrame(() => { wash.style.opacity = '1'; }); }, 170);
-  setTimeout(go, 500);
+  Object.assign(wash.style, { position:'fixed', inset:'0', background:bg, zIndex:'9998' });
+  const fly = frontImg.cloneNode();
+  Object.assign(fly.style, { position:'fixed', left:(c.x - c.w/2)+'px', top:(c.y - c.h/2)+'px',
+    width:c.w+'px', height:c.h+'px', maxWidth:'none', zIndex:'9999', pointerEvents:'none', willChange:'transform' });
+  document.body.append(wash, fly);
+  frontImg.style.visibility = 'hidden';
+  const dx = from.left + from.width/2 - c.x, dy = from.top + from.height/2 - c.y;
+  const opt = { duration:460, easing:'cubic-bezier(.5,0,.15,1)', fill:'both' };
+  wash.animate([
+    { clipPath:`inset(${Math.max(0, face.top)}px 0px ${Math.max(0, innerHeight - face.bottom)}px 0px)` },
+    { clipPath:'inset(0px 0px 0px 0px)' }
+  ], opt);
+  fly.animate([
+    { transform:`translate3d(${dx}px,${dy}px,0) scale(${from.height / c.h})` },
+    { transform:'none' }
+  ], opt);
+  setTimeout(go, 470);
+  // coming back with the browser's back button restores this page as it was left
+  addEventListener('pageshow', e => {
+    if(e.persisted){ wash.remove(); fly.remove(); frontImg.style.visibility = ''; flying = false; }
+  }, { once:true });
+}
+
+// Spot page: hold the logo at the centre while the articles load...
+function holdSpotLogo(){
+  const nav = document.getElementById('chanNav'), logo = document.getElementById('chanLogo');
+  if(!nav || !logo || calmMotion()) return Promise.resolve();
+  nav.classList.add('entering');                              // header sits above the colour wash
+  const place = ratio => {
+    logo.style.aspectRatio = ratio;
+    const r = logo.getBoundingClientRect(), c = centreBox(ratio);
+    logo._from = `translate3d(${c.x - (r.left + r.width/2)}px,${c.y - (r.top + r.height/2)}px,0) scale(${c.h / r.height})`;
+    logo.style.transform = logo._from;
+    logo.style.visibility = 'visible';
+  };
+  let sent = null;
+  try { sent = JSON.parse(sessionStorage.getItem('flowFly')); sessionStorage.removeItem('flowFly'); } catch(_){}
+  if(sent && sent.id === (new URLSearchParams(location.search).get('id') || 'now')){
+    logo.decoding = 'sync'; logo.src = sent.src;
+    place(sent.w / sent.h);
+    return logo.decode().catch(() => {});
+  }
+  return logo.decode().catch(() => {}).then(() => { if(logo.naturalWidth) place(logo.naturalWidth / logo.naturalHeight); });
+}
+// ...then glide that same element into its place in the header. No second image, no swap.
+function landSpotLogo(){
+  const nav = document.getElementById('chanNav'), logo = document.getElementById('chanLogo');
+  const enter = document.getElementById('chanEnter'), main = document.getElementById('chan');
+  logo.style.visibility = 'visible';
+  if(!logo._from){ if(enter) enter.remove(); nav.classList.remove('entering'); return; }
+  const ease = 'cubic-bezier(.6,0,.12,1)';
+  const land = logo.animate([{ transform:logo._from }, { transform:'none' }], { duration:780, easing:ease });
+  logo.style.transform = '';
+  if(enter) enter.animate([{ opacity:1 }, { opacity:0 }], { duration:480, delay:260, easing:'ease-out', fill:'both' });
+  main.animate([{ transform:'translate3d(0,36px,0)' }, { transform:'none' }], { duration:700, delay:200, easing:'cubic-bezier(.2,.7,.2,1)', fill:'backwards' });
+  land.onfinish = () => { if(enter) enter.remove(); nav.classList.remove('entering'); };
 }
 
 // Render a single spot's own themed page (header colour + logo + its content).
@@ -522,11 +591,6 @@ function renderChannelPage(){
   document.body.style.setProperty('--chan', ch.accent);
   const nav = document.getElementById('chanNav');
   if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', dark); }
-  const markSrc = '/spot/assets/' + ch.logo.replace('.png', '-m.png'); // transparent logo mark — only the mark, never a square
-  const logo = document.getElementById('chanLogo');
-  if(logo){ logo.src = markSrc; logo.alt = ch.name; }
-  const enter = document.getElementById('chanEnter');
-  if(enter) enter.style.background = bg;
   document.title = ch.name + ' · FLOW';
 
   const arts = channelArticles(ch);
@@ -539,29 +603,7 @@ function renderChannelPage(){
   const root = document.getElementById('chan');
   if(root){ root.innerHTML = html; fillImages(); }
 
-  // Entrance: the spot's logo rises from the centre of the colour wash up into
-  // the header, while the wash fades out to reveal the themed page.
-  if(enter && logo){
-    logo.style.visibility = 'hidden';
-    const fly = document.createElement('img');
-    fly.src = markSrc; fly.alt = '';
-    const big = Math.min(innerWidth * 0.52, 220);
-    Object.assign(fly.style, {
-      position:'fixed', left:(innerWidth/2 - big/2)+'px', top:(innerHeight/2 - big/2)+'px',
-      width:big+'px', height:big+'px', objectFit:'contain', zIndex:'70', pointerEvents:'none',
-      transition:'left .55s cubic-bezier(.4,0,.1,1),top .55s cubic-bezier(.4,0,.1,1),width .55s cubic-bezier(.4,0,.1,1),height .55s cubic-bezier(.4,0,.1,1)'
-    });
-    document.body.appendChild(fly);
-    requestAnimationFrame(() => { requestAnimationFrame(() => {
-      const to = logo.getBoundingClientRect();
-      fly.style.left = to.left+'px'; fly.style.top = to.top+'px';
-      fly.style.width = to.width+'px'; fly.style.height = to.height+'px';
-      enter.style.opacity = '0';
-    }); });
-    setTimeout(() => { logo.style.visibility = 'visible'; fly.remove(); if(enter) enter.remove(); }, 600);
-  } else if(enter){
-    requestAnimationFrame(() => { enter.style.opacity = '0'; setTimeout(() => enter.remove(), 500); });
-  }
+  landSpotLogo();
 }
 
 // editorial list row — headline on the right, sharp thumbnail on the left
