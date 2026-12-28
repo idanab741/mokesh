@@ -15,7 +15,7 @@ import fs from "node:fs";
 import { fullReport } from "./lib/report.mjs";
 import { SOURCES, LIMITS } from "./sources.mjs";
 import { fetchFeed } from "./lib/rss.mjs";
-import { generateDraft } from "./lib/generate.mjs";
+import { generateDraft, editDraft, usage } from "./lib/generate.mjs";
 import { validateDraft, tooClose } from "./lib/validate.mjs";
 import { knownUrls, existingIds, knownStories, recentStories, slugify, DRAFTS_DIR } from "./lib/spotDb.mjs";
 
@@ -73,11 +73,17 @@ async function main() {
       seenUrls.add(itemSrc.url);
       try {
         const report = await fullReport(itemSrc.url);
-        const facts = { ...item, report }, ask = async (again) => validateDraft(await generateDraft(facts, { ...itemSrc, published, again }), itemSrc);
-        let v = await ask(false);
-        for (let k = 0, same; v.ok && (same = tooClose(v.article, facts)); k++) {
-          if (k < 2) v = await ask(same);
-          else v = { ok: false, reason: "too close to the source's wording" };
+        const facts = { ...item, report }, draft = await generateDraft(facts, { ...itemSrc, published });
+        let v = validateDraft(draft, itemSrc);
+        // the editor works only on stories that are going in; a copied phrase goes back to the editor
+        if (v.ok && !covered.has(v.article.story)) {
+          let d = draft;
+          for (let k = 0, again = ""; ; k++) {
+            d = await editDraft(d, facts, { ...itemSrc, again });
+            v = validateDraft(d, itemSrc);
+            if (!v.ok || !(again = tooClose(v.article, facts))) break;
+            if (k === 2) { v = { ok: false, reason: "too close to the source's wording" }; break; }
+          }
         }
         if (!v.ok) { console.log(`  skip     ${v.reason}  — ${item.title.slice(0, 60)}`); skipped++; continue; }
 
@@ -94,9 +100,10 @@ async function main() {
       }
     }
   }
-  await Promise.all(Array.from({ length: 4 }, worker));
+  await Promise.all(Array.from({ length: 6 }, worker));
 
   console.log(`\nDone. ${made} drafts, ${skipped} skipped, ${failed} errors.`);
+  console.log("tokens [calls, in, out, cache write, cache read]:", JSON.stringify(usage));
   console.log(`Review drafts in ${DRAFTS_DIR}, then: node scripts/spot/publish.mjs`);
 }
 
