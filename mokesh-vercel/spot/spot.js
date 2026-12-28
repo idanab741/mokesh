@@ -111,6 +111,7 @@ const CHANNELS = [
   { id:'play',   name:'PLAY',    heb:'ספורט',  accent:'#37C871', logo:'chan-play.png',  topics:['sport'],         desc:'ספורט, קבוצות ותחרויות' },
   { id:'look',   name:'LOOK',    heb:'אופנה',  accent:'#F60E72', logo:'chan-look.png',  topics:['life'],          desc:'אופנה, סטייל, ביוטי וטיפוח' },
   { id:'frame',  name:'FRAME',   heb:'קולנוע', accent:'#FF4A1A', logo:'chan-frame.png', topics:['entertainment'], desc:'קולנוע, טלוויזיה, סטרימינג וסדרות' },
+  { id:'pixel',  name:'PIXEL',   heb:'טכנולוגיה', accent:'#5B16D6', logo:'chan-pixel.png', topics:['tech','ai'],  desc:'טכנולוגיה, גאדג׳טס ו-AI' },
   { id:'spot',   name:'SPOT',    heb:'ביזאר',  accent:'#C6F000', logo:'chan-spot.png',  topics:['odd'],           desc:'ביזאר, סיפורים חריגים ותופעות מוזרות' },
 ];
 const channelOf = id => CHANNELS.find(c => c.id === id) || CHANNELS[0];
@@ -176,3 +177,50 @@ function slideHTML(a){
   </article>`;
 }
 
+/* ============================================================
+   App shell: bottom tab bar + home-page helpers
+   ============================================================ */
+const BOTTOM_TABS = [
+  { id:'home',     label:'ראשי',  href:'/spot',          icon:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>' },
+  { id:'feed',     label:'בשבילך', href:'/spot/feed',     icon:'<circle cx="12" cy="12" r="9"/><path d="M10.5 8.5l5 3.5-5 3.5z" fill="currentColor" stroke="none"/>' },
+  { id:'discover', label:'גלה',    href:'/spot/discover', icon:'<circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>' },
+  { id:'saved',    label:'שמור',   href:'/spot/saved',    icon:'<path d="M6 4h12v16l-6-4-6 4z"/>' },
+];
+function bottomNavHTML(active){
+  return `<nav class="tabbar" aria-label="ניווט ראשי">` + BOTTOM_TABS.map(t =>
+    `<a class="tab ${t.id===active?'on':''}" href="${t.href}"${t.id===active?' aria-current="page"':''}>
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>
+       <span>${esc(t.label)}</span>
+     </a>`).join('') + `</nav>`;
+}
+function mountBottomNav(active){
+  document.body.insertAdjacentHTML('beforeend', bottomNavHTML(active));
+}
+
+// home-page channel stories: circular channel logos linking into the feed
+function homeStoriesHTML(){
+  return CHANNELS.map(c => {
+    const inner = c.logo ? `<img src="/spot/assets/${c.logo}" alt="${esc(c.name)}">`
+      : (c.id === 'hot' ? '<span class="glyph">🔥</span>' : `<img class="mark" src="/spot/assets/flow-mark.png" alt="">`);
+    const href = c.id === 'foryou' ? '/spot/feed' : `/spot/feed?ch=${c.id}`;
+    return `<a class="story-ch" href="${href}" style="--c:${c.accent}" title="${esc(c.desc)}">
+      <span class="ring">${inner}</span><span class="s-name">${esc(c.heb)}</span></a>`;
+  }).join('');
+}
+
+// horizontal channel rail for the home page
+function railCardHTML(a){
+  return `<a class="rcard" href="${articleUrl(a)}">
+    <span class="ph" data-q="${esc(a.q)}"></span>
+    <span class="rc-body"><b>${esc(a.title)}</b><i>על פי ${esc(a.source)} · ${readTime(a)} דק׳</i></span></a>`;
+}
+function channelRailHTML(ch){
+  const arts = channelArticles(ch).slice(0, 10);
+  if(!arts.length) return '';
+  const head = ch.logo
+    ? `<img class="rail-logo" src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}">`
+    : `<h3 class="rail-name">${esc(ch.name)}</h3>`;
+  return `<section class="crail">
+    <div class="rail-head">${head}<span class="rail-heb">${esc(ch.heb)}</span><a class="rail-more" href="/spot/feed?ch=${ch.id}">הכל ←</a></div>
+    <div class="rail-row">${arts.map(railCardHTML).join('')}</div></section>`;
+}
