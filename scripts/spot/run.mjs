@@ -16,7 +16,7 @@ import { SOURCES, LIMITS } from "./sources.mjs";
 import { fetchFeed } from "./lib/rss.mjs";
 import { generateDraft } from "./lib/generate.mjs";
 import { validateDraft } from "./lib/validate.mjs";
-import { knownUrls, existingIds, slugify, DRAFTS_DIR } from "./lib/spotDb.mjs";
+import { knownUrls, existingIds, knownStories, slugify, DRAFTS_DIR } from "./lib/spotDb.mjs";
 
 const arg = (name, def) => {
   const i = process.argv.indexOf(name);
@@ -33,6 +33,7 @@ async function main() {
   for (const f of fs.readdirSync(DRAFTS_DIR).filter((f) => f.endsWith(".json"))) usedIds.add(f.replace(/\.json$/, ""));
 
   const sources = SOURCES.filter((s) => !onlyTopic || s.topic === onlyTopic);
+  const covered = await knownStories();
   let made = 0, skipped = 0, failed = 0;
   const until = Date.now() + LIMITS.RUN_MINUTES * 60000;    // stop writing in time to publish what was written
   const recent = (d) => !d || Date.now() - new Date(d) < LIMITS.MAX_AGE_DAYS * 864e5;
@@ -67,6 +68,8 @@ async function main() {
         const v = validateDraft(raw, itemSrc);
         if (!v.ok) { console.log(`  skip     ${v.reason}  — ${item.title.slice(0, 60)}`); skipped++; continue; }
 
+        if (covered.has(v.article.story)) { console.log(`  skip     already covered: ${v.article.story}`); skipped++; continue; }
+        if (v.article.story) covered.add(v.article.story);
         v.article.id = slugify(item.title, usedIds);
         usedIds.add(v.article.id);
         fs.writeFileSync(`${DRAFTS_DIR}/${v.article.id}.json`, JSON.stringify(v.article, null, 2));

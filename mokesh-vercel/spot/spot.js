@@ -84,12 +84,6 @@ const TOPIC_IMG = {
   life:'lifestyle', trends:'fashion street', entertainment:'cinema', odd:'surreal abstract',
   health:'wellness', world:'city skyline', politics:'city skyline'
 };
-async function fetchImage(q){
-  if(!q) return null;
-  const r = await fetch(`/api/spot-image?q=${encodeURIComponent(q)}`);
-  if(!r.ok) return null;
-  return r.json();
-}
 // guaranteed real-photo fallback per topic — Unsplash CDN urls (no rate limit).
 const TOPIC_CDN = {
   travel: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc4MDY3fDB8MXxzZWFyY2h8MXx8dHJhdmVsJTIwbGFuZHNjYXBlfGVufDF8MHx8fDE3OTg0NzAwMTJ8MA&ixlib=rb-4.1.0&q=80&w=1080',
@@ -114,11 +108,9 @@ const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
 // moment and never swaps it. A story without one stays plain until its photo is found.
 const cdnFor = a => a && a.photo ? a.photo.url : BLANK;
 async function loadImage(slot){
-  const q1 = slot.dataset.q, q2 = slot.dataset.q2, base = slot.querySelector('.ph-base');
+  const q1 = slot.dataset.q, base = slot.querySelector('.ph-base');
   const own = ((window.SPOT && SPOT.articles) || []).find(a => a.q === q1 && a.photo);
-  let p = own && own.photo;
-  if(!p) try { p = await fetchImage(q1); } catch(e){}
-  if(!p && q2 && q2 !== q1){ try { p = await fetchImage(q2); } catch(e){} }
+  const p = own && own.photo;                              // found once by the content engine, so visitors never use up the photo quota
   if(!p){ if(base) base.src = TOPIC_CDN[slot.dataset.topic] || TOPIC_CDN._default; return; }
   if(!base) slot.insertAdjacentHTML('beforeend', `<img src="${esc(p.url)}" alt="${esc(p.alt)}">`);
   else { if(base.src !== p.url) base.src = p.url; base.alt = p.alt; }
@@ -153,7 +145,7 @@ const CHANNELS = [
   { id:'cosmos', name:'COSMOS',  heb:'מדע וחלל', accent:'#3D4CC0', logo:'chan-cosmos.png', topics:['science'],   desc:'חלל, מדע ותגליות' },
   { id:'gear',   name:'GEAR',    heb:'רכבים',  accent:'#E8A200', logo:'chan-gear.png',  topics:['cars'],          desc:'רכבים, מנועים וטכנולוגיית דרך' },
   { id:'deal',   name:'DEAL',    heb:'צרכנות', accent:'#E8312A', logo:'chan-deal.png',  topics:[],                desc:'צרכנות, קניות ומבצעים' },
-  { id:'rise',   name:'RISE',    heb:'כלכלה',  accent:'#111111', logo:null,              topics:['money'],         desc:'כלכלה ועסקים' },   // its logo has not been supplied yet
+  { id:'rise',   name:'RISE',    heb:'כלכלה',  accent:'#025441', logo:'chan-rise.png',  topics:['money'],         desc:'כלכלה ועסקים' },
   { id:'now',    name:'NOW',     heb:'עכשיו',  accent:'#ED1C24', logo:'chan-now.png',   topics:'__recent',        desc:'מה קורה עכשיו בעולם' },
   { id:'life',   name:'LIFE',    heb:'לייף',   accent:'#017274', logo:'chan-life.png',  topics:['life','health'], desc:'לייפסטייל, השראה ואנשים' },
   { id:'echo',   name:'ECHO',    heb:'מוזיקה', accent:'#C6F42A', logo:'chan-echo.png',  topics:[],                desc:'מוזיקה, פודקאסטים ואודיו' },
@@ -297,11 +289,11 @@ function channelRailHTML(ch){
 // exact background colour sampled from each logo tile, so a tile placed on a
 // header/wash of this colour has no visible edge (the square blends seamlessly).
 const CHAN_BG = {
-  bite:'#FEF5E6', gear:'#FCB901', deal:'#FEF6EE', buzz:'#EB0178', go:'#01E2FE',
+  rise:'#E5FDF1', bite:'#FEF5E6', gear:'#FCB901', deal:'#FEF6EE', buzz:'#EB0178', go:'#01E2FE',
   look:'#F10262', play:'#023A20', cosmos:'#000C28', pixel:'#F4EFFE', frame:'#FD2C00',
   spot:'#DFFE00', now:'#FEFEFE', life:'#017173', echo:'#3A036C', glam:'#5D0038'
 };
-const CUBE_CHANNELS = ['buzz','gear','bite','go','play','look','glam','life','echo','frame','pixel','cosmos','deal','now','spot'];
+const CUBE_CHANNELS = ['buzz','gear','bite','go','play','look','glam','life','echo','frame','pixel','rise','cosmos','deal','now','spot'];
 // short descriptive tagline per spot (what the channel is about)
 const CUBE_TAGS = {
   buzz:'טרנדים וויראלי', gear:'רכבים ומנועים', bite:'קולינריה ומסעדות', go:'תיירות ונופש',
@@ -318,7 +310,7 @@ const CUBE_TAGS = {
 // Narrow alphabets (LIFE, GLAM, PIXEL, BITE) are set a touch lower so they look equal too.
 const LETTER = {
   bite:.92, buzz:.48, cosmos:.485, deal:.56, echo:.46, frame:.4, gear:.89, glam:.86,
-  go:.96, life:.86, look:.9, now:.46, pixel:.87, play:1, spot:.78
+  rise:.68, go:.96, life:.86, look:.9, now:.46, pixel:.87, play:1, spot:.78
 };
 const logoH = (id, letter) => Math.round(letter / (LETTER[id] || 1) * 10) / 10;
 // transparent wordmark, trimmed to its content
@@ -548,10 +540,10 @@ const channelMatch = (ch, topic) => Array.isArray(ch.topics) && ch.topics.includ
 
 // The colour tower: every channel is a full-width band. The band at the middle of
 // the screen is open on its lead story; the others are closed strips.
-const TOWER_ORDER = ['buzz','gear','go','bite','cosmos','look','pixel','play','spot','frame','deal','echo','life','glam','now'];
+const TOWER_ORDER = ['buzz','gear','go','bite','cosmos','look','pixel','play','rise','spot','frame','deal','echo','life','glam','now'];
 // text colour that belongs to each channel's logo, for headlines on its brand colour
 const CHAN_INK = {
-  bite:'#C80000', gear:'#000000', deal:'#000000', buzz:'#FFF3DF', go:'#000A9E', look:'#FFFFFF', play:'#FFF8E8', cosmos:'#FFF3DF',
+  rise:'#025441', bite:'#C80000', gear:'#000000', deal:'#000000', buzz:'#FFF3DF', go:'#000A9E', look:'#FFFFFF', play:'#FFF8E8', cosmos:'#FFF3DF',
   pixel:'#4A00A8', frame:'#000000', spot:'#0B0B0C', now:'#D90000', life:'#FFF3DF', echo:'#D8FF00', glam:'#FFF3DF'
 };
 // How each band opens. Neighbours never share a move.
@@ -563,7 +555,7 @@ const CHAN_INK = {
 //  column logo turns upright on a colour column, photo slides in beside it
 //  solo   no stories yet: the logo itself grows to fill the band
 const TOWER_MOVE = {
-  buzz:'tag', gear:'wedge', go:'poster', bite:'floor', cosmos:'column', look:'side', pixel:'poster', play:'wedge',
+  rise:'poster', buzz:'tag', gear:'wedge', go:'poster', bite:'floor', cosmos:'column', look:'side', pixel:'poster', play:'wedge',
   spot:'tag', frame:'floor', deal:'column', echo:'wedge', life:'side', glam:'tag', now:'poster'
 };
 function towerHTML(arts){
@@ -574,7 +566,7 @@ function towerHTML(arts){
     const ch = channelOf(id);
     if(!ch || !ch.logo) continue;
     // channels sharing a topic get different stories; reuse one only when there is no other
-    const a = id === 'now' ? newest : arts.find(x => !used.has(x.id) && channelMatch(ch, x.topic)) || arts.find(x => channelMatch(ch, x.topic));
+    const a = id === 'now' ? newest : arts.find(x => !used.has(x.id) && magOf(x) === ch) || arts.find(x => magOf(x) === ch);
     if(a) used.add(a.id);
     html += `<article class="tw m-${a ? TOWER_MOVE[id] : 'solo'}" data-id="${id}" data-move="${a ? TOWER_MOVE[id] : 'solo'}" style="--bg:${CHAN_BG[id]};--ink:${CHAN_INK[id]}">
       <a class="tw-a" href="${a ? articleUrl(a) : '/spot/ch?id=' + id}">

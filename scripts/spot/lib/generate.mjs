@@ -30,6 +30,9 @@ const SYSTEM = `אתה עורך/ת החדשות של FLOW, מגזין תוכן �
 10. kind = news לידיעה, analysis לפרשנות או דעה, guide למדריך מעשי, review לביקורת או המלצה.
 11. rank = 1–5, חשיבות ועניין אמיתיים לקורא ישראלי: 5 חריג, 3 רגיל, 1 שולי או קידומי. לא לפי פופולריות.
 12. story = 2–5 מילים באנגלית עם מקפים שמזהות את האירוע עצמו, כך ששני דיווחים על אותו אירוע יקבלו אותו מזהה (למשל "curry-knee-injury").
+13. עברית של עורך ישראלי: לקרוא כל משפט שוב ולוודא שכך באמת אומרים בעברית. "מונדיאל" ולא "קאפ העולם", התאמה מלאה בין זכר לנקבה, בלי תרגום מילולי של ביטויים ובלי שמות מוזרים בתעתיק כשיש שם מקובל.
+14. להחזיר skip בכל אחד מאלה: האשמות פליליות, מיניות או משפטיות נגד אדם בשמו; תוכן מיני; מבצע או הטבה שיפוגו תוך יום-יומיים; טור דעה אישי או מכתבי קוראים בלי חדשה.
+15. בתוך הטקסטים להשתמש רק בגרשיים עבריים (״) ובגרש עברי (׳), ולעולם לא ב-" או ב-' בתוך ערך.
 
 פלט: JSON יחיד בלבד, ללא טקסט נוסף, בסכימה:
 {"topic":"<travel|food|tech|ai|cars|life|trends|entertainment|sport|science|health|money|odd>","title":"...","sub":"...","body":["...","..."],"why":"...","q":"...","country":"<us|uk|jp|kr|fr|it|gr|de|au|hk|ph>"|null,"mag":"...","blocks":["..."],"ents":["..."],"kind":"news","rank":3,"story":"..."}
@@ -61,7 +64,13 @@ function extractJson(text) {
 /**
  * @returns {Promise<object>} parsed model output (article fields, or {skip:true})
  */
-export async function generateDraft(item, src, { timeoutMs = 90000 } = {}) {
+export async function generateDraft(item, src, opts) {
+  try { return await writeDraft(item, src, opts); }
+  catch (e) { if (!(e instanceof SyntaxError)) throw e; }
+  return writeDraft(item, src, opts);                       // the answer was not valid JSON: one more try
+}
+
+async function writeDraft(item, src, { timeoutMs = 90000 } = {}) {
   // Offline dry-run: SPOT_DRY=1 returns a deterministic stub so the pipeline can
   // be tested end-to-end without an API key or spend.
   if (process.env.SPOT_DRY === "1") {

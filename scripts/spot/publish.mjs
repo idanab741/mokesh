@@ -1,9 +1,6 @@
 #!/usr/bin/env node
-// SPOT engine — publish step.
-// Takes the reviewed drafts in scripts/spot/drafts/ and merges them into
-// public/spot/data.js (prepend to articles + add flash items). Then clears the
-// drafts it published. This is the human-in-the-loop gate: you look at the
-// drafts first, delete any you don't want, then run this.
+// SPOT engine — publish step. Stores the new drafts, then puts online every stored story
+// that has got a photo of its own. A story without one waits for the next run.
 //
 // Usage:
 //   node scripts/spot/publish.mjs            # publish all drafts, then clear them
@@ -12,14 +9,12 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { publishArticles, DRAFTS_DIR } from "./lib/spotDb.mjs";
+import { publishArticles, waitingStories, goLive, DRAFTS_DIR } from "./lib/spotDb.mjs";
 
 const keep = process.argv.includes("--keep");
 const dry = process.argv.includes("--dry");
 
-if (!fs.existsSync(DRAFTS_DIR)) { console.log("No drafts dir — run run.mjs first."); process.exit(0); }
-const files = fs.readdirSync(DRAFTS_DIR).filter((f) => f.endsWith(".json"));
-if (files.length === 0) { console.log("No drafts to publish."); process.exit(0); }
+const files = fs.existsSync(DRAFTS_DIR) ? fs.readdirSync(DRAFTS_DIR).filter((f) => f.endsWith(".json")) : [];
 
 const articles = files.map((f) => JSON.parse(fs.readFileSync(path.join(DRAFTS_DIR, f), "utf8")));
 
@@ -29,23 +24,28 @@ if (dry) {
   process.exit(0);
 }
 
-// Each story keeps one photo, found once here through the site's own photo service (which
-// holds the Unsplash key). Without one the page looks for a photo by itself.
-const SITE = process.env.SPOT_SITE || "https://mokesh-psi.vercel.app";
-for (const a of articles) {
-  if (a.photo || !a.q) continue;
-  try {
-    const r = await fetch(`${SITE}/api/spot-image?q=${encodeURIComponent(a.q)}`, { signal: AbortSignal.timeout(15000) });
-    if (r.ok) a.photo = await r.json();
-    else console.warn(`  no photo (${r.status}) for ${a.id}`);
-  } catch (e) { console.warn(`  no photo (${e.message}) for ${a.id}`); }
-}
-
-const added = await publishArticles(articles);
-console.log(`Published ${added.length} into Supabase: ${added.join(", ") || "(none — all duplicates)"}`);
+const added = await publishArticles(articles, { status: "draft" });
+console.log(`Stored ${added.length} new stories.`);
 
 if (!keep) {
   for (const f of files) fs.rmSync(path.join(DRAFTS_DIR, f));
   console.log("Cleared published drafts.");
 }
-console.log("Live within ~1 minute on the site — no rebuild, no deploy.");
+
+// The photo service allows 50 requests an hour and each photo takes two, so a run stops
+// at the first refusal and the rest wait.
+const SITE = process.env.SPOT_SITE || "https://mokesh-psi.vercel.app";
+let live = 0;
+const queue = await waitingStories(24);
+for (const a of queue) {
+  let photo = null;
+  try {
+    const r = await fetch(`${SITE}/api/spot-image?q=${encodeURIComponent(a.q)}`, { signal: AbortSignal.timeout(15000) });
+    if (r.ok) photo = await r.json();
+    else if (r.status !== 404 && r.status !== 400) { console.warn(`Photo service refused (${r.status}); the rest wait for the next run.`); break; }
+  } catch (e) { console.warn(`Photo service failed (${e.message}); the rest wait for the next run.`); break; }
+  await goLive(a.id, photo);                                // no photo exists for it: the topic's own picture is used
+  console.log(`  live ${a.id}${photo ? "" : " (no photo found)"}`);
+  live++;
+}
+console.log(`${live} stories went online.`);
