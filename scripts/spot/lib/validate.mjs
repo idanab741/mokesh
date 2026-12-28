@@ -14,15 +14,19 @@ const SAME = { "ארצות הברית": "ארה״ב", "אמריקה": "ארה״�
 const clean = (s) => String(s || "").trim().replace(/([א-ת])"(?=[א-ת])/g, "$1״").replace(/([א-ת])'/g, "$1׳");
 
 const words = (s) => String(s).replace(/[^\p{L}\p{N}\s]/gu, "").toLowerCase().split(/\s+/).filter(Boolean);
-/** True when a text repeats the source's own wording: nine words in a row, or nearly the same title. */
+/** The source's own wording inside a text: a run of nine words, or nearly the same title. "" when there is none. */
 export function tooClose(article, item) {
   const from = words([item.title, item.summary, item.report].filter(Boolean).join(" ")), runs = new Set();
   for (let i = 0; i + 9 <= from.length; i++) runs.add(from.slice(i, i + 9).join(" "));
-  const copied = [article.sub, ...article.body].some((p) => { const w = words(p); return w.some((_, i) => i + 9 <= w.length && runs.has(w.slice(i, i + 9).join(" "))); });
+  for (const p of [article.sub, ...article.body]) {
+    const w = words(p), at = w.findIndex((_, i) => i + 9 <= w.length && runs.has(w.slice(i, i + 9).join(" ")));
+    if (at >= 0) return w.slice(at, at + 9).join(" ");
+  }
   const a = words(article.title), b = new Set(words(item.title));
-  return copied || (a.length > 3 && a.filter((x) => b.has(x)).length / a.length > .75);
+  return a.length > 3 && a.filter((x) => b.has(x)).length / a.length > .75 ? article.title : "";
 }
 
+const pageName = (v) => (/^[\p{L}\p{N} .,'’()&–-]{2,80}$/u.test(String(v || "")) && v !== "null" ? String(v).trim() : null);
 const wordCount = (s) => String(s).trim().split(/\s+/).filter(Boolean).length;
 
 /**
@@ -41,11 +45,6 @@ export function validateDraft(obj, src) {
 
   if (!title || !sub || body.length === 0) return { ok: false, reason: "missing-fields" };
   if (title.length > LIMITS.MAX_TITLE_CHARS) return { ok: false, reason: "title-too-long" };
-
-  // Key details: short label and short value; a list of fewer than three says too little to show.
-  const pairs = (Array.isArray(obj.facts) ? obj.facts : []).map((f) => ({ k: clean(f && f.k), v: clean(f && f.v) }))
-    .filter((f) => f.k && f.v && f.k.length <= 28 && f.v.length <= 60).slice(0, 6);
-  const facts = pairs.length >= 3 ? pairs : [];
 
   const bodyWords = wordCount(body.join(" "));
   if (bodyWords > LIMITS.MAX_BODY_WORDS) return { ok: false, reason: `body-too-long(${bodyWords}w)` };
@@ -74,7 +73,7 @@ export function validateDraft(obj, src) {
   const qClean = /^[\p{L}\p{N} '-]+$/u.test(q) && q.length <= 80 ? q : "";
 
   // Reject stray markup / HTML that would render as text.
-  const all = [title, sub, ...body, ...facts.flatMap((f) => [f.k, f.v])].join(" ");
+  const all = [title, sub, ...body].join(" ");
   if (/<[^>]+>/.test(all)) return { ok: false, reason: "contains-markup" };
 
   return {
@@ -86,10 +85,12 @@ export function validateDraft(obj, src) {
       url: src.url,
       date: src.date || new Date().toISOString().slice(0, 10),
       q: qClean || title,
-      title, sub, body, facts,
+      title, sub, body,
+      facts: [],                                            // the mark that the full report was looked for (see enrich.mjs)
       country: COUNTRY_IDS.includes(obj.country) ? obj.country : null,
       mag, blocks, ents, kind, rank, story,
-      photo_of: /^[\p{L}\p{N} .,'’()&–-]{2,80}$/u.test(String(obj.photo_of || "")) ? String(obj.photo_of).trim() : null,
+      photo_of: pageName(obj.photo_of),
+      photo2_of: pageName(obj.photo2_of) !== pageName(obj.photo_of) ? pageName(obj.photo2_of) : null,
       ...(src.lang ? { lang: src.lang } : {}),
     },
   };
