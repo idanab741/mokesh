@@ -228,11 +228,8 @@ function mixed(list, score = heat){
   }
   return out;
 }
-// The headlines: NOW's stories, and until there are enough of them, the important news of the others.
-function newsOf(arts){
-  const now = arts.filter(a => a.mag === 'now');
-  return now.length >= 9 ? now : arts.filter(a => a.mag === 'now' || (a.kind === 'news' && (a.rank || 3) >= 4));
-}
+// The headlines are NOW's own stories. A story of another magazine never appears under NOW's name.
+const newsOf = arts => arts.filter(a => a.mag === 'now');
 function channelArticles(ch){
   const all = SPOT.articles || [];
   if(ch.topics === null) return all;                       // בשבילך = everything
@@ -673,14 +670,13 @@ const TOWER_MOVE = {
   spot:'tag', earth:'poster', frame:'floor', deal:'column', echo:'wedge', life:'side', glam:'tag', now:'poster'
 };
 function towerHTML(arts){
-  const newest = arts[0];                                     // NOW has no topic of its own: it leads with the latest story
-  const used = new Set(newest ? [newest.id] : []);
+  const used = new Set();
   let html = '';
   for(const id of TOWER_ORDER){
     const ch = channelOf(id);
     if(!ch || !ch.logo) continue;
     // channels sharing a topic get different stories; reuse one only when there is no other
-    const a = id === 'now' ? newest : arts.find(x => !used.has(x.id) && magOf(x) === ch) || arts.find(x => magOf(x) === ch);
+    const a = arts.find(x => !used.has(x.id) && magOf(x) === ch) || arts.find(x => magOf(x) === ch);
     if(a) used.add(a.id);
     html += `<article class="tw m-${a ? TOWER_MOVE[id] : 'solo'}" data-id="${id}" data-move="${a ? TOWER_MOVE[id] : 'solo'}" style="--bg:${CHAN_BG[id]};--ink:${CHAN_INK[id]}">
       <a class="tw-a" href="${a ? articleUrl(a) : '/spot/ch?id=' + id}">
