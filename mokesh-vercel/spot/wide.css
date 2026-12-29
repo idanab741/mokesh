@@ -195,3 +195,13 @@ main:not(:has(.a-more)) article>:not(.a-hero){grid-column:2/5;width:100%;max-wid
 /* ---------- discover, saved ---------- */
 .home-body .home{max-width:1240px;padding:24px 0 72px}
 @media (prefers-reduced-motion:reduce){.w-head *,.flow2 .tw{transition:none!important}}
+
+/* weather on a computer */
+.w-bar .w-wx{display:flex;align-items:center;gap:7px;color:#fff;text-decoration:none;--ac:currentColor;--gap:#FF3305}.w-wx .wx-i{width:32px;height:32px}.w-wx .wx-n{font-size:21px}
+.wx-body .chan-nav{display:none}
+.wx-page{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;max-width:1160px;margin:44px auto 0}
+.wx-now{grid-row:1/span 5;padding:26px 34px 0;display:flex;flex-direction:column}.wx-now .wx-big .wx-n{font-size:210px}.wx-now .wx-big .wx-i{width:190px}.wx-now h1{font-size:44px}.wx-now p{font-size:21px}.wx-hrs{margin:auto -34px 0}
+.wx-days{padding:12px 28px}.wx-days div{min-height:66px;grid-template-columns:84px 40px 40px 1fr 40px}.wx-page .wx-all{margin:0;padding:0 28px}
+.b-wx{padding:44px var(--g) 0}.b-wx .wx-hd{padding:0 0 18px}.wx-land{display:flex}.b-wx .wx-row,.b-wx .wx-row.me{flex:1;display:grid;grid-template-columns:1fr;align-content:space-between;justify-items:start;gap:14px;min-height:236px;padding:18px 16px;border:0;border-right:1px solid rgba(255,255,255,.2)}.b-wx .wx-row.me{flex:1.700}.b-wx .wx-row .wx-i{width:52px;height:52px}.b-wx .wx-row.me .wx-i{width:76px;height:76px}.b-wx .wx-src{padding:14px 0 0}
+.feed-body .wx-over{box-sizing:border-box;inset:82px 0 190px;padding:0 24px}.wx-week{bottom:0}
+.wx-pick{inset:auto;top:50%;left:50%;width:520px;max-height:80vh;transform:translate(-50%,-50%);padding:26px 30px;box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
