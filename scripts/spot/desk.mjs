@@ -6,6 +6,7 @@
 //   node scripts/spot/desk.mjs wire                     refresh the whole table from all the feeds
 //   node scripts/spot/desk.mjs radar  <file.jsonl>      what the world shares, votes for and looks up right now
 //   node scripts/spot/desk.mjs clips  <url>...          the posts and videos that reports show, or details of a post
+//   node scripts/spot/desk.mjs look   <folder> <file.json>   the finished page as a picture, embedded posts included
 //   node scripts/spot/desk.mjs photos <folder> "Teddy Stadium" "Nir Oz" "stock:rainy street"
 //                                                   real photos by the exact name of an English Wikipedia article, and stock
 //                                                   photos by words. Saves photos.json and a numbered contact sheet for each
@@ -29,7 +30,7 @@ const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 async function runOnGitHub(inputs) {
   const from = new Date(Date.now() - 5000).toISOString(), tag = Math.random().toString(36).slice(2, 10);
   const tmp = `/tmp/desk-${tag}.json`;
-  fs.writeFileSync(tmp, JSON.stringify({ ref: "main", inputs: { ...inputs, tag } }));
+  fs.writeFileSync(tmp, JSON.stringify({ ref: process.env.DESK_REF || "main", inputs: { ...inputs, tag } }));
   gh("-X", "POST", `${FLOW}/dispatches`, "--input", tmp); fs.rmSync(tmp);
   for (let k = 0; k < 100; k++) {
     await wait(k ? 6 : 4);
@@ -72,6 +73,11 @@ else if (what === "send") {
 }
 else if (what === "read") await runOnGitHub({ read: args.join(",") });
 else if (what === "wire") await runOnGitHub({});
+else if (what === "look") {                              // pictures of the finished page, with the embedded posts
+  const [dir, ...files] = args, log = await runOnGitHub({ look: JSON.stringify(files.flatMap((f) => JSON.parse(fs.readFileSync(f, "utf8")))) });
+  fs.mkdirSync(dir, { recursive: true });
+  for (const l of log) { const m = /^SHOT (\S+) (.+)$/.exec(l); if (m) { const f = path.join(dir, m[1]); fs.writeFileSync(f, Buffer.from(m[2], "base64")); console.log(f); } else if (l.startsWith("look ")) console.log(l); }
+}
 else if (what === "clips") { const log = await runOnGitHub({ clips: args.join(",") }); console.log(log.filter((l) => /^(CLIP |clips )/.test(l)).join("\n")); }
 else if (what === "radar") {
   const f = args[0] || "radar.jsonl", log = await runOnGitHub({ radar: "1" });
@@ -108,4 +114,4 @@ else if (what === "photos") {
   }
   console.log("Look at the sheets, then take the numbers you want from photos.json.");
 }
-else console.log("check | send | read | wire | radar | clips | photos");
+else console.log("check | send | read | wire | radar | clips | look | photos");

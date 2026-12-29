@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=386bfae4">
+<link rel="stylesheet" href="/spot/spot.css?v=86e582e7">
 </head>
 <body class="art-body">
 <main id="main"></main>
@@ -37,7 +37,7 @@
   FS.set('readEnts', [...new Set([...(a.ents || []), ...FS.get('readEnts')])].slice(0, 60));
 
   const ch = magOf(a), bg = CHAN_BG[ch.id], band = CHAN_INK_BAND[ch.id] || bg, st = document.body.style;
-  st.setProperty('--bg', bg); st.setProperty('--mag', band); st.setProperty('--magink', isLight(band) ? '#0B0B0C' : '#fff');
+  st.setProperty('--bg', bg); st.setProperty('--mag', band); const line = /^#f{3,6}$/i.test(band) ? ch.accent : band; st.setProperty('--strap', line); st.setProperty('--strapink', isLight(line) ? '#0B0B0C' : '#fff'); st.setProperty('--magink', isLight(band) ? '#0B0B0C' : '#fff');
 
   // Only stories that really touch this one: the same event, or the same person, company,
   // place or subject. Never just the same category; with none, the block is not shown.
@@ -52,22 +52,33 @@
   const toggle = (k, icon, label, done) => `<button data-k="${k}" data-off="${label}" data-on="${done}" aria-pressed="${FS.has(k, a.id)}">${svg(icon)}<span>${FS.has(k, a.id) ? done : label}</span></button>`;
   // the second photo sits inside the text, after the second paragraph
   const second = a.photo2 && a.photo2.url ? `<figure class="a-pic"><img src="${esc(a.photo2.url)}" alt="${esc(a.photo2.alt)}" loading="lazy"><figcaption>${creditHTML(a.photo2)}</figcaption></figure>` : '';
-  const cut = Math.min(2, a.body.length - 1), text = ps => ps.map(p => `<p>${esc(p)}</p>`).join('');
+  // real footage: the public post itself, in its platform's own player and under its author's name
+  const c = a.clip || {}, yt = (/[?&]v=([\w-]{11})$/.exec(c.url || '') || [])[1], xp = /^https:\/\/x\.com\/\w+\/status\/\d+$/.test(c.url || '');
+  const clip = !yt && !xp ? '' : `<figure class="a-clip">${yt
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0" title="${esc(c.say || 'סרטון')}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+    : `<blockquote class="twitter-tweet" data-dnt="true" data-conversation="none" data-lang="he"><a href="${esc(c.url.replace('x.com', 'twitter.com'))}">הפוסט המקורי ב-X</a></blockquote>`}<figcaption>${c.say ? esc(c.say) + ' ' : ''}<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.by || '')} / ${yt ? 'YouTube' : 'X'}</a></figcaption></figure>`;
+  const cut = Math.min(2, a.body.length - 1), at = Math.min(c.after || 3, a.body.length);
+  const text = (ps, from) => ps.map((p, i) => `<p>${esc(p)}</p>${clip && from + i + 1 === at ? clip : ''}`).join('');
   main.innerHTML = `
     <article>
       <header class="a-hero">
         ${photo(a)}
         <a class="a-flag" href="/spot/ch?id=${ch.id}" aria-label="למגזין ${esc(ch.name)}"><img src="${markOf(ch)}" alt="${esc(ch.name)}"></a>
         <div class="a-top"><button data-back aria-label="חזרה">${svg('<path d="M9 4l8 8-8 8"/>')}</button><button data-share aria-label="שיתוף">${SHARE}</button></div>
-        <div class="a-ht"><h1${a.title.length > 46 ? ' class="long"' : ''}>${esc(a.title)}</h1><p>${esc(a.sub)}</p><small>${readTime(a)} דק׳ קריאה${a.date ? ' · ' + shortDate(a.date) : ''}</small></div>
+        <div class="a-ht">${a.strap ? `<b class="a-strap">${esc(a.strap)}</b>` : ''}<h1${a.title.length > 46 ? ' class="long"' : ''}>${esc(a.title)}</h1><p>${esc(a.sub)}</p><small>${readTime(a)} דק׳ קריאה${a.date ? ' · ' + shortDate(a.date) : ''}</small></div>
       </header>
       ${a.photo && a.photo.photographer ? `<div class="a-credit">${creditHTML(a.photo)}</div>` : ''}
-      <div class="a-txt">${second ? text(a.body.slice(0, cut)) + second + text(a.body.slice(cut)) : text(a.body)}</div>
+      <div class="a-txt">${second ? text(a.body.slice(0, cut), 0) + second + text(a.body.slice(cut), cut) : text(a.body, 0)}</div>
       <p class="a-src">נכתב במערכת FLOW על בסיס דיווח של <a href="${esc(safeLink(a.url))}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
       <div class="a-act">${toggle('saved', '<path d="M6 3h12v18l-6-5-6 5z"/>', 'שמירה', 'נשמר')}${toggle('liked', '<path d="M12 20.500S3.500 15 3.500 8.800C3.500 5.800 5.600 4 8 4c1.800 0 3.200 1 4 2.500C12.800 5 14.200 4 16 4c2.400 0 4.500 1.800 4.500 4.800C20.500 15 12 20.500 12 20.500z"/>', 'אהבתי', 'אהבתי')}<button data-talk>${CM_ICON}<span>תגובות</span></button><button data-share>${SHARE}<span>שיתוף</span></button></div>
     </article>
     ${more.length ? `<section class="a-more"><h2>עוד בנושא הזה</h2>${more.map(x => `<a class="a-m" href="${articleUrl(x)}">${photo(x)}<b>${esc(x.title)}</b></a>`).join('')}${subject && subject[1] ? `<a class="a-go" href="/spot/feed?about=${encodeURIComponent(subject[0])}">להחליק בנושא ${esc(subject[0])}</a>` : ''}</section>` : ''}`;
 
+  if(xp){                                                  // the player is fetched only when the reader gets near it
+    const near = new IntersectionObserver(es => { if(!es.some(e => e.isIntersecting)) return; near.disconnect();
+      const j = document.createElement('script'); j.src = 'https://platform.twitter.com/widgets.js'; j.async = true; document.body.append(j); }, { rootMargin: '700px' });
+    near.observe(main.querySelector('.a-clip'));
+  }
   const talk = main.querySelector('[data-talk] span'), count = n => { talk.textContent = n ? `תגובות ${n}` : 'תגובות'; };
   commentCounts([a.id]).then(n => count(n[a.id]));
   main.addEventListener('click', async e => {
