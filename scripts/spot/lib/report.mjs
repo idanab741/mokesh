@@ -34,6 +34,13 @@ const text = (h) => h.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/
 /** Paragraphs of the main story in an HTML page, up to `max` characters. */
 export function mainText(html, max = 7000) {
   const clean = html.replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style|noscript|nav|header|footer|aside|form|figure|svg)\b[\s\S]*?<\/\1>/gi, " ");
+  // many sites draw the text with a script, and give the whole of it to search engines in a data block
+  for (const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    const d = m[1].match(/"articleBody"\s*:\s*("(?:[^"\\]|\\.)*")/);
+    if (!d || /"isAccessibleForFree"\s*:\s*"?false/i.test(m[1])) continue;
+    let t = ""; try { t = JSON.parse(d[1].replace(/[\n\r\t]/g, " ")); } catch { continue; }
+    t = text(t); if (t.length > 600) return t.slice(0, max);
+  }
   const story = (clean.match(/<article\b[\s\S]*?<\/article>/gi) || []).sort((a, b) => b.length - a.length)[0];
   const read = (h) => (h.match(/<p\b[^>]*>[\s\S]*?<\/p>/gi) || []).map(text).filter((p) => p.length > 45);
   let ps = story ? read(story) : [];
@@ -42,14 +49,15 @@ export function mainText(html, max = 7000) {
 }
 
 /** @returns {Promise<string>} "" when the site does not serve it */
-export async function fullReport(url) {
+export async function fullReport(url, why = () => {}) {
   try {
-    if (!(await allowed(url))) return "";
+    if (!(await allowed(url))) { why("robots.txt"); return ""; }
     const r = await fetch(url, { headers: { "User-Agent": UA, accept: "text/html" }, signal: AbortSignal.timeout(15000) });
-    if (!r.ok || !/html/.test(r.headers.get("content-type") || "")) return "";
-    const t = mainText(await r.text());
+    if (!r.ok || !/html/.test(r.headers.get("content-type") || "")) { why(`HTTP ${r.status}`); return ""; }
+    const h = await r.text(), t = mainText(h);
+    if (t.length <= 300) why(`no text (${h.length} chars, ${(h.match(/<p\b/gi) || []).length} p, body data: ${/articleBody/.test(h)})`);
     return t.length > 300 ? t : "";
-  } catch { return ""; }
+  } catch (e) { why(e.name); return ""; }
 }
 
 /** The title and description a page gives itself. */
