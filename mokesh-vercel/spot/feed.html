@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=75a7b346">
+<link rel="stylesheet" href="/spot/spot.css?v=e40dc609">
 <style>@view-transition{navigation:auto}</style>
 </head>
 <body class="feed-body has-tabbar">
@@ -22,8 +22,8 @@
 
 <div class="feed-hint" id="hint" aria-hidden="true">החליקו למעלה להמשך ↑</div>
 
-<script src="/spot/spot.js?v=069cb73f"></script>
-<script src="/spot/comments.js?v=afd69aae"></script>
+<script src="/spot/spot.js?v=6c9e73a1"></script>
+<script src="/spot/comments.js?v=3124cbfa"></script>
 <script>
 mountBottomNav('feed');
 (async function () {
@@ -94,7 +94,7 @@ mountBottomNav('feed');
   // The mix: pick subjects, then watch only them. Kept on this device. A picked subject turns
   // over and shows its magazine. Opens by itself the first time a reader comes to the reels.
   const SUBJECTS = [['now', 'חדשות'], ['go', 'תיירות'], ['bite', 'אוכל'], ['play', 'ספורט'], ['frame', 'קולנוע'], ['pixel', 'טכנולוגיה'], ['echo', 'מוזיקה'], ['look', 'אופנה'], ['gear', 'רכבים'],
-    ['cosmos', 'חלל ומדע'], ['rise', 'כלכלה'], ['glam', 'סלבס'], ['life', 'לייפסטייל'], ['buzz', 'טרנדים'], ['deal', 'צרכנות'], ['spot', 'ביזאר']];
+    ['cosmos', 'חלל ומדע'], ['earth', 'מזג אוויר וטבע'], ['rise', 'כלכלה'], ['glam', 'סלבס'], ['life', 'לייפסטייל'], ['buzz', 'טרנדים'], ['deal', 'צרכנות'], ['spot', 'ביזאר']];
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   function openMix(first){
     if(document.querySelector('.mix')) return closeMix();
