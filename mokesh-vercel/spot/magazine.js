@@ -144,14 +144,42 @@ function drawMagazine(ch){
   box.querySelector('.m-subs').scrollLeft = at;
   fillImages();
 }
-// NOW: only what is truly breaking. On a quiet day it says so, and shows the latest under its real name.
-async function drawNow(){
-  let alerts = [];
-  try { const r = await fetch('/api/spot-alert'); if(r.ok) alerts = (await r.json()).alerts || []; } catch(e){}
-  const hot = alerts.map(a => newsCard(safeLink(a.url), a.title, a.starts_at, true)).join('');
-  document.getElementById('magBody').innerHTML =
-    (hot ? headHTML(BLOCKS.find(b => b.id === 'now-1').name) + `<div class="v-updates">${hot}</div>` : '<p class="now-quiet">אין כרגע אירוע מתפרץ באזור שלכם</p>')
-    + headHTML('העדכונים האחרונים') + `<div class="v-updates">${byTime(newsOf(SPOT.articles || [])).slice(0, 30).map(a => newsCard(articleUrl(a), a.title, a.created_at)).join('')}</div><div class="f2-end"></div>`;
+// NOW is a news magazine: the top story, two beside it, Israel, the flashes, the world, the rest.
+// Every story appears once. A breaking event near the reader goes in red above everything.
+const clockOf = at => { const d = new Date(at || 0); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : shortDate(at); };
+const newsRow = a => `<a class="mrow" href="${articleUrl(a)}"><span class="mr-b">${kindHTML(a)}<strong>${esc(a.title)}</strong><span class="mm">${agoText(a.created_at)}</span></span>${pic(a, 500)}</a>`;
+function composeNews(arts){
+  const hot = a => heat(a) + ((a.blocks || []).includes('now-1') ? .8 : 0);    // what the desk marked as breaking leads
+  let left = dedupe(arts).sort((a, b) => hot(b) - hot(a));
+  const take = (n, ok = () => true) => { const l = left.filter(ok).slice(0, n); left = left.filter(a => !l.includes(a)); return l; };
+  const il = a => a.country === 'il', out = a => !il(a);
+  const lead = take(1, a => a.photo)[0] || take(1)[0];
+  const pair = [...take(1, il), ...take(1, out)];
+  if(pair.length === 1) pair.push(...take(1));
+  if(pair.length === 1) left.unshift(pair.pop());           // one alone would leave half the row empty
+  const israel = take(4, il), world = take(6, out);
+  const flash = byTime(left).slice(0, 5);
+  return { lead, pair, israel, world, flash, more: left.filter(a => !flash.includes(a)) };
+}
+function drawNow(){
+  const n = composeNews(newsOf(SPOT.articles || [])), box = document.getElementById('magBody');
+  const block = (id, name, body) => `<section class="mblock b-${id}">${headHTML(name)}${body}</section>`;
+  const list = l => `<div class="v-list">${l.map(newsRow).join('')}</div>`;
+  let html = '<div id="nowHot"></div>';
+  if(n.lead) html += `<div class="m-lead n-lead">${VIEWS.lead([n.lead])}</div>`;
+  if(n.pair.length) html += `<div class="n-pair">${n.pair.map(a => `<a href="${articleUrl(a)}">${pic(a, 700)}<strong>${esc(a.title)}</strong></a>`).join('')}</div>`;
+  if(n.israel.length) html += block('israel', 'ישראל', list(n.israel));
+  if(n.flash.length) html += `<section class="n-flash"><h2>מבזקים</h2>${n.flash.map(a => `<a href="${articleUrl(a)}"><time>${clockOf(a.created_at)}</time><strong>${esc(a.title)}</strong></a>`).join('')}</section>`;
+  if(n.world.length) html += block('world', 'העולם', n.world.length > 1 ? VIEWS.rail(n.world) : list(n.world));
+  if(n.more.length) html += block('more', 'עוד חדשות', list(n.more));
+  if(!n.lead) html += '<div class="chan-empty">החדשות הראשונות בדרך</div>';
+  box.innerHTML = html + '<div class="f2-end"></div>';
+  fillImages();
+  // asked for after the page is drawn, so a slow answer never holds the news back
+  fetch('/api/spot-alert').then(r => r.ok ? r.json() : {}).then(d => {
+    const hot = (d.alerts || []).map(a => newsCard(safeLink(a.url), a.title, a.starts_at, true)).join('');
+    if(hot) document.getElementById('nowHot').innerHTML = `<div class="v-updates n-hot">${hot}</div>`;
+  }).catch(() => {});
 }
 function renderChannelPage(){
   const ch = channelOf(new URLSearchParams(location.search).get('id') || 'now'), bg = CHAN_BG[ch.id] || '#111', dark = !isLight(bg);
