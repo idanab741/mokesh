@@ -52,8 +52,9 @@
   const SHARE = svg('<path d="M12 15V3M7 8l5-5 5 5M5 13v8h14v-8"/>');
   const photo = x => `<span class="ph"><img src="${esc(x.photo ? x.photo.url : TOPIC_CDN[x.topic] || TOPIC_CDN._default)}" alt="${esc(x === a && x.photo ? x.photo.alt : '')}"></span>`;
   const toggle = (k, icon, label, done) => `<button data-k="${k}" data-off="${label}" data-on="${done}" aria-pressed="${FS.has(k, a.id)}">${svg(icon)}<span>${FS.has(k, a.id) ? done : label}</span></button>`;
-  // the second photo sits inside the text, after the second paragraph
-  const second = a.photo2 && a.photo2.url ? `<figure class="a-pic"><img src="${esc(a.photo2.url)}" alt="${esc(a.photo2.alt)}" loading="lazy"><figcaption>${creditHTML(a.photo2)}</figcaption></figure>` : '';
+  // more photos sit inside the text: the first after the second paragraph, then one after each that follows
+  const pics = [].concat(a.photo2 || []).filter(p => p && p.url);
+  const picAt = n => pics.map((p, i) => Math.min(2 + i, a.body.length - (i ? 0 : 1)) === n ? `<figure class="a-pic"><img src="${esc(p.url)}" alt="${esc(p.alt)}" loading="lazy"><figcaption>${creditHTML(p)}</figcaption></figure>` : '').join('');
   // real footage: the public post itself, in its platform's own player and under its author's name,
   // or a film of ours made from public images. A story may carry one or several.
   const clips = [].concat(a.clip || []).map(c => {
@@ -66,12 +67,11 @@
   }).filter(c => c.ok);
   const film = clips.find(c => c.yt && c.lead);            // the footage opens the story; nothing may cover the player
   const clipAt = n => clips.filter(c => c !== film && c.at === n).map(c => `<figure class="a-clip${c.wide ? ' wide' : ''}">${c.player}<figcaption>${c.byline}</figcaption></figure>`).join('');
-  const cut = Math.min(2, a.body.length - 1);
   // a story told in parts: each has its own picture and credit, a date or an hour, and a few lines
   const pt = a.parts || {}, partsAt = Math.min(pt.after || a.body.length, a.body.length);
   const parts = (pt.items || []).length ? `<div class="a-parts">${pt.items.map(x => `<section>${x.photo ? `<figure><img src="${esc(x.photo.url)}" alt="${esc(x.photo.alt)}" loading="lazy"><figcaption>${esc(x.photo.credit)}</figcaption></figure>` : ''}<div class="in">
     ${x.when ? `<div class="when"><b>${esc(x.when)}</b>${x.note ? `<i>${esc(x.note)}</i>` : ''}</div>` : ''}${x.title ? `<h2>${esc(x.title)}</h2>` : ''}${x.tag ? `<small>${esc(x.tag)}</small>` : ''}${(x.text || []).map(p => `<p>${esc(p)}</p>`).join('')}</div></section>`).join('')}</div>` : '';
-  const text = (ps, from) => ps.map((p, i) => `<p>${esc(p)}</p>${from + i + 1 === partsAt ? parts : ''}${clipAt(from + i + 1)}`).join('');
+  const text = (ps, from) => ps.map((p, i) => `<p>${esc(p)}</p>${from + i + 1 === partsAt ? parts : ''}${clipAt(from + i + 1)}${picAt(from + i + 1)}`).join('');
   main.innerHTML = `
     <article>
       <header class="a-hero${film ? ' film' : ''}">
@@ -81,7 +81,7 @@
         <div class="a-ht">${a.strap ? `<b class="a-strap">${esc(a.strap)}</b>` : ''}<h1${a.title.length > 46 ? ' class="long"' : ''}>${esc(a.title)}</h1><p>${esc(a.sub)}</p><small>${readTime(a)} דק׳ קריאה${a.date ? ' · ' + shortDate(a.date) : ''}</small></div>
       </header>
       ${film ? `<div class="a-credit"><span class="credit">סרטון: ${film.byline}</span></div>` : a.photo && a.photo.photographer ? `<div class="a-credit">${creditHTML(a.photo)}</div>` : ''}
-      <div class="a-txt">${second ? text(a.body.slice(0, cut), 0) + second + text(a.body.slice(cut), cut) : text(a.body, 0)}</div>
+      <div class="a-txt">${text(a.body, 0)}</div>
       <p class="a-src">נכתב במערכת FLOW על בסיס דיווח של <a href="${esc(safeLink(a.url))}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
       <div class="a-act">${toggle('saved', '<path d="M6 3h12v18l-6-5-6 5z"/>', 'שמירה', 'נשמר')}${toggle('liked', '<path d="M12 20.500S3.500 15 3.500 8.800C3.500 5.800 5.600 4 8 4c1.800 0 3.200 1 4 2.500C12.800 5 14.200 4 16 4c2.400 0 4.500 1.800 4.500 4.800C20.500 15 12 20.500 12 20.500z"/>', 'אהבתי', 'אהבתי')}<button data-talk>${CM_ICON}<span>תגובות</span></button><button data-share>${SHARE}<span>שיתוף</span></button></div>
     </article>
