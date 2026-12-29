@@ -41,7 +41,7 @@ async function realPhoto(name) {
     if (!p || used.has(p.url)) return null;
     used.add(p.url);
     return p;
-  } catch (e) { console.warn(`  real photo of ${name}: ${e.message}`); return null; }
+  } catch (e) { console.warn(`  real photo of ${name}: ${e.message}`); return undefined; }   // refused for now: not the same as "there is none"
 }
 
 // Otherwise a stock photo. That service allows 50 requests an hour and each photo takes two,
@@ -52,6 +52,7 @@ let live = 0, waiting = 0, stockOpen = true;
 const queue = (await waitingStories(100)).sort((a, b) => (b.country === "il") - (a.country === "il") || b.rank - a.rank);
 for (const a of queue) {
   let photo = await realPhoto(a.photo_of);
+  if (photo === undefined) { waiting++; continue; }           // asks again next time, instead of settling for a stock photo
   if (!photo) {
     if (!stockOpen) { waiting++; continue; }
     try {
@@ -68,6 +69,7 @@ console.log(`${live} stories went online, ${waiting} wait for a photo.`);
 
 for (const a of await wantBetterPhoto()) {
   const photo = await realPhoto(a.photo_of);
+  if (photo === undefined) continue;
   await setPhoto(a.id, photo);
   console.log(`  better photo ${a.id}: ${photo ? `${photo.alt} / ${photo.photographer} / ${photo.license}` : "none"}`);
 }

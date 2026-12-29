@@ -11,7 +11,7 @@
 //   2. Prefer feeds whose items are facts/announcements, not creative essays.
 //   3. `source` = the human-readable outlet name shown to readers.
 //   4. Feeds move — a feed that fails to load is skipped automatically at run
-//      time (run.mjs logs "feed FAIL"), it does not stop the run. Comment out
+//      time (wire.mjs logs "feed FAIL"), it does not stop the run. Comment out
 //      any that stay broken.
 //
 // topic ids must match the set in lib/validate (LIMITS.TOPICS), the DB check
@@ -131,7 +131,7 @@ export const SOURCES = [
   { source: "The Local Germany", url: "https://feeds.thelocal.com/rss/de",                      topic: "life", lang: "אנגלית" },
   { source: "The Local Italy",   url: "https://feeds.thelocal.com/rss/it",                      topic: "life", lang: "אנגלית" },
 
-  // --- Israel: half of every run (see run.mjs). Outlets that refuse automated readers are left out. ---
+  // --- Israel: half of what the newsroom publishes. Outlets that refuse automated readers are left out. ---
   { source: "ynet", url: "https://www.ynet.co.il/Integration/StoryRss2.xml", topic: "news", lane: "il-news-1", il: true, lang: "עברית" },
   { source: "ישראל היום", url: "https://www.israelhayom.co.il/rss.xml", topic: "news", lane: "il-news-1", il: true, lang: "עברית" },
   { source: "סרוגים", url: "https://www.srugim.co.il/feed", topic: "news", lane: "il-news-1", il: true, lang: "עברית" },
@@ -168,7 +168,7 @@ export const SOURCES = [
   { source: "Sky News", url: "https://feeds.skynews.com/feeds/rss/world.xml", topic: "news", lane: "world", lang: "אנגלית" },
 ];
 
-// Guardrail knobs the pipeline enforces (see lib/generate.mjs + lib/validate.mjs).
+// Guardrail knobs the pipeline enforces (see lib/validate.mjs).
 export const LIMITS = {
   MAX_BODY_WORDS: 360,   // hard cap; longer drafts are rejected, not trimmed
   MAX_TITLE_CHARS: 70,

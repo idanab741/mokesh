@@ -25,11 +25,20 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'invalid q' });
   }
 
+  const many = Math.min(20, Math.max(0, parseInt(req.query.n, 10) || 0));   // ?n=12: a list to choose from, for the picture desk
   const search = new URL('https://api.unsplash.com/search/photos');
   search.searchParams.set('query', q);
-  search.searchParams.set('per_page', '1');
+  search.searchParams.set('per_page', String(many || 1));
   search.searchParams.set('orientation', 'landscape');
   search.searchParams.set('content_filter', 'high');
+
+  const shape = p => ({
+    url: p.urls.regular,
+    alt: p.alt_description || q,
+    photographer: p.user.name,
+    photographerUrl: withReferral(p.user.links.html),
+    unsplashUrl: withReferral('https://unsplash.com/'),
+  });
 
   let photo;
   try {
@@ -39,6 +48,10 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: `unsplash ${r.status}` });
     }
     const data = await r.json();
+    if (many) {
+      res.setHeader('Cache-Control', `public, s-maxage=${DAY}`);
+      return res.status(200).json({ results: ((data && data.results) || []).map(p => ({ ...shape(p), w: p.width, h: p.height })) });
+    }
     photo = data && Array.isArray(data.results) ? data.results[0] : undefined;
   } catch (e) {
     res.setHeader('Cache-Control', `public, s-maxage=${RETRY}`);
@@ -54,11 +67,5 @@ export default async function handler(req, res) {
   fetch(photo.links.download_location, { headers: { Authorization: `Client-ID ${key}` } }).catch(() => {});
 
   res.setHeader('Cache-Control', `public, s-maxage=${CACHE}, stale-while-revalidate=${CACHE}`);
-  return res.status(200).json({
-    url: photo.urls.regular,
-    alt: photo.alt_description || q,
-    photographer: photo.user.name,
-    photographerUrl: withReferral(photo.user.links.html),
-    unsplashUrl: withReferral('https://unsplash.com/'),
-  });
+  return res.status(200).json(shape(photo));
 }

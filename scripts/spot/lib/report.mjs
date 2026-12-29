@@ -1,5 +1,5 @@
 // The full text of a report, as its site serves it to any reader. It is read for the FACTS
-// only: the writer is told to write from scratch, and the text itself is never stored.
+// only: the writer writes from scratch. The text waits on the newsroom table for three days at most and is never shown.
 const UA = "SpotBot/1.0 (+content discovery; contact via site)";
 const robots = new Map();
 
@@ -50,4 +50,17 @@ export async function fullReport(url) {
     const t = mainText(await r.text());
     return t.length > 300 ? t : "";
   } catch { return ""; }
+}
+
+/** The title and description a page gives itself. */
+export async function pageTitle(url) {
+  try {
+    if (!(await allowed(url))) return {};
+    const r = await fetch(url, { headers: { "User-Agent": UA, accept: "text/html" }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return {};
+    const h = (await r.text()).slice(0, 300000);
+    const meta = (k) => { const t = h.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*>`, "i")); const c = t && t[0].match(/content=(["'])([\s\S]*?)\1/i); return c ? text(c[2]) : ""; };
+    const day = meta("article:published_time").match(/^\d{4}-\d\d-\d\d/);
+    return { title: meta("og:title") || text((h.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || ""), summary: meta("og:description").slice(0, 1500), date: day ? day[0] : null };
+  } catch { return {}; }
 }
