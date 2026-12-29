@@ -574,13 +574,13 @@ img{max-width:100%;display:block}
 /* isolated: a headline that opens with a number must not join the time */
 .flow2 .tk-run b{unicode-bidi:isolate;font:800 16px Inter,sans-serif;letter-spacing:-.02em;color:#D00000;margin-left:9px}
 .flow2 .tk-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* something dramatic near the reader: every colour in the line flips */
+/* the list is open, or something dramatic is near the reader: every colour in the line flips */
 .flow2 .tick,.flow2 .tk-logo,.flow2 .tk-logo b,.flow2 .tk-run span,.flow2 .tk-run b{transition:background-color .45s,color .45s,border-color .45s}
 .flow2 .tk-logo img{transition:filter .45s}
-.flow2 .tick.hot,.flow2 .hot .tk-logo{background:#D00000}
-.flow2 .hot .tk-logo::after{background:linear-gradient(270deg,#D00000,rgba(208,0,0,0))}
-.flow2 .hot .tk-logo img{filter:brightness(0) invert(1)}
-.flow2 .hot .tk-logo b{color:#fff;border-color:#fff}
+.flow2 .tick:is(.hot,.open),.flow2 .tick:is(.hot,.open) .tk-logo{background:#D00000}
+.flow2 .tick:is(.hot,.open) .tk-logo::after{background:linear-gradient(270deg,#D00000,rgba(208,0,0,0))}
+.flow2 .tick:is(.hot,.open) .tk-logo img{filter:brightness(0) invert(1)}
+.flow2 .tick:is(.hot,.open) .tk-logo b{color:#fff;border-color:#fff}
 .flow2 .hot .tk-run span,.flow2 .hot .tk-run b{color:#fff}
 /* the open list of news */
 .flow2 .tk-open{display:flex;align-items:stretch;width:100%;min-width:0;padding:0;border:0;border-radius:0;background:none;color:inherit;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -589,19 +589,19 @@ img{max-width:100%;display:block}
 .flow2 .tk-close{display:none;align-self:center;font:800 17px Heebo,Assistant,sans-serif;color:#D00000}
 .flow2 .tick.open .tk-close{display:block}
 .flow2 .tick.open .tk-run{visibility:hidden}
-.flow2 .hot .tk-arrow{stroke:#fff}.flow2 .hot .tk-close{color:#fff}
-.flow2 .nw-box{display:grid;grid-template-rows:0fr;background:#F0EFF1;visibility:hidden;transition:grid-template-rows .34s cubic-bezier(.2,.8,.3,1),visibility 0s .34s}
+.flow2 .tick:is(.hot,.open) .tk-arrow{stroke:#fff}.flow2 .tick.open .tk-close{color:#fff}
+.flow2 .nw-box{display:grid;grid-template-rows:0fr;background:#D00000;visibility:hidden;transition:grid-template-rows .34s cubic-bezier(.2,.8,.3,1),visibility 0s .34s}
 .flow2 .nw-box.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .34s cubic-bezier(.2,.8,.3,1),visibility 0s}
 .flow2 .nw-box>div{min-height:0;overflow:hidden}
-.flow2 .nw-in{padding:8px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
-.flow2 .nw-in .nw{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:12px 14px}
+.flow2 .nw-in{padding:0 14px 14px;display:flex;flex-direction:column;box-sizing:border-box}
+.flow2 .nw-in .nw{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:12px 0}
 .flow2 .nw-in .nw time{margin-top:4px}
 .flow2 .nw-in .nw-all{flex:none;padding:14px}
-.flow2 .nw{display:block;padding:17px 14px 15px;background:#fff;color:#1D1D1F;text-decoration:none}
+.flow2 .nw{display:block;padding:17px 14px 15px;border-top:1px solid rgba(255,255,255,.34);color:#fff;text-decoration:none}
 .flow2 .nw strong{display:block;font:800 19px/1.28 Heebo,Assistant,sans-serif;letter-spacing:-.02em}
-.flow2 .nw time{display:block;margin-top:7px;font:600 14px Assistant,sans-serif;color:#6E6E73}
-.flow2 .nw-hot{background:#D00000;color:#fff}.flow2 .nw-hot time{color:#fff}
-.flow2 .nw-all{display:block;padding:15px;background:#D00000;color:#fff;text-align:center;text-decoration:none;font:800 17px Heebo,Assistant,sans-serif}
+.flow2 .nw time{display:block;margin-top:7px;font:600 14px Assistant,sans-serif;color:#fff}
+.flow2 .nw-in .nw-hot{margin-bottom:10px;padding:12px 14px;background:#fff;color:#D00000}.flow2 .nw-hot time{color:#D00000}
+.flow2 .nw-all{display:block;padding:15px;background:#fff;color:#D00000;text-align:center;text-decoration:none;font:800 17px Heebo,Assistant,sans-serif}
 /* deck */
 .flow2 .deck{position:relative;height:calc(min(100vw,560px) + 30px);margin:0 18px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .flow2 .dk{position:absolute;top:0;right:0;left:58px;bottom:38px;color:#fff;text-decoration:none;overflow:hidden;background:var(--c);transition:transform .34s cubic-bezier(.2,.8,.3,1);-webkit-user-drag:none;-webkit-touch-callout:none}
