@@ -142,7 +142,8 @@ function mountAlerts(arts){
 function mountTicker(){
   const win = document.querySelector('.tk-win'), run = document.querySelector('.tk-run');
   if(!run) return;
-  const PACE = calmMotion() ? 0 : .062;                     // px per ms
+  const CALM = calmMotion(), ROLL = CALM ? .042 : .062;     // px per ms; slower where the device asks for less motion, and there it rests under the mouse
+  let PACE = ROLL;
   let w = 0, x = 0, v = PACE, last = 0, id = null, x0 = 0, px = 0, pt = 0, moved = false;
   const size = () => { w = run.firstElementChild.getBoundingClientRect().width; };
   const put = () => { if(w) x = ((x % w) + w) % w; run.style.transform = `translate3d(${x}px,0,0)`; };
@@ -173,6 +174,7 @@ function mountTicker(){
   win.addEventListener('pointerleave', e => { if(!moved) up(e); });
   win.addEventListener('click', e => { if(moved){ e.preventDefault(); moved = false; } });
   win.addEventListener('dragstart', e => e.preventDefault());
+  if(CALM){ win.addEventListener('mouseenter', () => { PACE = 0; }); win.addEventListener('mouseleave', () => { PACE = ROLL; }); }
 }
 
 /* ---------- בשבילך: a deck of five cards ---------- */
