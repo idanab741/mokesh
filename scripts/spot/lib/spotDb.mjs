@@ -125,7 +125,8 @@ export async function publishArticles(articles, { status = "published" } = {}) {
     id: a.id, topic: a.topic, source: a.source, url: a.url,
     date: a.date || null, q: a.q || null, title: a.title, sub: a.sub,
     body: a.body, why: "", facts: a.facts || null, lang: a.lang || null, country: a.country || null, photo: a.photo || null, photo_of: a.photo_of || null, photo2_of: a.photo2_of || null, photo2: a.photo2 || null,
-    mag: a.mag || null, blocks: a.blocks || [], ents: a.ents || [], kind: a.kind || "news", rank: a.rank || 3, story: a.story || null, status,
+    mag: a.mag || null, blocks: a.blocks || [], ents: a.ents || [], kind: a.kind || "news", rank: a.rank || 3, story: a.story || null,
+    strap: a.strap || null, clip: a.clip || null, parts: a.parts || null, status,
   }));
   if (!rows.length) return [];
   const r = await fetch(REST, {

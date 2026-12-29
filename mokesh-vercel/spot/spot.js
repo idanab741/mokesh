@@ -240,7 +240,8 @@ function channelArticles(ch){
 
 // estimated read time in minutes from the body
 function readTime(a){
-  const words = ((a.body || []).join(' ') + ' ' + (a.sub || '')).trim().split(/\s+/).filter(Boolean).length;
+  const parts = ((a.parts && a.parts.items) || []).flatMap(x => x.text || []);
+  const words = ([...(a.body || []), ...parts].join(' ') + ' ' + (a.sub || '')).trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 170));
 }
 

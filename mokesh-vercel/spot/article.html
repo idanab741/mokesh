@@ -13,11 +13,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=45c144d1">
+<link rel="stylesheet" href="/spot/spot.css?v=8105dace">
 </head>
 <body class="art-body">
 <main id="main"></main>
-<script src="/spot/spot.js?v=8ace0adc"></script>
+<script src="/spot/spot.js?v=069cb73f"></script>
 <script src="/spot/comments.js?v=afd69aae"></script>
 <script>
 (async function () {
@@ -37,7 +37,8 @@
   FS.set('readEnts', [...new Set([...(a.ents || []), ...FS.get('readEnts')])].slice(0, 60));
 
   const ch = magOf(a), bg = CHAN_BG[ch.id], band = CHAN_INK_BAND[ch.id] || bg, st = document.body.style;
-  st.setProperty('--bg', bg); st.setProperty('--mag', band); const line = /^#f{3,6}$/i.test(band) ? ch.accent : band; st.setProperty('--strap', line); st.setProperty('--strapink', isLight(line) ? '#0B0B0C' : '#fff'); st.setProperty('--magink', isLight(band) ? '#0B0B0C' : '#fff');
+  st.setProperty('--bg', bg); st.setProperty('--mag', band); const deep = c => { const n = parseInt(c.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16); return ((n >> 16) * 3 + (n >> 8 & 255) * 6 + (n & 255)) / 10 < 60; };
+  const line = deep(band) ? '#FFFFFF' : /^#f{3,6}$/i.test(band) ? ch.accent : band; st.setProperty('--strap', line); st.setProperty('--strapink', isLight(line) ? '#0B0B0C' : '#fff'); st.setProperty('--magink', isLight(band) ? '#0B0B0C' : '#fff');
 
   // Only stories that really touch this one: the same event, or the same person, company,
   // place or subject. Never just the same category; with none, the block is not shown.
@@ -60,7 +61,11 @@
   const clip = film || (!yt && !xp) ? '' : `<figure class="a-clip${c.wide ? ' wide' : ''}">${yt ? player
     : `<blockquote class="twitter-tweet" data-dnt="true" data-conversation="none" data-lang="he"><a href="${esc(c.url.replace('x.com', 'twitter.com'))}">הפוסט המקורי ב-X</a></blockquote>`}<figcaption>${byline}</figcaption></figure>`;
   const cut = Math.min(2, a.body.length - 1), at = Math.min(c.after || 3, a.body.length);
-  const text = (ps, from) => ps.map((p, i) => `<p>${esc(p)}</p>${clip && from + i + 1 === at ? clip : ''}`).join('');
+  // a story told in parts: each has its own picture and credit, a date or an hour, and a few lines
+  const pt = a.parts || {}, partsAt = Math.min(pt.after || a.body.length, a.body.length);
+  const parts = (pt.items || []).length ? `<div class="a-parts">${pt.items.map(x => `<section>${x.photo ? `<figure><img src="${esc(x.photo.url)}" alt="${esc(x.photo.alt)}" loading="lazy"><figcaption>${esc(x.photo.credit)}</figcaption></figure>` : ''}<div class="in">
+    <div class="when"><b>${esc(x.when)}</b>${x.note ? `<i>${esc(x.note)}</i>` : ''}</div>${x.title ? `<h2>${esc(x.title)}</h2>` : ''}${x.tag ? `<small>${esc(x.tag)}</small>` : ''}${(x.text || []).map(p => `<p>${esc(p)}</p>`).join('')}</div></section>`).join('')}</div>` : '';
+  const text = (ps, from) => ps.map((p, i) => `<p>${esc(p)}</p>${from + i + 1 === partsAt ? parts : ''}${clip && from + i + 1 === at ? clip : ''}`).join('');
   main.innerHTML = `
     <article>
       <header class="a-hero${film ? ' film' : ''}">
