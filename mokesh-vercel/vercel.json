@@ -21,7 +21,7 @@
       ]
     },
     {
-      "source": "/spot/(index|feed|discover|saved)?",
+      "source": "/spot/(index|feed|discover|saved|weather)?",
       "headers": [
         {
           "key": "Cache-Control",
@@ -48,7 +48,7 @@
       ]
     },
     {
-      "source": "/spot/:file(spot.js|spot.css|home.js|blocks.js|magazine.js|comments.js)",
+      "source": "/spot/:file(spot.js|spot.css|home.js|blocks.js|magazine.js|comments.js|weather.js)",
       "has": [
         {
           "type": "query",

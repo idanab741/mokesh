@@ -135,6 +135,7 @@ function drawMagazine(ch){
   let html = '';
   if(p.lead) html += `<div class="m-lead">${VIEWS.lead([p.lead])}</div>`;
   html += toolsHTML(ch, own);                              // following comes after the first story, not before it
+  if(ch.id === 'earth') html += '<section class="mblock b-wx" id="land" hidden></section>';      // the forecast for the whole country: weather.js
   if(p.hot.length) html += `<section class="mblock b-hot">${headHTML('חם עכשיו')}${VIEWS.rail(p.hot)}</section>`;
   html += p.blocks.map(blockHTML).join('');
   if(p.more.length) html += `<section class="mblock b-list">${headHTML('עוד ב-' + ch.name)}${VIEWS.list(p.more)}</section>`;
@@ -143,6 +144,7 @@ function drawMagazine(ch){
   box.innerHTML = html + '<div class="f2-end"></div>';
   box.querySelector('.m-subs').scrollLeft = at;
   fillImages();
+  if(ch.id === 'earth') WX.draw();
 }
 // NOW is a news magazine: the top story, two beside it, Israel, the flashes, the world, the rest.
 // Every story appears once. A breaking event near the reader goes in red above everything.

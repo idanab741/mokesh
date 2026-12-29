@@ -25,8 +25,8 @@
 <link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/spot/assets/flow-start-320x568-2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/spot/spot.css?v=5df5d5d1">
-<link rel="stylesheet" href="/spot/wide.css?v=d6219ada" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/spot.css?v=c8846935">
+<link rel="stylesheet" href="/spot/wide.css?v=e822349f" media="(min-width:1000px)">
 <style>@view-transition{navigation:auto}</style>
 <!-- The opening screen: once per visit. Written here, not in the files, so it is the first thing painted. -->
 <style>
@@ -104,9 +104,7 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
       <source src="/spot/assets/flow-open.mp4" type="video/mp4">
     </video>
     <canvas class="gl" width="180" height="180" aria-hidden="true"></canvas>
-    <button class="f2-search" aria-label="חיפוש">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    </button>
+    <a class="f2-search f2-wx" href="/spot/weather" aria-label="מזג האוויר"></a>
   </header>
   <script>
     /* respect reduced-motion: pause the animated logo, show poster */
@@ -117,6 +115,7 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
 
   <script src="/spot/spot.js?v=c4620988"></script>
   <script src="/spot/home.js?v=2979f785"></script>
+  <script src="/spot/weather.js?v=07fba4bd"></script>
   <script>
     mountBottomNav('home');
     (async () => {
