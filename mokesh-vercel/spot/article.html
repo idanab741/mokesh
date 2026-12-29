@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=111a7cf8">
-<link rel="stylesheet" href="/spot/wide.css?v=466b9ef4" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/spot.css?v=bb7f1c82">
+<link rel="stylesheet" href="/spot/wide.css?v=fdec76fa" media="(min-width:1000px)">
 </head>
 <body class="art-body">
 <main id="main"></main>
@@ -73,6 +73,16 @@
   const parts = (pt.items || []).length ? `<div class="a-parts">${pt.items.map(x => `<section>${x.photo ? `<figure><img src="${esc(x.photo.url)}" alt="${esc(x.photo.alt)}" loading="lazy"><figcaption>${esc(x.photo.credit)}</figcaption></figure>` : ''}<div class="in">
     ${x.when ? `<div class="when"><b>${esc(x.when)}</b>${x.note ? `<i>${esc(x.note)}</i>` : ''}</div>` : ''}${x.title ? `<h2>${esc(x.title)}</h2>` : ''}${x.tag ? `<small>${esc(x.tag)}</small>` : ''}${(x.text || []).map(p => `<p>${esc(p)}</p>`).join('')}</div></section>`).join('')}</div>` : '';
   const text = (ps, from) => ps.map((p, i) => `<p>${esc(p)}</p>${from + i + 1 === partsAt ? parts : ''}${clipAt(from + i + 1)}${picAt(from + i + 1)}`).join('');
+  // a full story: headings, one big number, a list, a pair of photos, a quote and a question, in the order the writer chose
+  const fig = x => `<figure><img src="${esc(x.url)}" alt="${esc(x.alt)}" loading="lazy">${x.tag ? `<b>${esc(x.tag)}</b>` : ''}<figcaption>${esc(x.credit)}</figcaption></figure>`;
+  const piece = x => x.p ? `<p>${esc(x.p)}</p>` : x.h ? `<h2>${esc(x.h)}</h2>`
+    : x.big ? `<div class="s-big"><b>${esc(x.big)}${x.unit ? `<i>${esc(x.unit)}</i>` : ''}</b><span>${esc(x.say)}</span></div>`
+    : x.list ? `<dl>${x.list.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`
+    : x.photos ? `<div class="s-pics n${x.photos.length}">${x.photos.map(fig).join('')}</div>`
+    : x.quote ? `<blockquote>${esc(x.quote)}<cite>${esc(x.by)}</cite></blockquote>`
+    : x.clip ? clips.filter((c, i) => i === x.clip - 1).map(c => `<figure class="a-clip${c.wide ? ' wide' : ''}">${c.player}<figcaption>${c.byline}</figcaption></figure>`).join('')
+    : x.ask ? `<button class="s-ask" data-talk><b>${esc(x.ask)}</b><span>לתגובות ←</span></button>` : '';
+  const whole = Array.isArray(pt.flow) && pt.flow.length ? pt.flow.map(piece).join('') : '';
   main.innerHTML = `
     <article>
       <header class="a-hero${film ? ' film' : ''}">
@@ -82,7 +92,7 @@
         <div class="a-ht">${a.strap ? `<b class="a-strap">${esc(a.strap)}</b>` : ''}<h1${a.title.length > 46 ? ' class="long"' : ''}>${esc(a.title)}</h1><p>${esc(a.sub)}</p><small>${readTime(a)} דק׳ קריאה${a.date ? ' · ' + shortDate(a.date) : ''}</small></div>
       </header>
       ${film ? `<div class="a-credit"><span class="credit">סרטון: ${film.byline}</span></div>` : a.photo && a.photo.photographer ? `<div class="a-credit">${creditHTML(a.photo)}</div>` : ''}
-      <div class="a-txt">${text(a.body, 0)}</div>
+      <div class="a-txt${whole ? ' whole' : ''}">${whole || text(a.body, 0)}</div>
       <p class="a-src">נכתב במערכת FLOW על בסיס דיווח של <a href="${esc(safeLink(a.url))}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
       <div class="a-act">${toggle('saved', '<path d="M6 3h12v18l-6-5-6 5z"/>', 'שמירה', 'נשמר')}${toggle('liked', '<path d="M12 20.500S3.500 15 3.500 8.800C3.500 5.800 5.600 4 8 4c1.800 0 3.200 1 4 2.500C12.800 5 14.200 4 16 4c2.400 0 4.500 1.800 4.500 4.800C20.500 15 12 20.500 12 20.500z"/>', 'אהבתי', 'אהבתי')}<button data-talk>${CM_ICON}<span>תגובות</span></button><button data-share>${SHARE}<span>שיתוף</span></button></div>
     </article>
@@ -93,7 +103,7 @@
       const j = document.createElement('script'); j.src = 'https://platform.twitter.com/widgets.js'; j.async = true; document.body.append(j); }, { rootMargin: '700px' });
     near.observe(main.querySelector('.twitter-tweet'));
   }
-  const talk = main.querySelector('[data-talk] span'), count = n => { talk.textContent = n ? `תגובות ${n}` : 'תגובות'; };
+  const talk = main.querySelector('.a-act [data-talk] span'), count = n => { talk.textContent = n ? `תגובות ${n}` : 'תגובות'; };
   commentCounts([a.id]).then(n => count(n[a.id]));
   main.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;

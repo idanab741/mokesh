@@ -840,6 +840,24 @@ img{max-width:100%;display:block}
 .a-film iframe{display:block;width:100%;height:54svh;border:0}
 .a-film.wide iframe{height:auto;aspect-ratio:16/9}
 .a-hero.film .a-ht{position:static;padding:22px 20px 26px}
+/* a full story: every piece in the magazine's colour */
+.whole h2{margin:38px 0 14px;font:900 31px/1.08 Heebo,Assistant,sans-serif;letter-spacing:-.04em;text-wrap:balance}
+.whole p{margin-bottom:18px;text-wrap:pretty}
+.s-big{margin:30px -20px 6px;padding:26px 20px 24px;background:var(--strap);color:var(--strapink)}
+.s-big b{display:flex;align-items:baseline;gap:10px;font:900 104px/.82 Inter,Heebo,sans-serif;letter-spacing:-.07em}
+.s-big i{font:900 30px/1 Heebo,sans-serif;letter-spacing:-.03em}
+.s-big span{display:block;margin-top:16px;font:700 19px/1.35 Heebo,sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.whole dl{margin:0}.whole dl div{padding:15px 0 16px;border-top:2px solid #111113}
+.whole dt{font:900 22px/1.2 Heebo,sans-serif;letter-spacing:-.02em}
+.whole dd{margin:5px 0 0;font-size:19px;line-height:1.55;text-wrap:balance}
+.s-pics{display:grid;gap:3px;margin:8px -20px 0}.s-pics figure{position:relative;margin:0}
+.s-pics img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#EDEDEF}
+.s-pics b{position:absolute;top:0;right:0;padding:7px 16px 8px;background:var(--strap);color:var(--strapink);font:900 20px/1.2 Heebo,sans-serif}
+.s-pics figcaption{padding:8px 20px 12px;color:#6A6A70;font-size:13px;line-height:1.4;unicode-bidi:plaintext}
+.whole blockquote{margin:28px 0 8px;padding:2px 18px 2px 0;border-right:8px solid var(--strap);font:900 30px/1.14 Heebo,sans-serif;letter-spacing:-.035em;text-wrap:balance}
+.whole cite{display:block;margin-top:12px;color:#55555B;font:600 15px/1.4 Heebo,sans-serif;letter-spacing:0}
+.s-ask{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;margin-top:26px;padding:20px;border:0;border-radius:0;background:#111113;color:#fff;font:700 16px Heebo,sans-serif;text-align:right;cursor:pointer}
+.s-ask b{font:900 21px/1.15 Heebo,sans-serif;letter-spacing:-.02em;text-wrap:balance}.s-ask span{white-space:nowrap}
 .a-src{padding:22px 20px!important;font-size:15.5px;line-height:1.5;color:#6A6A70}
 .a-src a{color:#111113;font-weight:700;text-underline-offset:3px;text-decoration:underline}
 .a-act{display:grid;grid-template-columns:repeat(4,1fr);border-block:2px solid #111113}
