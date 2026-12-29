@@ -38,7 +38,7 @@
   </section>
 </main>
 
-<script src="/spot/spot.js?v=aacbd280"></script>
+<script src="/spot/spot.js?v=c4620988"></script>
 <script>
 mountBottomNav('discover');
 (async function () {
@@ -51,7 +51,7 @@ mountBottomNav('discover');
     <ol class="hot-list big">
       ${arts.map((a,i) => `<li><a href="${articleUrl(a)}"><span class="rank">${i+1}</span>
         <span class="hli-body"><b>${esc(a.title)}</b><i>${esc(topicOf(a.topic).label)} · ${esc(a.source)} · ${readTime(a)} דק׳</i></span>
-        <span class="ph" data-q="${esc(a.q)}"></span></a></li>`).join('')}
+        <span class="ph" data-q="${esc(a.id)}"></span></a></li>`).join('')}
     </ol>`;
   fillImages();
 })();
