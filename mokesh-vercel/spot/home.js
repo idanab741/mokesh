@@ -33,6 +33,9 @@ function forYou(pool, n){
   }
   return out;
 }
+// Up to three cards of "בשבילך" can be chosen by the desk (home-you), for three days.
+const deskYou = list => list.filter(a => !a.pick && (a.blocks || []).includes('home-you') && Date.now() - new Date(a.created_at || a.date || 0) < 3 * 864e5)
+  .sort((a, b) => (b.rank || 3) - (a.rank || 3)).slice(0, 3);
 // The home page is about what came in now: a new story gets a push that fades within hours.
 const justIn = a => 3 * Math.exp(-Math.max(0, Date.now() - new Date(a.created_at || a.date || 0)) / 144e5);
 const homeHeat = a => heat(a) + justIn(a);
@@ -47,11 +50,14 @@ function opener(list){
 function planHome(arts){
   let left = mixed(arts, homeHeat);
   const take = list => { left = left.filter(a => !list.includes(a)); return list; };
-  const first = opener(left), lead = take([...(first ? [first] : []), ...left.filter(a => !a.pick && a !== first)].slice(0, 4));
+  const first = opener(left), chosen = deskYou(left.filter(a => a !== first));
+  const lead = take([...(first ? [first] : []), ...left.filter(a => !a.pick && a !== first && !chosen.includes(a))].slice(0, 4));
+  const mine = take(chosen);
   const pick = take(left.filter(a => a.pick).slice(0, 1))[0];
   const world = chosenCountries(arts).map(c => ({ c, a: left.find(a => a.country === c.id) })).filter(w => w.a);
   take(world.map(w => w.a));
-  const you = take(forYou(left, 5));
+  const you = take(forYou(left, 5 - mine.length));
+  mine.forEach((a, i) => you.splice([0, 1, 3][i], 0, a));     // the reader's own stories stay between the desk's
   const hot = take(left.slice(0, 8));
   const five = take(left.slice(0, 20).sort((a, b) => readTime(a) - readTime(b)).slice(0, 5));
   return { lead, pick, world, you: you.length > 2 ? you : [], five: five.length > 2 ? five : [], hot, more: left.slice(0, 6) };
