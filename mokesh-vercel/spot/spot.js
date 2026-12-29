@@ -339,8 +339,25 @@ function bottomNavHTML(active){
        <span>${esc(t.label)}</span>
      </a>`).join('') + `</nav>`;
 }
+// On a computer the tabs move to the top, with every magazine in one row under them (wide.css).
+const WIDE = matchMedia('(min-width:1000px)');
+function mountWideHead(active){
+  const add = () => {
+    if(!WIDE.matches || document.querySelector('.w-head')) return;
+    const here = /\/ch(\.html)?$/.test(location.pathname) ? new URLSearchParams(location.search).get('id') || 'now' : '';
+    const mags = ['now', ...CUBE_CHANNELS.filter(id => id !== 'now')].map(channelOf).filter(c => c && c.logo);
+    document.body.insertAdjacentHTML('afterbegin', `<header class="w-head"><div class="w-bar">
+      <a class="w-logo" href="/spot" aria-label="FLOW, לעמוד הראשי"><video autoplay muted loop playsinline poster="/spot/assets/flow-open.png"><source src="/spot/assets/flow-open.webm" type="video/webm"><source src="/spot/assets/flow-open.mp4" type="video/mp4"></video></a>
+      <nav aria-label="ניווט ראשי">${BOTTOM_TABS.map(t => `<a href="${t.href}"${t.id === active && !/article|\/a\//.test(location.pathname) ? ' class="on" aria-current="page"' : ''}>${esc(t.label)}</a>`).join('')}</nav>
+      <time>${new Date().toLocaleDateString('he-IL', { weekday:'long', day:'numeric', month:'long' })}</time></div>
+      <nav class="w-mags" aria-label="המגזינים"><div>${mags.map(c => `<a href="/spot/ch?id=${c.id}"${c.id === here ? ' class="on" aria-current="page"' : ''} style="--b:${CHAN_BG[c.id]}" title="${esc(c.heb)}"><img src="${markOf(c)}" alt="${esc(c.name)}" style="height:${logoH(c.id, 15)}px"></a>`).join('')}</div></nav></header>`);
+    if(calmMotion()) document.querySelector('.w-logo video').pause();
+  };
+  add(); WIDE.addEventListener('change', add);
+}
 function mountBottomNav(active){
   document.body.insertAdjacentHTML('beforeend', bottomNavHTML(active));
+  mountWideHead(active);
   const bar = document.querySelector('.tabbar'), mark = to => bar.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === to));
   const here = bar.querySelector('.on');
   bar.addEventListener('click', e => { const t = e.target.closest('.tab'); if(t && !e.metaKey && !e.ctrlKey) mark(t); });   // answers the finger at once
@@ -679,7 +696,7 @@ function towerHTML(arts){
 }
 function mountTower(){
   const el = document.getElementById('tower');
-  if(!el) return;
+  if(!el || WIDE.matches) return;                             // on a computer it is a still wall of colour
   const STRIP = 78, OPEN = 390;                               // px: closed band, open band
   const bands = [...el.children].map((n, i) => ({ n, w: i ? 0 : 1, img: n.querySelector('.tw-l img'), pic: n.querySelector('.tw-pic'), plate: n.querySelector('.tw-plate'), move: n.dataset.move }));
   const N = bands.length;
