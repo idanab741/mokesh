@@ -40,6 +40,7 @@ export function flowOf(v) {
   for (const x of v.flow) {
     if (x.p) out.push({ p: t(x.p) }); else if (x.h) out.push({ h: t(x.h) });
     else if (x.big) out.push({ big: t(x.big), unit: t(x.unit), say: t(x.say) });
+    else if (Array.isArray(x.bars)) { const b = x.bars.map(([a, v, gap]) => [t(a), Number(v), !!gap]); if (b.length < 2 || b.length > 10 || !x.say || b.some(([a, v]) => !a || !(v >= 0)) || !b.some(([, v]) => v > 0)) return null; out.push({ bars: b, say: t(x.say), fix: Math.min(2, Math.max(0, Number(x.fix) || 0)) }); }
     else if (Array.isArray(x.list)) out.push({ list: x.list.map(([a, b]) => [t(a), t(b)]) });
     else if (Array.isArray(x.photos)) { const l = x.photos.filter((p) => /^(\/spot\/assets\/stories\/[\w-]+\.webp|https:\/\/images\.unsplash\.com\/\S+)$/.test(p.url || "") && p.credit).map((p) => ({ url: p.url, alt: t(p.alt), tag: t(p.tag), credit: t(p.credit) })); if (l.length === x.photos.length) out.push({ photos: l }); else return null; }
     else if (x.quote && x.by) out.push({ quote: t(x.quote), by: t(x.by) }); else if (x.clip) out.push({ clip: Number(x.clip) || 1 }); else if (x.ask) out.push({ ask: t(x.ask) }); else return null;
@@ -57,7 +58,7 @@ export function notReady(s) {
   if (!f.length) say.push("not a full story: parts.flow is missing");
   if (w < 120) say.push(`thin: ${w} words (120 at least)`); else if (w > 300) say.push(`${w} words (300)`);
   if (f.filter((x) => x.h).length < 2) say.push("needs two headings inside");
-  if (!f.some((x) => x.big || x.quote || x.list || x.photos)) say.push("nothing to look at: a number, a quote, a list or photos");
+  if (!f.some((x) => x.big || x.bars || x.quote || x.list || x.photos)) say.push("nothing to look at: a number, a quote, a list or photos");
   if ([s.title, s.sub, ...(s.body || [])].some((x) => /^\s*[-–—]/.test(x))) say.push("a line opens with a dash");
   return say.join(", ");
 }
