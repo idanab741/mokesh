@@ -69,7 +69,7 @@
   // a story told in parts: each has its own picture and credit, a date or an hour, and a few lines
   const pt = a.parts || {}, partsAt = Math.min(pt.after || a.body.length, a.body.length);
   const parts = (pt.items || []).length ? `<div class="a-parts">${pt.items.map(x => `<section>${x.photo ? `<figure><img src="${esc(x.photo.url)}" alt="${esc(x.photo.alt)}" loading="lazy"><figcaption>${esc(x.photo.credit)}</figcaption></figure>` : ''}<div class="in">
-    <div class="when"><b>${esc(x.when)}</b>${x.note ? `<i>${esc(x.note)}</i>` : ''}</div>${x.title ? `<h2>${esc(x.title)}</h2>` : ''}${x.tag ? `<small>${esc(x.tag)}</small>` : ''}${(x.text || []).map(p => `<p>${esc(p)}</p>`).join('')}</div></section>`).join('')}</div>` : '';
+    ${x.when ? `<div class="when"><b>${esc(x.when)}</b>${x.note ? `<i>${esc(x.note)}</i>` : ''}</div>` : ''}${x.title ? `<h2>${esc(x.title)}</h2>` : ''}${x.tag ? `<small>${esc(x.tag)}</small>` : ''}${(x.text || []).map(p => `<p>${esc(p)}</p>`).join('')}</div></section>`).join('')}</div>` : '';
   const text = (ps, from) => ps.map((p, i) => `<p>${esc(p)}</p>${from + i + 1 === partsAt ? parts : ''}${clipAt(from + i + 1)}`).join('');
   main.innerHTML = `
     <article>
