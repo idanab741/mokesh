@@ -4,6 +4,7 @@
 //   node scripts/spot/desk.mjs send   <file.json>...    check, send, wait, and print what went online
 //   node scripts/spot/desk.mjs read   <url>...          have GitHub read pages a scout found; they appear in spot_wire
 //   node scripts/spot/desk.mjs wire                     refresh the whole table from all the feeds
+//   node scripts/spot/desk.mjs radar  <file.jsonl>      what the world shares, votes for and looks up right now
 //   node scripts/spot/desk.mjs photos <folder> "Teddy Stadium" "Nir Oz" "stock:rainy street"
 //                                                   real photos by the exact name of an English Wikipedia article, and stock
 //                                                   photos by words. Saves photos.json and a numbered contact sheet for each
@@ -35,7 +36,7 @@ async function runOnGitHub(inputs) {
     if (!run || run.status !== "completed") continue;
     const job = JSON.parse(gh(`repos/${REPO}/actions/runs/${run.id}/jobs`)).jobs[0];
     const log = gh(`repos/${REPO}/actions/jobs/${job.id}/logs`).split("\n").map((l) => l.replace(/^\S+Z /, ""));
-    console.log(log.filter((l) => /^ {2}(DROPPED|FIXED|ONLINE|NO PHOTO|live|second)|accepted\.|on the table|^found |went online|Error|feed (FAIL|EMPTY)|^no report/.test(l)).join("\n"));
+    console.log(log.filter((l) => /^ {2}(DROPPED|FIXED|NAMES?|ONLINE|NO PHOTO|live|second)|accepted\.|on the table|^found |went online|Error|feed (FAIL|EMPTY)|^no report/.test(l)).join("\n"));
     console.log(`${run.conclusion}  ${run.html_url}`);
     if (run.conclusion !== "success") process.exitCode = 1;
     return log;
@@ -47,7 +48,10 @@ function check(list) {
   let ok = true;
   for (const s of list) {
     const say = [];
-    if (!s.id) { const v = validateDraft(s, s); if (!v.ok) say.push(v.reason); if (!s.photo) say.push("no photo"); }
+    if (!s.id) { const v = validateDraft(s, s); if (!v.ok) say.push(v.reason); if (!s.photo) say.push("no photo"); 
+      const all = [s.title, s.sub, ...(s.body || [])].join(" ");
+      if (s.lang !== "עברית" && !s.names) say.push('names missing: {"שלמה קרעי":"Shlomo Karhi"}, every person and place, or {}');
+      for (const n of Object.keys(s.names || {})) if (!all.includes(n)) say.push(`${n} is in names but not in the text`); }
     for (const k of ["photo", "photo2"]) if (s[k] && !goodPhoto(s[k])) say.push(`${k}: host, licence or credit missing`);
     if (say.length) ok = false;
     console.log(`${say.length ? "FIX " : "ok  "} ${s.title || s.id}${say.length ? "  <- " + say.join("; ") : ""}`);
@@ -67,6 +71,11 @@ else if (what === "send") {
 }
 else if (what === "read") await runOnGitHub({ read: args.join(",") });
 else if (what === "wire") await runOnGitHub({});
+else if (what === "radar") {
+  const f = args[0] || "radar.jsonl", log = await runOnGitHub({ radar: "1" });
+  fs.writeFileSync(f, log.filter((l) => l.startsWith("SIGNAL ")).map((l) => l.slice(7)).join("\n"));
+  console.log(log.filter((l) => l.startsWith("radar ")).join("\n") + `\n${f}`);
+}
 else if (what === "photos") {
   const [dir, ...wanted] = args, sheets = [];
   const real = wanted.filter((w) => !w.startsWith("stock:")), found = [], looks = {};
@@ -97,4 +106,4 @@ else if (what === "photos") {
   }
   console.log("Look at the sheets, then take the numbers you want from photos.json.");
 }
-else console.log("check | send | read | wire | photos");
+else console.log("check | send | read | wire | radar | photos");
