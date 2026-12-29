@@ -3,6 +3,7 @@
 // A story with an id that is already online replaces the fields it brings (a correction, a better photo).
 // Runs on GitHub, where the key to the database is. No AI here.
 import { validateDraft, tooClose } from "./lib/validate.mjs";
+import { checkNames } from "./lib/names.mjs";
 import { goodPhoto } from "./lib/photos.mjs";
 import { existingIds, knownUrls, publishArticles, setText, slugify, usedPhotos, wireReports } from "./lib/spotDb.mjs";
 
@@ -31,6 +32,11 @@ for (const s of stories) {
   let copied = "";
   for (const r of await wireReports([s.url, ...(s.also || [])])) copied ||= tooClose(v.article, r);
   if (copied) { drop(s, `copied from the source: "${copied}"`); continue; }
+  // names of people and places are spelled the way Hebrew readers know them
+  const names = await checkNames(s.names).catch((e) => { console.log(`  NAMES    not checked: ${e.message}`); return []; });
+  for (const n of names) console.log(`  NAME ${n.ok ? "ok  " : n.ok === null ? "?   " : "BAD "} ${n.name}: ${n.say}`);
+  const wrong = names.find((n) => n.ok === false);
+  if (wrong) { drop(s, `the name ${wrong.name}: ${wrong.say}`); continue; }
   const a = v.article;
   a.id = slugify(a.story || a.q, ids); ids.add(a.id); urls.add(a.url);
   a.photo = own(s.photo); a.photo2 = own(s.photo2);

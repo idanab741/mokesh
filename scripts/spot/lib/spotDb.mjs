@@ -165,3 +165,10 @@ export async function wireReports(urls) {
   if (!r.ok) throw new Error(`wire read ${r.status}: ${await r.text()}`);
   return r.json();
 }
+/** How many reports of the Hebrew press write this name exactly so (counts up to 50). */
+export async function wireMentions(name) {
+  const like = encodeURIComponent(`*${String(name).replace(/[*%_\\"(),]/g, "?").replace(/\?/g, "_")}*`);
+  const r = await fetch(`${WIRE}?select=url&il=is.true&report=like.${like}&limit=50`, { headers: headers() });
+  if (!r.ok) throw new Error(`wire read ${r.status}: ${await r.text()}`);
+  return (await r.json()).length;
+}
