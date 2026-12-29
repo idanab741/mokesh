@@ -12,7 +12,6 @@ const cmKey = () => {                                       // proves which comm
   if(!k){ k = [...crypto.getRandomValues(new Uint8Array(20))].map(b => b.toString(16).padStart(2, '0')).join(''); FS.set('cmKey', [k]); }
   return k;
 };
-const CM_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H11l-5 4v-4H3z"/></svg>';
 const CM_SAY = {
   name:'צריך שם של 2 עד 24 תווים', length:'תגובה של 2 עד 500 תווים', link:'אי אפשר לפרסם קישורים', private:'בלי מספרי טלפון ומיילים, לשמירה על הפרטיות',
   words:'יש בתגובה מילים פוגעניות. נסחו אותה אחרת', fast:'רגע, חכו קצת לפני התגובה הבאה', again:'כבר פרסמתם את התגובה הזו'

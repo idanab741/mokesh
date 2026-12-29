@@ -144,6 +144,7 @@ const TOPIC_CDN = {
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 // A story's own photo is stored with it, so a card shows the right photo from the first
 // moment and never swaps it. A story without one stays plain until its photo is found.
+const CM_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H11l-5 4v-4H3z"/></svg>';
 const cdnFor = a => a && a.photo ? a.photo.url : BLANK;
 function creditHTML(p){
   const link = (url, text) => url ? `<a href="${esc(safeLink(url))}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
@@ -193,6 +194,7 @@ const CHANNELS = [
   { id:'life',   name:'LIFE',    heb:'לייף',   accent:'#017274', logo:'chan-life.png',  topics:['life','health'], desc:'לייפסטייל, השראה ואנשים' },
   { id:'echo',   name:'ECHO',    heb:'מוזיקה', accent:'#C6F42A', logo:'chan-echo.png',  topics:[],                desc:'מוזיקה, פודקאסטים ואודיו' },
   { id:'glam',   name:'GLAM',    heb:'זוהר',   accent:'#5E0139', logo:'chan-glam.png',  topics:[],                desc:'ביוטי, סלבס, זוהר ויופי' },
+  { id:'earth',  name:'EARTH',   heb:'מזג אוויר וטבע', accent:'#0003EA', logo:'chan-earth.png', topics:[],              desc:'מזג אוויר, סופות, חיות ואיתני הטבע' },
   { id:'spot',   name:'SPOT',    heb:'ביזאר',  accent:'#C6F000', logo:'chan-spot.png',  topics:['odd'],           desc:'ביזאר, סיפורים חריגים ותופעות מוזרות' },
 ];
 const channelOf = id => CHANNELS.find(c => c.id === id) || CHANNELS[0];
@@ -385,17 +387,17 @@ function channelRailHTML(ch){
 const CHAN_BG = {
   rise:'#E5FDF1', bite:'#FEF5E6', gear:'#FCB901', deal:'#FEF6EE', buzz:'#EB0178', go:'#01E2FE',
   look:'#F10262', play:'#023A20', cosmos:'#000C28', pixel:'#F4EFFE', frame:'#FD2C00',
-  spot:'#DFFE00', now:'#FEFEFE', life:'#017173', echo:'#3A036C', glam:'#5D0038'
+  spot:'#DFFE00', now:'#FEFEFE', life:'#017173', echo:'#3A036C', glam:'#5D0038', earth:'#0003EA'
 };
 // the magazine's colour for full bands; near-white brand grounds use the logo's own colour instead
 const CHAN_INK_BAND = { bite:'#C80000', deal:'#E8312A', rise:'#025441', pixel:'#4A00A8', now:'#D00000' };
-const CUBE_CHANNELS = ['buzz','gear','bite','go','play','look','glam','life','echo','frame','pixel','rise','cosmos','deal','now','spot'];
+const CUBE_CHANNELS = ['buzz','gear','bite','go','earth','play','look','glam','life','echo','frame','pixel','rise','cosmos','deal','now','spot'];
 // short descriptive tagline per spot (what the channel is about)
 const CUBE_TAGS = {
   buzz:'טרנדים וויראלי', gear:'רכבים ומנועים', bite:'קולינריה ומסעדות', go:'תיירות ונופש',
   play:'ספורט ותחרויות', look:'אופנה וסטייל', glam:'סלבס ורכילות', life:'בריאות ולייף סטייל',
   echo:'מוזיקה ופודקאסטים', frame:'קולנוע וסדרות', pixel:'טכנולוגיה וגאדג׳טים', cosmos:'מדע וחלל',
-  deal:'צרכנות וקניות', rise:'כלכלה ועסקים', now:'חדשות מתפרצות', spot:'ביזאר ומוזר'
+  deal:'צרכנות וקניות', rise:'כלכלה ועסקים', now:'חדשות מתפרצות', spot:'ביזאר ומוזר', earth:'מזג אוויר וטבע'
 };
 
 // A single horizontal panel that rotates in 3D between channel "spots" as you swipe,
@@ -406,7 +408,7 @@ const CUBE_TAGS = {
 // Narrow alphabets (LIFE, GLAM, PIXEL, BITE) are set a touch lower so they look equal too.
 const LETTER = {
   bite:.92, buzz:.48, cosmos:.485, deal:.56, echo:.46, frame:.4, gear:.89, glam:.86,
-  rise:.68, go:.96, life:.86, look:.9, now:.46, pixel:.87, play:1, spot:.78
+  rise:.68, go:.96, life:.86, look:.9, now:.46, pixel:.87, play:1, spot:.78, earth:.8
 };
 const logoH = (id, letter) => Math.round(letter / (LETTER[id] || 1) * 10) / 10;
 // transparent wordmark, trimmed to its content
@@ -637,11 +639,11 @@ const channelMatch = (ch, topic) => Array.isArray(ch.topics) && ch.topics.includ
 
 // The colour tower: every channel is a full-width band. The band at the middle of
 // the screen is open on its lead story; the others are closed strips.
-const TOWER_ORDER = ['buzz','gear','go','bite','cosmos','look','pixel','play','rise','spot','frame','deal','echo','life','glam','now'];
+const TOWER_ORDER = ['buzz','gear','go','bite','cosmos','look','pixel','play','rise','spot','earth','frame','deal','echo','life','glam','now'];
 // text colour that belongs to each channel's logo, for headlines on its brand colour
 const CHAN_INK = {
   rise:'#025441', bite:'#C80000', gear:'#000000', deal:'#000000', buzz:'#FFF3DF', go:'#000A9E', look:'#FFFFFF', play:'#FFF8E8', cosmos:'#FFF3DF',
-  pixel:'#4A00A8', frame:'#000000', spot:'#0B0B0C', now:'#D90000', life:'#FFF3DF', echo:'#D8FF00', glam:'#FFF3DF'
+  pixel:'#4A00A8', frame:'#000000', spot:'#0B0B0C', now:'#D90000', life:'#FFF3DF', echo:'#D8FF00', glam:'#FFF3DF', earth:'#48F9FD'
 };
 // How each band opens. Neighbours never share a move.
 //  side   logo slides to the right, photo melts into the colour
@@ -653,7 +655,7 @@ const CHAN_INK = {
 //  solo   no stories yet: the logo itself grows to fill the band
 const TOWER_MOVE = {
   rise:'poster', buzz:'tag', gear:'wedge', go:'poster', bite:'floor', cosmos:'column', look:'side', pixel:'poster', play:'wedge',
-  spot:'tag', frame:'floor', deal:'column', echo:'wedge', life:'side', glam:'tag', now:'poster'
+  spot:'tag', earth:'poster', frame:'floor', deal:'column', echo:'wedge', life:'side', glam:'tag', now:'poster'
 };
 function towerHTML(arts){
   const newest = arts[0];                                     // NOW has no topic of its own: it leads with the latest story
