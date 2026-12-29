@@ -43,7 +43,7 @@ function draw(){
     <main>${data.items.map(card).join('') || '<p class="none">אין כאן כלום כרגע.</p>'}</main>`;
 }
 function card(a){
-  const ch = magOf(a), wait = a.status === 'draft', down = a.status === 'hidden';
+  const ch = magOf(a), wait = a.status === 'waiting', down = a.status === 'hidden';
   const state = wait ? 'מחכה לאישור' : down ? 'ירד' : a.ok_at ? 'באוויר, אושר' : 'באוויר';
   const seen = a.reads + a.reels;                             // opened as a story, or watched in the reels
   const read = seen ? `בכתבה ${a.reads} · ברילס ${a.reels}${a.reads ? ` · קראו עד הסוף ${Math.round(a.done / a.reads * 100)}%` : ''}` : 'עוד לא נצפה מאז שהתחלנו למדוד';
