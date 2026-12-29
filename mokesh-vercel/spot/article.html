@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=f52baacb">
+<link rel="stylesheet" href="/spot/spot.css?v=75a19819">
 </head>
 <body class="art-body">
 <main id="main"></main>
@@ -53,38 +53,43 @@
   const toggle = (k, icon, label, done) => `<button data-k="${k}" data-off="${label}" data-on="${done}" aria-pressed="${FS.has(k, a.id)}">${svg(icon)}<span>${FS.has(k, a.id) ? done : label}</span></button>`;
   // the second photo sits inside the text, after the second paragraph
   const second = a.photo2 && a.photo2.url ? `<figure class="a-pic"><img src="${esc(a.photo2.url)}" alt="${esc(a.photo2.alt)}" loading="lazy"><figcaption>${creditHTML(a.photo2)}</figcaption></figure>` : '';
-  // real footage: the public post itself, in its platform's own player and under its author's name
-  const c = a.clip || {}, yt = (/[?&]v=([\w-]{11})$/.exec(c.url || '') || [])[1], xp = /^https:\/\/x\.com\/\w+\/status\/\d+$/.test(c.url || '');
-  const player = yt && `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0" title="${esc(c.say || 'סרטון')}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-  const film = !!(yt && c.lead);                           // the footage opens the story; nothing may cover the player
-  const byline = c.url ? `${c.say ? esc(c.say) + ' ' : ''}<a href="${esc(safeLink(c.url))}" target="_blank" rel="noopener">${esc(c.by || '')} / ${yt ? 'YouTube' : 'X'}</a>` : '';
-  const clip = film || (!yt && !xp) ? '' : `<figure class="a-clip${c.wide ? ' wide' : ''}">${yt ? player
-    : `<blockquote class="twitter-tweet" data-dnt="true" data-conversation="none" data-lang="he"><a href="${esc(c.url.replace('x.com', 'twitter.com'))}">הפוסט המקורי ב-X</a></blockquote>`}<figcaption>${byline}</figcaption></figure>`;
-  const cut = Math.min(2, a.body.length - 1), at = Math.min(c.after || 3, a.body.length);
+  // real footage: the public post itself, in its platform's own player and under its author's name,
+  // or a film of ours made from public images. A story may carry one or several.
+  const clips = [].concat(a.clip || []).map(c => {
+    const url = c.url || '', yt = (/[?&]v=([\w-]{11})$/.exec(url) || [])[1], xp = /^https:\/\/x\.com\/\w+\/status\/\d+$/.test(url), own = /^\/spot\/assets\/stories\/[\w-]+\.mp4$/.test(url);
+    const player = yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0" title="${esc(c.say || 'סרטון')}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+      : own ? `<video src="${esc(url)}" poster="${esc(url.replace(/mp4$/, 'webp'))}" autoplay muted loop playsinline controls preload="metadata" aria-label="${esc(c.say || 'סרטון')}"></video>`
+      : `<blockquote class="twitter-tweet" data-dnt="true" data-conversation="none" data-lang="he"><a href="${esc(url.replace('x.com', 'twitter.com'))}">הפוסט המקורי ב-X</a></blockquote>`;
+    const byline = `${c.say ? esc(c.say) + ' ' : ''}${own ? esc(c.by || '') : `<a href="${esc(safeLink(url))}" target="_blank" rel="noopener">${esc(c.by || '')} / ${yt ? 'YouTube' : 'X'}</a>`}`;
+    return { ...c, yt, xp, own, player, byline, at: Math.min(c.after || 3, a.body.length), ok: !!(yt || xp || own) };
+  }).filter(c => c.ok);
+  const film = clips.find(c => c.yt && c.lead);            // the footage opens the story; nothing may cover the player
+  const clipAt = n => clips.filter(c => c !== film && c.at === n).map(c => `<figure class="a-clip${c.wide ? ' wide' : ''}">${c.player}<figcaption>${c.byline}</figcaption></figure>`).join('');
+  const cut = Math.min(2, a.body.length - 1);
   // a story told in parts: each has its own picture and credit, a date or an hour, and a few lines
   const pt = a.parts || {}, partsAt = Math.min(pt.after || a.body.length, a.body.length);
   const parts = (pt.items || []).length ? `<div class="a-parts">${pt.items.map(x => `<section>${x.photo ? `<figure><img src="${esc(x.photo.url)}" alt="${esc(x.photo.alt)}" loading="lazy"><figcaption>${esc(x.photo.credit)}</figcaption></figure>` : ''}<div class="in">
     <div class="when"><b>${esc(x.when)}</b>${x.note ? `<i>${esc(x.note)}</i>` : ''}</div>${x.title ? `<h2>${esc(x.title)}</h2>` : ''}${x.tag ? `<small>${esc(x.tag)}</small>` : ''}${(x.text || []).map(p => `<p>${esc(p)}</p>`).join('')}</div></section>`).join('')}</div>` : '';
-  const text = (ps, from) => ps.map((p, i) => `<p>${esc(p)}</p>${from + i + 1 === partsAt ? parts : ''}${clip && from + i + 1 === at ? clip : ''}`).join('');
+  const text = (ps, from) => ps.map((p, i) => `<p>${esc(p)}</p>${from + i + 1 === partsAt ? parts : ''}${clipAt(from + i + 1)}`).join('');
   main.innerHTML = `
     <article>
       <header class="a-hero${film ? ' film' : ''}">
-        ${film ? `<div class="a-film${c.wide ? ' wide' : ''}">${player}</div>` : photo(a)}
+        ${film ? `<div class="a-film${film.wide ? ' wide' : ''}">${film.player}</div>` : photo(a)}
         <a class="a-flag" href="/spot/ch?id=${ch.id}" aria-label="למגזין ${esc(ch.name)}"><img src="${markOf(ch)}" alt="${esc(ch.name)}"></a>
         <div class="a-top"><button data-back aria-label="חזרה">${svg('<path d="M9 4l8 8-8 8"/>')}</button><button data-share aria-label="שיתוף">${SHARE}</button></div>
         <div class="a-ht">${a.strap ? `<b class="a-strap">${esc(a.strap)}</b>` : ''}<h1${a.title.length > 46 ? ' class="long"' : ''}>${esc(a.title)}</h1><p>${esc(a.sub)}</p><small>${readTime(a)} דק׳ קריאה${a.date ? ' · ' + shortDate(a.date) : ''}</small></div>
       </header>
-      ${film ? `<div class="a-credit"><span class="credit">סרטון: ${byline}</span></div>` : a.photo && a.photo.photographer ? `<div class="a-credit">${creditHTML(a.photo)}</div>` : ''}
+      ${film ? `<div class="a-credit"><span class="credit">סרטון: ${film.byline}</span></div>` : a.photo && a.photo.photographer ? `<div class="a-credit">${creditHTML(a.photo)}</div>` : ''}
       <div class="a-txt">${second ? text(a.body.slice(0, cut), 0) + second + text(a.body.slice(cut), cut) : text(a.body, 0)}</div>
       <p class="a-src">נכתב במערכת FLOW על בסיס דיווח של <a href="${esc(safeLink(a.url))}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
       <div class="a-act">${toggle('saved', '<path d="M6 3h12v18l-6-5-6 5z"/>', 'שמירה', 'נשמר')}${toggle('liked', '<path d="M12 20.500S3.500 15 3.500 8.800C3.500 5.800 5.600 4 8 4c1.800 0 3.200 1 4 2.500C12.800 5 14.200 4 16 4c2.400 0 4.500 1.800 4.500 4.800C20.500 15 12 20.500 12 20.500z"/>', 'אהבתי', 'אהבתי')}<button data-talk>${CM_ICON}<span>תגובות</span></button><button data-share>${SHARE}<span>שיתוף</span></button></div>
     </article>
     ${more.length ? `<section class="a-more"><h2>עוד בנושא הזה</h2>${more.map(x => `<a class="a-m" href="${articleUrl(x)}">${photo(x)}<b>${esc(x.title)}</b></a>`).join('')}${subject && subject[1] ? `<a class="a-go" href="/spot/feed?about=${encodeURIComponent(subject[0])}">להחליק בנושא ${esc(subject[0])}</a>` : ''}</section>` : ''}`;
 
-  if(xp && clip){                                                  // the player is fetched only when the reader gets near it
+  if(clips.some(c => c.xp)){                                                  // the player is fetched only when the reader gets near it
     const near = new IntersectionObserver(es => { if(!es.some(e => e.isIntersecting)) return; near.disconnect();
       const j = document.createElement('script'); j.src = 'https://platform.twitter.com/widgets.js'; j.async = true; document.body.append(j); }, { rootMargin: '700px' });
-    near.observe(main.querySelector('.a-clip'));
+    near.observe(main.querySelector('.twitter-tweet'));
   }
   const talk = main.querySelector('[data-talk] span'), count = n => { talk.textContent = n ? `תגובות ${n}` : 'תגובות'; };
   commentCounts([a.id]).then(n => count(n[a.id]));

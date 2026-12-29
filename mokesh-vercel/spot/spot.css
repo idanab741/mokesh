@@ -817,6 +817,7 @@ img{max-width:100%;display:block}
 .a-clip figcaption{padding-top:9px;color:#6A6A70;font-size:14.5px;line-height:1.45}
 .a-clip figcaption a{color:inherit;text-decoration:underline;text-underline-offset:3px;unicode-bidi:isolate}
 .a-clip.wide iframe[src*="youtube"]{aspect-ratio:16/9}
+.a-clip video{display:block;width:100%;height:auto;background:#111}
 .a-clip.wide{margin-inline:-20px}
 .a-clip.wide figcaption{padding-inline:20px}
 .a-parts{margin:28px -20px 8px}
