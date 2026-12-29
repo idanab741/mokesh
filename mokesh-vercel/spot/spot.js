@@ -65,7 +65,8 @@ const BRAND_ICONS = {
 };
 const brandIcon = id => `<svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">${BRAND_ICONS[id] || BRAND_ICONS._default}</svg>`;
 
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// a dash holds on to the word before it, so a line never opens with one
+const esc = s => String(s).replace(/ ([-–—]) /g, '\u00a0$1 ').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const topicOf = id => SPOT.topics.find(t => t.id === id);
 const articleOf = id => SPOT.articles.find(a => a.id === id);
 const articleUrl = a => `/spot/a/${a.id}`;
