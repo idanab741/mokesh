@@ -7,13 +7,13 @@
 
 /* ---------- the head: one orange bar ---------- */
 .w-head{display:block;position:relative;z-index:30;direction:rtl}
-.w-bar{display:flex;align-items:center;gap:36px;height:84px;padding:0 var(--g);background:#FF3305}
+.w-bar{display:flex;align-items:center;gap:36px;height:62px;padding:0 var(--g);background:#FF3305}
 /* its own small film, twice the size shown: a big film shrunk by the browser gets jagged edges */
-.w-bar .w-logo{flex:none;display:block;width:76px;height:76px;margin-right:-6px}
-.w-bar video{display:block;width:76px;height:76px}
+.w-bar .w-logo{flex:none;display:block;width:58px;height:58px;margin-right:-4px}
+.w-bar video{display:block;width:58px;height:58px}
 .w-bar nav{display:flex;gap:32px;flex:1}
-.w-bar nav a{position:relative;color:#fff;text-decoration:none;font:800 19px/84px Heebo,Assistant,sans-serif;letter-spacing:-.02em}
-.w-bar nav a::after{content:"";position:absolute;right:0;left:0;bottom:0;height:5px;background:#fff;transform:scaleX(0);transition:transform .2s}
+.w-bar nav a{position:relative;color:#fff;text-decoration:none;font:800 18px/62px Heebo,Assistant,sans-serif;letter-spacing:-.02em}
+.w-bar nav a::after{content:"";position:absolute;right:0;left:0;bottom:0;height:4px;background:#fff;transform:scaleX(0);transition:transform .2s}
 .w-bar nav a:hover::after,.w-bar nav .on::after{transform:none}
 .w-bar time{color:#fff;font:600 16px Assistant,sans-serif}
 .w-head a:focus-visible{outline:3px solid #111113;outline-offset:-3px}
@@ -106,8 +106,8 @@
 .flow2 .tw:first-child .tw-t{font-size:23px}
 
 /* ---------- a magazine ---------- */
-.flow2 .chan-nav{position:relative;height:148px;border:0}
-.flow2 .chan-nav .chan-logo{height:auto!important;max-height:92px;max-width:300px;width:auto}
+.flow2 .chan-nav{position:relative;height:84px;border:0}
+.flow2 .chan-nav .chan-logo{height:auto!important;max-height:62px;max-width:210px;width:auto}
 .chan .m-lead .v-lead{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);height:540px;background:#0E0E11;padding-right:var(--g)}
 .chan .m-lead .v-lead .ph{position:relative;inset:auto;grid-area:1/2}
 .chan .m-lead .v-lead .ph::after{display:none}
@@ -183,14 +183,14 @@ main:not(:has(.a-more)) article>:not(.a-hero){grid-column:2/5;width:100%;max-wid
 
 /* ---------- reels: the stories keep their upright frame, in the middle of the screen ---------- */
 .feed-body .w-head{position:fixed;top:0;right:0;left:0}
-.feed-body{box-sizing:border-box;padding-top:84px}.feed-body .feed{height:calc(100dvh - 84px)}
-.feed-body .slide{width:min(540px,100%);height:calc(100dvh - 84px);margin:0 auto}
-.feed-body .r-tabs{top:84px;width:540px;margin:0 auto}
+.feed-body{box-sizing:border-box;padding-top:62px}.feed-body .feed{height:calc(100dvh - 62px)}
+.feed-body .slide{width:min(540px,100%);height:calc(100dvh - 62px);margin:0 auto}
+.feed-body .r-tabs{top:62px;width:540px;margin:0 auto}
 .has-tabbar.feed-body .slide .content{padding:0 24px 44px 92px}
 .has-tabbar.feed-body .slide .rail{left:20px;right:auto;width:50px;bottom:48px}
 .feed-body .slide .credit{bottom:14px}.feed-body .slide h2{font-size:36px}
 .feed-body .feed-hint{display:none}
-.feed-body .mix{inset:84px 0 0}
+.feed-body .mix{inset:62px 0 0}
 
 /* ---------- discover, saved ---------- */
 .home-body .home{max-width:1240px;padding:24px 0 72px}
