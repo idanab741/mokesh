@@ -38,7 +38,9 @@ export async function photoOf(name) {
 
 const HOSTS = /^https:\/\/((upload|thumb)\.wikimedia\.org|live\.staticflickr\.com|images\.unsplash\.com)\//;
 /** May this photo be shown? A known host, a licence that allows it, and someone to credit. */
+const OWN = /^\/spot\/assets\/stories\/[\w-]+\.webp$/;            // a freely licensed photo that was cropped and put in the repository
 export function goodPhoto(p) {
+  if (p && OWN.test(p.url || "")) return !!p.photographer && /^https:\/\//.test(p.photographerUrl || "") && /^https?:\/\//.test(p.licenseUrl || "") && (ALLOWED.test(p.license || "") || p.license === "נחלת הכלל");
   if (!p || !HOSTS.test(p.url || "") || !p.photographer || !/^https:\/\//.test(p.photographerUrl || "")) return false;
   return /^https:\/\/images\.unsplash\.com\//.test(p.url) || (ALLOWED.test(p.license || "") && /^https:\/\//.test(p.sourceUrl || "") && /^https:\/\//.test(p.licenseUrl || ""));
 }

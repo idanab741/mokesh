@@ -27,6 +27,22 @@ export function tooClose(article, item) {
 }
 
 const pageName = (v) => (/^[\p{L}\p{N} .,'’()&–-]{2,80}$/u.test(String(v || "")) && v !== "null" ? String(v).trim() : null);
+/** Embedded YouTube films, one or several. Never at the top of a story: the lead is a photo. */
+export function clipsOf(v) {
+  const l = [v].flat().filter((c) => c && c.on === "youtube" && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(c.url || "") && c.by && !/[<>]/.test(`${c.by}${c.say}`))
+    .map((c) => ({ on: "youtube", url: c.url, by: String(c.by).slice(0, 60), say: clean(c.say).slice(0, 120), after: Math.max(1, Math.round(Number(c.after)) || 1), wide: c.wide !== false }));
+  return l.length > 1 ? l : l[0] || null;
+}
+/** The house format: a coloured line, a short headline, one line under it, four short paragraphs. "" when it fits. */
+export function tooLong(s) {
+  const say = [], w = wordCount((s.body || []).join(" "));
+  if (!s.strap) say.push("no coloured line"); else if (s.strap.length > 28) say.push(`coloured line ${s.strap.length} (28)`);
+  if (s.title.length > 52) say.push(`headline ${s.title.length} (52)`);
+  if (s.sub.length > 55) say.push(`sub ${s.sub.length} (55)`);
+  if (w > 110) say.push(`${w} words (110)`);
+  if ([s.title, s.sub, ...(s.body || [])].some((x) => /^\s*[-–—]/.test(x))) say.push("a line opens with a dash");
+  return say.join(", ");
+}
 const wordCount = (s) => String(s).trim().split(/\s+/).filter(Boolean).length;
 
 /**
@@ -73,7 +89,7 @@ export function validateDraft(obj, src) {
   const qClean = /^[\p{L}\p{N} '-]+$/u.test(q) && q.length <= 80 ? q : "";
 
   // Reject stray markup / HTML that would render as text.
-  const all = [title, sub, ...body].join(" ");
+  const all = [title, sub, obj.strap || "", ...body].join(" ");
   if (/<[^>]+>/.test(all)) return { ok: false, reason: "contains-markup" };
 
   return {
@@ -91,6 +107,7 @@ export function validateDraft(obj, src) {
       mag, blocks, ents, kind, rank, story,
       photo_of: pageName(obj.photo_of),
       photo2_of: pageName(obj.photo2_of) !== pageName(obj.photo_of) ? pageName(obj.photo2_of) : null,
+      strap: clean(obj.strap) || null, clip: clipsOf(obj.clip),
       ...(src.lang ? { lang: src.lang } : {}),
     },
   };

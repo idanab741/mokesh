@@ -2,7 +2,7 @@
 // Takes finished stories from the newsroom (env STORIES, a JSON list), checks each one and stores it.
 // A story with an id that is already online replaces the fields it brings (a correction, a better photo).
 // Runs on GitHub, where the key to the database is. No AI here.
-import { validateDraft, tooClose } from "./lib/validate.mjs";
+import { validateDraft, tooClose, clipsOf } from "./lib/validate.mjs";
 import { checkNames } from "./lib/names.mjs";
 import { goodPhoto } from "./lib/photos.mjs";
 import { existingIds, knownUrls, publishArticles, setText, slugify, usedPhotos, wireReports } from "./lib/spotDb.mjs";
@@ -11,16 +11,18 @@ const stories = JSON.parse(process.env.STORIES || "[]");
 const ids = await existingIds(), urls = await knownUrls(), photos = await usedPhotos();
 let bad = 0;
 const drop = (s, why) => { console.log(`  DROPPED  ${why} — ${s.title || s.id}`); bad++; };
+const inside = (v) => { const l = [v].flat().filter(goodPhoto); return l.length > 1 ? l : l[0] || null; };   // one photo inside the text, or several
 const own = (p) => (goodPhoto(p) && !photos.has(p.url) ? (photos.add(p.url), p) : null);
 
 for (const s of stories) {
   if (s.id && ids.has(s.id)) {
     const fix = {};
-    for (const k of ["title", "sub", "body", "blocks", "ents", "rank", "country", "pick", "date"]) if (k in s) fix[k] = s[k];
+    for (const k of ["title", "sub", "strap", "body", "blocks", "ents", "rank", "country", "pick", "date"]) if (k in s) fix[k] = s[k];
     if (["published", "hidden"].includes(s.status)) fix.status = s.status;
     if (goodPhoto(s.photo)) fix.photo = s.photo;
-    if (goodPhoto(s.photo2)) fix.photo2 = s.photo2;
-    if (/<[^>]+>/.test(JSON.stringify([fix.title, fix.sub, fix.body]))) { drop(s, "markup"); continue; }
+    if (inside(s.photo2)) fix.photo2 = inside(s.photo2);
+    if ("clip" in s) fix.clip = clipsOf(s.clip);
+    if (/<[^>]+>/.test(JSON.stringify([fix.title, fix.sub, fix.strap, fix.body]))) { drop(s, "markup"); continue; }
     if (!Object.keys(fix).length) { drop(s, "nothing to change"); continue; }
     await setText(s.id, fix);
     console.log(`  FIXED    ${s.id}: ${Object.keys(fix).join(", ")}`);
@@ -39,7 +41,7 @@ for (const s of stories) {
   if (wrong) { drop(s, `the name ${wrong.name}: ${wrong.say}`); continue; }
   const a = v.article;
   a.id = slugify(a.story || a.q, ids); ids.add(a.id); urls.add(a.url);
-  a.photo = own(s.photo); a.photo2 = own(s.photo2);
+  a.photo = own(s.photo); a.photo2 = inside(s.photo2);
   // without a photo of its own it is stored as a draft, and publish.mjs looks for one
   await publishArticles([a], { status: a.photo ? "published" : "draft" });
   console.log(`  ${a.photo ? "ONLINE  " : "NO PHOTO"} ${a.id} [${a.mag} ${a.rank}] ${a.title}`);
