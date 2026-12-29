@@ -751,6 +751,16 @@ img{max-width:100%;display:block}
 .chan .v-split .ph{height:190px}.chan .v-split strong{display:block;font-weight:900;font-size:21px;line-height:1.15;letter-spacing:-.03em}
 .chan .v-split .mm{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .chan .v-updates{display:grid;gap:8px;padding:0 10px}
+/* pull down to refresh: the circle in the gap */
+.pull{position:fixed;z-index:10;left:0;right:0;height:260px;visibility:hidden;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;box-sizing:border-box}
+.pull svg{width:30px;height:30px;display:block;fill:none;stroke:currentColor;stroke-width:3.4;opacity:0;transition:opacity .16s}
+.pull circle{opacity:.28}.pull .pl-r{opacity:1;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.pull b{position:absolute;bottom:18px;line-height:30px;font:800 18px/30px Heebo,Assistant,sans-serif;letter-spacing:-.02em;opacity:0;transition:opacity .16s}
+.pull.spin svg{opacity:1!important;animation:pull-turn .8s linear infinite}.pull.spin .pl-r{stroke-dashoffset:68!important}
+.pull.said svg{opacity:0!important}.pull.said b{opacity:1}
+@keyframes pull-turn{to{transform:rotate(270deg)}}
+@media (prefers-reduced-motion:reduce){.pull.spin svg{animation-duration:2.4s}}
+
 /* NOW, the news magazine */
 .chan .n-lead .v-lead{height:min(520px,66svh);min-height:420px}
 .chan .n-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
