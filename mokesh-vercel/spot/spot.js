@@ -294,7 +294,7 @@ function slideHTML(a, place = ''){
       <div class="s-top">${badge}<span class="s-meta">${esc(place || t.label)} · ${esc(a.source)}</span></div>
       <h2>${esc(a.title)}</h2>
       <p class="s-sub">${esc(a.sub)}</p>
-      <div class="s-info"><span>⏱ ${readTime(a)} דק׳ קריאה</span>${a.date ? `<span>${shortDate(a.date)}</span>` : ''}</div>
+      <div class="s-info"><span>⏱ ${readTime(a)} דק׳ קריאה</span>${a.date ? `<span>${shortDate(a.date)}</span>` : ''}${a.views ? `<span>${viewsHTML(a.views)}</span>` : ''}</div>
       <a class="s-read" href="${articleUrl(a)}">קראו את הסיפור המלא<span aria-hidden="true"> ←</span></a>
     </div>
     <div class="rail">
@@ -967,6 +967,25 @@ function mountPull({ area, scroller, edge, back, ink, hold = 66, load, over }){
   const up = e => { if(mode !== 2) return; mode = 0; if(e.type === 'touchend' && d >= hold) go(); else close(); };
   document.addEventListener('touchend', up); document.addEventListener('touchcancel', up);
 }
+
+/* ---------- how many viewed each story, shown to the readers ---------- */
+// One mark for every card in the site, wherever it is drawn: on the photo, or beside the text when there is none.
+const viewsShort = n => n < 1000 ? String(n) : (n < 1e4 ? Math.floor(n / 100) / 10 : Math.floor(n / 1000)) + 'K';
+const viewsHTML = n => `<span class="vws" aria-label="${n === 1 ? 'צפייה אחת' : n + ' צפיות'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>${viewsShort(n)}</span>`;
+(function markViews(){
+  let due = 0;
+  const run = () => { due = 0;
+    if(!window.SPOT || !SPOT.articles) return;
+    document.querySelectorAll('a[href^="/spot/a/"]:not([data-vw]):not(.s-read)').forEach(el => {
+      const a = articleOf(el.getAttribute('href').slice(8)); if(!a) return;
+      el.dataset.vw = a.views || 0; if(!a.views) return;
+      const ph = el.querySelector('.ph');
+      if(ph) ph.insertAdjacentHTML('beforeend', viewsHTML(a.views));
+      else (el.querySelector('.mm') || el.querySelector('strong') || el).insertAdjacentHTML('beforeend', ' ' + viewsHTML(a.views));
+    });
+  };
+  new MutationObserver(() => { if(!due) due = setTimeout(run, 60); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
 
 /* ---------- how many readers, what they open and how far they read ---------- */
 // A random number kept on this device, hashed again in the database. No name, address or cookie.
