@@ -31,8 +31,8 @@
 .flow2 .tick{height:56px;padding:0 var(--g);border-bottom:1px solid #D9D9DC}
 .flow2 .tk-logo{padding:0 0 0 14px}.flow2 .tk-logo img{height:38px}
 .flow2 .tk-run span{line-height:56px}.flow2 .tk-arrow{margin:0 16px 0 0}
-.flow2 .nw-in{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:18px var(--g);height:auto!important}
-.flow2 .nw-in .nw-all{grid-column:1/-1}
+.flow2 .nw-in{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px;padding:0 var(--g) 24px;height:auto!important}
+.flow2 .nw-in .nw-all{grid-column:1/-1}.flow2 .tick.open{border-bottom-color:#D00000}
 
 .flow2 .lead{display:grid;grid-template-columns:minmax(0,1fr) 392px;grid-template-rows:repeat(3,1fr);column-gap:36px;padding:32px var(--g) 36px;margin:0}
 .flow2 .lead::after{display:none}
