@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/spot/a/:id",
-      "destination": "/spot/article"
+      "destination": "/api/spot-story?id=:id"
     }
   ],
   "functions": {
