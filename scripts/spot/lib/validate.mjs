@@ -86,7 +86,7 @@ export function validateDraft(obj, src) {
       date: src.date || new Date().toISOString().slice(0, 10),
       q: qClean || title,
       title, sub, body,
-      facts: [],                                            // the mark that the full report was looked for (see enrich.mjs)
+      facts: [],                                            // the mark that the full report was looked for 
       country: COUNTRY_IDS.includes(obj.country) ? obj.country : null,
       mag, blocks, ents, kind, rank, story,
       photo_of: pageName(obj.photo_of),

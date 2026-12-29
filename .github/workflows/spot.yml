@@ -1,86 +1,54 @@
-# SPOT — מנוע תוכן אוטומטי.
-# מריץ את המנוע על תזמון: מושך מקורות → Claude כותב כתבה מקורית בעברית מהעובדות →
-# ולידציה → INSERT ל-Supabase. הכתבות מופיעות באתר תוך ~דקה, בלי deploy.
-#
-# Secrets נדרשים (Settings → Secrets and variables → Actions → "Secrets"):
-#   ANTHROPIC_API_KEY          - מפתח ה-API של Claude (כתיבת הכתבות)
-#   SPOT_SUPABASE_SERVICE_KEY  - מפתח ה-service_role של פרויקט Supabase של מוקש (כתיבה ל-DB)
-#
-# אופציונלי (Settings → Secrets and variables → Actions → "Variables"):
-#   SPOT_MODEL  - מודל Claude (ברירת מחדל: claude-opus-5-6). לחיסכון: claude-sonnet-5-6 / claude-haiku-5-5
-#   SPOT_MAX    - כמה פריטים לכל היותר לכל מקור בכל הרצה (ברירת מחדל 4)
-#
-# הרצה ידנית: Actions → "SPOT content" → Run workflow (אפשר לבחור נושא וכמות).
+# FLOW: the newsroom's legs. No AI and no paid service runs here.
+# On a schedule: reads all the feeds and lays the reports on the newsroom's table (spot_wire).
+# When the newsroom asks (scripts/spot/desk.mjs): stores finished stories, or reads pages a scout found.
+# Secret: SPOT_SUPABASE_SERVICE_KEY (Settings > Secrets and variables > Actions).
 name: SPOT content
+run-name: SPOT content ${{ inputs.tag }}
 
 on:
   schedule:
-    - cron: "37 * * * *" # כל שעה (דקה 37). לשנות קצב — לערוך את השורה הזו.
+    - cron: "11,41 * * * *"   # GitHub skips many of these; twice an hour leaves enough of them
   workflow_dispatch:
     inputs:
-      topic:
-        description: "נושא יחיד (travel/food/life/trends/ai). ריק = כל הנושאים"
-        required: false
-        default: ""
-      max:
-        description: "מקסימום פריטים לכל מקור בהרצה (ריק = ברירת המחדל)"
-        required: false
-        default: ""
+      stories: { description: "Finished stories, a JSON list", required: false, default: "" }
+      read: { description: "Addresses to read, with commas", required: false, default: "" }
+      tag: { description: "Names this run", required: false, default: "" }
 
-# הרצה אחת בכל רגע — שלא ייווצרו כפילויות משתי הרצות במקביל.
+permissions:
+  contents: read
+
 concurrency:
-  group: spot-content
+  group: spot-${{ inputs.tag || 'wire' }}
   cancel-in-progress: false
 
 jobs:
-  generate:
+  desk:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
+    env:
+      SPOT_SUPABASE_SERVICE_KEY: ${{ secrets.SPOT_SUPABASE_SERVICE_KEY }}
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: Guard — secrets present
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          SPOT_SUPABASE_SERVICE_KEY: ${{ secrets.SPOT_SUPABASE_SERVICE_KEY }}
-        run: |
-          missing=""
-          [ -z "$ANTHROPIC_API_KEY" ] && missing="$missing ANTHROPIC_API_KEY"
-          [ -z "$SPOT_SUPABASE_SERVICE_KEY" ] && missing="$missing SPOT_SUPABASE_SERVICE_KEY"
-          if [ -n "$missing" ]; then
-            echo "חסרים Secrets:$missing — הוסיפו אותם ב-Settings → Secrets and variables → Actions." >&2
-            exit 1
-          fi
+      - name: Read all the feeds
+        if: ${{ !inputs.stories && !inputs.read }}
+        run: node scripts/spot/wire.mjs
 
-      - name: Generate drafts
+      - name: Read the pages the scouts found
+        if: ${{ inputs.read }}
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          SPOT_SUPABASE_SERVICE_KEY: ${{ secrets.SPOT_SUPABASE_SERVICE_KEY }}
-          SPOT_MODEL: ${{ vars.SPOT_MODEL }}
-          SPOT_EDITOR_MODEL: ${{ vars.SPOT_EDITOR_MODEL }}
-          SPOT_TOPIC: ${{ github.event.inputs.topic }}
-          SPOT_MAX: ${{ github.event.inputs.max || vars.SPOT_MAX }}
-        run: |
-          args=""
-          [ -n "$SPOT_TOPIC" ] && args="$args --topic $SPOT_TOPIC"
-          [ -n "$SPOT_MAX" ] && args="$args --max $SPOT_MAX"
-          node scripts/spot/run.mjs $args
+          READ: ${{ inputs.read }}
+        run: node scripts/spot/wire.mjs --read "$READ"
 
-      - name: The editor's pass on stories that did not have one
-        if: ${{ !cancelled() }}
+      - name: Store the finished stories
+        if: ${{ inputs.stories }}
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          SPOT_SUPABASE_SERVICE_KEY: ${{ secrets.SPOT_SUPABASE_SERVICE_KEY }}
-          SPOT_MODEL: ${{ vars.SPOT_MODEL }}
-          SPOT_EDITOR_MODEL: ${{ vars.SPOT_EDITOR_MODEL }}
-        run: node scripts/spot/enrich.mjs
+          STORIES: ${{ inputs.stories }}
+        run: node scripts/spot/receive.mjs
 
-      - name: Publish to Supabase
-        if: ${{ !cancelled() }}   # what was written is published even if a later story failed
-        env:
-          SPOT_SUPABASE_SERVICE_KEY: ${{ secrets.SPOT_SUPABASE_SERVICE_KEY }}
+      - name: Photos for stories that came without one
+        if: ${{ !cancelled() && !inputs.read }}
         run: node scripts/spot/publish.mjs
