@@ -967,3 +967,33 @@ function mountPull({ area, scroller, edge, back, ink, hold = 66, load, over }){
   const up = e => { if(mode !== 2) return; mode = 0; if(e.type === 'touchend' && d >= hold) go(); else close(); };
   document.addEventListener('touchend', up); document.addEventListener('touchcancel', up);
 }
+
+/* ---------- how many readers, what they open and how far they read ---------- */
+// A random number kept on this device, hashed again in the database. No name, address or cookie.
+// The editor's own phone is left out (flow_me is set by the approvals page).
+(function measure(){
+  const page = /\/spot\/a\//.test(location.pathname) || /article/.test(location.pathname) ? 'story' : { '': 'home', index: 'home', ch: 'mag', feed: 'feed', discover: 'discover', saved: 'saved', weather: 'weather' }[location.pathname.replace(/^\/spot\/?/, '').replace(/\.html$|\/$/g, '')];
+  if(!page || navigator.webdriver || FS.get('me').length) return;
+  const code = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
+  let v = FS.get('v')[0]; if(!v) FS.set('v', [v = code()]);
+  let from = ''; try { const h = new URL(document.referrer).host; if(h !== location.host) from = h; } catch(e){}
+  const send = s => fetch('https://tbnhqvabnzuxaxtrlmkg.supabase.co/rest/v1/rpc/spot_seen', { method: 'POST', keepalive: true, headers: { apikey: 'sb_publishable_uTj27DrHLr05T-dBY12jMw_6ZVa0WDj', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_k: s.k, p_v: v, p_page: s.page, p_article: s.id || null, p_src: from, p_dev: innerWidth >= 1000 ? 'wide' : 'phone', p_depth: s.depth, p_secs: s.secs }) }).catch(() => {});
+  const start = (page, id) => ({ k: code(), page, id, depth: 0, secs: 0, sent: '' });
+  const push = s => { const now = s.depth + ',' + s.secs; if(s.sent !== now){ s.sent = now; send(s); } };
+  const id = page === 'story' ? decodeURIComponent(location.pathname.split('/spot/a/')[1] || new URLSearchParams(location.search).get('id') || '').replace(/\/$/, '') : '';
+  const own = start(page, id); let reel = null, on = '', held = 0;
+  const depth = () => { const t = document.querySelector('.a-txt'); if(!t) return 0; const r = t.getBoundingClientRect(); return r.height ? Math.round(Math.max(0, Math.min(1, (innerHeight - r.top) / r.height)) * 100) : 0; };
+  setTimeout(() => push(own), 1200);
+  setInterval(() => {
+    if(document.hidden) return;
+    own.secs++; if(page === 'story') own.depth = Math.max(own.depth, depth());
+    if(page === 'feed'){                                     // a reel counts after two seconds on the screen
+      const f = document.getElementById('feed'), s = f && f.clientHeight ? f.children[Math.round(f.scrollTop / f.clientHeight)] : null, now = (s && s.dataset.id) || '';
+      if(now !== on){ if(reel) push(reel); reel = null; on = now; held = 0; }
+      if(now && ++held >= 2){ if(!reel) push(reel = start('reel', now)); reel.secs = held; }
+    }
+    if(own.secs % 20 === 0) push(own);
+  }, 1000);
+  document.addEventListener('visibilitychange', () => { if(document.hidden){ push(own); if(reel) push(reel); } });
+})();

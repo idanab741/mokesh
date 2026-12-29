@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>FLOW · אישורים</title>
+<link rel="icon" type="image/png" href="/spot/assets/flow-app-192.png">
+<link rel="apple-touch-icon" href="/spot/assets/flow-app-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.45 Heebo,Arial,sans-serif;background:#fff;color:#000;padding-bottom:env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #FF3305;outline-offset:2px}
+header{padding:20px 20px 0;border-bottom:2px solid #000}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top img{height:34px;display:block}
+.top button{border:0;background:none;padding:12px 0;font-size:14px;text-decoration:underline}
+h1{font-weight:900;font-size:34px;line-height:1.1;letter-spacing:-.03em;margin:14px 0}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px;max-width:620px}
+.st div{font-size:14px;line-height:1.25}
+.st b{display:block;font-size:28px;font-weight:900;line-height:1.1}
+.wk{display:flex;gap:8px;align-items:flex-end;max-width:620px;margin:0 0 18px;height:104px}
+.wk div{flex:1;text-align:center;font-size:13px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.wk i{display:block;background:#000;min-height:2px;margin:2px 0 4px}
+.wk div:last-child i{background:#FF3305}
+nav{display:flex;gap:clamp(11px,3.6vw,24px);overflow-x:auto}
+nav button{border:0;border-bottom:4px solid transparent;background:none;padding:8px 0 9px;white-space:nowrap;font-size:15px}
+nav [aria-pressed=true]{font-weight:700;border-color:#FF3305}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:24px;padding:20px;align-items:start}
+article{border:1px solid #000;display:flex;flex-direction:column}
+article.w{border:3px solid #FF3305}
+.im{height:190px;position:relative;background:#eee}
+.im>img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+.im .lg{position:absolute;top:0;right:16px;height:44px;width:auto}
+.tx{padding:14px 16px 16px}
+.me{font-size:14px;margin-bottom:10px}
+.w .me b{color:#D42A04}
+.sp{font-weight:700;font-size:14px;background:#000;color:#fff;padding:3px 9px;display:inline-block}
+h2{font-weight:900;font-size:23px;line-height:1.15;letter-spacing:-.02em;margin:9px 0 5px;text-wrap:balance}
+h2 a{color:inherit;text-decoration:none}
+.wy{font-size:14px;color:#555;margin-top:12px;padding-top:10px;border-top:1px solid #ddd}
+.bt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid #000}
+.bt button,.big{font-weight:700;min-height:52px;border:0;border-inline-start:1px solid #000;background:#fff}
+.bt .k,.big{background:#000;color:#fff;border:0}
+[hidden]{display:none!important}
+button:disabled{opacity:.45}
+.why{border-top:1px solid #000;padding:14px 16px}
+.why p{font-weight:700;margin-bottom:10px}
+.why button{border:1px solid #000;background:#fff;padding:10px 13px;margin:0 0 8px 6px}
+form label{display:block;font-weight:700;font-size:14px;margin:0 0 14px}
+form input,form textarea{display:block;width:100%;border:1px solid #000;padding:11px;font-size:16px;font-weight:400;margin-top:5px;background:#fff}
+form textarea{resize:vertical;field-sizing:content;min-height:92px}
+.enter{max-width:400px;margin:12vh auto 0;padding:20px;display:block}
+.big{width:100%}
+.err{color:#D42A04;font-weight:700;min-height:24px;margin:10px 0}
+.none{padding:40px 0;grid-column:1/-1;font-size:18px}
+#say{position:fixed;inset-inline:20px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:420px;margin:auto;background:#000;color:#fff;padding:14px 16px;text-align:center;font-weight:700}
+#say:empty{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="say" role="status"></div>
+<script src="/spot/spot.js?v=6a0452d7"></script>
+<script src="/spot/desk.js?v=90408795"></script>
+</body>
+</html>
