@@ -5,7 +5,7 @@
 .flow2,.art-body,.home-body{padding-bottom:0}
 .flow2 .f2-end{height:72px}
 
-/* ---------- the head: orange bar, and under it all the magazines ---------- */
+/* ---------- the head: one orange bar ---------- */
 .w-head{display:block;position:relative;z-index:30;direction:rtl}
 .w-bar{display:flex;align-items:center;gap:36px;height:84px;padding:0 var(--g);background:#FF3305}
 .w-bar .w-logo{flex:none;display:block;width:76px;height:76px;margin-right:-12px}
@@ -15,13 +15,6 @@
 .w-bar nav a::after{content:"";position:absolute;right:0;left:0;bottom:0;height:5px;background:#fff;transform:scaleX(0);transition:transform .2s}
 .w-bar nav a:hover::after,.w-bar nav .on::after{transform:none}
 .w-bar time{color:#fff;font:600 16px Assistant,sans-serif}
-/* every logo on its own ground: the light ones would vanish on white */
-.w-mags{border-bottom:1px solid #D9D9DC}
-.w-mags div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:68px}
-.w-mags a{position:relative;display:flex;align-items:center;justify-content:center;background:var(--b);transition:flex .2s}
-.w-mags img{display:block;width:auto;max-width:74%;object-fit:contain;transition:transform .2s}
-.w-mags a:hover img,.w-mags .on img{transform:scale(1.16)}
-.w-mags .on{box-shadow:inset 0 0 0 4px #111113}
 .w-head a:focus-visible{outline:3px solid #111113;outline-offset:-3px}
 
 /* ---------- shared pieces ---------- */
@@ -32,7 +25,8 @@
 .flow2 .ph img[src*="/assets/stories/"],.flow2 .ph img[src*="wikimedia.org"],.art-body .ph img{object-position:50% 30%}
 
 /* ---------- home ---------- */
-#home>.f2-head:has(+ .cstage),#home>.cstage,#home>.clabel{display:none}      /* the magazines are in the head */
+.flow2 .cstage{height:230px}
+.flow2 #home .cstage + .clabel{padding:22px 0 0}.flow2 .clabel .cl-name{font-size:19px}.flow2 .clabel .cl-cat{font-size:18px}
 .flow2 .tick{height:56px;padding:0 var(--g);border-bottom:1px solid #D9D9DC}
 .flow2 .tk-logo{padding:0 0 0 14px}.flow2 .tk-logo img{height:38px}
 .flow2 .tk-run span{line-height:56px}.flow2 .tk-arrow{margin:0 16px 0 0}
@@ -96,10 +90,10 @@
 .flow2 .lr-thumb{flex-basis:132px;height:104px}
 
 /* all the magazines: a wall of colour in place of the tower */
-.flow2 .tower{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin:0 var(--g)!important;overflow:visible}
+.flow2 .tower{scroll-margin-top:110px;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin:0 var(--g)!important;overflow:visible}
 .flow2 .tw{position:relative;display:flex;flex-direction:column;height:316px;transition:transform .2s}
 .flow2 .tw:hover{transform:translateY(-4px)}
-.flow2 .tw:first-child{grid-column:span 2}
+.flow2 .tw:first-child{grid-column:span 2}.flow2 .tower .tw-l{cursor:pointer}
 .flow2 .tw-l,.flow2 .tw.on .tw-l{order:-1;position:relative;flex:none;height:92px;display:flex;align-items:center;justify-content:center}
 .flow2 .tw-l img{position:static;max-width:72%;height:auto;max-height:58px}
 .flow2 .tw-a{position:relative;inset:auto;flex:1;display:flex;flex-direction:column;pointer-events:auto}
@@ -186,7 +180,7 @@ main:not(:has(.a-more)) article>:not(.a-hero){grid-column:2/5;width:100%;max-wid
 }
 
 /* ---------- reels: the stories keep their upright frame, in the middle of the screen ---------- */
-.feed-body .w-head{position:fixed;top:0;right:0;left:0}.feed-body .w-mags{display:none}
+.feed-body .w-head{position:fixed;top:0;right:0;left:0}
 .feed-body{box-sizing:border-box;padding-top:84px}.feed-body .feed{height:calc(100dvh - 84px)}
 .feed-body .slide{width:min(540px,100%);height:calc(100dvh - 84px);margin:0 auto}
 .feed-body .r-tabs{top:84px;width:540px;margin:0 auto}

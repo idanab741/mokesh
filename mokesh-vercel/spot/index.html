@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/spot/spot.css?v=3f6dab41">
-<link rel="stylesheet" href="/spot/wide.css?v=3c0f9370" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/wide.css?v=5e23152f" media="(min-width:1000px)">
 <style>@view-transition{navigation:auto}</style>
 <!-- The opening screen: once per visit. Written here, not in the files, so it is the first thing painted. -->
 <style>
@@ -114,8 +114,8 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
 
   <main id="home"></main>
 
-  <script src="/spot/spot.js?v=c8b96916"></script>
-  <script src="/spot/home.js?v=31be93e9"></script>
+  <script src="/spot/spot.js?v=69b18b3e"></script>
+  <script src="/spot/home.js?v=2979f785"></script>
   <script>
     mountBottomNav('home');
     (async () => {
@@ -124,6 +124,7 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
         renderHome();
       } catch (e) { console.error(e); }
       opened();
+      if(location.hash === '#tower') document.getElementById('tower')?.scrollIntoView();
       mountHomePull();
       WIDE.addEventListener('change', renderHome);         // the blocks are built differently on a phone and on a computer
     })();

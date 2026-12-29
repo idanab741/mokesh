@@ -339,18 +339,15 @@ function bottomNavHTML(active){
        <span>${esc(t.label)}</span>
      </a>`).join('') + `</nav>`;
 }
-// On a computer the tabs move to the top, with every magazine in one row under them (wide.css).
+// On a computer the tabs move to the top (wide.css). The magazines are met in the turning box and on the wall of colour.
 const WIDE = matchMedia('(min-width:1000px)');
 function mountWideHead(active){
   const add = () => {
     if(!WIDE.matches || document.querySelector('.w-head')) return;
-    const here = /\/ch(\.html)?$/.test(location.pathname) ? new URLSearchParams(location.search).get('id') || 'now' : '';
-    const mags = ['now', ...CUBE_CHANNELS.filter(id => id !== 'now')].map(channelOf).filter(c => c && c.logo);
     document.body.insertAdjacentHTML('afterbegin', `<header class="w-head"><div class="w-bar">
       <a class="w-logo" href="/spot" aria-label="FLOW, לעמוד הראשי"><video autoplay muted loop playsinline poster="/spot/assets/flow-open.png"><source src="/spot/assets/flow-open.webm" type="video/webm"><source src="/spot/assets/flow-open.mp4" type="video/mp4"></video></a>
-      <nav aria-label="ניווט ראשי">${BOTTOM_TABS.map(t => `<a href="${t.href}"${t.id === active && !/article|\/a\//.test(location.pathname) ? ' class="on" aria-current="page"' : ''}>${esc(t.label)}</a>`).join('')}</nav>
-      <time>${new Date().toLocaleDateString('he-IL', { weekday:'long', day:'numeric', month:'long' })}</time></div>
-      <nav class="w-mags" aria-label="המגזינים"><div>${mags.map(c => `<a href="/spot/ch?id=${c.id}"${c.id === here ? ' class="on" aria-current="page"' : ''} style="--b:${CHAN_BG[c.id]}" title="${esc(c.heb)}"><img src="${markOf(c)}" alt="${esc(c.name)}" style="height:${logoH(c.id, 15)}px"></a>`).join('')}</div></nav></header>`);
+      <nav aria-label="ניווט ראשי">${BOTTOM_TABS.map(t => `<a href="${t.href}"${t.id === active && !/article|\/a\//.test(location.pathname) ? ' class="on" aria-current="page"' : ''}>${esc(t.label)}</a>`).join('')}<a href="/spot#tower">מגזינים</a></nav>
+      <time>${new Date().toLocaleDateString('he-IL', { weekday:'long', day:'numeric', month:'long' })}</time></div></header>`);
     if(calmMotion()) document.querySelector('.w-logo video').pause();
   };
   add(); WIDE.addEventListener('change', add);
@@ -447,6 +444,7 @@ function mountSpotCube(stageId, dotsId, labelId){
   const labelEl = labelId ? document.getElementById(labelId) : null;
   const ids = CUBE_CHANNELS.filter(id => channelOf(id) && channelOf(id).logo);
   if(!ids.length) return;
+  const LETTER_H = CUBE_LETTER * (WIDE.matches ? 1.9 : 1);
   let idx = 0, angle = 0, dragging = false, startX = 0, moved = false, busy = false, raf = 0;
   const depth = () => stage.clientWidth / 2;              // cube half-width = turn radius
 
@@ -461,7 +459,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     d.className = 'cface';
     d.dataset.base = base; d.dataset.id = id;
     d.style.background = CHAN_BG[id] || '#eee';
-    d.innerHTML = `<img src="${markOf(ch)}" alt="${esc(ch.name)}" style="height:${logoH(id, CUBE_LETTER)}px" draggable="false"><span class="cshade"></span>`;
+    d.innerHTML = `<img src="${markOf(ch)}" alt="${esc(ch.name)}" style="height:${logoH(id, LETTER_H)}px" draggable="false"><span class="cshade"></span>`;
     return d;
   }
   function dots(){
@@ -482,7 +480,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     // keep the angle within half a turn of the front face; only a hidden face is ever repainted
     while(angle > 45){ angle -= 90; shift(1); }
     while(angle <= -45){ angle += 90; shift(-1); }
-    const d = depth(), P = 700, H = stage.clientHeight / 2, t = angle * Math.PI / 180;
+    const d = depth(), P = WIDE.matches ? d * 3.6 : 700, H = stage.clientHeight / 2, t = angle * Math.PI / 180;
     const at = (x, z) => { const k = P / (P + d - (z * Math.cos(t) - x * Math.sin(t))); return { x: (x * Math.cos(t) + z * Math.sin(t)) * k, k }; };
     // Grow just enough that the box always reaches both screen edges;
     // its near corner then rises out of the rectangle.
@@ -522,7 +520,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     f.dataset.base = base; f.dataset.id = id;
     f.style.background = CHAN_BG[id] || '#eee';
     const img = f.querySelector('img');
-    if(img){ img.src = markOf(ch); img.alt = ch.name; img.style.height = logoH(id, CUBE_LETTER) + 'px'; }
+    if(img){ img.src = markOf(ch); img.alt = ch.name; img.style.height = logoH(id, LETTER_H) + 'px'; }
   }
   // after a snap, recycle the three faces instead of rebuilding — the front
   // face keeps its exact <img>, so the logo never reloads/flashes
