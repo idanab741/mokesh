@@ -35,6 +35,17 @@ async function table(name, query) {
   return r.json();
 }
 export const stories = q => table('spot_articles', `select=${SELECT}&status=eq.published&${q}`);
+// how many viewed each story; without the numbers the stories still load
+async function withViews(rows) {
+  if (!rows.length) return rows;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/spot_views_of`, { method: 'POST', signal: AbortSignal.timeout(1500),
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_articles: rows.map(a => a.id) }) });
+    if (!r.ok) return rows;
+    const n = Object.fromEntries((await r.json()).map(x => [x.article, x.n]));
+    return rows.map(a => n[a.id] ? { ...a, views: n[a.id] } : a);
+  } catch (e) { return rows; }
+}
 // a value inside a PostgREST list: quoted, without the characters that could end the quotes
 const quoted = v => encodeURIComponent('"' + String(v).replace(/["\\{}]/g, '') + '"');
 const unique = lists => [...new Map(lists.flat().map(a => [a.id, a])).values()];
@@ -75,7 +86,7 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: 'stories unavailable' });
   }
 
-  const articles = Array.isArray(rows) ? rows : [];
+  const articles = await withViews(Array.isArray(rows) ? rows : []);
   const hero = articles.length ? articles[0].id : null;
   // newest few headlines as the ticker: [topic label, title, id]
   const flash = articles.slice(0, 7).map(a => [LABEL[a.topic] || '', a.title, a.id]);

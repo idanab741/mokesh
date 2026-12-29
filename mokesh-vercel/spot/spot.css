@@ -995,3 +995,8 @@ img{max-width:100%;display:block}
 .wx-pick [aria-pressed=true]{box-shadow:inset -6px 0 #FF3305;padding-right:16px}
 @media (max-height:700px){.wx-deg .wx-n{font-size:88px}.wx-week .wx-i{width:28px;height:28px}.wx-over{bottom:calc(env(safe-area-inset-bottom,0px)*.7 + 204px)}}
 @media (prefers-reduced-motion:reduce){.wx-live *{animation:none!important}}
+
+/* how many viewed a story: on the photo's corner, or inside a line of text */
+.vws{display:inline-flex;align-items:center;gap:4px;font:700 12px/1 Heebo,Arial,sans-serif;letter-spacing:0;white-space:nowrap;vertical-align:-1px;direction:ltr}
+.vws svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.ph>.vws{position:absolute;top:0;left:0;z-index:2;background:#000;color:#fff;padding:5px 7px}

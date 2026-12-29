@@ -45,11 +45,12 @@ function draw(){
 function card(a){
   const ch = magOf(a), wait = a.status === 'draft', down = a.status === 'hidden';
   const state = wait ? 'מחכה לאישור' : down ? 'ירד' : a.ok_at ? 'באוויר, אושר' : 'באוויר';
-  const read = a.reads + a.reels ? `נפתח ${a.reads} · נצפה ברילס ${a.reels}${a.reads ? ` · סיימו ${Math.round(a.done / a.reads * 100)}%` : ''}` : 'עוד אין צפיות';
+  const seen = a.reads + a.reels;                             // opened as a story, or watched in the reels
+  const read = seen ? `בכתבה ${a.reads} · ברילס ${a.reels}${a.reads ? ` · קראו עד הסוף ${Math.round(a.done / a.reads * 100)}%` : ''}` : 'עוד לא נצפה מאז שהתחלנו למדוד';
   const buttons = wait ? '<button class="k" data-do="up">פרסם</button><button data-do="edit">תקן</button><button data-do="down">מחק</button>'
     : down ? '<button class="k" data-do="up">החזר לאוויר</button><button data-do="edit">תקן</button>'
     : `${a.ok_at ? '' : '<button class="k" data-do="keep">השאר</button>'}<button data-do="edit">תקן</button><button data-do="down">הורד</button>`;
-  return `<article data-id="${esc(a.id)}" class="${wait ? 'w' : ''}"><div class="im">${/^(https:\/\/|\/spot\/)/.test(a.photo || '') ? `<img src="${esc(a.photo)}" alt="" loading="lazy">` : ''}${ch && ch.logo ? `<img class="lg" src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}">` : ''}</div>
+  return `<article data-id="${esc(a.id)}" class="${wait ? 'w' : ''}"><div class="im">${/^(https:\/\/|\/spot\/)/.test(a.photo || '') ? `<img src="${esc(a.photo)}" alt="" loading="lazy">` : ''}${ch && ch.logo ? `<img class="lg" src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}">` : ''}<p class="vw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>${seen.toLocaleString('he-IL')}</b> ${seen === 1 ? 'צפייה' : 'צפיות'}</p></div>
     <div class="tx"><p class="me"><b>${state}</b> · ${ago(a.created_at)}${a.score ? ` · ציון ${a.score}` : ''}</p>${a.strap ? `<span class="sp">${esc(a.strap)}</span>` : ''}
     <h2>${wait || down ? esc(a.title) : `<a href="${articleUrl(a)}" target="_blank" rel="noopener">${esc(a.title)}</a>`}</h2><p>${esc(a.sub)}</p>
     <p class="wy">${a.score_why ? `למה נבחר: ${esc(a.score_why)}<br>` : ''}${read}<br>מקור: ${esc(a.source)}</p></div><div class="bt">${buttons}</div></article>`;
