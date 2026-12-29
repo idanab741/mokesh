@@ -15,6 +15,7 @@ on:
       find: { description: "Names to find photos of, with |", required: false, default: "" }
       radar: { description: "1: what the world shares and looks up now", required: false, default: "" }
       clips: { description: "Pages or posts to look for real footage in, with commas", required: false, default: "" }
+      look: { description: "Stories (JSON) to photograph in the article page, before they go online", required: false, default: "" }
       tag: { description: "Names this run", required: false, default: "" }
 
 permissions:
@@ -26,6 +27,7 @@ concurrency:
 
 jobs:
   desk:
+    if: ${{ !inputs.look }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -71,3 +73,19 @@ jobs:
       - name: Photos for stories that came without one
         if: ${{ !cancelled() && !inputs.read && !inputs.find && !inputs.radar && !inputs.clips }}
         run: node scripts/spot/publish.mjs
+
+  # How a story will look, embedded posts included. Has no access to the database.
+  look:
+    if: ${{ inputs.look }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm i --no-save --prefix /tmp/pw playwright-core@1.55 && sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
+      - name: Look
+        env:
+          LOOK: ${{ inputs.look }}
+        run: node scripts/spot/look.mjs
