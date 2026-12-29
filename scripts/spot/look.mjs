@@ -13,6 +13,8 @@ for (const [i, s] of JSON.parse(process.env.LOOK).entries()) {
   await p.goto("http://127.0.0.1:8099/spot/article.html?id=look", { waitUntil: "load" }); await p.waitForTimeout(2500);
   const clip = p.locator(".a-clip"); if (await clip.count()) { await clip.scrollIntoViewIfNeeded(); await p.waitForTimeout(9000); }
   console.log("look " + JSON.stringify({ title: a.title, clip: await clip.count() ? await clip.boundingBox() : null, frames: p.frames().map((f) => f.url().slice(0, 90)) }));
+  // the player on its own: a full-page picture shrinks what is inside other sites' frames
+  if (await clip.count()) { await p.evaluate(() => { const e = document.querySelector(".a-clip"); scrollTo(0, e.getBoundingClientRect().top + scrollY - 90); }); await p.waitForTimeout(700); console.log(`SHOT ${i + 1}-clip.jpg ${(await p.screenshot({ type: "jpeg", quality: 85 })).toString("base64")}`); }
   await p.addStyleTag({ content: "nav{visibility:hidden!important}" });
   console.log(`SHOT ${i + 1}.jpg ${(await p.screenshot({ fullPage: true, type: "jpeg", quality: 82 })).toString("base64")}`);
 }
