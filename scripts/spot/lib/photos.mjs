@@ -46,11 +46,15 @@ export function goodPhoto(p) {
 const https = (u) => String(u || "").replace(/^\/\//, "https://").replace(/^http:/, "https:");
 const fits = (p) => p && goodPhoto(p) && !(p.w < 900) && !(p.w / p.h < 0.6) && !(p.w / p.h > 2.6);
 const info = { prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: "1280" };
+export const seen = { pages: 0, out: [] };                    // what the search met, for the log
 function archive(f) {
-  const i = (f.imageinfo || [])[0]; if (!i || i.mime !== "image/jpeg") return null;
+  const i = (f.imageinfo || [])[0]; seen.pages++;
+  if (!i || i.mime !== "image/jpeg") { if (!i || !/svg|png|gif/.test(i.mime)) seen.out.push(`${f.title} ${i ? i.mime : "no info"}`); return null; }
   const m = i.extmetadata || {}, val = (k) => plain(m[k] && m[k].value), page = https(i.descriptionurl);
-  return { url: i.thumburl || i.url, w: i.width, h: i.height, alt: f.title.replace(/^File:|\.\w+$/g, ""), about: val("ImageDescription").slice(0, 200), taken: val("DateTimeOriginal").slice(0, 20),
+  const p = { url: i.thumburl || i.url, w: i.width, h: i.height, alt: f.title.replace(/^File:|\.\w+$/g, ""), about: val("ImageDescription").slice(0, 200), taken: val("DateTimeOriginal").slice(0, 20),
     photographer: val("Artist").slice(0, 80) || "Wikimedia Commons", photographerUrl: page, source: "Wikimedia Commons", sourceUrl: page, license: val("LicenseShortName"), licenseUrl: https(val("LicenseUrl")) || page };
+  if (!fits(p)) seen.out.push(`${p.alt.slice(0, 40)} ${p.w}x${p.h} ${p.license}`);
+  return p;
 }
 /** Real photos of a named thing: those inside the English Wikipedia article of that name, then a search of the archive. Runs on GitHub. */
 export async function archivePhotos(name) {

@@ -35,7 +35,7 @@ async function runOnGitHub(inputs) {
     if (!run || run.status !== "completed") continue;
     const job = JSON.parse(gh(`repos/${REPO}/actions/runs/${run.id}/jobs`)).jobs[0];
     const log = gh(`repos/${REPO}/actions/jobs/${job.id}/logs`).split("\n").map((l) => l.replace(/^\S+Z /, ""));
-    console.log(log.filter((l) => /^ {2}(DROPPED|FIXED|ONLINE|NO PHOTO|live|second)|accepted\.|on the table|went online|Error|feed (FAIL|EMPTY)|^no report/.test(l)).join("\n"));
+    console.log(log.filter((l) => /^ {2}(DROPPED|FIXED|ONLINE|NO PHOTO|live|second)|accepted\.|on the table|^found |went online|Error|feed (FAIL|EMPTY)|^no report/.test(l)).join("\n"));
     console.log(`${run.conclusion}  ${run.html_url}`);
     if (run.conclusion !== "success") process.exitCode = 1;
     return log;
