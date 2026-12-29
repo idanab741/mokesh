@@ -31,7 +31,7 @@ const about = (a, list) => (a.ents || []).some(e => list.includes(e));
 // Quality and freshness lead. What the reader likes can lift a story, never past a better one by much.
 function worth(a, ctx, age = 30){
   const mine = Math.min(1.2, (about(a, ctx.subs) ? 1 : 0) + (a.ents || []).filter(e => ctx.reads.includes(e)).length * .15);
-  return (a.rank || 3) * 1.4 + 4 * Math.exp(-ageDays(a, ctx.now) / age) + mine;
+  return (a.rank || 3) * 1.4 + 4 * Math.exp(-ageDays(a, ctx.now) / age) + mine - shownCost(a) * 1.4;
 }
 function inSeason(s, now){
   const md = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -199,8 +199,12 @@ function renderChannelPage(){
   const mine = list => ch.id === 'now' ? newsOf(list) : list.filter(a => a.mag === ch.id);
   mountPull({ area: root, edge: () => nav.getBoundingClientRect().bottom, back: bg, ink: dark ? '#fff' : CHAN_INK_BAND[ch.id] || '#111113', load: async () => {
     const was = mine(SPOT.articles || []), ids = new Set(was.map(a => a.id)), got = await refreshSpot(ch.id === 'now' ? '' : '?mag=' + encodeURIComponent(ch.id));
-    window.SPOT = got; if(ch.id === 'now') askNow();
     const is = mine(got.articles);
-    return { n: is.filter(a => !ids.has(a.id)).length, draw: spotSign(was) !== spotSign(is) && (() => ch.id === 'now' ? drawNow() : drawMagazine(ch)) };
+    return { n: is.filter(a => !ids.has(a.id)).length, draw: () => {
+      if(ch.id === 'now'){ const n = composeNews(was); stepBack([n.lead, ...n.pair], [...n.israel, ...n.world]); }
+      else { const p = composePage(ch.id, was, readerContext(), SPOT.rules || [], SPOT.specials || []); stepBack([p.lead], p.hot); }
+      window.SPOT = got;
+      if(ch.id === 'now') drawNow(); else drawMagazine(ch);
+    } };
   } });
 }

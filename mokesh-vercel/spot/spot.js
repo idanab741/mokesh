@@ -203,7 +203,17 @@ function channelForTopic(topicId){
 // the magazine a story belongs to
 const magOf = a => CHANNELS.find(c => c.id === a.mag) || channelForTopic(a.topic === 'news' ? '' : a.topic) || channelOf('now');
 // What comes first for a reader in Israel: importance, how fresh it is, and whether it is about here.
-const heat = a => (a.rank || 3) + (a.country === 'il' ? 1.5 : 0) - (Date.now() - new Date(a.created_at || a.date || 0)) / 864e5;
+const heat = a => (a.rank || 3) + (a.country === 'il' ? 1.5 : 0) - (Date.now() - new Date(a.created_at || a.date || 0)) / 864e5 - shownCost(a);
+// Every refresh brings other stories forward: what was just on show steps back for the rest of the
+// visit, a little less each time, so a page does not come back the same and new stories rise first.
+let shownNow; try { shownNow = JSON.parse(sessionStorage.getItem('flow_shown') || '{}'); } catch(e){ shownNow = {}; }
+const shownCost = a => shownNow[a.id] || 0;
+function stepBack(first, rest = []){
+  const next = {};
+  for(const id in shownNow) if(shownNow[id] > .3) next[id] = shownNow[id] * .75;
+  rest.forEach(a => { if(a) next[a.id] = (next[a.id] || 0) + 1; }); first.forEach(a => { if(a) next[a.id] = (next[a.id] || 0) + 4; });
+  shownNow = next; try { sessionStorage.setItem('flow_shown', JSON.stringify(next)); } catch(e){}
+}
 // The best first, without one magazine filling the top: each repeat among the last three costs a little.
 function mixed(list, score = heat){
   const left = list.map(a => [a, score(a)]).sort((p, q) => q[1] - p[1]), out = [];
@@ -886,29 +896,40 @@ function hotCardHTML(a){
 
 /* ---------- pull down to refresh ---------- */
 // The page follows the finger and a circle fills in the gap; past the line it turns while we look
-// for news. load() answers { n: how many new stories, draw: how to show them, if anything changed }.
-function mountPull({ area, scroller, edge, back, ink, hold = 66, load }){
+// for news. load() answers { n: how many new stories, draw: shows the page again }.
+// over: the reels. The picture stays where it is, and the words take the place of the tabs.
+function mountPull({ area, scroller, edge, back, ink, hold = 66, load, over }){
   const box = document.createElement('div'), MAX = hold * 2.1; box.className = 'pull'; box.setAttribute('role', 'status');
   box.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="pl-r" cx="18" cy="18" r="15.5" pathLength="100"/></svg><b></b>';
-  box.style.background = back; box.style.color = ink; document.body.appendChild(box);
+  if(over) box.classList.add('over'); else { box.style.background = back; box.style.color = ink; }
+  document.body.appendChild(box);
   document.documentElement.style.overscrollBehaviorY = 'contain';                // the browser's own pull steps aside
   const say = box.querySelector('b'), ring = box.querySelector('svg'), arc = box.querySelector('.pl-r'), pause = ms => new Promise(ok => setTimeout(ok, ms));
   let mode = 0, busy = false, d = 0, x0 = 0, y0 = 0;                               // mode: 0 not ours, 1 a finger is down, 2 pulling
   const put = (v, soft) => {
     d = v; const p = Math.min(1, v / hold);
+    if(over){
+      document.body.classList.toggle('pulling', v > 5);
+      box.style.transition = soft ? 'transform .3s,opacity .2s' : 'none';
+      box.style.transform = `translateY(${p * 26}px)`; box.style.opacity = Math.min(1, v / 34);
+      if(!busy) say.textContent = v >= hold ? 'שחררו לרענון' : 'משכו למטה לרענון';
+    } else {
     area.style.transition = box.style.transition = soft ? 'transform .34s cubic-bezier(.2,.8,.3,1)' : 'none';
     area.style.transform = v ? `translateY(${v}px)` : soft ? 'translateY(0)' : '';
     box.style.transform = `translateY(${v}px)`;
+    }
     if(!busy){ ring.style.opacity = p; ring.style.transform = `rotate(${p * 200 - 90}deg)`; arc.style.strokeDashoffset = 100 - p * 86; }
   };
   const close = async () => { put(0, true); await pause(350); if(mode !== 2 && !d){ area.style.transform = area.style.transition = ''; box.style.visibility = 'hidden'; } };
   async function go(){
-    busy = true; put(hold, true); box.classList.add('spin');
+    busy = true; put(hold, true); box.classList.add('spin'); if(over) say.textContent = 'מרעננים';
     const [got] = await Promise.all([load().catch(() => null), pause(700)]);
-    box.classList.remove('spin'); box.classList.add('said');
-    say.textContent = !got ? 'אין חיבור כרגע' : !got.n ? 'אין חדש כרגע' : got.n === 1 ? 'סיפור חדש אחד' : got.n === 2 ? 'שני סיפורים חדשים' : got.n + ' סיפורים חדשים';
-    try { if(got && got.draw) got.draw(); } catch(e){ console.error(e); }
-    await pause(1000); await close();
+    const word = !got ? 'אין חיבור כרגע' : over || !got.n ? '' : got.n === 1 ? 'סיפור חדש אחד' : got.n === 2 ? 'שני סיפורים חדשים' : got.n + ' סיפורים חדשים';
+    box.classList.remove('spin'); if(word || !over) box.classList.add('said');
+    say.textContent = word;
+    if(got) try { got.draw(); if(!calmMotion()) area.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); } catch(e){ console.error(e); }
+    if(word) await pause(1000);
+    await close();
     box.classList.remove('said'); say.textContent = ''; busy = false;
   }
   document.addEventListener('touchstart', e => {
@@ -923,7 +944,7 @@ function mountPull({ area, scroller, edge, back, ink, hold = 66, load }){
     if(mode === 1){
       if(dy <= 0){ if(dy < 0) mode = 0; return; }
       if(!e.cancelable){ mode = 0; return; }
-      mode = 2; box.style.visibility = 'visible'; box.style.top = edge() - 260 + 'px';
+      mode = 2; box.style.visibility = 'visible'; if(!over) box.style.top = edge() - 260 + 'px';
     }
     if(e.cancelable) e.preventDefault();
     put(dy > 0 ? MAX * (1 - Math.exp(-dy / MAX)) : 0);
@@ -931,4 +952,3 @@ function mountPull({ area, scroller, edge, back, ink, hold = 66, load }){
   const up = e => { if(mode !== 2) return; mode = 0; if(e.type === 'touchend' && d >= hold) go(); else close(); };
   document.addEventListener('touchend', up); document.addEventListener('touchcancel', up);
 }
-const spotSign = list => list.map(a => a.id + a.title).join('|');
