@@ -33,22 +33,27 @@ function forYou(pool, n){
   }
   return out;
 }
-// Not every story can open the site. The desk marks the ones that can (home-lead), for two days;
-// with none marked it is NOW's biggest story that has a picture, and only then the next in line.
+// The home page is about what came in now: a new story gets a push that fades within hours.
+const justIn = a => 3 * Math.exp(-Math.max(0, Date.now() - new Date(a.created_at || a.date || 0)) / 144e5);
+const homeHeat = a => heat(a) + justIn(a);
+// Not every story can open the site. It is NOW's important stories with a picture, or one the desk
+// marked (home-lead, which adds a point), for two days; the strongest and newest of them opens.
 function opener(list){
-  const can = list.filter(a => !a.pick && a.photo), fresh = a => Date.now() - new Date(a.created_at || a.date || 0) < 2 * 864e5;
-  return can.find(a => (a.blocks || []).includes('home-lead') && fresh(a)) || can.find(a => a.mag === 'now' && (a.rank || 3) >= 4 && fresh(a)) || can[0];
+  const marked = a => (a.blocks || []).includes('home-lead'), fresh = a => Date.now() - new Date(a.created_at || a.date || 0) < 2 * 864e5;
+  const can = list.filter(a => !a.pick && a.photo), fit = can.filter(a => fresh(a) && (marked(a) || (a.mag === 'now' && (a.rank || 3) >= 4)));
+  const score = a => homeHeat(a) + (marked(a) ? 1 : 0);
+  return fit.sort((a, b) => score(b) - score(a))[0] || can[0];
 }
 function planHome(arts){
-  let left = mixed(arts);
+  let left = mixed(arts, homeHeat);
   const take = list => { left = left.filter(a => !list.includes(a)); return list; };
   const first = opener(left), lead = take([...(first ? [first] : []), ...left.filter(a => !a.pick && a !== first)].slice(0, 4));
   const pick = take(left.filter(a => a.pick).slice(0, 1))[0];
   const world = chosenCountries(arts).map(c => ({ c, a: left.find(a => a.country === c.id) })).filter(w => w.a);
   take(world.map(w => w.a));
   const you = take(forYou(left, 5));
-  const five = take([...left].sort((a, b) => readTime(a) - readTime(b)).slice(0, 5));
   const hot = take(left.slice(0, 8));
+  const five = take(left.slice(0, 20).sort((a, b) => readTime(a) - readTime(b)).slice(0, 5));
   return { lead, pick, world, you: you.length > 2 ? you : [], five: five.length > 2 ? five : [], hot, more: left.slice(0, 6) };
 }
 
