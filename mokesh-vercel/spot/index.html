@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/spot/spot.css?v=bd5f1ed3">
-<link rel="stylesheet" href="/spot/wide.css?v=5e23152f" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/wide.css?v=dc988160" media="(min-width:1000px)">
 <style>@view-transition{navigation:auto}</style>
 <!-- The opening screen: once per visit. Written here, not in the files, so it is the first thing painted. -->
 <style>
@@ -79,9 +79,10 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
       var wideBar = matchMedia('(min-width:1000px)').matches && document.querySelector('.w-bar');
       var bar = (wideBar || document.getElementById('topBar')).getBoundingClientRect(), logo = (wideBar || document).querySelector(wideBar ? 'video' : '#topBar .wm-logo'), l = logo.getBoundingClientRect(), f = box.querySelector('span').getBoundingClientRect();
       box.style.setProperty('--sy', bar.height / innerHeight);
-      box.style.setProperty('--s', l.width / f.width);
-      box.style.setProperty('--tx', (l.left + l.width / 2 - f.left - f.width / 2) + 'px');
-      box.style.setProperty('--ty', (l.top + l.height / 2 - f.top - f.height / 2) + 'px');
+      var cut = wideBar ? l.width / 480 : 0;                  // the computer's film is a 480 cut of the same 560 one, its middle 10 right and 27 up
+      box.style.setProperty('--s', (cut ? cut * 560 : l.width) / f.width);
+      box.style.setProperty('--tx', (l.left + l.width / 2 - 10 * cut - f.left - f.width / 2) + 'px');
+      box.style.setProperty('--ty', (l.top + l.height / 2 + 27 * cut - f.top - f.height / 2) + 'px');
       try { if(box.classList.contains('on')) logo.currentTime = (v.currentTime + .62) % 10; } catch(e){}      // the same moment of the same film
       box.classList.add('go');
       setTimeout(function(){ root.classList.remove('opening'); box.remove(); }, 660);
@@ -114,7 +115,7 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
 
   <main id="home"></main>
 
-  <script src="/spot/spot.js?v=69b18b3e"></script>
+  <script src="/spot/spot.js?v=b6609df9"></script>
   <script src="/spot/home.js?v=2979f785"></script>
   <script>
     mountBottomNav('home');

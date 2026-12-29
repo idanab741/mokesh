@@ -345,7 +345,7 @@ function mountWideHead(active){
   const add = () => {
     if(!WIDE.matches || document.querySelector('.w-head')) return;
     document.body.insertAdjacentHTML('afterbegin', `<header class="w-head"><div class="w-bar">
-      <a class="w-logo" href="/spot" aria-label="FLOW, לעמוד הראשי"><video autoplay muted loop playsinline poster="/spot/assets/flow-open.png"><source src="/spot/assets/flow-open.webm" type="video/webm"><source src="/spot/assets/flow-open.mp4" type="video/mp4"></video></a>
+      <a class="w-logo" href="/spot" aria-label="FLOW, לעמוד הראשי"><video autoplay muted loop playsinline poster="/spot/assets/flow-bar.png"><source src="/spot/assets/flow-bar.webm" type="video/webm"><source src="/spot/assets/flow-bar.mp4" type="video/mp4"></video></a>
       <nav aria-label="ניווט ראשי">${BOTTOM_TABS.map(t => `<a href="${t.href}"${t.id === active && !/article|\/a\//.test(location.pathname) ? ' class="on" aria-current="page"' : ''}>${esc(t.label)}</a>`).join('')}<a href="/spot#tower">מגזינים</a></nav>
       <time>${new Date().toLocaleDateString('he-IL', { weekday:'long', day:'numeric', month:'long' })}</time></div></header>`);
     if(calmMotion()) document.querySelector('.w-logo video').pause();
