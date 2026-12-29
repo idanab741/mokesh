@@ -178,3 +178,12 @@ export const LIMITS = {
   MAX_AGE_DAYS: 4,
   TOPICS: ["news", "travel", "food", "tech", "ai", "cars", "life", "trends", "entertainment", "sport", "science", "health", "money", "odd"],
 };
+
+// Walla's feeds mix its sites: feed 3 is called sport, and carries careers and money too. The address says which site it really is.
+const WALLA = { sports: ["וואלה ספורט", "sport"], career: ["וואלה קריירה", "money"], finance: ["וואלה כסף", "money"], www: ["וואלה"] };
+export function whose(url, s) {
+  const site = (String(url).match(/^https?:\/\/([a-z]+)\.walla\.co\.il\//) || [])[1];
+  if (!site) return { source: s.source, topic: s.topic };
+  const [source, topic] = WALLA[site] || ["וואלה"];
+  return { source, topic: topic || s.topic };
+}

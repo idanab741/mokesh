@@ -3,7 +3,7 @@
 // full report behind each new item, and lays it on the newsroom's table (spot_wire).
 //   node scripts/spot/wire.mjs                 all the feeds
 //   node scripts/spot/wire.mjs --read a,b      only these addresses, found by a scout on the web
-import { SOURCES, LIMITS } from "./sources.mjs";
+import { SOURCES, LIMITS, whose } from "./sources.mjs";
 import { fetchFeed } from "./lib/rss.mjs";
 import { fullReport, pageTitle } from "./lib/report.mjs";
 import { wireUrls, addToWire, cleanWire, knownUrls } from "./lib/spotDb.mjs";
@@ -24,7 +24,7 @@ if (at !== -1) {
       const all = await fetchFeed(s.url);
       const fresh = all.filter((i) => /^https?:/.test(i.link) && !seen.has(i.link.trim()) && recent(i.date)).slice(0, PER_FEED);
       console.log(`${all.length ? "feed OK   " : "feed EMPTY"} ${s.source}: ${fresh.length} new of ${all.length}`);
-      return fresh.map((i) => ({ url: i.link.trim(), source: s.source, topic: s.topic, lang: s.lang, il: !!s.il, title: i.title, summary: i.summary.slice(0, 1500), date: i.date || null }));
+      return fresh.map((i) => ({ url: i.link.trim(), ...whose(i.link.trim(), s), lang: s.lang, il: !!s.il, title: i.title, summary: i.summary.slice(0, 1500), date: i.date || null }));
     } catch (e) { console.log(`feed FAIL  ${s.source}: ${e.message}`); return []; }
   }));
   // one from each feed in turn, so a run that ends early has something from everyone
