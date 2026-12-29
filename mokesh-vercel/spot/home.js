@@ -328,12 +328,14 @@ function renderHome(){
   fillImages(); mountTower();
 }
 
-// Pulling the page down asks for news; it is drawn again only when something changed.
+// Pulling the page down asks for news and always draws it again, with other stories in front.
 function mountHomePull(){
   mountPull({ area: document.getElementById('home'), edge: () => document.getElementById('topBar').getBoundingClientRect().bottom, back: '#FF3305', ink: '#fff', load: async () => {
     const was = (SPOT && SPOT.articles) || [], ids = new Set(was.map(a => a.id)), got = await refreshSpot('');
-    window.SPOT = got;
-    return { n: got.articles.filter(a => !ids.has(a.id)).length, draw: spotSign(was) !== spotSign(got.articles) && renderHome };
+    return { n: got.articles.filter(a => !ids.has(a.id)).length, draw: () => {
+      const h = planHome(was); stepBack(h.lead, [...h.you, ...h.hot, ...h.five, ...h.world.map(w => w.a)]);
+      window.SPOT = got; renderHome();
+    } };
   } });
 }
 

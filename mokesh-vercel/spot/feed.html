@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=ef500eda">
+<link rel="stylesheet" href="/spot/spot.css?v=bf53b2f9">
 <style>@view-transition{navigation:auto}</style>
 </head>
 <body class="feed-body has-tabbar">
@@ -22,7 +22,7 @@
 
 <div class="feed-hint" id="hint" aria-hidden="true">החליקו למעלה להמשך ↑</div>
 
-<script src="/spot/spot.js?v=822a83cb"></script>
+<script src="/spot/spot.js?v=06db1294"></script>
 <script src="/spot/comments.js?v=afd69aae"></script>
 <script>
 mountBottomNav('feed');
@@ -49,7 +49,7 @@ mountBottomNav('feed');
     return;
   }
 
-  let justIn = new Set();
+  let justIn = new Set(), pulled = false; const watched = new Set();              // in the order they were watched
   let io = null, tab = one ? 'mix' : 'foryou', only = one || null;
   const mix = () => FS.get('mix').filter(id => MAGS.some(c => c.id === id));
   const placeOf = x => (COUNTRIES.find(c => c.id === x.country) || {}).name || '';
@@ -81,7 +81,8 @@ mountBottomNav('feed');
       nav.querySelector('[data-tab=mix] span').textContent = only ? only.name : 'המיקס שלי';
     }
     let list = (subject ? SPOT.articles : LISTS[tab](SPOT.articles)).filter(a => !muted.includes(a.id));
-    list = [...list.filter(a => justIn.has(a.id)), ...list.filter(a => !justIn.has(a.id))];       // what a pull just brought comes first
+    // after a pull: what just came in, then what was not watched yet, then the longest ago
+    if(pulled){ const past = [...watched], at = a => justIn.has(a.id) ? -2 : past.indexOf(a.id); list = list.map((a, i) => [a, at(a), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(x => x[0]); }
     feed.innerHTML = list.length
       ? list.map(a => slideHTML(a, tab === 'global' ? placeOf(a) : '')).join('')
       : `<div class="feed-empty"><img src="/spot/assets/flow-logo-static.png" alt=""><h2>אין כאן סיפורים כרגע</h2><p>סיפורים חדשים נכנסים כל הזמן. בינתיים אפשר לעבור ל״בשבילך״.</p></div>`;
@@ -155,7 +156,7 @@ mountBottomNav('feed');
     io = new IntersectionObserver(entries => entries.forEach(e => {
       if(e.isIntersecting && e.intersectionRatio > 0.6){
         feed.querySelectorAll('.slide.live').forEach(s => { if(s!==e.target) s.classList.remove('live'); });
-        e.target.classList.add('live');
+        e.target.classList.add('live'); watched.delete(e.target.dataset.id); watched.add(e.target.dataset.id);
         const nx = e.target.nextElementSibling?.querySelector('.ph[data-q]');
         if(nx && !nx.querySelector('img,.empty')) loadImage(nx);
       }
@@ -208,15 +209,14 @@ mountBottomNav('feed');
   feed.addEventListener('scroll', () => hint.classList.add('gone'), { once:true });
   setTimeout(() => hint.classList.add('gone'), 5000);
 
-  mountPull({ area: feed, scroller: feed, edge: () => 0, back: '#0B0B0C', ink: '#fff', hold: 122, load: async () => {
+  mountPull({ area: feed, scroller: feed, over: true, load: async () => {
     const ask = subject ? ['?about=' + encodeURIComponent(subject)] : only ? [queryOf(only.id)] : tab === 'mix' ? mix().map(queryOf) : [''];
     const got = (await Promise.all(ask.map(q => refreshSpot(q)))).flatMap(g => g.articles), muted = FS.get('muted');
     const fresh = got.filter(x => !pool.has(x.id));
     got.forEach(x => pool.set(x.id, x));
     SPOT.articles = [...pool.values()].sort((x, y) => (y.created_at || '').localeCompare(x.created_at || ''));
     const here = (subject ? fresh : LISTS[tab](fresh)).filter(a => !muted.includes(a.id));
-    if(here.length) justIn = new Set(here.map(a => a.id));
-    return { n: here.length, draw: here.length && render };
+    return { n: here.length, draw: () => { justIn = new Set(here.map(a => a.id)); pulled = true; render(); } };
   } });
 
   if(first) openMix(true);

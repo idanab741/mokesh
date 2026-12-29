@@ -758,6 +758,11 @@ img{max-width:100%;display:block}
 .pull b{position:absolute;bottom:18px;line-height:30px;font:800 18px/30px Heebo,Assistant,sans-serif;letter-spacing:-.02em;opacity:0;transition:opacity .16s}
 .pull.spin svg{opacity:1!important;animation:pull-turn .8s linear infinite}.pull.spin .pl-r{stroke-dashoffset:68!important}
 .pull.said svg{opacity:0!important}.pull.said b{opacity:1}
+/* the reels: over the picture, in place of the tabs */
+.pull.over{z-index:21;top:calc(env(safe-area-inset-top,0px) + 12px);height:40px;padding:0;align-items:center;color:#fff;opacity:0}
+.pull.over b{position:static;opacity:1;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.pull.over svg{position:absolute;left:18px;top:7px;width:26px;height:26px}
+.r-tabs button,.feedbar h1{transition:opacity .16s}.pulling .r-tabs button,.pulling .feedbar h1{opacity:0}
 @keyframes pull-turn{to{transform:rotate(270deg)}}
 @media (prefers-reduced-motion:reduce){.pull.spin svg{animation-duration:2.4s}}
 
