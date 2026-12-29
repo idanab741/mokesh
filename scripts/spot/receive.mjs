@@ -17,7 +17,8 @@ const own = (p) => (goodPhoto(p) && !photos.has(p.url) ? (photos.add(p.url), p) 
 for (const s of stories) {
   if (s.id && ids.has(s.id)) {
     const fix = {};
-    for (const k of ["title", "sub", "strap", "body", "blocks", "ents", "rank", "country", "pick", "date"]) if (k in s) fix[k] = s[k];
+    for (const k of ["title", "sub", "strap", "body", "blocks", "ents", "rank", "country", "pick", "date", "source"]) if (k in s) fix[k] = s[k];
+    if (/^https:\/\/[^\s"<>]+$/.test(s.url || "")) fix.url = s.url;
     if (["published", "hidden"].includes(s.status)) fix.status = s.status;
     if (goodPhoto(s.photo)) fix.photo = s.photo;
     if (inside(s.photo2)) fix.photo2 = inside(s.photo2);
