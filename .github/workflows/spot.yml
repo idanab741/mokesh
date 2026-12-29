@@ -12,6 +12,7 @@ on:
     inputs:
       stories: { description: "Finished stories, a JSON list", required: false, default: "" }
       read: { description: "Addresses to read, with commas", required: false, default: "" }
+      find: { description: "Names to find photos of, with |", required: false, default: "" }
       tag: { description: "Names this run", required: false, default: "" }
 
 permissions:
@@ -34,7 +35,7 @@ jobs:
           node-version: "20"
 
       - name: Read all the feeds
-        if: ${{ !inputs.stories && !inputs.read }}
+        if: ${{ !inputs.stories && !inputs.read && !inputs.find }}
         run: node scripts/spot/wire.mjs
 
       - name: Read the pages the scouts found
@@ -43,6 +44,12 @@ jobs:
           READ: ${{ inputs.read }}
         run: node scripts/spot/wire.mjs --read "$READ"
 
+      - name: Look for photos
+        if: ${{ inputs.find }}
+        env:
+          FIND: ${{ inputs.find }}
+        run: node scripts/spot/find.mjs "$FIND"
+
       - name: Store the finished stories
         if: ${{ inputs.stories }}
         env:
@@ -50,5 +57,5 @@ jobs:
         run: node scripts/spot/receive.mjs
 
       - name: Photos for stories that came without one
-        if: ${{ !cancelled() && !inputs.read }}
+        if: ${{ !cancelled() && !inputs.read && !inputs.find }}
         run: node scripts/spot/publish.mjs
