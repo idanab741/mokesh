@@ -84,7 +84,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: npm i --no-save --prefix /tmp/pw playwright@1.55 && npx --prefix /tmp/pw playwright install --with-deps --only-shell chromium
+      - run: npm i --no-save --prefix /tmp/pw playwright-core@1.55
       - name: Look
         env:
           LOOK: ${{ inputs.look }}

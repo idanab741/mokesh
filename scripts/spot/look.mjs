@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Photographs stories in the real article page at phone size, before they go online. Env LOOK: a JSON list of stories.
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
-const { chromium } = createRequire("/tmp/pw/")("playwright");
+const { chromium } = createRequire("/tmp/pw/")("playwright-core");
 const ROOT = path.resolve("mokesh-vercel"), TYPE = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
 const web = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": TYPE[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); }).listen(8099);
-const b = await chromium.launch();
+const b = await chromium.launch({ channel: "chrome" });
 for (const [i, s] of JSON.parse(process.env.LOOK).entries()) {
   const a = { ...s, id: "look", created_at: new Date().toISOString(), why: "", status: "published" };
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, isMobile: true, locale: "he-IL" })).newPage();
