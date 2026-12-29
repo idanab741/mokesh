@@ -4,12 +4,14 @@
 //   node scripts/spot/desk.mjs send   <file.json>...    check, send, wait, and print what went online
 //   node scripts/spot/desk.mjs read   <url>...          have GitHub read pages a scout found; they appear in spot_wire
 //   node scripts/spot/desk.mjs wire                     refresh the whole table from all the feeds
-//   node scripts/spot/desk.mjs photos <folder> <words>  look for photos; saves a numbered contact sheet and photos.json
+//   node scripts/spot/desk.mjs photos <folder> "Teddy Stadium" "Nir Oz" "stock:rainy street"
+//                                                   real photos by the exact name of an English Wikipedia article, and stock
+//                                                   photos by words. Saves photos.json and a numbered contact sheet for each
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { validateDraft } from "./lib/validate.mjs";
-import { goodPhoto, searchPhotos } from "./lib/photos.mjs";
+import { goodPhoto, stockPhotos } from "./lib/photos.mjs";
 
 // a cloud session reaches the web through a proxy, and Node has to be told to use it
 if (process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
@@ -36,7 +38,7 @@ async function runOnGitHub(inputs) {
     console.log(log.filter((l) => /^ {2}(DROPPED|FIXED|ONLINE|NO PHOTO|live|second)|accepted\.|on the table|went online|Error|feed (FAIL|EMPTY)|^no report/.test(l)).join("\n"));
     console.log(`${run.conclusion}  ${run.html_url}`);
     if (run.conclusion !== "success") process.exitCode = 1;
-    return;
+    return log;
   }
   throw new Error("GitHub did not finish in ten minutes");
 }
@@ -66,20 +68,31 @@ else if (what === "send") {
 else if (what === "read") await runOnGitHub({ read: args.join(",") });
 else if (what === "wire") await runOnGitHub({});
 else if (what === "photos") {
-  const [dir, ...words] = args;
+  const [dir, ...wanted] = args, sheets = [];
+  const real = wanted.filter((w) => !w.startsWith("stock:")), found = [];
+  if (real.length) for (const l of await runOnGitHub({ find: real.join("|") })) if (l.startsWith("PHOTO ")) found.push(JSON.parse(l.slice(6)));
+  for (const w of wanted.filter((x) => x.startsWith("stock:"))) found.push(...(await stockPhotos(w.slice(6))).map((p) => ({ for: w, ...p })));
   fs.mkdirSync(dir, { recursive: true });
-  const found = await searchPhotos(words.join(" "));
-  fs.writeFileSync(path.join(dir, "photos.json"), JSON.stringify(found.map(({ thumb, ...p }, i) => ({ n: i + 1, ...p })), null, 1));
-  const shots = [];
-  for (const [i, p] of found.entries()) {
-    try {
-      const r = await fetch(p.thumb, { headers: { "User-Agent": "ContentPhotoLookup/1.0" }, signal: AbortSignal.timeout(20000) });
-      if (!r.ok) continue;
-      const f = path.join(dir, `${i + 1}.jpg`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); shots.push(f);
-      await wait(.3);
-    } catch { /* that one stays out of the sheet */ }
+  const list = found.map((p, i) => ({ n: i + 1, ...p }));
+  fs.writeFileSync(path.join(dir, "photos.json"), JSON.stringify(list, null, 1));
+  const saved = new Map();
+  await Promise.all(Array.from({ length: 4 }, async (_, k) => {
+    for (let i = k; i < list.length; i += 4) {
+      const p = list[i], f = path.join(dir, `${p.n}.jpg`);
+      try {
+        const r = await fetch(p.url, { headers: { "User-Agent": "ContentPhotoLookup/1.0" }, signal: AbortSignal.timeout(20000) });
+        if (r.ok) { fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); saved.set(p.n, f); } else console.log(`  photo ${p.n}: ${r.status}`);
+      } catch (e) { console.log(`  photo ${p.n}: ${e.name}`); }
+      await wait(.4);
+    }
+  }));
+  for (const [i, w] of wanted.entries()) {
+    const shots = list.filter((p) => p.for === w && saved.has(p.n)).map((p) => saved.get(p.n));
+    if (!shots.length) { console.log(`${w}: none`); continue; }
+    const out = path.join(dir, `sheet-${i + 1}.jpg`);
+    execFileSync("montage", ["-label", "%t", ...shots, "-thumbnail", "300x200", "-tile", "4x", "-geometry", "+5+5", out]); sheets.push(out);
+    console.log(`${w}: ${shots.length} photos, ${out}`);
   }
-  if (shots.length) execFileSync("montage", ["-label", "%t", ...shots, "-thumbnail", "360x240", "-tile", "4x", "-geometry", "+6+6", path.join(dir, "sheet.jpg")]);
-  console.log(`${found.length} photos. Look at ${path.join(dir, "sheet.jpg")}, then take the numbers you want from photos.json.`);
+  console.log("Look at the sheets, then take the numbers you want from photos.json.");
 }
 else console.log("check | send | read | wire | photos");

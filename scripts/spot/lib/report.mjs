@@ -45,6 +45,11 @@ export function mainText(html, max = 7000) {
   const read = (h) => (h.match(/<p\b[^>]*>[\s\S]*?<\/p>/gi) || []).map(text).filter((p) => p.length > 45);
   let ps = story ? read(story) : [];
   if (ps.join("").length < 400) ps = read(clean);
+  if (ps.join("").length < 400) {                            // text laid out without <p>: whole lines of running text
+    const lines = (story || clean).replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, (m) => (text(m).length > 60 ? " " : m)).replace(/<\/?(p|div|br|li|ul|h\d|section|table|tr|td)\b[^>]*>/gi, "\n").split("\n").map(text);
+    const long = lines.filter((l) => l.length > 90 && /[.!?״"]\s*$/.test(l));
+    if (long.join("").length > 500) ps = long;
+  }
   return [...new Set(ps)].join("\n").slice(0, max);
 }
 

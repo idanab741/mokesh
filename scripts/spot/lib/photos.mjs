@@ -1,10 +1,18 @@
 // A real photo of what the story is about, from Wikipedia and Wikimedia Commons: only photos
 // whose photographers allow use with credit. The credit and licence are kept with the photo.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let last = 0;
 const get = async (host, params) => {
   const u = `https://${host}/w/api.php?${new URLSearchParams({ action: "query", format: "json", formatversion: "2", ...params })}`;
-  const r = await fetch(u, { headers: { "User-Agent": "ContentPhotoLookup/1.0" }, signal: AbortSignal.timeout(15000) });
-  if (!r.ok) throw new Error(`${host} ${r.status}`);
-  return ((await r.json()).query || {}).pages || [];
+  let r;
+  for (let k = 0; k < 5; k++) {                              // the archive asks for one slow reader: never faster, and it waits when told to
+    const pause = Math.max(0, last + 1500 - Date.now()); last = Date.now() + pause; await sleep(pause);
+    r = await fetch(u, { headers: { "User-Agent": "ContentPhotoLookup/1.0" }, signal: AbortSignal.timeout(15000) });
+    if (r.ok) { const j = await r.json(); if (!j.error) return (j.query || {}).pages || []; if (!/busy/.test(j.error.code)) throw new Error(`${host} ${j.error.code}`); }
+    else if (r.status !== 429) break;
+    last = Date.now() + Math.min(20, (Number(r.headers.get("retry-after")) || 1) + 3 * k) * 1000;
+  }
+  throw new Error(`${host} ${r.ok ? "busy" : r.status}`);
 };
 const plain = (html) => String(html || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&[a-z0-9#]+;/gi, " ").replace(/\s+/g, " ").trim();
 // public domain, CC0, CC BY and CC BY-SA. Anything "non-commercial" or "no derivatives" is out.
@@ -35,33 +43,24 @@ export function goodPhoto(p) {
   return /^https:\/\/images\.unsplash\.com\//.test(p.url) || (ALLOWED.test(p.license || "") && /^https:\/\//.test(p.sourceUrl || "") && /^https:\/\//.test(p.licenseUrl || ""));
 }
 
-/** Many photos to choose from: Wikimedia Commons, Flickr photos with a free licence (through Openverse), and Unsplash. */
-export async function searchPhotos(words) {
-  const https = (u) => String(u || "").replace(/^\/\//, "https://").replace(/^http:/, "https:"), out = [];
-  const tries = [
-    async () => (await get("commons.wikimedia.org", { generator: "search", gsrsearch: `${words} filetype:bitmap`, gsrnamespace: "6", gsrlimit: "24", prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: "1280" }))
-      .sort((a, b) => a.index - b.index).map((f) => {
-        const i = (f.imageinfo || [])[0]; if (!i || i.mime !== "image/jpeg") return null;
-        const m = i.extmetadata || {}, val = (k) => plain(m[k] && m[k].value), page = https(i.descriptionurl);
-        return { url: i.thumburl || i.url, thumb: i.thumburl || i.url, w: i.width, h: i.height, alt: f.title.replace(/^File:|\.\w+$/g, ""), about: val("ImageDescription").slice(0, 200), taken: val("DateTimeOriginal").slice(0, 20),
-          photographer: val("Artist").slice(0, 80) || "Wikimedia Commons", photographerUrl: page, source: "Wikimedia Commons", sourceUrl: page, license: val("LicenseShortName"), licenseUrl: https(val("LicenseUrl")) || page };
-      }),
-    async () => {
-      const r = await fetch(`https://api.openverse.org/v1/images/?${new URLSearchParams({ q: words, license: "by,by-sa,cc0,pdm", source: "flickr", page_size: "16" })}`, { headers: { "User-Agent": "ContentPhotoLookup/1.0" }, signal: AbortSignal.timeout(15000) });
-      if (!r.ok) throw new Error(`openverse ${r.status}`);
-      return (await r.json()).results.map((x) => ({ url: x.url, thumb: x.url, w: x.width, h: x.height, alt: x.title || words, about: (x.tags || []).map((t) => t.name).join(", ").slice(0, 200), taken: "",
-        photographer: x.creator || "", photographerUrl: https(x.creator_url), source: "Flickr", sourceUrl: https(x.foreign_landing_url),
-        license: x.license === "pdm" ? "Public domain" : x.license === "cc0" ? "CC0" : `CC ${x.license.toUpperCase()} ${x.license_version}`, licenseUrl: https(x.license_url) }));
-    },
-    async () => {
-      const r = await fetch(`https://mokesh-psi.vercel.app/api/spot-image?n=12&q=${encodeURIComponent(words)}`, { signal: AbortSignal.timeout(15000) });
-      if (!r.ok) throw new Error(`unsplash ${r.status}`);
-      return ((await r.json()).results || []).map((x) => ({ ...x, thumb: x.url, about: "stock photo" }));
-    },
-  ];
-  for (const t of tries) {
-    try { out.push(...(await t()).filter((p) => p && goodPhoto(p) && !(p.w < 900) && !(p.w / p.h < 0.6) && !(p.w / p.h > 2.6))); }
-    catch (e) { console.warn(`  ${e.message}`); }
-  }
-  return out;
+const https = (u) => String(u || "").replace(/^\/\//, "https://").replace(/^http:/, "https:");
+const fits = (p) => p && goodPhoto(p) && !(p.w < 900) && !(p.w / p.h < 0.6) && !(p.w / p.h > 2.6);
+const info = { prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: "1280" };
+function archive(f) {
+  const i = (f.imageinfo || [])[0]; if (!i || i.mime !== "image/jpeg") return null;
+  const m = i.extmetadata || {}, val = (k) => plain(m[k] && m[k].value), page = https(i.descriptionurl);
+  return { url: i.thumburl || i.url, w: i.width, h: i.height, alt: f.title.replace(/^File:|\.\w+$/g, ""), about: val("ImageDescription").slice(0, 200), taken: val("DateTimeOriginal").slice(0, 20),
+    photographer: val("Artist").slice(0, 80) || "Wikimedia Commons", photographerUrl: page, source: "Wikimedia Commons", sourceUrl: page, license: val("LicenseShortName"), licenseUrl: https(val("LicenseUrl")) || page };
+}
+/** Real photos of a named thing: those inside the English Wikipedia article of that name, then a search of the archive. Runs on GitHub. */
+export async function archivePhotos(name) {
+  let out = (await get("en.wikipedia.org", { titles: name, redirects: "1", generator: "images", gimlimit: "50", ...info })).map(archive).filter(fits);
+  if (out.length < 6) out = out.concat((await get("commons.wikimedia.org", { generator: "search", gsrsearch: `${name} filetype:bitmap`, gsrnamespace: "6", gsrlimit: "20", ...info })).sort((a, b) => a.index - b.index).map(archive).filter(fits));
+  return [...new Map(out.map((p) => [p.sourceUrl, p])).values()].slice(0, 16);
+}
+/** Stock photos, for atmosphere. */
+export async function stockPhotos(words) {
+  const r = await fetch(`https://mokesh-psi.vercel.app/api/spot-image?n=12&q=${encodeURIComponent(words)}`, { signal: AbortSignal.timeout(15000) });
+  if (!r.ok) { console.warn(`  stock photos: ${r.status}`); return []; }
+  return ((await r.json()).results || []).filter(fits);
 }

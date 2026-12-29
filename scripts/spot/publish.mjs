@@ -74,10 +74,11 @@ for (const a of await wantBetterPhoto()) {
   console.log(`  better photo ${a.id}: ${photo ? `${photo.alt} / ${photo.photographer} / ${photo.license}` : "none"}`);
 }
 
+let refused = 0;                                            // the archive is busy: the rest wait for the next run
 // The second photo, inside the text: always a real one of something in the story, never stock.
 for (const a of await wantSecondPhoto()) {
   let photo = null;
-  try { photo = await photoOf(a.photo2_of); } catch (e) { console.warn(`  second photo ${a.photo2_of}: ${e.message}`); continue; }
+  try { photo = await photoOf(a.photo2_of); } catch (e) { console.warn(`  second photo ${a.photo2_of}: ${e.message}`); if (++refused > 2) break; continue; }
   if (photo && a.photo && photo.url === a.photo.url) photo = null;
   await setText(a.id, { photo2_of: null, ...(photo && { photo2: photo }) });
   console.log(`  second photo ${a.id}: ${photo ? photo.alt : "none for " + a.photo2_of}`);
