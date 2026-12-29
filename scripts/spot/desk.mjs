@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { validateDraft, tooLong } from "./lib/validate.mjs";
+import { validateDraft, notReady } from "./lib/validate.mjs";
 import { goodPhoto, stockPhotos } from "./lib/photos.mjs";
 
 // a cloud session reaches the web through a proxy, and Node has to be told to use it
@@ -51,8 +51,8 @@ function check(list) {
   for (const s of list) {
     const say = [];
     if (!s.id) { const v = validateDraft(s, s); if (!v.ok) say.push(v.reason); if (!s.photo) say.push("no photo");
-      if (v.ok && tooLong(s)) say.push(tooLong(s));
-      const all = [s.title, s.sub, ...(s.body || [])].join(" ");
+      if (v.ok && notReady({ ...s, body: v.article.body })) say.push(notReady({ ...s, body: v.article.body }));
+      const all = [s.title, s.sub, ...(v.ok ? v.article.body : s.body || [])].join(" ");
       if (s.lang !== "עברית" && !s.names) say.push('names missing: {"שלמה קרעי":"Shlomo Karhi"}, every person and place, or {}');
       for (const n of Object.keys(s.names || {})) if (!all.includes(n)) say.push(`${n} is in names but not in the text`); }
     for (const k of ["photo", "photo2"]) for (const p of [s[k]].flat()) if (p && !goodPhoto(p)) say.push(`${k}: host, licence or credit missing`);

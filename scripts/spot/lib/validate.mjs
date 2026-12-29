@@ -33,13 +33,31 @@ export function clipsOf(v) {
     .map((c) => ({ on: "youtube", url: c.url, by: String(c.by).slice(0, 60), say: clean(c.say).slice(0, 120), after: Math.max(1, Math.round(Number(c.after)) || 1), wide: c.wide !== false }));
   return l.length > 1 ? l : l[0] || null;
 }
-/** The house format: a coloured line, a short headline, one line under it, four short paragraphs. "" when it fits. */
-export function tooLong(s) {
-  const say = [], w = wordCount((s.body || []).join(" "));
+/** A full story in pieces (parts.flow): only the pieces the article page knows; every photo is ours and carries its credit. */
+export function flowOf(v) {
+  if (!v || !Array.isArray(v.flow)) return null;
+  const t = (x) => clean(x).slice(0, 700), out = [];
+  for (const x of v.flow) {
+    if (x.p) out.push({ p: t(x.p) }); else if (x.h) out.push({ h: t(x.h) });
+    else if (x.big) out.push({ big: t(x.big), unit: t(x.unit), say: t(x.say) });
+    else if (Array.isArray(x.list)) out.push({ list: x.list.map(([a, b]) => [t(a), t(b)]) });
+    else if (Array.isArray(x.photos)) { const l = x.photos.filter((p) => /^(\/spot\/assets\/stories\/[\w-]+\.webp|https:\/\/images\.unsplash\.com\/\S+)$/.test(p.url || "") && p.credit).map((p) => ({ url: p.url, alt: t(p.alt), tag: t(p.tag), credit: t(p.credit) })); if (l.length === x.photos.length) out.push({ photos: l }); else return null; }
+    else if (x.quote && x.by) out.push({ quote: t(x.quote), by: t(x.by) }); else if (x.clip) out.push({ clip: Number(x.clip) || 1 }); else if (x.ask) out.push({ ask: t(x.ask) }); else return null;
+  }
+  return /<[^>]+>/.test(JSON.stringify(out)) ? null : { flow: out };
+}
+/** The plain text of such a story, for the reels, search and reading time. */
+export const plainOf = (parts) => parts.flow.flatMap((x) => (x.p ? [x.p] : x.list ? x.list.map(([a, b]) => `${a}: ${b}`) : []));
+/** What a story must have, by the editor's example of 29.12.2026. "" when it is ready. */
+export function notReady(s) {
+  const say = [], f = (s.parts && s.parts.flow) || [], w = wordCount((s.body || []).join(" "));
   if (!s.strap) say.push("no coloured line"); else if (s.strap.length > 28) say.push(`coloured line ${s.strap.length} (28)`);
   if (s.title.length > 52) say.push(`headline ${s.title.length} (52)`);
   if (s.sub.length > 55) say.push(`sub ${s.sub.length} (55)`);
-  if (w > 110) say.push(`${w} words (110)`);
+  if (!f.length) say.push("not a full story: parts.flow is missing");
+  if (w < 120) say.push(`thin: ${w} words (120 at least)`); else if (w > 300) say.push(`${w} words (300)`);
+  if (f.filter((x) => x.h).length < 2) say.push("needs two headings inside");
+  if (!f.some((x) => x.big || x.quote || x.list || x.photos)) say.push("nothing to look at: a number, a quote, a list or photos");
   if ([s.title, s.sub, ...(s.body || [])].some((x) => /^\s*[-–—]/.test(x))) say.push("a line opens with a dash");
   return say.join(", ");
 }
@@ -57,7 +75,9 @@ export function validateDraft(obj, src) {
   const title = clean(obj.title);
   const sub = clean(obj.sub);
   const q = String(obj.q || "").trim();
-  const body = Array.isArray(obj.body) ? obj.body.map(clean).filter(Boolean) : [];
+  const parts = flowOf(obj.parts);
+  if (obj.parts && !parts) return { ok: false, reason: "parts: a piece the page does not know, or a photo without credit" };
+  const body = parts ? plainOf(parts) : Array.isArray(obj.body) ? obj.body.map(clean).filter(Boolean) : [];
 
   if (!title || !sub || body.length === 0) return { ok: false, reason: "missing-fields" };
   if (title.length > LIMITS.MAX_TITLE_CHARS) return { ok: false, reason: "title-too-long" };
@@ -107,7 +127,7 @@ export function validateDraft(obj, src) {
       mag, blocks, ents, kind, rank, story,
       photo_of: pageName(obj.photo_of),
       photo2_of: pageName(obj.photo2_of) !== pageName(obj.photo_of) ? pageName(obj.photo2_of) : null,
-      strap: clean(obj.strap) || null, clip: clipsOf(obj.clip),
+      strap: clean(obj.strap) || null, clip: clipsOf(obj.clip), parts,
       ...(src.lang ? { lang: src.lang } : {}),
     },
   };

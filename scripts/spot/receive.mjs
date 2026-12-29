@@ -2,7 +2,7 @@
 // Takes finished stories from the newsroom (env STORIES, a JSON list), checks each one and stores it.
 // A story with an id that is already online replaces the fields it brings (a correction, a better photo).
 // Runs on GitHub, where the key to the database is. No AI here.
-import { validateDraft, tooClose, clipsOf } from "./lib/validate.mjs";
+import { validateDraft, tooClose, clipsOf, flowOf, plainOf } from "./lib/validate.mjs";
 import { checkNames } from "./lib/names.mjs";
 import { goodPhoto } from "./lib/photos.mjs";
 import { existingIds, knownUrls, publishArticles, setText, slugify, usedPhotos, wireReports } from "./lib/spotDb.mjs";
@@ -21,6 +21,7 @@ for (const s of stories) {
     if (["published", "hidden"].includes(s.status)) fix.status = s.status;
     if (goodPhoto(s.photo)) fix.photo = s.photo;
     if (inside(s.photo2)) fix.photo2 = inside(s.photo2);
+    if (flowOf(s.parts)) { fix.parts = flowOf(s.parts); fix.body = plainOf(fix.parts); }
     if ("clip" in s) fix.clip = clipsOf(s.clip);
     if (/<[^>]+>/.test(JSON.stringify([fix.title, fix.sub, fix.strap, fix.body]))) { drop(s, "markup"); continue; }
     if (!Object.keys(fix).length) { drop(s, "nothing to change"); continue; }
