@@ -51,7 +51,7 @@ function archive(f) {
   const i = (f.imageinfo || [])[0]; seen.pages++;
   if (!i || i.mime !== "image/jpeg") { if (!i || !/svg|png|gif/.test(i.mime)) seen.out.push(`${f.title} ${i ? i.mime : "no info"}`); return null; }
   const m = i.extmetadata || {}, val = (k) => plain(m[k] && m[k].value), page = https(i.descriptionurl);
-  const p = { url: i.thumburl || i.url, w: i.width, h: i.height, alt: f.title.replace(/^File:|\.\w+$/g, ""), about: val("ImageDescription").slice(0, 200), taken: val("DateTimeOriginal").slice(0, 20),
+  const p = { url: (i.thumburl || i.url).split("?")[0], w: i.width, h: i.height, alt: f.title.replace(/^File:|\.\w+$/g, ""), about: val("ImageDescription").slice(0, 200), taken: val("DateTimeOriginal").slice(0, 20),
     photographer: val("Artist").slice(0, 80) || "Wikimedia Commons", photographerUrl: page, source: "Wikimedia Commons", sourceUrl: page, license: val("LicenseShortName"), licenseUrl: https(val("LicenseUrl")) || page };
   if (!fits(p)) seen.out.push(`${p.alt.slice(0, 40)} ${p.w}x${p.h} ${p.license}`);
   return p;
@@ -60,7 +60,18 @@ function archive(f) {
 export async function archivePhotos(name) {
   let out = (await get("en.wikipedia.org", { titles: name, redirects: "1", generator: "images", gimlimit: "50", ...info })).map(archive).filter(fits);
   if (out.length < 6) out = out.concat((await get("commons.wikimedia.org", { generator: "search", gsrsearch: `${name} filetype:bitmap`, gsrnamespace: "6", gsrlimit: "20", ...info })).sort((a, b) => a.index - b.index).map(archive).filter(fits));
-  return [...new Map(out.map((p) => [p.sourceUrl, p])).values()].slice(0, 16);
+  return [...new Map(out.map((p) => [p.sourceUrl, p])).values()].slice(0, 10);
+}
+/** A small copy of an archive photo, to look at. */
+export async function smallCopy(url) {
+  const u = url.includes("/thumb/") ? url.replace(/\/\d+px-([^/]+)$/, "/330px-$1") : url.replace(/\/commons\/(.\/..)\/([^/]+)$/, "/commons/thumb/$1/$2/330px-$2");
+  for (let k = 0; k < 4; k++) {
+    await sleep(300 + 2500 * k);
+    const r = await fetch(u, { headers: { "User-Agent": "ContentPhotoLookup/1.0" }, signal: AbortSignal.timeout(15000) });
+    if (r.ok) return Buffer.from(await r.arrayBuffer());
+    if (r.status !== 429) return null;
+  }
+  return null;
 }
 /** Stock photos, for atmosphere. */
 export async function stockPhotos(words) {

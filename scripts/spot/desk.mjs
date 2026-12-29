@@ -69,16 +69,18 @@ else if (what === "read") await runOnGitHub({ read: args.join(",") });
 else if (what === "wire") await runOnGitHub({});
 else if (what === "photos") {
   const [dir, ...wanted] = args, sheets = [];
-  const real = wanted.filter((w) => !w.startsWith("stock:")), found = [];
+  const real = wanted.filter((w) => !w.startsWith("stock:")), found = [], looks = {};
   if (real.length) for (const l of await runOnGitHub({ find: real.join("|") })) if (l.startsWith("PHOTO ")) found.push(JSON.parse(l.slice(6)));
   for (const w of wanted.filter((x) => x.startsWith("stock:"))) found.push(...(await stockPhotos(w.slice(6))).map((p) => ({ for: w, ...p })));
   fs.mkdirSync(dir, { recursive: true });
-  const list = found.map((p, i) => ({ n: i + 1, ...p }));
+  const list = found.map(({ look, ...p }, i) => { looks[i + 1] = look; return { n: i + 1, ...p }; });
   fs.writeFileSync(path.join(dir, "photos.json"), JSON.stringify(list, null, 1));
   const saved = new Map();
   await Promise.all(Array.from({ length: 4 }, async (_, k) => {
     for (let i = k; i < list.length; i += 4) {
       const p = list[i], f = path.join(dir, `${p.n}.jpg`);
+      if (looks[p.n]) { fs.writeFileSync(f, Buffer.from(looks[p.n], "base64")); saved.set(p.n, f); continue; }
+      if (looks[p.n] === "") continue;
       try {
         const r = await fetch(p.url, { headers: { "User-Agent": "ContentPhotoLookup/1.0" }, signal: AbortSignal.timeout(20000) });
         if (r.ok) { fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); saved.set(p.n, f); } else console.log(`  photo ${p.n}: ${r.status}`);
