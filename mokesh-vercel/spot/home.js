@@ -343,9 +343,40 @@ function mountHomePull(){
 (function(){
   const bar = document.getElementById('topBar'), home = document.getElementById('home'); let due = false;
   const isDark = el => { const c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g).map(Number); return (c[3] ?? 1) > .5 && c[0] * .3 + c[1] * .59 + c[2] * .11 < 110; };
+  // The living flame without its orange square: every frame of the film is cut out, white or orange.
+  const film = bar.querySelector('.wm-logo'), cv = bar.querySelector('.gl'), cx = cv.getContext('2d', { willReadFrequently:true }), still = new Image();
+  still.src = '/spot/assets/flow-flame-w.png';                                 // for a phone that would not play the film
+  const solid = matchMedia('(prefers-reduced-transparency:reduce)').matches;
+  let tone = 0, turn = 0, until = 0, running = false, drawn = 0;                          // tone: 0 white, 1 orange
+  const cut = () => {
+    const live = film.readyState > 1;
+    if(!live && !(still.complete && still.naturalWidth)) return;
+    cx.clearRect(0, 0, 180, 180); if(live) cx.drawImage(film, 0, 0, 180, 180); else cx.drawImage(still, 12.6, 12.6, 154.8, 154.8);
+    const px = cx.getImageData(0, 0, 180, 180), d = px.data, g = 255 - 204 * tone, b = 255 - 250 * tone;
+    for(let i = 0; i < d.length; i += 4){
+      if(live) d[i + 3] = Math.max(0, Math.min(255, (d[i + 1] - 58) * 1.33));   // the whiter the frame, the more of it stays
+      d[i] = 255; d[i + 1] = g; d[i + 2] = b;
+    }
+    cx.putImageData(px, 0, 0);
+  };
+  const play = t => {
+    const glass = bar.classList.contains('glass');
+    if(!glass && t > until){ running = false; return; }
+    if(t - drawn > 30){
+      const to = glass && !solid && bar.classList.contains('over-light') ? 1 : 0;
+      if(t > turn) tone = Math.abs(to - tone) < .05 ? to : tone + (to - tone) * .6;     // the colour turns when the bar behind it is half way
+      cut(); drawn = t;
+    }
+    requestAnimationFrame(play);
+  };
   const look = () => {
     due = false;
-    const on = scrollY > 6; bar.classList.toggle('glass', on);
+    const on = scrollY > 18;                                                    // the glass bar is 18 px lower: never a gap under it
+    if(on && !bar.classList.contains('glass')){ if(!running) tone = 0; cut(); }  // drawn before it is needed
+    if(!on && bar.classList.contains('glass')) until = performance.now() + 500;
+    if(on !== bar.classList.contains('glass')) turn = performance.now() + (on ? 90 : 60);
+    bar.classList.toggle('glass', on);
+    if(on && !running){ running = true; requestAnimationFrame(play); }
     if(!on) return bar.classList.remove('over-light');
     const under = [...home.children].find(el => { const r = el.getBoundingClientRect(); return r.top <= 32 && r.bottom > 32; });
     bar.classList.toggle('over-light', !(under && isDark(under)));

@@ -25,7 +25,7 @@
 <link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/spot/assets/flow-start-320x568-2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/spot/spot.css?v=bf53b2f9">
+<link rel="stylesheet" href="/spot/spot.css?v=386bfae4">
 <style>@view-transition{navigation:auto}</style>
 <!-- The opening screen: once per visit. Written here, not in the files, so it is the first thing painted. -->
 <style>
@@ -76,12 +76,11 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
     function leave(){
       if(done) return; done = true;
       var bar = document.getElementById('topBar').getBoundingClientRect(), logo = document.querySelector('#topBar .wm-logo'), l = logo.getBoundingClientRect(), f = box.querySelector('span').getBoundingClientRect();
-      // the opening film shows 1000 px of the original, the small one 860 px around the same centre
       box.style.setProperty('--sy', bar.height / innerHeight);
-      box.style.setProperty('--s', l.width * 1000 / 860 / f.width);
+      box.style.setProperty('--s', l.width / f.width);
       box.style.setProperty('--tx', (l.left + l.width / 2 - f.left - f.width / 2) + 'px');
       box.style.setProperty('--ty', (l.top + l.height / 2 - f.top - f.height / 2) + 'px');
-      try { if(box.classList.contains('on')) logo.currentTime = (v.currentTime + 1 + .62) % 10; } catch(e){}      // the same moment of the same film
+      try { if(box.classList.contains('on')) logo.currentTime = (v.currentTime + .62) % 10; } catch(e){}      // the same moment of the same film
       box.classList.add('go');
       setTimeout(function(){ root.classList.remove('opening'); box.remove(); }, 660);
     }
@@ -97,11 +96,11 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
   </script>
   <header class="f2-nav" id="topBar">
     <video class="wm-logo" autoplay muted loop playsinline preload="auto"
-           poster="/spot/assets/flow-logo-poster.png" aria-label="FLOW">
-      <source src="/spot/assets/flow-logo.webm" type="video/webm">
-      <source src="/spot/assets/flow-logo.mp4" type="video/mp4">
+           poster="/spot/assets/flow-open.png" aria-label="FLOW">
+      <source src="/spot/assets/flow-open.webm" type="video/webm">
+      <source src="/spot/assets/flow-open.mp4" type="video/mp4">
     </video>
-    <img class="gl-w" src="/spot/assets/flow-flame-w.png" alt="" aria-hidden="true"><img class="gl-o" src="/spot/assets/flow-flame-o.png" alt="" aria-hidden="true">
+    <canvas class="gl" width="180" height="180" aria-hidden="true"></canvas>
     <button class="f2-search" aria-label="חיפוש">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     </button>
@@ -114,7 +113,7 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
   <main id="home"></main>
 
   <script src="/spot/spot.js?v=06db1294"></script>
-  <script src="/spot/home.js?v=8daca66b"></script>
+  <script src="/spot/home.js?v=a280d1a1"></script>
   <script>
     mountBottomNav('home');
     (async () => {

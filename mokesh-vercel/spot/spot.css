@@ -419,17 +419,18 @@ img{max-width:100%;display:block}
 #topBar{background:none;border-bottom-color:transparent;pointer-events:none}
 #topBar>*{pointer-events:auto}
 #topBar::before{content:"";position:absolute;inset:0 0 -1px;background:#FF3305;transition:background-color .3s,bottom .3s,box-shadow .3s}
-#topBar .wm-logo,#topBar .gl-w,#topBar .gl-o{position:relative;transition:opacity .3s,transform .3s}
-#topBar .gl-w,#topBar .gl-o{position:absolute;top:11px;left:50%;margin-left:-30px;width:60px;height:60px;opacity:0;pointer-events:none}
+/* The film of the flame is an orange square, so it shows only while the bar is fully orange. Over glass a
+   cut-out of the same frame takes its place at once, and leaves only after the bar is orange again. */
+#topBar .wm-logo{width:70px;height:70px;margin:-5px;position:relative;transition:opacity 0s .32s,transform .3s}
+#topBar .gl{position:absolute;top:6px;left:50%;margin-left:-35px;width:70px;height:70px;opacity:0;pointer-events:none;transition:opacity 0s .42s,transform .3s}
 #topBar .f2-search{transition:transform .3s}#topBar .f2-search svg{transition:stroke .3s}
 #topBar.glass::before{bottom:18px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);box-shadow:inset 0 -1px rgba(255,255,255,.28)}
-#topBar.glass .wm-logo{opacity:0}
-#topBar.glass .wm-logo,#topBar.glass .gl-w,#topBar.glass .gl-o{transform:translateY(-9px) scale(.87)}
-#topBar.glass .gl-w,#topBar.glass.over-light .gl-o{opacity:1}#topBar.glass.over-light .gl-w{opacity:0}
+#topBar.glass .wm-logo{opacity:0}#topBar.glass .gl{opacity:1}
+#topBar.glass .wm-logo,#topBar.glass .gl{transition:opacity 0s,transform .3s;transform:translateY(-9px) scale(.87)}
 #topBar.glass .f2-search{transform:translateY(calc(-50% - 9px))}
 #topBar.glass.over-light .f2-search svg{stroke:#111113}
 #topBar.glass.over-light::before{box-shadow:inset 0 -1px rgba(0,0,0,.1)}
-@media (prefers-reduced-transparency:reduce){#topBar.glass::before{background:#FF3305;-webkit-backdrop-filter:none;backdrop-filter:none}#topBar.glass .gl-w{opacity:1!important}#topBar.glass .gl-o{opacity:0!important}#topBar.glass .f2-search svg{stroke:#fff!important}}
+@media (prefers-reduced-transparency:reduce){#topBar.glass::before{background:#FF3305;-webkit-backdrop-filter:none;backdrop-filter:none}#topBar.glass .f2-search svg{stroke:#fff!important}}
 /* swipe cube */
 .flow2 .cstage{position:relative;z-index:1;/* its corner rises over the page, never over the header */width:100%;height:132px;overflow:visible;overflow-x:clip;margin-top:28px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 /* room around the cube section */
