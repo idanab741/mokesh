@@ -14,6 +14,7 @@ on:
       read: { description: "Addresses to read, with commas", required: false, default: "" }
       find: { description: "Names to find photos of, with |", required: false, default: "" }
       radar: { description: "1: what the world shares and looks up now", required: false, default: "" }
+      clips: { description: "Pages or posts to look for real footage in, with commas", required: false, default: "" }
       tag: { description: "Names this run", required: false, default: "" }
 
 permissions:
@@ -36,12 +37,18 @@ jobs:
           node-version: "20"
 
       - name: Read all the feeds
-        if: ${{ !inputs.stories && !inputs.read && !inputs.find && !inputs.radar }}
+        if: ${{ !inputs.stories && !inputs.read && !inputs.find && !inputs.radar && !inputs.clips }}
         run: node scripts/spot/wire.mjs
 
       - name: What the world shares and looks up now
         if: ${{ inputs.radar }}
         run: node scripts/spot/radar.mjs
+
+      - name: Real footage the reports show
+        if: ${{ inputs.clips }}
+        env:
+          CLIPS: ${{ inputs.clips }}
+        run: node scripts/spot/clips.mjs "$CLIPS"
 
       - name: Read the pages the scouts found
         if: ${{ inputs.read }}
@@ -62,5 +69,5 @@ jobs:
         run: node scripts/spot/receive.mjs
 
       - name: Photos for stories that came without one
-        if: ${{ !cancelled() && !inputs.read && !inputs.find && !inputs.radar }}
+        if: ${{ !cancelled() && !inputs.read && !inputs.find && !inputs.radar && !inputs.clips }}
         run: node scripts/spot/publish.mjs

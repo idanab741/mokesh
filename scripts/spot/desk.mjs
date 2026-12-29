@@ -5,6 +5,7 @@
 //   node scripts/spot/desk.mjs read   <url>...          have GitHub read pages a scout found; they appear in spot_wire
 //   node scripts/spot/desk.mjs wire                     refresh the whole table from all the feeds
 //   node scripts/spot/desk.mjs radar  <file.jsonl>      what the world shares, votes for and looks up right now
+//   node scripts/spot/desk.mjs clips  <url>...          the posts and videos that reports show, or details of a post
 //   node scripts/spot/desk.mjs photos <folder> "Teddy Stadium" "Nir Oz" "stock:rainy street"
 //                                                   real photos by the exact name of an English Wikipedia article, and stock
 //                                                   photos by words. Saves photos.json and a numbered contact sheet for each
@@ -71,6 +72,7 @@ else if (what === "send") {
 }
 else if (what === "read") await runOnGitHub({ read: args.join(",") });
 else if (what === "wire") await runOnGitHub({});
+else if (what === "clips") { const log = await runOnGitHub({ clips: args.join(",") }); console.log(log.filter((l) => /^(CLIP |clips )/.test(l)).join("\n")); }
 else if (what === "radar") {
   const f = args[0] || "radar.jsonl", log = await runOnGitHub({ radar: "1" });
   fs.writeFileSync(f, log.filter((l) => l.startsWith("SIGNAL ")).map((l) => l.slice(7)).join("\n"));
@@ -106,4 +108,4 @@ else if (what === "photos") {
   }
   console.log("Look at the sheets, then take the numbers you want from photos.json.");
 }
-else console.log("check | send | read | wire | radar | photos");
+else console.log("check | send | read | wire | radar | clips | photos");
