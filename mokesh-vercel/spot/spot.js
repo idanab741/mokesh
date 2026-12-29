@@ -19,13 +19,20 @@ async function askSpot(query, again = true){
   } catch(e){ if(again) return askSpot(query, false); throw e; }
   finally { clearTimeout(t); }
 }
-async function fetchSpot(query){
-  const data = await askSpot(query), text = JSON.stringify({ at: Date.now(), data });
-  if(!/^\?ids?=/.test(query)) try { sessionStorage.setItem('flow_data' + query, text); }
+function keepSpot(query, data){
+  if(/^\?ids?=/.test(query)) return;
+  const text = JSON.stringify({ at: Date.now(), data });
+  try { sessionStorage.setItem('flow_data' + query, text); }
   catch(e){                                                 // full: keep only this one
     try { Object.keys(sessionStorage).filter(k => k.startsWith('flow_data')).forEach(k => sessionStorage.removeItem(k)); sessionStorage.setItem('flow_data' + query, text); } catch(e2){}
   }
-  return data;
+}
+async function fetchSpot(query){ const data = await askSpot(query); keepSpot(query, data); return data; }
+// What is really there now: the changing word in the address passes over the copy kept on the network.
+async function refreshSpot(query = ''){
+  const data = await askSpot(query + (query ? '&' : '?') + 'fresh=' + Math.floor(Date.now() / 15000));
+  if(!Array.isArray(data.articles) || !data.articles.length) throw new Error('no stories');
+  keepSpot(query, data); return data;
 }
 async function loadSpot(query = ''){
   const kept = spotKept(query), age = kept ? Date.now() - kept.at : Infinity;
@@ -566,7 +573,7 @@ function mountSpotCube(stageId, dotsId, labelId){
   }
   stage.addEventListener('pointerup', e => release(e, false));
   stage.addEventListener('pointercancel', e => release(e, true));
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(!busy && !dragging){ apply(); if(Math.abs(angle - REST) < 1) fit(); } }, 120); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(stage.isConnected && !busy && !dragging){ apply(); if(Math.abs(angle - REST) < 1) fit(); } }, 120); });
 
   // warm the cache so a face swapped in never has to decode on screen
   ids.forEach(id => { const ch = channelOf(id); if(ch){ const im = new Image(); im.src = markOf(ch); } });
@@ -577,7 +584,8 @@ function mountSpotCube(stageId, dotsId, labelId){
   // clear at a glance that this is a box that turns. Then it settles into the slow pace.
   let seen = false, hello = 0;
   still = performance.now();
-  if(!calmMotion()) setInterval(() => {
+  if(!calmMotion()) var turning = setInterval(() => {
+    if(!stage.isConnected) return clearInterval(turning);       // the page was drawn again
     const now = performance.now(), r = stage.getBoundingClientRect();
     if(busy || dragging) return;
     if(flying || document.hidden || r.bottom < 60 || r.top > innerHeight){ still = now; seen = false; return; }
@@ -735,9 +743,9 @@ function mountTower(){
     draw();
     raf = moving ? requestAnimationFrame(tick) : 0;
   }
-  const kick = () => { const was = on; target(); if(on !== was && !raf){ last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const kick = () => { if(!el.isConnected) return; const was = on; target(); if(on !== was && !raf){ last = performance.now(); raf = requestAnimationFrame(tick); } };
   addEventListener('scroll', kick, { passive:true });
-  addEventListener('resize', () => { target(); if(!raf) raf = requestAnimationFrame(tick); });
+  addEventListener('resize', () => { if(!el.isConnected) return; target(); if(!raf) raf = requestAnimationFrame(tick); });
   bands.forEach(b => {
     if(!b.img.complete) b.img.addEventListener('load', draw, { once:true });
     b.n.querySelector('.tw-l').addEventListener('click', e => {
@@ -875,3 +883,52 @@ function hotCardHTML(a){
     <span class="ph lr-thumb" data-q="${esc(a.q)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span>
   </a>`;
 }
+
+/* ---------- pull down to refresh ---------- */
+// The page follows the finger and a circle fills in the gap; past the line it turns while we look
+// for news. load() answers { n: how many new stories, draw: how to show them, if anything changed }.
+function mountPull({ area, scroller, edge, back, ink, hold = 66, load }){
+  const box = document.createElement('div'), MAX = hold * 2.1; box.className = 'pull'; box.setAttribute('role', 'status');
+  box.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="pl-r" cx="18" cy="18" r="15.5" pathLength="100"/></svg><b></b>';
+  box.style.background = back; box.style.color = ink; document.body.appendChild(box);
+  document.documentElement.style.overscrollBehaviorY = 'contain';                // the browser's own pull steps aside
+  const say = box.querySelector('b'), ring = box.querySelector('svg'), arc = box.querySelector('.pl-r'), pause = ms => new Promise(ok => setTimeout(ok, ms));
+  let mode = 0, busy = false, d = 0, x0 = 0, y0 = 0;                               // mode: 0 not ours, 1 a finger is down, 2 pulling
+  const put = (v, soft) => {
+    d = v; const p = Math.min(1, v / hold);
+    area.style.transition = box.style.transition = soft ? 'transform .34s cubic-bezier(.2,.8,.3,1)' : 'none';
+    area.style.transform = v ? `translateY(${v}px)` : soft ? 'translateY(0)' : '';
+    box.style.transform = `translateY(${v}px)`;
+    if(!busy){ ring.style.opacity = p; ring.style.transform = `rotate(${p * 200 - 90}deg)`; arc.style.strokeDashoffset = 100 - p * 86; }
+  };
+  const close = async () => { put(0, true); await pause(350); if(mode !== 2 && !d){ area.style.transform = area.style.transition = ''; box.style.visibility = 'hidden'; } };
+  async function go(){
+    busy = true; put(hold, true); box.classList.add('spin');
+    const [got] = await Promise.all([load().catch(() => null), pause(700)]);
+    box.classList.remove('spin'); box.classList.add('said');
+    say.textContent = !got ? 'אין חיבור כרגע' : !got.n ? 'אין חדש כרגע' : got.n === 1 ? 'סיפור חדש אחד' : got.n === 2 ? 'שני סיפורים חדשים' : got.n + ' סיפורים חדשים';
+    try { if(got && got.draw) got.draw(); } catch(e){ console.error(e); }
+    await pause(1000); await close();
+    box.classList.remove('said'); say.textContent = ''; busy = false;
+  }
+  document.addEventListener('touchstart', e => {
+    mode = !busy && e.touches.length === 1 && (scroller ? scroller.scrollTop : scrollY) <= 0 && !document.documentElement.classList.contains('opening')
+      && !e.target.closest('dialog,[role=dialog],.tabbar') ? 1 : 0;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if(!mode) return;
+    const dx = Math.abs(e.touches[0].clientX - x0), dy = e.touches[0].clientY - y0;
+    if(e.touches.length > 1 || (dx > dy * 1.4 && dy < 16)){ if(mode === 2) close(); mode = 0; return; }     // sideways belongs to the page
+    if(mode === 1){
+      if(dy <= 0){ if(dy < 0) mode = 0; return; }
+      if(!e.cancelable){ mode = 0; return; }
+      mode = 2; box.style.visibility = 'visible'; box.style.top = edge() - 260 + 'px';
+    }
+    if(e.cancelable) e.preventDefault();
+    put(dy > 0 ? MAX * (1 - Math.exp(-dy / MAX)) : 0);
+  }, { passive: false });
+  const up = e => { if(mode !== 2) return; mode = 0; if(e.type === 'touchend' && d >= hold) go(); else close(); };
+  document.addEventListener('touchend', up); document.addEventListener('touchcancel', up);
+}
+const spotSign = list => list.map(a => a.id + a.title).join('|');

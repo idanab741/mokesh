@@ -123,7 +123,8 @@ function mountAlerts(arts){
     try { const r = await fetch('/api/spot-alert'); if(r.ok) show((await r.json()).alerts || []); } catch(e){}   // on a failure, keep what is shown
   };
   if(demo){ setTimeout(() => show([{ id:'demo', title:'זו הדגמה בלבד: כך ייראה מבזק דרמטי באזור שלכם', starts_at: new Date() }]), 1500); return; }
-  ask(); setInterval(ask, 5000); document.addEventListener('visibilitychange', ask);
+  ask(); document.addEventListener('visibilitychange', ask);
+  const t = setInterval(() => { if(tick.isConnected) return ask(); clearInterval(t); document.removeEventListener('visibilitychange', ask); }, 5000);
 }
 // It always rolls by itself; a finger can hold it, or push it forward and back, and it
 // glides from the push into its own pace.
@@ -136,6 +137,7 @@ function mountTicker(){
   const put = () => { if(w) x = ((x % w) + w) % w; run.style.transform = `translate3d(${x}px,0,0)`; };
   size(); if(document.fonts) document.fonts.ready.then(size); addEventListener('resize', size);
   requestAnimationFrame(function step(t){
+    if(!run.isConnected) return;                              // the page was drawn again
     const dt = Math.min(50, t - (last || t)); last = t;
     if(id === null && (v || PACE)){ v += (PACE - v) * Math.min(1, dt / 420); if(Math.abs(v) < .002 && !PACE) v = 0; x += v * dt; put(); }
     requestAnimationFrame(step);
@@ -270,7 +272,8 @@ function worldHTML(world){
 function mountWorld(arts){
   const btn = document.getElementById('wdPick');
   if(!btn) return;
-  setInterval(() => document.querySelectorAll('.wd time').forEach(t => { t.textContent = clockIn(t.dataset.tz); }), 20000);
+  clearInterval(mountWorld.t);
+  mountWorld.t = setInterval(() => document.querySelectorAll('.wd time').forEach(t => { t.textContent = clockIn(t.dataset.tz); }), 20000);
   btn.onclick = () => openCountries(arts, btn);
 }
 function openCountries(arts, opener){
@@ -323,6 +326,15 @@ function renderHome(){
   mountSpotCube('cube', null, 'clabel');
   mountTicker(); mountNewsList(arts); mountAlerts(arts); mountDeck(); mountStories(); mountWorld(arts);
   fillImages(); mountTower();
+}
+
+// Pulling the page down asks for news; it is drawn again only when something changed.
+function mountHomePull(){
+  mountPull({ area: document.getElementById('home'), edge: () => document.getElementById('topBar').getBoundingClientRect().bottom, back: '#FF3305', ink: '#fff', load: async () => {
+    const was = (SPOT && SPOT.articles) || [], ids = new Set(was.map(a => a.id)), got = await refreshSpot('');
+    window.SPOT = got;
+    return { n: got.articles.filter(a => !ids.has(a.id)).length, draw: spotSign(was) !== spotSign(got.articles) && renderHome };
+  } });
 }
 
 // The top bar turns to glass when the page moves, and its flame follows what is behind it: white over dark, orange over light.

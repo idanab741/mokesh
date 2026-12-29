@@ -175,12 +175,12 @@ function drawNow(){
   if(!n.lead) html += '<div class="chan-empty">החדשות הראשונות בדרך</div>';
   box.innerHTML = html + '<div class="f2-end"></div>';
   fillImages();
-  // asked for after the page is drawn, so a slow answer never holds the news back
-  fetch('/api/spot-alert').then(r => r.ok ? r.json() : {}).then(d => {
-    const hot = (d.alerts || []).map(a => newsCard(safeLink(a.url), a.title, a.starts_at, true)).join('');
-    if(hot) document.getElementById('nowHot').innerHTML = `<div class="v-updates n-hot">${hot}</div>`;
-  }).catch(() => {});
+  askNow();                                                 // after the page is drawn, so a slow answer never holds the news back
 }
+const askNow = () => fetch('/api/spot-alert').then(r => r.ok ? r.json() : {}).then(d => {
+    const hot = (d.alerts || []).map(a => newsCard(safeLink(a.url), a.title, a.starts_at, true)).join('');
+    document.getElementById('nowHot').innerHTML = hot ? `<div class="v-updates n-hot">${hot}</div>` : '';
+  }).catch(() => {});
 function renderChannelPage(){
   const ch = channelOf(new URLSearchParams(location.search).get('id') || 'now'), bg = CHAN_BG[ch.id] || '#111', dark = !isLight(bg);
   const nav = document.getElementById('chanNav');
@@ -196,4 +196,11 @@ function renderChannelPage(){
     if(s){ s.setAttribute('aria-pressed', FS.toggle('subs', s.dataset.sub)); drawMagazine(ch); }     // the page rearranges at once
   });
   landSpotLogo();
+  const mine = list => ch.id === 'now' ? newsOf(list) : list.filter(a => a.mag === ch.id);
+  mountPull({ area: root, edge: () => nav.getBoundingClientRect().bottom, back: bg, ink: dark ? '#fff' : CHAN_INK_BAND[ch.id] || '#111113', load: async () => {
+    const was = mine(SPOT.articles || []), ids = new Set(was.map(a => a.id)), got = await refreshSpot(ch.id === 'now' ? '' : '?mag=' + encodeURIComponent(ch.id));
+    window.SPOT = got; if(ch.id === 'now') askNow();
+    const is = mine(got.articles);
+    return { n: is.filter(a => !ids.has(a.id)).length, draw: spotSign(was) !== spotSign(is) && (() => ch.id === 'now' ? drawNow() : drawMagazine(ch)) };
+  } });
 }
