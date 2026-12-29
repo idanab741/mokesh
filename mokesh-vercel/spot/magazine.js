@@ -95,7 +95,7 @@ const kindHTML = a => KIND[a.kind] ? `<em class="mk">${KIND[a.kind]}</em>` : '';
 const pic = (a, w) => { const s = photoSpan(a); return w && a.photo ? s.replace('w=1080', 'w=' + w) : s; };
 const minutes = a => `${readTime(a)} דק׳ קריאה`;
 const COUNTRY_NAME = { us:'ארה״ב', uk:'בריטניה', jp:'יפן', kr:'דרום קוריאה', fr:'צרפת', it:'איטליה', gr:'יוון', de:'גרמניה', au:'אוסטרליה', hk:'הונג קונג', ph:'פיליפינים', il:'ישראל' };
-const row = a => `<a class="mrow" href="${articleUrl(a)}"><span class="mr-b">${kindHTML(a)}<strong>${esc(a.title)}</strong><span class="mm">${esc(a.source)} · ${minutes(a)}</span></span>${pic(a, 500)}</a>`;
+const row = a => `<a class="mrow" href="${articleUrl(a)}"><span class="mr-b">${kindHTML(a)}<strong>${esc(a.title)}</strong><span class="mm">${minutes(a)}</span></span>${pic(a, 500)}</a>`;
 const VIEWS = {
   lead: l => `<a class="v-lead" href="${articleUrl(l[0])}">${pic(l[0])}<span class="vl-t">${kindHTML(l[0])}<strong>${esc(l[0].title)}</strong><span>${esc(l[0].sub)}</span></span></a>${l.length > 1 ? `<div class="v-list">${l.slice(1).map(row).join('')}</div>` : ''}`,
   rail: l => `<div class="srow v-rail">${l.map(a => `<a class="scard" href="${articleUrl(a)}">${pic(a, 800)}<span class="sc-ov"></span><span class="sc-t">${kindHTML(a)}${esc(a.title)}</span></a>`).join('')}</div>`,

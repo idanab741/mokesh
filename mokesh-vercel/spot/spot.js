@@ -108,7 +108,6 @@ function cardHTML(a){
       <span class="body">
         <h3>${esc(a.title)}</h3>
         <p>${esc(a.sub)}</p>
-        <span class="src">על פי ${esc(a.source)}</span>
       </span>
     </a>`;
 }
@@ -291,7 +290,7 @@ function slideHTML(a, place = ''){
     <span class="ph bg" data-q="${esc(a.id)}"></span>
     <span class="scrim" aria-hidden="true"></span>
     <div class="content">
-      <div class="s-top">${badge}<span class="s-meta">${esc(place || t.label)} · ${esc(a.source)}</span></div>
+      <div class="s-top">${badge}<span class="s-meta">${esc(place || t.label)}</span></div>
       <h2>${esc(a.title)}</h2>
       <p class="s-sub">${esc(a.sub)}</p>
       <div class="s-info"><span>⏱ ${readTime(a)} דק׳ קריאה</span>${a.date ? `<span>${shortDate(a.date)}</span>` : ''}${a.views ? `<span>${viewsHTML(a.views)}</span>` : ''}</div>
@@ -377,7 +376,7 @@ function homeStoriesHTML(){
 function railCardHTML(a){
   return `<a class="rcard" href="${articleUrl(a)}">
     <span class="ph" data-q="${esc(a.id)}"></span>
-    <span class="rc-body"><b>${esc(a.title)}</b><i>על פי ${esc(a.source)} · ${readTime(a)} דק׳</i></span></a>`;
+    <span class="rc-body"><b>${esc(a.title)}</b><i>${readTime(a)} דק׳</i></span></a>`;
 }
 function channelRailHTML(ch){
   const arts = channelArticles(ch).slice(0, 10);
@@ -788,7 +787,7 @@ function featureCardHTML(a){
     <span class="ph" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span>
     <span class="fc-ov" aria-hidden="true"></span>
     <span class="fc-b">${chipHTML(a)}<span class="fc-t">${esc(a.title)}</span>
-    <span class="fc-m">${esc(a.source)} · ${readTime(a)} דק׳ קריאה</span></span>
+    <span class="fc-m">${readTime(a)} דק׳ קריאה</span></span>
   </a>`;
 }
 
@@ -893,7 +892,7 @@ function leadHTML(arts){
   const [a, ...rest] = arts;
   const topic = x => esc(((SPOT.topics || []).find(t => t.id === x.topic) || {}).label || '');
   const pic = (x, cls) => `<span class="ph ${cls}" data-q="${esc(x.id)}" data-q2="${esc(imgQ2(x))}" data-topic="${esc(x.topic||'')}"><img class="ph-base" src="${esc(cdnFor(x))}" alt=""></span>`;
-  const meta = x => `<span class="ld-m">${esc(x.source)} · ${readTime(x)} דק׳ קריאה</span>`;
+  const meta = x => `<span class="ld-m">${readTime(x)} דק׳ קריאה</span>`;
   return `<section class="lead">
     <a class="ld-main" href="${articleUrl(a)}">${pic(a, 'ld-pic')}
       <span class="ld-t"><span class="ld-k">${topic(a)}</span><h1${a.title.length > 48 ? ' class="long"' : ''}>${esc(a.title)}</h1><span class="ld-s">${esc(a.sub)}</span></span>
@@ -904,7 +903,7 @@ function leadHTML(arts){
 function hotCardHTML(a){
   return `<a class="lrow" href="${articleUrl(a)}">
     <span class="lr-b">${chipHTML(a)}<h3>${esc(a.title)}</h3>
-    <span class="lr-m">${esc(a.source)} · ${readTime(a)} דק׳ קריאה</span></span>
+    <span class="lr-m">${readTime(a)} דק׳ קריאה</span></span>
     <span class="ph lr-thumb" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span>
   </a>`;
 }
