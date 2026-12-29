@@ -199,9 +199,16 @@ main:not(:has(.a-more)) article>:not(.a-hero){grid-column:2/5;width:100%;max-wid
 /* weather on a computer */
 .w-bar .w-wx{display:flex;align-items:center;gap:7px;color:#fff;text-decoration:none;--ac:currentColor;--gap:#FF3305}.w-wx .wx-i{width:32px;height:32px}.w-wx .wx-n{font-size:21px}
 .wx-body .chan-nav{display:none}
-.wx-page{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;max-width:1160px;margin:44px auto 0}
-.wx-now{grid-row:1/span 5;padding:26px 34px 0;display:flex;flex-direction:column}.wx-now .wx-big .wx-n{font-size:210px}.wx-now .wx-big .wx-i{width:190px}.wx-now h1{font-size:44px}.wx-now p{font-size:21px}.wx-hrs{margin:auto -34px 0}
-.wx-days{padding:12px 28px}.wx-days div{min-height:66px;grid-template-columns:84px 40px 40px 1fr 40px}.wx-page .wx-all{margin:0;padding:0 28px}
-.b-wx{padding:44px var(--g) 0}.b-wx .wx-hd{padding:0 0 18px}.wx-land{display:flex}.b-wx .wx-row,.b-wx .wx-row.me{flex:1;display:grid;grid-template-columns:1fr;align-content:space-between;justify-items:start;gap:14px;min-height:236px;padding:18px 16px;border:0;border-right:1px solid rgba(255,255,255,.2)}.b-wx .wx-row.me{flex:1.700}.b-wx .wx-row .wx-i{width:52px;height:52px}.b-wx .wx-row.me .wx-i{width:76px;height:76px}.b-wx .wx-src{padding:14px 0 0}
+/* the forecast: a blue band across the whole screen, then the days, then the country, all in the site's frame */
+.wx-page{padding-bottom:0}
+.wx-now{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto auto;column-gap:40px;padding:40px var(--g) 0}
+.wx-now .wx-top{grid-area:1/1;justify-content:flex-start;gap:26px}.wx-now .wx-top b{font-size:34px;letter-spacing:-.035em}.wx-now .wx-top button{font-size:17px}
+.wx-now .wx-big{grid-area:1/2/4/3;gap:44px;margin:0;align-items:center}.wx-now .wx-big .wx-n{font-size:232px;line-height:.86;margin:0}.wx-now .wx-big .wx-i{width:196px}
+.wx-now h1{grid-area:2/1;align-self:end;margin:30px 0 0;max-width:640px;font-size:54px;line-height:1.040}.wx-now p{grid-area:3/1;margin:12px 0 0;font-size:22px}
+.wx-hrs{grid-area:4/1/5/3;margin:44px 0 0;overflow:visible}.wx-hrs div{flex:1 1 0;min-width:0;padding:20px 0 24px;gap:12px}.wx-hrs div:last-child{border:0}.wx-hrs .wx-i{width:40px;height:40px}.wx-hrs .wx-n{font-size:24px}
+.wx-days{display:flex;padding:0 var(--g)}.wx-days div{flex:1 1 0;min-width:0;grid-template-columns:auto 1fr;grid-template-areas:"d i" "h l" "u u";gap:20px 12px;min-height:0;padding:34px clamp(12px,1.750vw,24px) 38px;border:0;border-left:1px solid #D9D9DC}.wx-days div:first-child{padding-right:0}.wx-days div:last-child{border:0;padding-left:0}
+.wx-days b{grid-area:d;align-self:center;font-size:23px;letter-spacing:-.02em}.wx-days span[role=img]{grid-area:i;justify-self:end}.wx-days .wx-i{width:52px;height:52px}.wx-days .wx-n{grid-area:h;font-size:clamp(48px,4.600vw,62px);line-height:.9;text-align:right;letter-spacing:-.06em}.wx-days .wx-n.lo{grid-area:l;align-self:end;justify-self:end;font-size:28px}.wx-days u{grid-area:u}
+.wx-page .wx-warn{padding:18px var(--g);font-size:19px}.wx-page .wx-all{display:none}.wx-page .wx-src{padding:18px var(--g) 64px}
+.b-wx,.wx-country{display:block;padding:44px var(--g) 0}:is(.b-wx,.wx-country) .wx-hd{padding:0 0 18px}.wx-land{display:flex}:is(.b-wx,.wx-country) .wx-row,:is(.b-wx,.wx-country) .wx-row.me{flex:1;display:grid;grid-template-columns:1fr;align-content:space-between;justify-items:start;gap:14px;min-height:236px;padding:18px 16px;border:0;border-right:1px solid rgba(255,255,255,.2)}:is(.b-wx,.wx-country) .wx-row.me{flex:1.700}:is(.b-wx,.wx-country) .wx-row .wx-i{width:52px;height:52px}:is(.b-wx,.wx-country) .wx-row.me .wx-i{width:76px;height:76px}:is(.b-wx,.wx-country) .wx-src{padding:14px 0 0}
 .feed-body .wx-over{box-sizing:border-box;inset:82px 0 190px;padding:0 24px}.wx-week{bottom:0}
 .wx-pick{inset:auto;top:50%;left:50%;width:520px;max-height:80vh;transform:translate(-50%,-50%);padding:26px 30px;box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}

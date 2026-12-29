@@ -76,7 +76,7 @@
       <h1>${lines(w.head)}</h1><p>${esc(w.sub)}</p>
       <div class="wx-hrs" tabindex="0" aria-label="השעות הקרובות">${H.slice(0, 13).map((h, i) => `<div><i>${i ? String(hourOf(h.t)).padStart(2, '0') + ':00' : 'עכשיו'}</i>${ic(h.k)}${deg(h.c)}</div>`).join('')}</div></section>
       <section class="wx-days">${c.days.map((d, i) => `<div><b>${dayOf(d, i)}</b><span role="img" aria-label="${SAY[d.k]}">${ic(d.k)}</span><span class="wx-n lo">${d.lo}°</span><u style="--r:${at(d.lo)}%;--l:${100 - at(d.hi)}%"></u>${deg(d.hi)}</div>`).join('')}</section>
-      ${warnHTML()}<a class="wx-all" href="/spot/ch?id=earth#land">מזג האוויר בכל הארץ<span aria-hidden="true">←</span></a>${SRC}</div>`;
+      ${warnHTML()}<a class="wx-all" href="/spot/ch?id=earth#land">מזג האוויר בכל הארץ<span aria-hidden="true">←</span></a><section class="wx-country">${countryHTML()}</section>${SRC}</div>`;
   }
 
   // 2. a slide in the reels, over a photo of the same weather
@@ -96,12 +96,13 @@
   // 3. the whole country, for EARTH: the colder the bluer, and the reader's own city larger
   const HEAT = [[5, '#000A9E'], [10, '#0002C4'], [14, '#0003EA'], [17, '#4A00A8'], [20, '#6B0A8F'], [99, '#FF3305']];
   const LAND = ['hermon', 'haifa', 'tiberias', 'tel-aviv', 'jerusalem', 'beer-sheva', 'eilat'];
-  function landHTML(){
+  function countryHTML(){
     const me = mine();
     return `<div class="wx-hd"><h2>מזג האוויר בארץ</h2><span>${part({ weekday:'long' }, Date.now())}</span></div>
-      <div class="wx-land">${data.cities.filter(c => LAND.includes(c.id) || c === me).map(c => { const h = hoursOf(c)[0]; return `<a class="wx-row${c === me ? ' me' : ''}" style="background:${HEAT.find(x => h.c < x[0])[1]}${h.c >= 20 ? ';--ac:#fff' : ''}" href="/spot/weather?city=${c.id}"><span><b>${esc(c.name)}</b><small>${SAY[h.k]}</small></span>${ic(h.k)}${deg(h.c)}</a>`; }).join('')}</div>
-      ${warnHTML()}${SRC}`;
+      <div class="wx-land">${data.cities.filter(c => LAND.includes(c.id) || c === me).map(c => { const h = hoursOf(c)[0]; return `<a class="wx-row${c === me ? ' me' : ''}" style="background:${HEAT.find(x => h.c < x[0])[1]}${h.c >= 20 ? ';--ac:#fff' : ''}" href="/spot/weather?city=${c.id}"><span><b>${esc(c.name)}</b><small>${SAY[h.k]}</small></span>${ic(h.k)}${deg(h.c)}</a>`; }).join('')}</div>`;
   }
+
+  const landHTML = () => countryHTML() + warnHTML() + SRC;
 
   // 4. the button at the top of the home page, and in the head of the computer version
   function drawButtons(){
