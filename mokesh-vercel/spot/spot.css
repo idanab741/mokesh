@@ -563,11 +563,10 @@ img{max-width:100%;display:block}
 .flow2 .deck .credit,.flow2 .st5 .credit,.flow2 .world .credit,.flow2 .edp .credit{display:none}
 /* NOW ticker: runs left to right, the way Hebrew is read */
 .flow2 .tick{display:flex;align-items:stretch;height:62px;background:#fff;overflow:hidden;position:relative}
-.flow2 .tk-logo{flex:none;display:flex;align-items:center;padding:0 18px 0 14px;background:#fff;position:relative;z-index:1}
-.flow2 .tk-logo::after{content:"";position:absolute;right:100%;top:0;bottom:0;width:20px;background:linear-gradient(270deg,#fff,rgba(255,255,255,0))}
+.flow2 .tk-logo{flex:none;display:flex;align-items:center;padding:0 18px 0 14px}
 .flow2 .tk-logo img{height:44px;width:auto;display:block}
 .flow2 .tk-logo b{margin-right:9px;padding-left:13px;border-left:2px solid #D00000;font:900 19px/26px Heebo,Assistant,sans-serif;letter-spacing:-.035em;color:#D00000}
-.flow2 .tk-win{flex:1;min-width:0;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;display:flex;align-items:center}
+.flow2 .tk-win{-webkit-mask:linear-gradient(270deg,transparent,#000 20px);mask:linear-gradient(270deg,transparent,#000 20px);flex:1;min-width:0;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;display:flex;align-items:center}
 .flow2 .tk-run{display:flex;width:max-content;will-change:transform}
 .flow2 .tk-run>div{display:flex;flex:none}
 .flow2 .tk-run span{-webkit-user-drag:none;-webkit-touch-callout:none;flex:none;white-space:nowrap;color:#111;text-decoration:none;font:800 18px/62px Heebo,Assistant,sans-serif;letter-spacing:-.02em;padding-left:34px}
@@ -575,23 +574,26 @@ img{max-width:100%;display:block}
 .flow2 .tk-run b{unicode-bidi:isolate;font:800 16px Inter,sans-serif;letter-spacing:-.02em;color:#D00000;margin-left:9px}
 .flow2 .tk-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* the list is open, or something dramatic is near the reader: every colour in the line flips */
-.flow2 .tick,.flow2 .tk-logo,.flow2 .tk-logo b,.flow2 .tk-run span,.flow2 .tk-run b{transition:background-color .45s,color .45s,border-color .45s}
-.flow2 .tk-logo img{transition:filter .45s}
-.flow2 .tick:is(.hot,.open),.flow2 .tick:is(.hot,.open) .tk-logo{background:#D00000}
-.flow2 .tick:is(.hot,.open) .tk-logo::after{background:linear-gradient(270deg,#D00000,rgba(208,0,0,0))}
+/* one red sheet behind the whole line: it comes down like a blind, and the open list carries it on */
+.flow2 .tick::before{content:"";position:absolute;inset:0 0 -1px;background:#D00000;transform:scaleY(0);transform-origin:top;transition:transform .24s cubic-bezier(.4,0,.6,1) .22s}
+.flow2 .tick:is(.hot,.open)::before{transform:none;transition-delay:0s}
+.flow2 .tk-open{position:relative}
+.flow2 .tk-logo b,.flow2 .tk-run span,.flow2 .tk-run b{transition:color .12s .3s,border-color .12s .3s}
+.flow2 .tk-logo img{transition:filter 0s .34s}
+.flow2 .tick:is(.hot,.open) :is(.tk-logo b,.tk-run span,.tk-run b){transition-delay:.06s}.flow2 .tick:is(.hot,.open) .tk-logo img{transition-delay:.12s}
 .flow2 .tick:is(.hot,.open) .tk-logo img{filter:brightness(0) invert(1)}
 .flow2 .tick:is(.hot,.open) .tk-logo b{color:#fff;border-color:#fff}
 .flow2 .hot .tk-run span,.flow2 .hot .tk-run b{color:#fff}
 /* the open list of news */
 .flow2 .tk-open{display:flex;align-items:stretch;width:100%;min-width:0;padding:0;border:0;border-radius:0;background:none;color:inherit;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.flow2 .tk-arrow{flex:none;align-self:center;width:18px;height:18px;margin:0 12px 0 16px;fill:none;stroke:#D00000;stroke-width:3.4;transition:transform .3s,stroke .45s}
-.flow2 .tick.open .tk-arrow{transform:rotate(180deg)}
+.flow2 .tk-arrow{flex:none;align-self:center;width:18px;height:18px;margin:0 12px 0 16px;fill:none;stroke:#D00000;stroke-width:3.4;transition:transform .3s,stroke .12s .3s}
+.flow2 .tick.open .tk-arrow{transform:rotate(180deg);transition-delay:0s,.06s}
 .flow2 .tk-close{display:none;align-self:center;font:800 17px Heebo,Assistant,sans-serif;color:#D00000}
 .flow2 .tick.open .tk-close{display:block}
-.flow2 .tick.open .tk-run{visibility:hidden}
+.flow2 .tk-win{transition:opacity .16s .34s}.flow2 .tick.open .tk-win{opacity:0;transition-delay:0s}
 .flow2 .tick:is(.hot,.open) .tk-arrow{stroke:#fff}.flow2 .tick.open .tk-close{color:#fff}
-.flow2 .nw-box{display:grid;grid-template-rows:0fr;background:#D00000;visibility:hidden;transition:grid-template-rows .34s cubic-bezier(.2,.8,.3,1),visibility 0s .34s}
-.flow2 .nw-box.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .34s cubic-bezier(.2,.8,.3,1),visibility 0s}
+.flow2 .nw-box{display:grid;grid-template-rows:0fr;background:#D00000;visibility:hidden;transition:grid-template-rows .24s cubic-bezier(.4,0,.6,1),visibility 0s .24s}
+.flow2 .nw-box.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .36s cubic-bezier(.2,.8,.3,1) .16s,visibility 0s}
 .flow2 .nw-box>div{min-height:0;overflow:hidden}
 .flow2 .nw-in{padding:0 14px 14px;display:flex;flex-direction:column;box-sizing:border-box}
 .flow2 .nw-in .nw{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:12px 0}
@@ -680,7 +682,7 @@ img{max-width:100%;display:block}
 .cp-ok{flex:none;border:0;border-radius:0;background:#FF3305;color:#fff;font:800 19px Heebo,Assistant,sans-serif;padding:18px 0 calc(18px + env(safe-area-inset-bottom));cursor:pointer}
 .cp-ok:disabled{background:#D8D4CD;color:#6E6E73}
 @media (prefers-reduced-motion:reduce){
-  .flow2 .dk,.flow2 .dk-c,.flow2 .st-s,.flow2 .st-t,.cpick,.cp-sheet,.flow2 .nw-box,.flow2 .nw-box.open{transition:none}
+  .flow2 .dk,.flow2 .dk-c,.flow2 .st-s,.flow2 .st-t,.cpick,.cp-sheet,.flow2 .nw-box,.flow2 .nw-box.open,.flow2 .tick::before{transition:none}
 }
 /* ===== magazines (magazine.js). --mag is the brand colour, --magink the text on it ===== */
 .chan .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

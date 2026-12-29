@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=be4691cf">
+<link rel="stylesheet" href="/spot/spot.css?v=5df5d5d1">
 <link rel="stylesheet" href="/spot/wide.css?v=d6219ada" media="(min-width:1000px)">
 </head>
 <body class="art-body">
@@ -38,7 +38,7 @@
   FS.set('readEnts', [...new Set([...(a.ents || []), ...FS.get('readEnts')])].slice(0, 60));
 
   const ch = magOf(a), bg = CHAN_BG[ch.id], band = CHAN_INK_BAND[ch.id] || bg, st = document.body.style;
-  st.setProperty('--bg', bg); st.setProperty('--mag', band); const deep = c => { const n = parseInt(c.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16); return ((n >> 16) * 3 + (n >> 8 & 255) * 6 + (n & 255)) / 10 < 60; };
+  st.setProperty('--bg', bg); st.setProperty('--mag', band); const deep = c => { const n = parseInt(c.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16); return ((n >> 16) * 3 + (n >> 8 & 255) * 6 + (n & 255)) / 10 < 20; };
   const line = deep(band) ? '#FFFFFF' : /^#f{3,6}$/i.test(band) ? ch.accent : band; st.setProperty('--strap', line); st.setProperty('--strapink', isLight(line) ? '#0B0B0C' : '#fff'); st.setProperty('--magink', isLight(band) ? '#0B0B0C' : '#fff');
 
   // Only stories that really touch this one: the same event, or the same person, company,
