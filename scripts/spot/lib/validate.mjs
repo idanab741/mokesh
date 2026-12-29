@@ -29,8 +29,8 @@ export function tooClose(article, item) {
 const pageName = (v) => (/^[\p{L}\p{N} .,'’()&–-]{2,80}$/u.test(String(v || "")) && v !== "null" ? String(v).trim() : null);
 /** Embedded YouTube films, one or several. Never at the top of a story: the lead is a photo. */
 export function clipsOf(v) {
-  const l = [v].flat().filter((c) => c && c.on === "youtube" && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(c.url || "") && c.by && !/[<>]/.test(`${c.by}${c.say}`))
-    .map((c) => ({ on: "youtube", url: c.url, by: String(c.by).slice(0, 60), say: clean(c.say).slice(0, 120), after: Math.max(1, Math.round(Number(c.after)) || 1), wide: c.wide !== false }));
+  const l = [v].flat().filter((c) => c && (c.on === "x" ? /^https:\/\/x\.com\/\w+\/status\/\d+$/ : /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/).test(c.url || "") && c.by && !/[<>]/.test(`${c.by}${c.say}`))
+    .map((c) => ({ on: c.on === "x" ? "x" : "youtube", url: c.url, by: String(c.by).slice(0, 60), say: clean(c.say).slice(0, 120), after: Math.max(1, Math.round(Number(c.after)) || 1), wide: c.on !== "x" && c.wide !== false }));
   return l.length > 1 ? l : l[0] || null;
 }
 /** A full story in pieces (parts.flow): only the pieces the article page knows; every photo is ours and carries its credit. */
