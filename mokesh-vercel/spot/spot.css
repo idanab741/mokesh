@@ -911,3 +911,4 @@ img{max-width:100%;display:block}
 .cm-err{color:#C42600;font-weight:700;font-size:16px}.cm-err:empty{display:none}
 .cm-send{height:52px;border:0;background:#111113;color:#fff;font:800 18px Heebo,Assistant,sans-serif}.cm-send:disabled{opacity:.5}
 @media (prefers-reduced-motion:reduce){.cm-in{animation:none}}
+.w-head{display:none}/* the computer head: wide.css shows it */

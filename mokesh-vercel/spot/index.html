@@ -25,7 +25,8 @@
 <link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/spot/assets/flow-start-320x568-2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/spot/spot.css?v=e40dc609">
+<link rel="stylesheet" href="/spot/spot.css?v=3f6dab41">
+<link rel="stylesheet" href="/spot/wide.css?v=5e23152f" media="(min-width:1000px)">
 <style>@view-transition{navigation:auto}</style>
 <!-- The opening screen: once per visit. Written here, not in the files, so it is the first thing painted. -->
 <style>
@@ -75,7 +76,8 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
     var p = v.play(); if(p) p.catch(function(){ box.classList.add('still'); });
     function leave(){
       if(done) return; done = true;
-      var bar = document.getElementById('topBar').getBoundingClientRect(), logo = document.querySelector('#topBar .wm-logo'), l = logo.getBoundingClientRect(), f = box.querySelector('span').getBoundingClientRect();
+      var wideBar = matchMedia('(min-width:1000px)').matches && document.querySelector('.w-bar');
+      var bar = (wideBar || document.getElementById('topBar')).getBoundingClientRect(), logo = (wideBar || document).querySelector(wideBar ? 'video' : '#topBar .wm-logo'), l = logo.getBoundingClientRect(), f = box.querySelector('span').getBoundingClientRect();
       box.style.setProperty('--sy', bar.height / innerHeight);
       box.style.setProperty('--s', l.width / f.width);
       box.style.setProperty('--tx', (l.left + l.width / 2 - f.left - f.width / 2) + 'px');
@@ -112,8 +114,8 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
 
   <main id="home"></main>
 
-  <script src="/spot/spot.js?v=6c9e73a1"></script>
-  <script src="/spot/home.js?v=88d9bd17"></script>
+  <script src="/spot/spot.js?v=69b18b3e"></script>
+  <script src="/spot/home.js?v=2979f785"></script>
   <script>
     mountBottomNav('home');
     (async () => {
@@ -122,7 +124,9 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
         renderHome();
       } catch (e) { console.error(e); }
       opened();
+      if(location.hash === '#tower') document.getElementById('tower')?.scrollIntoView();
       mountHomePull();
+      WIDE.addEventListener('change', renderHome);         // the blocks are built differently on a phone and on a computer
     })();
   </script>
 </body>

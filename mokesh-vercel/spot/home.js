@@ -330,7 +330,8 @@ function renderHome(){
   if(tower) html += headHTML('כל הנושאים') + tower;
   document.getElementById('home').innerHTML = html + '<div class="f2-end"></div>';
   mountSpotCube('cube', null, 'clabel');
-  mountTicker(); mountNewsList(arts); mountAlerts(arts); mountDeck(); mountStories(); mountWorld(arts);
+  if(!WIDE.matches) mountDeck();                           // swiped by a finger; wide.css lays the same stories side by side
+  mountTicker(); mountNewsList(arts); mountAlerts(arts); mountStories(); mountWorld(arts);
   fillImages(); mountTower();
 }
 
