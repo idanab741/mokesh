@@ -34,7 +34,7 @@ async function table(name, query) {
   if (!r.ok) throw new Error(`supabase ${r.status}`);
   return r.json();
 }
-const stories = q => table('spot_articles', `select=${SELECT}&status=eq.published&${q}`);
+export const stories = q => table('spot_articles', `select=${SELECT}&status=eq.published&${q}`);
 // a value inside a PostgREST list: quoted, without the characters that could end the quotes
 const quoted = v => encodeURIComponent('"' + String(v).replace(/["\\{}]/g, '') + '"');
 const unique = lists => [...new Map(lists.flat().map(a => [a.id, a])).values()];
