@@ -56,13 +56,13 @@ export function notReady(s) {
   if (s.title.length > 52) say.push(`headline ${s.title.length} (52)`);
   if (s.sub.length > 55) say.push(`sub ${s.sub.length} (55)`);
   if (s.reel) {                                             // a reel: plain short paragraphs, by the editor's example of 29.12.2026
-    if (w < 60 || w > 110) say.push(`${w} words (60 to 110)`);
-    if (f.length || (s.body || []).length < 3 || s.body.length > 5) say.push("a reel is 3 to 5 plain paragraphs");
+    if (w < 20 || w > 110) say.push(`${w} words (20 to 110; more material is a full story)`);
+    if (f.length || !(s.body || []).length || s.body.length > 5) say.push("a reel is 1 to 5 plain paragraphs");
     if ([s.title, s.sub, ...(s.body || [])].some((x) => /^\s*[-–—]/.test(x))) say.push("a line opens with a dash");
     return say.join(", ");
   }
   if (!f.length) say.push("not a full story: parts.flow is missing");
-  if (w < 120) say.push(`thin: ${w} words (120 at least)`); else if (w > 300) say.push(`${w} words (300)`);
+  if (w < 120) say.push(`thin: ${w} words (120 at least)`); else if (w > 340) say.push(`${w} words (340)`);
   if (f.filter((x) => x.h).length < 2) say.push("needs two headings inside");
   if (!f.some((x) => x.big || x.bars || x.quote || x.list || x.photos)) say.push("nothing to look at: a number, a quote, a list or photos");
   if ([s.title, s.sub, ...(s.body || [])].some((x) => /^\s*[-–—]/.test(x))) say.push("a line opens with a dash");
