@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=bb7f1c82">
-<link rel="stylesheet" href="/spot/wide.css?v=fdec76fa" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/spot.css?v=43549cb5">
+<link rel="stylesheet" href="/spot/wide.css?v=6b9825aa" media="(min-width:1000px)">
 </head>
 <body class="art-body">
 <main id="main"></main>
@@ -75,8 +75,13 @@
   const text = (ps, from) => ps.map((p, i) => `<p>${esc(p)}</p>${from + i + 1 === partsAt ? parts : ''}${clipAt(from + i + 1)}${picAt(from + i + 1)}`).join('');
   // a full story: headings, one big number, a list, a pair of photos, a quote and a question, in the order the writer chose
   const fig = x => `<figure><img src="${esc(x.url)}" alt="${esc(x.alt)}" loading="lazy">${x.tag ? `<b>${esc(x.tag)}</b>` : ''}<figcaption>${esc(x.credit)}</figcaption></figure>`;
+  // one series, every value written on its bar; true as a third value leaves a gap in time after it
+  const barsHTML = x => { const top = Math.max(...x.bars.map(b => b[1]));
+    return `<figure class="s-bars"><figcaption>${esc(x.say)}</figcaption><div dir="ltr">${x.bars.map(([t, v, gap]) =>
+      `<span${gap ? ' class="gap"' : ''}><b>${v.toFixed(x.fix)}</b><i style="height:${(v / top * 100).toFixed(1)}%"></i><em>${esc(t)}</em></span>`).join('')}</div></figure>`; };
   const piece = x => x.p ? `<p>${esc(x.p)}</p>` : x.h ? `<h2>${esc(x.h)}</h2>`
     : x.big ? `<div class="s-big"><b>${esc(x.big)}${x.unit ? `<i>${esc(x.unit)}</i>` : ''}</b><span>${esc(x.say)}</span></div>`
+    : x.bars ? barsHTML(x)
     : x.list ? `<dl>${x.list.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`
     : x.photos ? `<div class="s-pics n${x.photos.length}">${x.photos.map(fig).join('')}</div>`
     : x.quote ? `<blockquote>${esc(x.quote)}<cite>${esc(x.by)}</cite></blockquote>`

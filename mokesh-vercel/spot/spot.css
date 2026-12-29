@@ -847,6 +847,16 @@ img{max-width:100%;display:block}
 .s-big b{display:flex;align-items:baseline;gap:10px;font:900 104px/.82 Inter,Heebo,sans-serif;letter-spacing:-.07em}
 .s-big i{font:900 30px/1 Heebo,sans-serif;letter-spacing:-.03em}
 .s-big span{display:block;margin-top:16px;font:700 19px/1.35 Heebo,sans-serif;letter-spacing:-.01em;text-wrap:balance}
+/* a small bar chart: thin bars from one baseline, the last one in the magazine's colour */
+.s-bars{margin:26px 0 30px}.s-bars figcaption{margin-bottom:20px;font:800 17px/1.35 Heebo,sans-serif;text-wrap:balance}
+.s-bars div{display:flex;align-items:flex-end;gap:6px;height:230px;padding-bottom:28px;position:relative}
+.s-bars div::after{content:'';position:absolute;inset:auto 0 28px;height:2px;background:#111113}
+.s-bars span{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.s-bars .gap{margin-right:22px}
+.s-bars b{font:800 13px/1 Inter,sans-serif;letter-spacing:-.03em;margin-bottom:6px}
+.s-bars i{display:block;flex:none;width:100%;max-width:44px;background:#A9A9AF;max-height:calc(100% - 20px)}
+.s-bars span:last-child i{background:var(--strap)}.s-bars span:last-child b{font-size:17px}
+.s-bars em{position:absolute;top:calc(100% + 9px);font:600 12px/1 Inter,sans-serif;color:#55555B;white-space:nowrap}
 .whole dl{margin:0}.whole dl div{padding:15px 0 16px;border-top:2px solid #111113}
 .whole dt{font:900 22px/1.2 Heebo,sans-serif;letter-spacing:-.02em}
 .whole dd{margin:5px 0 0;font-size:19px;line-height:1.55;text-wrap:balance}
