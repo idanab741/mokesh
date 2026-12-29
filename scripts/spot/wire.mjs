@@ -33,14 +33,15 @@ if (at !== -1) {
   items = [...new Map(items.map((i) => [i.url, i])).values()];
 }
 
-const rows = [], total = items.length;
+const rows = [], total = items.length, silent = new Map();
 await Promise.all(Array.from({ length: 10 }, async () => {
   while (items.length && Date.now() < until) {
     const { asked, ...i } = items.shift();
     if (asked) { const p = await pageTitle(i.url); Object.assign(i, p); }
-    rows.push({ summary: "", title: "", date: null, lang: null, ...i, report: (await fullReport(i.url)) || null });
+    rows.push({ summary: "", title: "", date: null, lang: null, ...i, report: (await fullReport(i.url, (w) => { const k = `${i.source}: ${w.replace(/\d{4,}/g, (n) => Math.round(n / 1000) + "k")}`; silent.set(k, (silent.get(k) || 0) + 1); })) || null });
     if (rows.length >= 40) await addToWire(rows.splice(0));
   }
 }));
 await addToWire(rows.splice(0));
+for (const [k, n] of [...silent].sort((a, b) => b[1] - a[1]).slice(0, 60)) console.log(`no report  ${n} x ${k}`);
 console.log(`\n${total - items.length} items on the table, ${items.length} left for the next round.`);
