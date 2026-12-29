@@ -912,12 +912,11 @@ function hotCardHTML(a){
 // The page follows the finger and a circle fills in the gap; past the line it turns while we look
 // for news. load() answers { n: how many new stories, draw: shows the page again }.
 // over: the reels. The picture stays where it is, and the words take the place of the tabs.
-function mountPull({ area, scroller, edge, back, ink, hold = 66, load, over }){
+function mountPull({ area, scroller, back, ink, hold = 66, load, over }){
   const box = document.createElement('div'), MAX = hold * 2.1; box.className = 'pull'; box.setAttribute('role', 'status');
   box.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="pl-r" cx="18" cy="18" r="15.5" pathLength="100"/></svg><b></b>';
   if(over) box.classList.add('over'); else { box.style.background = back; box.style.color = ink; }
-  document.body.appendChild(box);
-  document.documentElement.style.overscrollBehaviorY = 'contain';                // the browser's own pull steps aside
+  if(over) document.body.appendChild(box); else area.before(box);                // the gap is part of the page, right above the stories: nothing can part them
   const say = box.querySelector('b'), ring = box.querySelector('svg'), arc = box.querySelector('.pl-r'), pause = ms => new Promise(ok => setTimeout(ok, ms));
   let mode = 0, busy = false, d = 0, x0 = 0, y0 = 0;                               // mode: 0 not ours, 1 a finger is down, 2 pulling
   const put = (v, soft) => {
@@ -958,13 +957,14 @@ function mountPull({ area, scroller, edge, back, ink, hold = 66, load, over }){
     if(mode === 1){
       if(dy <= 0){ if(dy < 0) mode = 0; return; }
       if(!e.cancelable){ mode = 0; return; }
-      mode = 2; box.style.visibility = 'visible'; if(!over) box.style.top = edge() - 260 + 'px';
+      mode = 2; box.style.visibility = 'visible'; if(!over) box.style.top = area.offsetTop - 260 + 'px';
     }
     if(e.cancelable) e.preventDefault();
     put(dy > 0 ? MAX * (1 - Math.exp(-dy / MAX)) : 0);
   }, { passive: false });
   const up = e => { if(mode !== 2) return; mode = 0; if(e.type === 'touchend' && d >= hold) go(); else close(); };
   document.addEventListener('touchend', up); document.addEventListener('touchcancel', up);
+  addEventListener('pageswap', e => { if(d && e.viewTransition) e.viewTransition.skipTransition(); });   // a page left in the middle of a pull does not fade into the next
 }
 
 /* ---------- how many viewed each story, shown to the readers ---------- */

@@ -199,7 +199,7 @@ function renderChannelPage(){
   });
   landSpotLogo();
   const mine = list => ch.id === 'now' ? newsOf(list) : list.filter(a => a.mag === ch.id);
-  mountPull({ area: root, edge: () => nav.getBoundingClientRect().bottom, back: bg, ink: dark ? '#fff' : CHAN_INK_BAND[ch.id] || '#111113', load: async () => {
+  mountPull({ area: root, back: bg, ink: dark ? '#fff' : CHAN_INK_BAND[ch.id] || '#111113', load: async () => {
     const was = mine(SPOT.articles || []), ids = new Set(was.map(a => a.id)), got = await refreshSpot(ch.id === 'now' ? '' : '?mag=' + encodeURIComponent(ch.id));
     const is = mine(got.articles);
     return { n: is.filter(a => !ids.has(a.id)).length, draw: () => {

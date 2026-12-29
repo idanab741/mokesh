@@ -350,7 +350,7 @@ function renderHome(){
 
 // Pulling the page down asks for news and always draws it again, with other stories in front.
 function mountHomePull(){
-  mountPull({ area: document.getElementById('home'), edge: () => document.getElementById('topBar').getBoundingClientRect().bottom, back: '#FF3305', ink: '#fff', load: async () => {
+  mountPull({ area: document.getElementById('home'), back: '#FF3305', ink: '#fff', load: async () => {
     const was = (SPOT && SPOT.articles) || [], ids = new Set(was.map(a => a.id)), got = await refreshSpot('');
     return { n: got.articles.filter(a => !ids.has(a.id)).length, draw: () => {
       const h = planHome(was); stepBack(h.lead, [...h.you, ...h.hot, ...h.five, ...h.world.map(w => w.a)]);

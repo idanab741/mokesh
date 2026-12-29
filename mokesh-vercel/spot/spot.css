@@ -10,6 +10,8 @@
 }
 *{box-sizing:border-box}
 html{scroll-padding-top:90px}
+/* our own pull to refresh only: the phone's one would push the page down and load it again */
+html,body{overscroll-behavior-y:none}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:'Heebo','Manrope',sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
@@ -756,14 +758,14 @@ img{max-width:100%;display:block}
 .chan .v-split .mm{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .chan .v-updates{display:grid;gap:8px;padding:0 10px}
 /* pull down to refresh: the circle in the gap */
-.pull{position:fixed;z-index:10;left:0;right:0;height:260px;visibility:hidden;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;box-sizing:border-box}
+.pull{position:absolute;z-index:10;left:0;right:0;height:260px;visibility:hidden;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;box-sizing:border-box}
 .pull svg{width:30px;height:30px;display:block;fill:none;stroke:currentColor;stroke-width:3.4;opacity:0;transition:opacity .16s}
 .pull circle{opacity:.28}.pull .pl-r{opacity:1;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
 .pull b{position:absolute;bottom:18px;line-height:30px;font:800 18px/30px Heebo,Assistant,sans-serif;letter-spacing:-.02em;opacity:0;transition:opacity .16s}
 .pull.spin svg{opacity:1!important;animation:pull-turn .8s linear infinite}.pull.spin .pl-r{stroke-dashoffset:68!important}
 .pull.said svg{opacity:0!important}.pull.said b{opacity:1}
 /* the reels: over the picture, in place of the tabs */
-.pull.over{z-index:21;top:calc(env(safe-area-inset-top,0px) + 12px);height:40px;padding:0;align-items:center;color:#fff;opacity:0}
+.pull.over{position:fixed;z-index:21;top:calc(env(safe-area-inset-top,0px) + 12px);height:40px;padding:0;align-items:center;color:#fff;opacity:0}
 .pull.over b{position:static;opacity:1;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .pull.over svg{position:absolute;left:18px;top:7px;width:26px;height:26px}
 .r-tabs button,.feedbar h1{transition:opacity .16s}.pulling .r-tabs button,.pulling .feedbar h1{opacity:0}
