@@ -852,7 +852,7 @@ img{max-width:100%;display:block}
 .a-go{display:block;margin-top:-4px;padding:18px 20px;background:var(--mag);color:var(--magink);font:800 18px Heebo,Assistant,sans-serif;text-align:center;text-decoration:none}
 .a-none{padding:120px 20px;text-align:center}.a-none h1{font:900 34px/1.1 Heebo,Assistant,sans-serif;letter-spacing:-.035em}.a-none p{margin:12px 0 24px;font-size:18px}
 .a-none a{display:inline-block;padding:14px 22px;background:#FF3305;color:#fff;font:800 17px Heebo,Assistant,sans-serif;text-decoration:none}
-.ph img[src*="upload.wikimedia.org"]{object-position:50% 22%}/* people and buildings: keep the top in frame */
+.ph img[src*="wikimedia.org"],.ph img[src*="/assets/stories/"]{object-position:50% 22%}/* people and buildings: keep the top in frame */
 .chan .f2-end{height:calc(env(safe-area-inset-bottom,0px)*.7 + 100px)}
 /* reels: messages sit above the bottom bar; short screens get a smaller title so it clears the top row */
 .has-tabbar .toast{bottom:calc(env(safe-area-inset-bottom,0px)*.7 + 82px)}
