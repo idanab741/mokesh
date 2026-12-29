@@ -46,10 +46,11 @@ await Promise.all(pages.map(async ([name, url, articles, whole]) => {
   await page.waitForTimeout(2500);
   await page.evaluate(() => document.querySelectorAll("img").forEach((i) => { i.loading = "eager"; }));
   await page.waitForTimeout(2500);
-  const seen = await page.evaluate(() => ({ title: document.querySelector("h1")?.textContent, wide: document.documentElement.scrollWidth,
+  const seen = await page.evaluate(() => ({ title: document.querySelector("h1")?.textContent, wide: document.documentElement.scrollWidth, junk: /\b(undefined|NaN|null)\b/.test(document.querySelector("main")?.innerText || ""),
     broken: [...document.images].filter((i) => i.src.includes("/spot/assets/") && i.complete && !i.naturalWidth).map((i) => i.src.split("/").pop()) }));
   if (!seen.title && !name.startsWith("mag-")) wrong.push("no title");
   if (seen.wide > 390) wrong.push(`page is ${seen.wide} wide`);
+  if (seen.junk) wrong.push("an empty field is printed on the page");
   if (seen.broken.length) wrong.push("missing: " + seen.broken.join(", "));
   await page.screenshot({ path: path.join(folder, name + ".png"), fullPage: !!whole });
   if (wrong.length) bad++;
