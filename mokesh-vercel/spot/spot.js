@@ -9,10 +9,18 @@
 // page; after 15 minutes the page waits for the new one, unless the network fails.
 const SPOT_KEEP = 60e3, SPOT_OLD = 15 * 60e3;
 const spotKept = q => { try { return JSON.parse(sessionStorage.getItem('flow_data' + q)); } catch(e){ return null; } };
+// A request that hangs is dropped after 7 seconds and asked once more, so a page never stays empty.
+async function askSpot(query, again = true){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 7000);
+  try {
+    const r = await fetch('/api/spot-data' + query, { headers: { 'accept': 'application/json' }, signal: c.signal });
+    if(!r.ok) throw new Error('spot-data ' + r.status);
+    return await r.json();
+  } catch(e){ if(again) return askSpot(query, false); throw e; }
+  finally { clearTimeout(t); }
+}
 async function fetchSpot(query){
-  const r = await fetch('/api/spot-data' + query, { headers: { 'accept': 'application/json' } });
-  if(!r.ok) throw new Error('spot-data ' + r.status);
-  const data = await r.json(), text = JSON.stringify({ at: Date.now(), data });
+  const data = await askSpot(query), text = JSON.stringify({ at: Date.now(), data });
   if(!/^\?ids?=/.test(query)) try { sessionStorage.setItem('flow_data' + query, text); }
   catch(e){                                                 // full: keep only this one
     try { Object.keys(sessionStorage).filter(k => k.startsWith('flow_data')).forEach(k => sessionStorage.removeItem(k)); sessionStorage.setItem('flow_data' + query, text); } catch(e2){}
