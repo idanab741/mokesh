@@ -36,7 +36,7 @@ export async function photoOf(name) {
   };
 }
 
-const HOSTS = /^https:\/\/(upload\.wikimedia\.org|live\.staticflickr\.com|images\.unsplash\.com)\//;
+const HOSTS = /^https:\/\/((upload|thumb)\.wikimedia\.org|live\.staticflickr\.com|images\.unsplash\.com)\//;
 /** May this photo be shown? A known host, a licence that allows it, and someone to credit. */
 export function goodPhoto(p) {
   if (!p || !HOSTS.test(p.url || "") || !p.photographer || !/^https:\/\//.test(p.photographerUrl || "")) return false;
