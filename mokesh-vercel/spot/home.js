@@ -121,7 +121,7 @@ function fitNewsList(tick, inner){
   if(inner.scrollHeight <= room) inner.style.height = room + 'px';
 }
 function tickerHTML(arts){
-  return `<section class="tick" aria-label="NOW מבזקים"><button class="tk-open" aria-expanded="false" aria-controls="newsList"><span class="tk-logo"><img src="/spot/assets/chan-now-m.png" alt="NOW"><b>מבזקים</b></span>
+  return `<section class="tick" aria-label="NOW מבזקים"><button class="tk-open" aria-expanded="false" aria-controls="newsList"><span class="tk-logo"><img src="/spot/assets/chan-now-m.svg" alt="NOW"><b>מבזקים</b></span>
     <span class="tk-win" aria-hidden="true"><span class="tk-run">${tickRun(newsRun(arts))}</span></span><span class="tk-close">סגירה</span><svg class="tk-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg></button><span class="tk-say" role="alert"></span></section>
     <div class="nw-box" id="newsList" inert><div><div class="nw-in"></div></div></div>`;
 }

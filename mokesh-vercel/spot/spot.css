@@ -462,7 +462,7 @@ img{max-width:100%;display:block}
 .flow2 .cstage:active{cursor:grabbing}
 .flow2 .cube{position:absolute;inset:0}
 .flow2 .cface{outline:1px solid transparent;/* smooth slanted edges */position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.flow2 .cface img{display:block;max-width:80%;width:auto;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.flow2 .cface img{display:block;flex:none;/* drawn at twice the size and scaled down, so its edges stay sharp on the turned face */transform:scale(.5);will-change:transform;max-width:160%;width:auto;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .flow2 .cface .cshade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .flow2 .clabel{display:flex;align-items:baseline;justify-content:center;gap:9px;margin-top:13px}
 .flow2 .clabel .cl-name{font-family:Inter,sans-serif;font-weight:800;font-size:15px;letter-spacing:.02em;color:#1D1D1F}
@@ -934,13 +934,13 @@ img{max-width:100%;display:block}
 .mix-g button{min-width:0;padding:0;border:0;border-top:1px solid #D9D9DC;background:none;color:inherit;perspective:900px}
 .mix-g span,.mix-g i{display:flex;align-items:center;width:100%;height:100%}
 .mix-g b{padding:0 22px;font:800 27px/1 Heebo,sans-serif;letter-spacing:-.04em;white-space:nowrap}
-.mix-g i{display:none;justify-content:center}.mix-g img{height:32px;width:auto;max-width:118px;object-fit:contain}
+.mix-g i{display:none;justify-content:center}.mix-g img{width:auto;max-height:88%;max-width:118px;object-fit:contain}
 .mix-g .on i{display:flex}.mix-g .on b{display:none}
 /* NOW's own ground is white, which on this white page would not look picked: it turns red */
 .mix-g [data-id=now] img{filter:brightness(0) invert(1)}
 .mix-go{flex:none;height:56px;margin:auto 22px 18px;border:0;border-radius:0;background:#111113;color:#fff;font:700 18px Heebo,sans-serif;visibility:hidden;opacity:0;transition:opacity .25s}
 .mix-go.show{visibility:visible;opacity:1}
-@media (max-height:700px){.mix{padding-top:env(safe-area-inset-top,0px)}.mix header{padding-bottom:14px}.mix h2{font-size:30px}.mix-g b{font-size:22px}.mix-g img{height:25px}.mix-go{height:48px;margin-bottom:10px;margin-top:10px}}
+@media (max-height:700px){.mix{padding-top:env(safe-area-inset-top,0px)}.mix header{padding-bottom:14px}.mix h2{font-size:30px}.mix-g b{font-size:22px}.mix-go{height:48px;margin-bottom:10px;margin-top:10px}}
 /* moving between the tabs: the page changes quickly, the bar does not move */
 .tabbar{view-transition-name:tabbar}
 ::view-transition-group(*){animation-duration:.14s}

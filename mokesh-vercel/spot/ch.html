@@ -21,10 +21,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=e7ab7470">
-<link rel="stylesheet" href="/spot/wide.css?v=2a653e09" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/spot.css?v=17d92236">
+<link rel="stylesheet" href="/spot/wide.css?v=79b7ce81" media="(min-width:1000px)">
 <!-- in the head on purpose: nothing paints until the brand colour is known, so no dark flash between pages -->
-<script src="/spot/spot.js?v=3f62d668"></script>
+<script src="/spot/spot.js?v=ee0899a2"></script>
 <script src="/spot/blocks.js?v=7a976b10"></script>
 <script src="/spot/magazine.js?v=b513d139"></script>
 <script src="/spot/weather.js?v=9a838c20"></script>
@@ -51,7 +51,7 @@
         const ch = channelOf(id), bg = CHAN_BG[id] || '#111';
         const enter = document.getElementById('chanEnter'); if(enter) enter.style.background = bg;
         const nav = document.getElementById('chanNav'); if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', !isLight(bg)); }
-        const lg = document.getElementById('chanLogo'); if(lg){ lg.style.visibility = 'hidden'; lg.style.height = logoH(id, 23) + 'px'; lg.src = markOf(ch); lg.alt = ch.name; }
+        const lg = document.getElementById('chanLogo'); if(lg){ lg.style.visibility = 'hidden'; lg.style.height = logoH(id, WIDE.matches ? 26 : 23) + 'px'; lg.src = markOf(ch); lg.alt = ch.name; }
       } catch(e){}
     })();
     mountBottomNav('');
