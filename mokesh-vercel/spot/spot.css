@@ -814,7 +814,8 @@ img{max-width:100%;display:block}
 .a-txt p:first-child{font:700 23px/1.42 Heebo,Assistant,sans-serif;letter-spacing:-.02em}
 .a-more h2{font:900 30px/1.1 Heebo,Assistant,sans-serif;letter-spacing:-.035em}
 .a-pic{margin:8px -20px 28px}
-.a-pic img{display:block;width:100%;height:auto;max-height:78svh;object-fit:cover;object-position:50% 22%;background:#EDEDEF}
+/* photos inside a story are shown whole, never cut; the ratio only holds their place until they load */
+.a-pic img{display:block;width:100%;height:auto;aspect-ratio:auto 4/3;max-height:88svh;object-fit:contain;background:#EDEDEF}
 .a-pic .credit{position:static;display:block;padding:9px 20px 0;background:none;color:#6A6A70;font-size:13px;direction:rtl}
 .a-clip{margin:8px 0 28px}
 .a-clip iframe[src*="youtube"]{display:block;width:100%;aspect-ratio:9/16;max-height:78svh;border:0;background:#111}
@@ -828,7 +829,7 @@ img{max-width:100%;display:block}
 .a-parts{margin:28px -20px 8px}
 .a-parts section{margin-bottom:44px}
 .a-parts figure{margin:0}
-.a-parts img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#EDEDEF}
+.a-parts img{display:block;width:100%;height:auto;aspect-ratio:auto 4/3;max-height:88svh;object-fit:contain;background:#EDEDEF}
 .a-parts figcaption{padding:8px 20px 0;color:#6A6A70;font-size:13px;line-height:1.4;unicode-bidi:plaintext}
 .a-parts .in{padding:20px 20px 0}
 .a-parts .when{display:flex;align-items:baseline;gap:9px;color:#FF3305;font-family:Heebo,Assistant,sans-serif}
@@ -863,7 +864,7 @@ img{max-width:100%;display:block}
 .whole dt{font:900 22px/1.2 Heebo,sans-serif;letter-spacing:-.02em}
 .whole dd{margin:5px 0 0;font-size:19px;line-height:1.55;text-wrap:balance}
 .s-pics{display:grid;gap:3px;margin:8px -20px 0}.s-pics figure{position:relative;margin:0}
-.s-pics img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#EDEDEF}
+.s-pics img{display:block;width:100%;height:auto;aspect-ratio:auto 4/3;max-height:88svh;object-fit:contain;background:#EDEDEF}
 .s-pics b{position:absolute;top:0;right:0;padding:7px 16px 8px;background:var(--strap);color:var(--strapink);font:900 20px/1.2 Heebo,sans-serif}
 .s-pics figcaption{padding:8px 20px 12px;color:#6A6A70;font-size:13px;line-height:1.4;unicode-bidi:plaintext}
 .whole blockquote{margin:28px 0 8px;padding:2px 18px 2px 0;border-right:8px solid var(--strap);font:900 30px/1.14 Heebo,sans-serif;letter-spacing:-.035em;text-wrap:balance}
