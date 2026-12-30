@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>FLOW — הרשימה שלי</title>
 <meta name="description" content="הסיפורים ששמרת ואהבת ב-FLOW.">
-<meta name="theme-color" content="#0A060C">
+<meta name="theme-color" content="#FF3305">
 <link rel="icon" type="image/png" href="/spot/assets/flow-app-192.png">
 <link rel="apple-touch-icon" href="/spot/assets/flow-app-180.png">
 <link rel="manifest" href="/spot/app.webmanifest">
@@ -14,57 +14,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=17d92236">
-<link rel="stylesheet" href="/spot/wide.css?v=79b7ce81" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/spot.css?v=d1386b23">
+<link rel="stylesheet" href="/spot/wide.css?v=b0b5ed93" media="(min-width:1000px)">
 <style>@view-transition{navigation:auto}</style>
 </head>
-<body class="home-body has-tabbar">
-
-<header class="home-top">
-  <a class="ht-brand" href="/spot" aria-label="FLOW"><img src="/spot/assets/flow-mark.png" alt=""><span class="word lat">FLOW</span></a>
-</header>
-
-<main class="home" id="page">
-  <div class="page-h"><h1>הרשימה שלי</h1></div>
-  <div class="seg" id="seg">
-    <button class="seg-b on" data-k="saved">שמורים</button>
-    <button class="seg-b" data-k="liked">אהבתי</button>
-  </div>
+<body class="pg has-tabbar">
+<header class="in-top"><img src="/spot/assets/flow-flame-w.png" alt="FLOW"></header>
+<main id="page">
+  <section class="pg-top"><div class="pg-h"><h1>השמורים שלי</h1><span id="sum"></span></div>
+    <div class="pg-tabs" role="tablist"><button role="tab" aria-selected="true" data-k="saved">שמורים <i></i></button><button role="tab" aria-selected="false" data-k="liked">אהבתי <i></i></button></div></section>
+  <div id="mags" class="sv-mags" hidden></div>
   <div id="list"></div>
+  <div class="undo" role="status" hidden><span></span><button>ביטול</button></div>
 </main>
-
 <script src="/spot/spot.js?v=de8d120f"></script>
+<script>mountBottomNav('saved');</script>
+<script src="/spot/pages.js?v=8b9cd9ef"></script>
 <script defer src="/spot/weather.js?v=9a838c20"></script>
-<script>
-mountBottomNav('saved');
-(async function () {
-  // stories already on the device are drawn at once; only the missing ones are fetched
-  const ids = [...new Set([...FS.get('saved'), ...FS.get('liked')])].slice(-80), kept = spotKept('') || { data:{ articles: [], topics: [] } };
-  window.SPOT = kept.data;
-  const missing = ids.filter(id => !articleOf(id));
-  if(missing.length) try { const have = SPOT.articles, got = await loadSpot('?ids=' + missing.join(',')); SPOT.articles = [...got.articles, ...have]; } catch (e) { window.SPOT = kept.data; }
-  const listEl = document.getElementById('list');
-
-  function draw(kind){
-    const ids = (window.SPOT ? FS.get(kind) : []);
-    const arts = ids.map(articleOf).filter(Boolean).reverse();
-    listEl.innerHTML = arts.length
-      ? `<div class="grid">${arts.map(cardHTML).join('')}</div>`
-      : `<div class="home-empty"><img src="/spot/assets/flow-mark.png" alt="">
-           <h2>${kind==='saved'?'עדיין לא שמרת סיפורים':'עדיין לא סימנת אהבתי'}</h2>
-           <p>בפיד, הקישו על ${kind==='saved'?'🔖 כדי לשמור':'♥ כדי לסמן'} סיפור — והוא יופיע כאן.</p>
-           <a class="btn" href="/spot/feed">לפיד של FLOW</a></div>`;
-    fillImages();
-  }
-
-  document.getElementById('seg').addEventListener('click', e => {
-    const b = e.target.closest('.seg-b'); if(!b) return;
-    document.querySelectorAll('.seg-b').forEach(x => x.classList.toggle('on', x===b));
-    draw(b.dataset.k);
-  });
-
-  draw('saved');
-})();
-</script>
 </body>
 </html>

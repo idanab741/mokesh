@@ -1,6 +1,6 @@
 // SPOT content feed — served live from Supabase, so a new article appears without a rebuild.
 // GET /api/spot-data            the home page   -> { topics, hero, flash, articles }
-//     ?mag=go | ?id=x | ?ids=x,y | ?about=subject   -> the same shape, for part of the archive
+//     ?mag=go | ?id=x | ?ids=x,y | ?about=subject | ?find=words   -> the same shape, for part of the archive
 // Reads are public: RLS on spot_articles allows anon SELECT of rows where status='published'.
 // The Supabase URL and the publishable key below are public by design (client-grade, RLS-guarded).
 
@@ -74,6 +74,13 @@ async function pick(query) {
     return { rows, rules, specials };
   }
   if (about) return { rows: await stories(`ents=cs.{${quoted(about)}}&${NEWEST}&limit=100`) };
+  // a search: every word has to appear in the headline, the line under it or the event's name
+  const words = one('find').slice(0, 60).replace(/[^\p{L}\p{N}\s'"׳״-]/gu, ' ').replace(/["']/g, '_').split(/\s+/).filter(w => w.length > 1).slice(0, 5);
+  if (words.length) {
+    const has = w => `or(${['title', 'sub', 'strap'].map(f => `${f}.ilike.${encodeURIComponent(`"*${w}*"`)}`).join(',')})`;
+    return { rows: await stories(`and=(${words.map(has).join(',')})&${NEWEST}&limit=60`) };
+  }
+  if (query.find !== undefined) return { rows: [] };
   // the home page: the newest, plus the stories of each country and the editor's pick, however old
   // the top of the page, as the editor set it in the desk: slot 1 is the main story, 2 to 4 are beside it
   const [fresh, news, world, picks, front] = await Promise.all([
