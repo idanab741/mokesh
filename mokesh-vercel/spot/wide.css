@@ -1,23 +1,43 @@
 /* FLOW on a computer screen. Loaded only from 1000px up (see the media on its link), after spot.css:
    the phone never reads it. One frame for every page: 1240px, with the same gutter (--g) on both sides. */
-:root{--g:max(32px,calc(50% - 620px))}
+:root{--g:max(32px,calc(50% - 620px));--g0:max(32px,calc(50vw - 620px))}
 .tabbar,#topBar,.in-top,.home-top,.flow2 .chan-back,.a-top,.pull{display:none!important}
 .flow2,.art-body,.home-body,.info{padding-bottom:0}
 .flow2 .f2-end{height:72px}
 
 /* ---------- the head: one orange bar ---------- */
-.w-head{display:block;position:sticky;top:0;z-index:30;direction:rtl}html{scroll-padding-top:78px}
-.w-bar{display:flex;align-items:center;gap:36px;height:62px;padding:0 var(--g);background:#FF3305}
+.w-head{display:block;position:sticky;top:0;z-index:30;direction:rtl}html{scroll-padding-top:88px}
+.w-bar{position:relative;z-index:2;display:flex;align-items:stretch;height:72px;padding:0 var(--g);background:#FF3305}
 /* its own small film, twice the size shown: a big film shrunk by the browser gets jagged edges */
-.w-bar .w-logo{flex:none;display:block;width:58px;height:58px;margin-right:-4px}
+.w-bar .w-logo{flex:none;align-self:center;display:block;width:58px;height:58px;margin-left:14px;background:url(/spot/assets/flow-bar2.png) 50%/58px}
 .w-bar video{display:block;width:58px;height:58px}
-.w-nav{position:relative;flex:1;--x:0px;--w:0px}
-.w-nav .gl-row{display:flex;gap:34px}
-.w-nav a{color:#fff;text-decoration:none;font:800 19px/62px Heebo,Assistant,sans-serif;letter-spacing:-.02em;white-space:nowrap}
-/* one white line: it slides to the word under the mouse and back to the open page */
-.w-nav .lens{position:absolute;left:0;bottom:0;width:var(--w);height:5px;background:#fff;transform:translateX(calc(var(--x) - var(--w)/2));visibility:hidden;pointer-events:none}.w-nav .lens.in{visibility:visible}
-.w-bar time{color:#fff;font:600 16px Assistant,sans-serif}
-.w-head a:focus-visible{outline:3px solid #111113;outline-offset:-3px}
+.w-head a:focus-visible,.w-head button:focus-visible{outline:3px solid #111113;outline-offset:-3px}
+.w-mags{flex:1;display:flex;min-width:0}
+.wq{position:relative;flex:1 1 auto;overflow:hidden;perspective:700px;color:#fff;text-decoration:none;font:800 18.5px/72px Heebo,Assistant,sans-serif;letter-spacing:-.025em;white-space:nowrap;text-align:center}
+.wq-w{visibility:hidden;padding:0 11px}
+.wq-a,.wq-b{position:absolute;inset:0;display:grid;place-items:center;transform-origin:50% 50% -36px;backface-visibility:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility .5s}
+.wq-b{background:var(--c);transform:rotateX(90deg);visibility:hidden}
+.wq-b img{max-width:76%;max-height:34px;object-fit:contain}
+.wq.turn .wq-a,.wq.on .wq-a,.wq:focus-visible .wq-a{transform:rotateX(-90deg);visibility:hidden}.wq.turn .wq-b,.wq.on .wq-b,.wq:focus-visible .wq-b{transform:none;visibility:visible}
+/* the app's own tabs, with their icons */
+.w-tabs{position:relative;flex:none;display:flex;margin-right:12px;padding-right:12px}.w-tabs::before{content:"";position:absolute;right:0;top:21px;width:2px;height:30px;background:#fff}
+.wt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:60px;color:#fff;text-decoration:none;font:700 14px/1.2 Heebo,Assistant,sans-serif}
+.wt svg{width:27px;height:27px;transition:transform .2s}.wt:hover svg{transform:translateY(-3px)}
+.wt.on{background:#fff;color:#FF3305}
+.w-bar .w-mn{align-self:center}
+/* the fold */
+.w-fold{position:absolute;z-index:1;top:72px;left:0;right:0;height:440px;overflow:hidden;perspective:1600px;perspective-origin:50% 0;pointer-events:none}
+.wf{position:absolute;top:0;left:-420px;right:-420px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;padding:18px calc(var(--g0) + 420px) 20px;background:var(--c);color:var(--i);transform-origin:50% 0;transform:rotateX(-90deg);visibility:hidden;backface-visibility:hidden;transition:transform .42s cubic-bezier(.3,.7,.2,1),visibility .42s}
+.wf.open{z-index:2;transform:none;visibility:visible;pointer-events:auto;transition-duration:.6s}
+.wf.under{z-index:1;transform:none;visibility:hidden;transition:visibility 0s .5s}
+.wf a{color:inherit;text-decoration:none}.wf a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.wf img{display:block;width:100%;height:112px;object-fit:cover;object-position:50% 30%}
+.wf b{display:block;margin-top:9px;font:800 16.5px/1.2 Heebo,Assistant,sans-serif;letter-spacing:-.025em}
+.wf .vws{display:none!important}
+.wf-all{grid-template-columns:repeat(17,1fr);gap:0;padding-top:0;padding-bottom:0;background:#111113}
+.wf-all a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:96px;font:700 13px/1.1 Heebo,Assistant,sans-serif;text-align:center}.wf-all img{width:74%;height:28px;object-fit:contain;object-position:50%}
+@media (max-width:1240px){.wq{font-size:16.5px}.wq-w{padding:0 7px}.wt{width:52px}.w-bar .w-logo{margin-left:6px}.wq[data-mag=deal],.wq[data-mag=echo]{display:none}.wf-all{grid-template-columns:repeat(9,1fr)}.wf b{font-size:15px}.wf img{height:96px}}
+@media (max-width:1100px){.wq[data-mag=frame]{display:none}}
 
 /* ---------- shared pieces ---------- */
 .flow2 .f2-head,.chan .mblock .f2-head,.chan .m-lead + .f2-head{padding:58px var(--g) 24px;margin:0}
@@ -175,7 +195,7 @@
 .s-pics.n2{grid-template-columns:1fr 1fr;gap:12px;align-items:start}.s-pics figcaption{padding-inline:0}.whole blockquote{font-size:40px;padding-right:24px}
 .a-src{padding:22px 0!important}
 .a-act{margin-bottom:80px}
-.a-more{grid-column:4;grid-row:2/span 12;align-self:start;position:sticky;top:86px;padding:36px 0 60px}
+.a-more{grid-column:4;grid-row:2/span 12;align-self:start;position:sticky;top:96px;padding:36px 0 60px}
 .a-more h2{padding:0 0 18px;font-size:28px}
 .a-m{height:210px;margin-bottom:10px}
 .art-body main:not(:has(.a-more)) article>:not(.a-hero){grid-column:2/5;width:100%;max-width:700px;justify-self:center}
@@ -187,10 +207,10 @@
 }
 
 /* ---------- reels: one upright card in the middle with its text on it, the feeds above it, the buttons beside it ---------- */
-.feed-body{--cw:min(520px,calc((100dvh - 142px)*.5625));box-sizing:border-box;padding-top:62px}
+.feed-body{--cw:min(520px,calc((100dvh - 152px)*.5625));box-sizing:border-box;padding-top:72px}
 .feed-body .w-head{position:fixed;top:0;right:0;left:0}
-.feed-body .feed{position:relative;z-index:1;height:calc(100dvh - 62px);background:none}.feed-body .feed.gliding{scroll-snap-type:none;-webkit-mask-image:linear-gradient(transparent 26px,#000 62px);mask-image:linear-gradient(transparent 26px,#000 62px)}
-.feed-body .slide{box-sizing:border-box;height:calc(100dvh - 62px);padding:62px 0 18px;display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) var(--cw) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto}
+.feed-body .feed{position:relative;z-index:1;height:calc(100dvh - 72px);background:none}.feed-body .feed.gliding{scroll-snap-type:none;-webkit-mask-image:linear-gradient(transparent 26px,#000 62px);mask-image:linear-gradient(transparent 26px,#000 62px)}
+.feed-body .slide{box-sizing:border-box;height:calc(100dvh - 72px);padding:62px 0 18px;display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) var(--cw) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto}
 .feed-body .slide .ph.bg,.feed-body .slide .scrim{position:relative;inset:auto;grid-area:1/2/5/3;width:auto;height:auto;overflow:hidden}
 .feed-body .slide .ph.bg img{position:absolute;inset:0}
 .feed-body .slide:not(.wx-slide) .scrim{background:linear-gradient(to top,rgba(0,0,0,.94),rgba(0,0,0,.74) 30%,transparent 62%)}
@@ -205,22 +225,22 @@
 .feed-body .rail .act{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}.feed-body .rail .act svg{width:29px;height:29px}.feed-body .rail .act:hover{background:rgba(255,255,255,.14)}.feed-body .rail .act.on{color:#FF3305;background:none}
 .feed-body .slide .credit{bottom:14px;left:26px;right:26px;max-width:none;text-align:right}
 .feed-body .feed-hint{display:none}
-.feed-body .r-tabs,.feed-body .feedbar{top:62px;right:0;left:0;width:max-content;height:62px;margin:0 auto;padding:0;display:flex;align-items:center;gap:38px;background:none}
+.feed-body .r-tabs,.feed-body .feedbar{top:72px;right:0;left:0;width:max-content;height:62px;margin:0 auto;padding:0;display:flex;align-items:center;gap:38px;background:none}
 .feed-body .r-tabs button{font-size:19px}.feed-body .feed-about{padding:0;font-size:28px;line-height:1.100}
 @media (max-height:800px){.feed-body .wx-slide h2{font-size:27px}.feed-body .wx-deg .wx-n{font-size:74px}.feed-body .wx-over{bottom:166px!important}.feed-body .wx-week div{gap:4px;padding:10px 0}}
-.r-back{position:fixed;inset:62px 0 0;overflow:hidden;background:#0B0B0C}.r-back i{position:absolute;inset:-90px;background-position:center;background-size:cover;filter:blur(64px) brightness(.42) saturate(1.150);animation:r-in .5s both}
+.r-back{position:fixed;inset:72px 0 0;overflow:hidden;background:#0B0B0C}.r-back i{position:absolute;inset:-90px;background-position:center;background-size:cover;filter:blur(64px) brightness(.42) saturate(1.150);animation:r-in .5s both}
 @keyframes r-in{from{opacity:0}}
 .r-go{position:fixed;z-index:5;left:32px;top:calc(50% + 31px);transform:translateY(-50%);display:grid;gap:12px}.r-go button{width:52px;height:52px;display:grid;place-items:center;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}.r-go button:hover{background:rgba(255,255,255,.3)}.r-go button:disabled{opacity:.35;cursor:default}.r-go svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.400}
 .mix-first .r-back,.mix-first .r-go{display:none}
 @media (prefers-reduced-motion:reduce){.r-back i{animation:none}}
-.feed-body .mix{inset:62px 0 0}
+.feed-body .mix{inset:72px 0 0}
 
 /* ---------- discover, saved ---------- */
 .home-body .home{max-width:1240px;padding:24px 0 72px}
 @media (prefers-reduced-motion:reduce){.w-head *,.flow2 .tw{transition:none!important}}
 
 /* weather on a computer */
-.w-bar .w-wx{display:flex;align-items:center;gap:7px;color:#fff;text-decoration:none;--ac:currentColor;--gap:#FF3305}.w-wx .wx-i{width:32px;height:32px}.w-wx .wx-n{font-size:21px}
+.w-bar .w-wx[hidden]{display:none}.w-bar .w-wx{display:flex;align-items:center;gap:6px;margin:0 12px;color:#fff;text-decoration:none;--ac:currentColor;--gap:#FF3305}.w-wx .wx-i{width:32px;height:32px}.w-wx .wx-n{font-size:21px}
 .wx-body .chan-nav{display:none}
 /* the forecast: a blue band across the whole screen, then the days, then the country, all in the site's frame */
 .wx-page{padding-bottom:0}
