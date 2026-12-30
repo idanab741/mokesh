@@ -51,6 +51,7 @@ declare f record; r record; i text; t text; u text; d timestamptz; w text[]; n i
           d := least(public.spot_flash_text(substring(i from '<pubDate>(.*?)</pubDate>'))::timestamptz, now());
         exception when others then continue; end;
         if u !~ '^https://' or length(t) not between 18 and 130 or d is null or d < now() - interval '24 hours' then continue; end if;
+        if t ~ '^אנשי השנה|תוכן (שיווקי|ממומן|מקודם|פרסומי)|^(בשיתוף|בחסות) ' then continue; end if;   -- paid series, not news
         if f.picky and (length(t) < 32 or t ~ '[?!|…]' or t ~ '^["''״]' or t ~ '(^|[ :])(למה|איך|מה|כמה|מדוע|האם|כך|הכירו|דעה|פרשנות|זה|זמן) ') then continue; end if;
         if exists (select 1 from public.spot_flash x where x.url = u) then
           update public.spot_flash x set title = t where x.url = u and x.title <> t; continue;           -- the desk there corrected it
