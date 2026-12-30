@@ -40,6 +40,8 @@ const deskYou = list => list.filter(a => !a.pick && (a.blocks || []).includes('h
 // The home page is about what came in now: a new story gets a push that fades within hours.
 const justIn = a => 3 * Math.exp(-Math.max(0, Date.now() - new Date(a.created_at || a.date || 0)) / 144e5);
 const homeHeat = a => heat(a) + justIn(a);
+// The editor sets the top in the desk: slot 1 is the main story, 2 to 4 are the three beside it. What was set stays
+// until the editor changes it. An empty slot is filled by itself:
 // Not every story can open the site. The top belongs to the stories the desk marked (home-lead, up to
 // three at a time, for two days). Only when none is marked does the biggest story of NOW take its place.
 const isFresh = a => Date.now() - new Date(a.created_at || a.date || 0) < 2 * 864e5;
@@ -75,8 +77,11 @@ function editorPick(list){
 function planHome(arts){
   let left = mixed(arts, homeHeat);
   const take = list => { left = left.filter(a => !list.includes(a)); return list; };
-  const first = opener(left), live = liveEvents(arts), running = live.flatMap(e => e.list), chosen = deskYou(left.filter(a => a !== first && !running.includes(a)));
-  const lead = take([...(first ? [first] : []), ...underLead(left.filter(a => !a.pick && a !== first && !chosen.includes(a) && !running.includes(a)))]);
+  const set = {}; (SPOT.front || []).forEach(f => { const a = arts.find(x => x.id === f.article_id); if(a) set[f.slot] = a; });
+  const placed = Object.values(set), free = left.filter(a => !placed.includes(a));
+  const first = set[1] || opener(free), live = liveEvents(arts), running = live.flatMap(e => e.list), chosen = deskYou(free.filter(a => a !== first && !running.includes(a)));
+  const auto = underLead(free.filter(a => !a.pick && a !== first && !chosen.includes(a) && !running.includes(a)));
+  const lead = take([first, ...[2, 3, 4].map(n => set[n] || auto.shift())].filter(Boolean));
   take(running);
   const five = take(longReads(left.filter(a => !chosen.includes(a) && !a.pick)));
   const mine = take(chosen);

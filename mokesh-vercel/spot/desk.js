@@ -4,7 +4,7 @@ const DK = { url: 'https://tbnhqvabnzuxaxtrlmkg.supabase.co/rest/v1/rpc/spot_adm
 FS.set('me', [1]);                                            // the editor's own visits are not counted
 const app = document.getElementById('app'), sayBox = document.getElementById('say');
 const setup = /^#new=([a-f0-9]{48})$/.exec(location.hash)?.[1]; if(setup) history.replaceState(null, '', location.pathname);
-let s = FS.get('desk')[0] || '', tab = 'new', data = null, board = null, mail = null, sayT = 0;
+let s = FS.get('desk')[0] || '', tab = 'new', data = null, board = null, mail = null, front = [], sayT = 0;
 const tell = t => { sayBox.textContent = t; clearTimeout(sayT); sayT = setTimeout(() => sayBox.textContent = '', 2600); };
 async function call(name, args){
   const r = await fetch(DK.url + name, { method: 'POST', headers: { apikey: DK.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
@@ -27,16 +27,49 @@ function enter(first){
   };
 }
 async function load(){
-  let r, b, m; try { [r, b, m] = await Promise.all([call('list', { p_s: s, p_tab: tab }), call('board', { p_s: s }).catch(() => null), call('letters', { p_s: s }).catch(() => null)]); } catch(x){ if(data) return tell('אין חיבור כרגע'); app.innerHTML = '<p class="none enter">אין חיבור כרגע. רעננו את העמוד.</p>'; return; }
+  let r, b, m, f; try { [r, b, m, f] = await Promise.all([call('list', { p_s: s, p_tab: tab }), call('board', { p_s: s }).catch(() => null), call('letters', { p_s: s }).catch(() => null), call('front', { p_s: s }).catch(() => null)]); } catch(x){ if(data) return tell('אין חיבור כרגע'); app.innerHTML = '<p class="none enter">אין חיבור כרגע. רעננו את העמוד.</p>'; return; }
   if(r.error){ FS.set('desk', []); s = ''; return enter(); }
-  data = r; board = b && !b.error ? b : board; mail = m && !m.error ? m : mail; draw();
+  data = r; board = b && !b.error ? b : board; mail = m && !m.error ? m : mail; front = f && !f.error ? f.items : front; draw();
 }
 const ago = at => { const m = Math.max(0, (Date.now() - new Date(at)) / 6e4); return m < 60 ? `לפני ${Math.max(1, Math.floor(m))} דק׳` : m < 1440 ? `לפני ${Math.floor(m / 60)} שע׳` : new Date(at).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }); };
 const num = n => Number(n || 0).toLocaleString('he-IL');
-const LEADS = 3;                                              // as in the database: this many stories open the site at once
-const canLead = a => !!a.photo && (a.status === 'waiting' || a.status === 'published' && Date.now() - new Date(a.created_at) < 2 * 864e5);
-const isLead = a => (a.blocks || []).includes('home-lead') && canLead(a);
-const leftOf = at => { const h = Math.max(1, Math.round(48 - (Date.now() - new Date(at)) / 36e5)); return h === 1 ? 'עוד שעה' : `עוד ${h} שעות`; };
+// The top of the home page: four places. The editor fills them from the whole archive; an empty one is filled by the site.
+const SLOTS = ['הכתבה הראשית', 'לצידה, למעלה', 'לצידה, באמצע', 'לצידה, למטה'];
+const thumb = u => /^(https:\/\/|\/spot\/)/.test(u || '') ? `<img src="${esc(u)}" alt="" loading="lazy">` : '<i></i>';
+const slotOf = id => (front.find(f => f.id === id) || {}).slot;
+function frontHTML(){
+  return `<section class="bd" id="front"><h2>ראש האתר</h2><p class="nt">מה שבחרת נשאר עד שמחליפים. מקום ריק מתמלא לבד.</p>
+    ${SLOTS.map((name, i) => { const f = front.find(x => x.slot === i + 1);
+      return `<div class="ld${i ? '' : ' ld1'}">${thumb(f && f.photo)}<div><span>${name}</span><b>${f ? esc(f.title) : 'האתר בוחר לבד'}</b>${f && f.status === 'waiting' ? '<span>תופיע אחרי אישור</span>' : ''}</div><p><button class="k" data-choose="${i + 1}">${f ? 'להחליף' : 'לבחור'}</button>${f ? `<button data-auto="${i + 1}" aria-label="לרוקן: ${name}">לרוקן</button>` : ''}</p></div>`; }).join('')}</section>`;
+}
+async function setFront(slot, id){
+  try { const r = await call('front_set', { p_s: s, p_slot: slot, p_id: id });
+    if(r.error === 'enter'){ FS.set('desk', []); pick?.close(); return enter(); }
+    if(r.error) return tell(r.error === 'gone' ? 'הכתבה כבר לא באתר' : 'לא נשמר. נסו שוב');
+    pick?.close(); tell(id ? 'נשמר. יופיע באתר בתוך כמה דקות' : 'המקום ריק. האתר יבחר לבד'); await load(); }
+  catch(x){ tell('לא נשמר. נסו שוב'); }
+}
+// The chooser: search in every story of the site, or look through one magazine.
+let pick = null;
+function choose(slot){
+  pick?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<dialog class="pk" aria-label="בחירת כתבה"><header><div><h2>${SLOTS[slot - 1]}</h2><button data-shut>סגירה</button></div>
+    <input type="search" placeholder="חיפוש בכל הכתבות" aria-label="חיפוש בכל הכתבות"><select aria-label="מגזין"><option value="">כל המגזינים</option>${CHANNELS.filter(c => c.logo).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select></header><div class="pk-l" aria-live="polite"></div></dialog>`);
+  const box = pick = document.querySelector('.pk'), q = box.querySelector('input'), mag = box.querySelector('select'), list = box.querySelector('.pk-l'); let turn = 0, wait = 0;
+  const find = async () => {
+    const mine = ++turn;
+    try { const r = await call('find', { p_s: s, p_q: q.value, p_mag: mag.value }); if(mine !== turn) return;
+      if(r.error){ FS.set('desk', []); box.close(); return enter(); }
+      list.innerHTML = r.items.map(a => { const at = slotOf(a.id);
+        return `<button class="pk-i" data-take="${esc(a.id)}"${at === slot ? ' disabled' : ''}>${thumb(a.photo)}<span><b>${esc(a.title)}</b><small>${esc((channelOf(a.mag) || {}).name || '')} · ${ago(a.created_at)}${a.status === 'waiting' ? ' · מחכה לאישור' : ''}${at ? ` · עכשיו: ${SLOTS[at - 1]}` : ''}</small></span></button>`; }).join('') || '<p class="none">לא נמצאה כתבה. אפשר לנסות מילה אחרת.</p>'; list.scrollTop = 0; }
+    catch(x){ if(mine === turn) list.innerHTML = '<p class="none">אין חיבור כרגע. נסו שוב.</p>'; }
+  };
+  q.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(find, 250); });
+  mag.addEventListener('change', find);
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; if('shut' in b.dataset) return box.close(); b.disabled = true; setFront(slot, b.dataset.take).then(() => { b.disabled = false; }); });
+  box.addEventListener('close', () => { box.remove(); if(pick === box) pick = null; });
+  box.showModal(); find();
+}
 // Messages from the contact page. They wait here until they are marked as handled.
 const KINDS = { story: 'סיפור', fix: 'טעות בכתבה', photo: 'תמונה או זכויות', privacy: 'פרטיות', other: 'משהו אחר' };
 function mailHTML(){
@@ -48,15 +81,11 @@ function mailHTML(){
 // What the whole site holds right now: who opens it, how full each magazine is, what is read.
 function boardHTML(){
   if(!board) return '';
-  const t = board.total, L = board.leads, by = Object.fromEntries(board.mags.map(m => [m.mag, m])), d = board.week;
+  const t = board.total, by = Object.fromEntries(board.mags.map(m => [m.mag, m])), d = board.week;
   const empty = { up: 0, stories: 0, reels: 0, today: 0, wait: 0, views: 0, last: null };
   const mags = CHANNELS.filter(c => c.logo).map(c => ({ c, m: by[c.id] || empty })).sort((a, b) => b.m.up - a.m.up);
   const quiet = m => !m.last || Date.now() - new Date(m.last) > 864e5;
-  const live = L.filter(a => a.status === 'published'), next = L.filter(a => a.status === 'waiting');
-  return `<section class="bd"><h2>פותחות את האתר <span>${live.length} מתוך ${LEADS}</span></h2>
-    <p class="nt">${live.length ? 'רק הכתבות האלה מתחלפות בכותרת הראשית.' : 'לא סומנה כתבה פותחת, אז נבחרת לבד הכתבה הגדולה של NOW.'}</p>
-    ${[...live, ...next].map(a => `<div class="ld" data-lead="${esc(a.id)}">${/^(https:\/\/|\/spot\/)/.test(a.photo || '') ? `<img src="${esc(a.photo)}" alt="">` : '<i></i>'}<div><b>${esc(a.title)}</b><span>${esc(magOf(a).name)} · ${a.status === 'waiting' ? 'תפתח אחרי אישור' : leftOf(a.created_at)}</span></div><button data-unlead>להוריד</button></div>`).join('')}</section>
-    <section class="bd"><h2>המגזינים <span>${num(t.up)} באוויר</span></h2>
+  return `<section class="bd"><h2>המגזינים <span>${num(t.up)} באוויר</span></h2>
     <p class="nt">המספר הגדול: כמה יש באתר. כתום: לא עלה כלום ביממה האחרונה. לחיצה פותחת את הרשימה.</p>
     <div class="mg">${mags.map(({ c, m }) => `<button data-mag="${c.id}" class="${quiet(m) ? 'q' : ''}" aria-pressed="${tab === 'mag:' + c.id}"><b>${c.name}</b><strong>${num(m.up)}</strong><span>${m.today ? `${m.today} היום` : 'אין היום'}</span></button>`).join('')}</div></section>
     <div class="two"><section class="bd"><h2>הכי נצפות היום</h2>${board.top.length ? `<ol>${board.top.map(a => `<li><a href="${articleUrl(a)}" target="_blank" rel="noopener">${esc(a.title)}</a><span>${num(a.n)}</span></li>`).join('')}</ol>` : '<p class="nt">עוד אין צפיות היום.</p>'}</section>
@@ -78,7 +107,7 @@ function draw(){
   const n = { new: c.look + c.wait, wait: c.wait, down: c.down };
   app.innerHTML = `<header><div class="top"><img src="/spot/assets/flow-logo-static.png" alt="FLOW"><button data-out>יציאה</button></div><h1>ניהול</h1>${c.wait + c.look ? `<button class="go" data-tab="new">${num(c.wait + c.look)} לבדיקה</button>` : ''}
     <div class="st"><div><b>${t.visitors}</b>קוראים היום</div><div><b>${t.back}</b>מהם חזרו</div><div><b>${t.reads}</b>כתבות נפתחו</div><div><b>${t.reels}</b>רילס נצפו</div></div>
-    <div class="wk" role="img" aria-label="קוראים בשבוע האחרון: ${w.map(x => x.d + ' ' + x.n).join(', ')}">${w.map(x => `<div>${x.n}<i style="height:${Math.round(x.n / top * 56)}px"></i>${x.d}</div>`).join('')}</div>${mailHTML()}${boardHTML()}
+    <div class="wk" role="img" aria-label="קוראים בשבוע האחרון: ${w.map(x => x.d + ' ' + x.n).join(', ')}">${w.map(x => `<div>${x.n}<i style="height:${Math.round(x.n / top * 56)}px"></i>${x.d}</div>`).join('')}</div>${frontHTML()}${mailHTML()}${boardHTML()}
     <nav id="list">${TABS.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${l}${n[k] !== undefined ? ` (${n[k]})` : ''}</button>`).join('')}</nav>${tab.startsWith('mag:') ? magLine() : ''}</header>
     <main>${data.items.map(card).join('') || '<p class="none">אין כאן כלום כרגע.</p>'}</main>`;
 }
@@ -90,7 +119,7 @@ function card(a){
   const buttons = wait ? '<button class="k" data-do="up">פרסם</button><button data-do="edit">תקן</button><button data-do="down">מחק</button>'
     : down ? '<button class="k" data-do="up">החזר לאוויר</button><button data-do="edit">תקן</button>'
     : `${a.ok_at ? '' : '<button class="k" data-do="keep">השאר</button>'}<button data-do="edit">תקן</button><button data-do="down">הורד</button>`;
-  const lead = canLead(a) ? `<button class="op${isLead(a) ? ' on' : ''}" data-lead-set="${isLead(a) ? '' : 1}">${isLead(a) ? 'פותחת את האתר. להוריד מהפתיחה' : 'לסמן ככתבה פותחת'}</button>` : '';
+  const lead = a.photo && !down ? `<button class="op${slotOf(a.id) ? ' on' : ''}" data-top>${slotOf(a.id) ? `בראש האתר: ${SLOTS[slotOf(a.id) - 1]}` : 'להפוך לכתבה הראשית'}</button>` : '';
   return `<article data-id="${esc(a.id)}" class="${wait ? 'w' : ''}"><div class="im">${/^(https:\/\/|\/spot\/)/.test(a.photo || '') ? `<img src="${esc(a.photo)}" alt="" loading="lazy">` : ''}${ch && ch.logo ? `<img class="lg" src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}">` : ''}<p class="vw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>${seen.toLocaleString('he-IL')}</b> ${seen === 1 ? 'צפייה' : 'צפיות'}</p></div>
     <div class="tx"><p class="me"><b>${state}</b> · ${ago(a.created_at)}${a.score ? ` · ציון ${a.score}` : ''}</p>${a.strap ? `<span class="sp">${esc(a.strap)}</span>` : ''}
     <h2>${wait || down ? esc(a.title) : `<a href="${articleUrl(a)}" target="_blank" rel="noopener">${esc(a.title)}</a>`}</h2><p>${esc(a.sub)}</p>
@@ -105,23 +134,16 @@ async function act(a, what, more, done){
     tell(done); await load(); }
   catch(x){ el?.querySelectorAll('button').forEach(b => b.disabled = false); tell(x.message === 'text' ? 'חסר טקסט, או שהוא ארוך מדי' : 'לא נשמר. נסו שוב'); }
 }
-async function setLead(id, on, b){
-  b.disabled = true;
-  try { const r = await call('lead', { p_s: s, p_id: id, p_on: on });
-    if(r.error === 'enter'){ FS.set('desk', []); return enter(); }
-    if(r.error){ b.disabled = false; return tell(r.error === 'full' ? `כבר יש ${LEADS} פותחות. צריך להוריד אחת קודם` : r.error === 'old' ? 'הכתבה ישנה מדי לפתיחה' : 'לא נשמר. נסו שוב'); }
-    tell(on ? 'סומנה ככתבה פותחת' : 'ירדה מהפתיחה'); await load(); }
-  catch(x){ b.disabled = false; tell('לא נשמר. נסו שוב'); }
-}
 app.addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b || !data) return;
   if('out' in b.dataset){ call('leave', { p_s: s }).catch(() => {}); FS.set('desk', []); s = ''; data = null; return enter(); }
   if(b.dataset.tab || b.dataset.mag){ tab = b.dataset.tab || 'mag:' + b.dataset.mag; const jump = b.dataset.mag || b.className === 'go';
     return load().then(() => jump && document.getElementById('list')?.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth' })); }
   if('handled' in b.dataset){ b.disabled = true; return call('letter_done', { p_s: s, p_id: +b.closest('[data-letter]').dataset.letter }).then(r => { if(r.error){ FS.set('desk', []); return enter(); } tell('סומן כטופל'); return load(); }).catch(() => { b.disabled = false; tell('לא נשמר. נסו שוב'); }); }
-  if('unlead' in b.dataset) return setLead(b.closest('[data-lead]').dataset.lead, false, b);
+  if(b.dataset.choose) return choose(+b.dataset.choose);
+  if(b.dataset.auto){ b.disabled = true; return setFront(+b.dataset.auto, null).then(() => { b.disabled = false; }); }
   const box = b.closest('article'), a = box && data.items.find(x => x.id === box.dataset.id); if(!a) return;
-  if('leadSet' in b.dataset) return setLead(a.id, !!b.dataset.leadSet, b);
+  if('top' in b.dataset){ if(slotOf(a.id)) return document.getElementById('front').scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth' }); b.disabled = true; return setFront(1, a.id).then(() => { b.disabled = false; }); }
   if('back' in b.dataset){ box.outerHTML = card(a); return; }
   if(b.dataset.why) return act(a, 'down', { p_reason: b.dataset.why }, 'ירד. ייעלם מהאתר בתוך כמה דקות');
   const what = b.dataset.do; if(!what) return;
@@ -144,6 +166,6 @@ app.addEventListener('click', e => {
 let left = 0;
 document.addEventListener('visibilitychange', () => {
   if(document.hidden){ left = Date.now(); return; }
-  if(left && s && data && Date.now() - left > 6e4 && !app.querySelector('article form, .why')) load();
+  if(left && s && data && Date.now() - left > 6e4 && !pick && !app.querySelector('article form, .why')) load();
 });
 if(setup) enter(true); else if(s) load(); else enter();
