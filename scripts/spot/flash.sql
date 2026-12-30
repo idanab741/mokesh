@@ -20,7 +20,11 @@ insert into public.spot_flash_feeds (url, source, topic, picky) values
   ('https://www.ynet.co.il/Integration/StoryRss1854.xml', 'ynet', 'news', false),
   ('https://www.ynet.co.il/Integration/StoryRss6.xml', 'ynet', 'money', true),
   ('https://www.ynet.co.il/Integration/StoryRss3.xml', 'ynet', 'sport', true),
-  ('https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=2', 'גלובס', 'money', true)
+  ('https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=2', 'גלובס', 'money', true),
+  ('https://www.ynet.co.il/Integration/StoryRss2.xml', 'ynet', 'news', true),
+  ('https://www.ynet.co.il/Integration/StoryRss538.xml', 'ynet', 'entertainment', true),
+  ('https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=9917', 'גלובס', 'news', true),
+  ('https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=585', 'גלובס', 'money', true)
 on conflict (url) do nothing;
 
 create or replace function public.spot_flash_text(s text) returns text language sql immutable set search_path = '' as $f$
