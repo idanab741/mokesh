@@ -27,6 +27,13 @@ function dedupe(arts){
   [...arts].sort((a, b) => (b.rank || 3) - (a.rank || 3) || bornAt(b) - bornAt(a)).forEach(a => { if(!out.some(b => sameStory(a, b))) out.push(a); });
   return out;
 }
+// The list at the end keeps every story. One whose photo is already on the page comes as text only.
+const BARE = new WeakSet();
+function bare(list, seen){
+  const s = new Set(seen);
+  list.forEach(a => { const k = photoKey(a); BARE.delete(a); if(k && s.has(k)) BARE.add(a); s.add(k); });
+  return list;
+}
 const about = (a, list) => (a.ents || []).some(e => list.includes(e));
 // Quality and freshness lead. What the reader likes can lift a story, never past a better one by much.
 function worth(a, ctx, age = 30){
@@ -50,9 +57,10 @@ function blockScore(b, items, ctx){
 }
 const MOST_BLOCKS = 9;
 function composePage(mag, arts, ctx, rules = [], specials = []){
-  const pool = dedupe(arts.filter(a => a.mag === mag)), used = new Set();
-  const take = list => { list.forEach(a => used.add(a.id)); return list; };
-  const best = (list, n, age) => list.filter(a => !used.has(a.id)).sort((a, b) => worth(b, ctx, age) - worth(a, ctx, age)).slice(0, n);
+  const pool = dedupe(arts.filter(a => a.mag === mag)), used = new Set(), seen = new Set();
+  const take = list => { list.forEach(a => { used.add(a.id); seen.add(photoKey(a)); }); return list; };
+  const ranked = (list, age) => list.filter(a => !used.has(a.id)).sort((a, b) => worth(b, ctx, age) - worth(a, ctx, age));
+  const best = (list, n, age) => onePhoto(ranked(list, age), seen).slice(0, n);        // a photo is shown once on a page
   const lead = take(best(pool, 1, 5))[0];
   // what the reader follows is kept for the personal block; the rest is chosen on merit
   const hot = take(best(pool.filter(a => ageDays(a, ctx.now) < 21 && !about(a, ctx.subs)), pool.length > 14 ? 6 : pool.length > 7 ? 3 : 0, 3));
@@ -86,7 +94,7 @@ function composePage(mag, arts, ctx, rules = [], specials = []){
   }
   const free = out.filter(b => !b.lock);
   out.filter(b => b.lock).sort((a, b) => a.lock - b.lock).forEach(b => free.splice(Math.min(b.lock - 1, free.length), 0, b));
-  return { lead, hot, blocks: free, more: best(pool, 12, 30) };
+  return { lead, hot, blocks: free, more: bare(ranked(pool, 30).slice(0, 12), seen) };
 }
 
 /* ---------- the views ---------- */
@@ -95,7 +103,7 @@ const kindHTML = a => KIND[a.kind] ? `<em class="mk">${KIND[a.kind]}</em>` : '';
 const pic = (a, w) => { const s = photoSpan(a); return w && a.photo ? s.replace('w=1080', 'w=' + w) : s; };
 const minutes = a => `${readTime(a)} דק׳ קריאה`;
 const COUNTRY_NAME = { us:'ארה״ב', uk:'בריטניה', jp:'יפן', kr:'דרום קוריאה', fr:'צרפת', it:'איטליה', gr:'יוון', de:'גרמניה', au:'אוסטרליה', hk:'הונג קונג', ph:'פיליפינים', il:'ישראל' };
-const row = a => `<a class="mrow" href="${articleUrl(a)}"><span class="mr-b">${kindHTML(a)}<strong>${esc(a.title)}</strong><span class="mm">${minutes(a)}</span></span>${pic(a, 500)}</a>`;
+const row = a => `<a class="mrow" href="${articleUrl(a)}"><span class="mr-b">${kindHTML(a)}<strong>${esc(a.title)}</strong><span class="mm">${minutes(a)}</span></span>${BARE.has(a) ? '' : pic(a, 500)}</a>`;
 const VIEWS = {
   lead: l => `<a class="v-lead" href="${articleUrl(l[0])}">${pic(l[0])}<span class="vl-t">${kindHTML(l[0])}<strong>${esc(l[0].title)}</strong><span>${esc(l[0].sub)}</span></span></a>${l.length > 1 ? `<div class="v-list">${l.slice(1).map(row).join('')}</div>` : ''}`,
   rail: l => `<div class="srow v-rail">${l.map(a => `<a class="scard" href="${articleUrl(a)}">${pic(a, 800)}<span class="sc-ov"></span><span class="sc-t">${kindHTML(a)}${esc(a.title)}</span></a>`).join('')}</div>`,
@@ -149,21 +157,21 @@ function drawMagazine(ch){
 // NOW is a news magazine: the top story, two beside it, Israel, the flashes, the world, the rest.
 // Every story appears once. A breaking event near the reader goes in red above everything.
 const clockOf = at => { const d = new Date(at || 0); return withinDay(d) ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : shortDate(at); };
-const newsRow = a => `<a class="mrow" href="${articleUrl(a)}"><span class="mr-b">${kindHTML(a)}<strong>${esc(a.title)}</strong><span class="mm">${agoText(a.created_at)}</span></span>${pic(a, 500)}</a>`;
-function composeNews(arts){
+const newsRow = a => `<a class="mrow" href="${articleUrl(a)}"><span class="mr-b">${kindHTML(a)}<strong>${esc(a.title)}</strong><span class="mm">${agoText(a.created_at)}</span></span>${BARE.has(a) ? '' : pic(a, 500)}</a>`;
+function composeNews(arts, seen = new Set()){
   const hot = a => heat(a) + ((a.blocks || []).includes('now-1') ? .8 : 0);    // what the desk marked as breaking leads
   let left = dedupe(arts).sort((a, b) => hot(b) - hot(a));
-  const take = (n, ok = () => true) => { const l = left.filter(ok).slice(0, n); left = left.filter(a => !l.includes(a)); return l; };
+  const take = (n, ok = () => true) => { const l = onePhoto(left.filter(ok), seen).slice(0, n); l.forEach(a => seen.add(photoKey(a))); left = left.filter(a => !l.includes(a)); return l; };
   const il = a => a.country === 'il', out = a => !il(a);
   const lead = take(1, a => a.photo)[0] || take(1)[0];
   const pair = [...take(1, il), ...take(1, out)];
   if(pair.length === 1) pair.push(...take(1));
   if(pair.length === 1) left.unshift(pair.pop());           // one alone would leave half the row empty
   const israel = take(4, il), world = take(6, out);
-  return { lead, pair, israel, world, more: left };
+  return { lead, pair, israel, world, more: bare(left, seen) };
 }
 function drawNow(){
-  const live = liveEvents(SPOT.articles || []), running = live.flatMap(e => e.list), n = composeNews(newsOf(SPOT.articles || []).filter(a => !running.includes(a))), box = document.getElementById('magBody');
+  const live = liveEvents(SPOT.articles || []), running = live.flatMap(e => e.list), n = composeNews(newsOf(SPOT.articles || []).filter(a => !running.includes(a)), new Set(live.map(e => photoKey(e.list[0])))), box = document.getElementById('magBody');
   const block = (id, name, body) => `<section class="mblock b-${id}">${headHTML(name)}${body}</section>`;
   const list = l => `<div class="v-list">${l.map(newsRow).join('')}</div>`;
   let html = '<div id="nowHot"></div>' + liveRow(live);

@@ -217,6 +217,9 @@ function stepBack(first, rest = []){
   shownNow = next; try { sessionStorage.setItem('flow_shown', JSON.stringify(next)); } catch(e){}
 }
 // The best first, without one magazine filling the top: each repeat among the last three costs a little.
+// One photo serves a page once. Two sizes of the same picture count as the same photo.
+const photoKey = a => a.photo && a.photo.url ? a.photo.url.replace(/[?].*$/, '').replace(/\/\d+px-[^/]*$/, '') : '';
+const onePhoto = (list, seen = new Set()) => { const s = new Set(seen); return list.filter(a => { const k = photoKey(a); return !k || (!s.has(k) && s.add(k)); }); };
 function mixed(list, score = heat){
   const left = list.map(a => [a, score(a)]).sort((p, q) => q[1] - p[1]), out = [];
   while(left.length){

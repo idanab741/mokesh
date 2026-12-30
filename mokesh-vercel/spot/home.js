@@ -76,22 +76,22 @@ function editorPick(list){
 }
 function planHome(arts){
   let left = mixed(arts, homeHeat);
-  const take = list => { left = left.filter(a => !list.includes(a)); return list; };
+  const seen = new Set();                                   // photos already on the page: no section shows one again
+  const take = list => { list.forEach(a => seen.add(photoKey(a))); left = left.filter(a => !list.includes(a) && !(a.photo && seen.has(photoKey(a)))); return list; };
   const set = {}; (SPOT.front || []).forEach(f => { const a = arts.find(x => x.id === f.article_id); if(a) set[f.slot] = a; });
   const placed = Object.values(set), free = left.filter(a => !placed.includes(a));
   const first = set[1] || opener(free), live = liveEvents(arts), running = live.flatMap(e => e.list), chosen = deskYou(free.filter(a => a !== first && !running.includes(a)));
-  const auto = underLead(free.filter(a => !a.pick && a !== first && !chosen.includes(a) && !running.includes(a)));
+  const auto = underLead(onePhoto(free.filter(a => !a.pick && a !== first && !chosen.includes(a) && !running.includes(a)), new Set([first, ...placed].filter(Boolean).map(photoKey))));
   const lead = take([first, ...[2, 3, 4].map(n => set[n] || auto.shift())].filter(Boolean));
   take(running);
-  const five = take(longReads(left.filter(a => !chosen.includes(a) && !a.pick)));
+  const five = take(longReads(onePhoto(left.filter(a => !chosen.includes(a) && !a.pick), new Set(chosen.map(photoKey)))));
   const mine = take(chosen);
   const pick = take([editorPick(left)].filter(Boolean))[0];
-  const world = chosenCountries(arts).map(c => ({ c, a: left.find(a => a.country === c.id) })).filter(w => w.a);
-  take(world.map(w => w.a));
-  const you = take(forYou(left, 5 - mine.length));
+  const world = chosenCountries(arts).map(c => ({ c, a: take([left.find(a => a.country === c.id)].filter(Boolean))[0] })).filter(w => w.a);
+  const you = take(forYou(onePhoto(left), 5 - mine.length));
   mine.forEach((a, i) => you.splice([0, 1, 3][i], 0, a));     // the reader's own stories stay between the desk's
-  const hot = take(left.slice(0, 8));
-  return { lead, live, pick, world, you: you.length > 2 ? you : [], five: five.length > 2 ? five : [], hot, more: left.slice(0, 6) };
+  const hot = take(onePhoto(left).slice(0, 8));
+  return { lead, live, pick, world, you: you.length > 2 ? you : [], five: five.length > 2 ? five : [], hot, more: onePhoto(left).slice(0, 6) };
 }
 
 /* ---------- NOW: a headline ticker that never ends ---------- */
