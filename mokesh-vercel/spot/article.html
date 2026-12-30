@@ -53,7 +53,7 @@
 
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const SHARE = svg('<path d="M12 15V3M7 8l5-5 5 5M5 13v8h14v-8"/>');
-  const photo = x => `<span class="ph"><img src="${esc(x.photo ? x.photo.url : TOPIC_CDN[x.topic] || TOPIC_CDN._default)}" alt="${esc(x === a && x.photo ? x.photo.alt : '')}"></span>`;
+  const photo = x => `<span class="ph"><img src="${esc(x.photo ? x.photo.url : TOPIC_CDN[x.topic] || TOPIC_CDN._default)}"${atOf(x.photo)} alt="${esc(x === a && x.photo ? x.photo.alt : '')}"></span>`;
   const toggle = (k, icon, label, done) => `<button data-k="${k}" data-off="${label}" data-on="${done}" aria-pressed="${FS.has(k, a.id)}">${svg(icon)}<span>${FS.has(k, a.id) ? done : label}</span></button>`;
   // more photos sit inside the text: the first after the second paragraph, then one after each that follows
   const pics = [].concat(a.photo2 || []).filter(p => p && p.url);
