@@ -509,7 +509,7 @@ function mountGlass(bar, key){
 // On a computer the head holds the subjects and the tabs (wide.css). A subject turns over like our cube: its name goes up
 // and the magazine's logo comes round on its own colour, and the newest stories fold down under the bar.
 const WIDE = matchMedia('(min-width:1000px)');
-const HEAD_MAGS = { now:'חדשות', go:'תיירות', play:'ספורט', pixel:'טכנולוגיה', glam:'סלבס', bite:'אוכל', frame:'קולנוע', echo:'מוזיקה', deal:'צרכנות' };
+const HEAD_MAGS = { now:'חדשות', go:'תיירות', play:'ספורט', pixel:'טכנולוגיה', glam:'סלבס', bite:'אוכל', frame:'קולנוע', deal:'צרכנות' };
 function mountWideHead(active){
   const at = location.pathname.replace(/\.html$/, ''), open = at === '/spot/ch' ? new URLSearchParams(location.search).get('id') : '';
   const cell = (id, name) => `<a class="wq${id && id === open ? ' on' : ''}" href="${id ? '/spot/ch?id=' + id : '/spot#tower'}" data-mag="${id}"${id === open && id ? ' aria-current="page"' : ''} style="--c:${id ? CHAN_BG[id] : '#111113'}" aria-label="${esc(name)}"><span class="wq-w">${esc(name)}</span><span class="wq-a" aria-hidden="true">${esc(name)}</span><span class="wq-b" aria-hidden="true">${id ? `<img src="${markOf(channelOf(id))}" alt="" style="height:${logoH(id, 18)}px">` : esc(name)}</span></a>`;
