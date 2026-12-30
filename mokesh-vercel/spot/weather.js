@@ -223,7 +223,7 @@
     drawButtons();
     const page = document.getElementById('wxPage'); if(page){ stop(); page.innerHTML = pageHTML(); startMap(); }
     const land = document.querySelector('.b-wx'); if(land){ land.innerHTML = landHTML(); if(land.hidden){ land.hidden = false; if(location.hash === '#land') setTimeout(() => land.scrollIntoView(), 700); } }
-    const s = document.querySelector('.wx-slide'); if(s){ const live = s.classList.contains('live'); s.outerHTML = slideHTMLwx(); if(live) document.querySelector('.wx-slide').classList.add('live'); }
+    const s = document.querySelector('.wx-slide'); if(s){ const live = s.classList.contains('live'); s.outerHTML = slideHTMLwx(); const again = document.querySelector('.wx-slide'); if(live) again.classList.add('live'); if(seen) seen(again); }
   }
 
   // the choice of a city is kept on this device; the location is used here only and is not sent anywhere
@@ -245,9 +245,11 @@
   }
   document.addEventListener('click', e => { if(e.target.closest('[data-wx-pick]')) openPick(); });
 
+  let seen = null;                                          // the reels page watches the card; a card drawn again is watched again
   window.WX = {
     // the third slide of the feed, or two after the one on screen if the forecast came late
     slide(feed, watch){
+      seen = watch;
       const put = () => {
         if(!data || feed.querySelector('.wx-slide')) return;
         const all = [...feed.querySelectorAll('.slide')], at = all.findIndex(s => s.classList.contains('live')); if(!all.length) return;
