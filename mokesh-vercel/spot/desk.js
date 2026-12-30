@@ -90,7 +90,7 @@ function boardHTML(){
     <div class="mg">${mags.map(({ c, m }) => `<button data-mag="${c.id}" class="${quiet(m) ? 'q' : ''}" aria-pressed="${tab === 'mag:' + c.id}"><b>${c.name}</b><strong>${num(m.up)}</strong><span>${m.today ? `${m.today} היום` : 'אין היום'}</span></button>`).join('')}</div></section>
     <div class="two"><section class="bd"><h2>הכי נצפות היום</h2>${board.top.length ? `<ol>${board.top.map(a => `<li><a href="${articleUrl(a)}" target="_blank" rel="noopener">${esc(a.title)}</a><span>${num(a.n)}</span></li>`).join('')}</ol>` : '<p class="nt">עוד אין צפיות היום.</p>'}</section>
     <section class="bd"><h2>קצב העבודה</h2><dl>
-      <div><dt>כתבות מלאות באתר</dt><dd>${num(t.stories)}</dd></div><div><dt>רילס באתר</dt><dd>${num(t.reels)}</dd></div>
+      <div><dt>כתבות מלאות באתר</dt><dd>${num(t.stories)}</dd></div><div><dt>קצרים בפיד רום</dt><dd>${num(t.reels)}</dd></div>
       <div><dt>עלו היום</dt><dd>${num(t.today)}</dd></div><div><dt>מבזקים בשעה האחרונה</dt><dd>${num(board.flash.hour)}</dd></div>
       <div><dt>המבזק האחרון</dt><dd>${board.flash.last ? ago(board.flash.last) : 'אין'}</dd></div>
       <div><dt>אישרת השבוע</dt><dd>${num(d.ok)}</dd></div><div><dt>הורדת השבוע</dt><dd>${num(d.down)}</dd></div>
@@ -99,14 +99,14 @@ function boardHTML(){
 // The line above a magazine's own list
 function magLine(){
   const id = tab.slice(4), m = board?.mags.find(x => x.mag === id), c = channelOf(id);
-  return `<p class="ml"><b>${esc(c.name)}</b> ${m ? `${num(m.stories)} כתבות · ${num(m.reels)} רילס · ${num(m.views)} צפיות${m.wait ? ` · ${m.wait} מחכות` : ''}${m.last ? ` · האחרונה ${ago(m.last)}` : ''}` : 'עוד אין כאן כתבות'}</p>`;
+  return `<p class="ml"><b>${esc(c.name)}</b> ${m ? `${num(m.stories)} כתבות · ${num(m.reels)} בפיד רום · ${num(m.views)} צפיות${m.wait ? ` · ${m.wait} מחכות` : ''}${m.last ? ` · האחרונה ${ago(m.last)}` : ''}` : 'עוד אין כאן כתבות'}</p>`;
 }
 const TABS = [['new', 'לבדיקה'], ['wait', 'מחכה לאישור'], ['up', 'באוויר'], ['down', 'ירדו']];
 function draw(){
   const t = data.stats, w = data.week || [], top = Math.max(1, ...w.map(x => x.n)), c = data.counts;
   const n = { new: c.look + c.wait, wait: c.wait, down: c.down };
   app.innerHTML = `<header><div class="top"><img src="/spot/assets/flow-logo-static.png" alt="FEED"><button data-out>יציאה</button></div><h1>ניהול</h1>${c.wait + c.look ? `<button class="go" data-tab="new">${num(c.wait + c.look)} לבדיקה</button>` : ''}
-    <div class="st"><div><b>${t.visitors}</b>קוראים היום</div><div><b>${t.back}</b>מהם חזרו</div><div><b>${t.reads}</b>כתבות נפתחו</div><div><b>${t.reels}</b>רילס נצפו</div></div>
+    <div class="st"><div><b>${t.visitors}</b>קוראים היום</div><div><b>${t.back}</b>מהם חזרו</div><div><b>${t.reads}</b>כתבות נפתחו</div><div><b>${t.reels}</b>נצפו בפיד רום</div></div>
     <div class="wk" role="img" aria-label="קוראים בשבוע האחרון: ${w.map(x => x.d + ' ' + x.n).join(', ')}">${w.map(x => `<div>${x.n}<i style="height:${Math.round(x.n / top * 56)}px"></i>${x.d}</div>`).join('')}</div>${frontHTML()}${mailHTML()}${boardHTML()}
     <nav id="list">${TABS.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${l}${n[k] !== undefined ? ` (${n[k]})` : ''}</button>`).join('')}</nav>${tab.startsWith('mag:') ? magLine() : ''}</header>
     <main>${data.items.map(card).join('') || '<p class="none">אין כאן כלום כרגע.</p>'}</main>`;
@@ -115,7 +115,7 @@ function card(a){
   const ch = magOf(a), wait = a.status === 'waiting', down = a.status === 'hidden';
   const state = wait ? 'מחכה לאישור' : down ? 'ירד' : a.ok_at ? 'באוויר, אושר' : 'באוויר';
   const seen = a.reads + a.reels;                             // opened as a story, or watched in the reels
-  const read = seen ? `בכתבה ${a.reads} · ברילס ${a.reels}${a.reads ? ` · קראו עד הסוף ${Math.round(a.done / a.reads * 100)}%` : ''}` : 'עוד לא נצפה מאז שהתחלנו למדוד';
+  const read = seen ? `בכתבה ${a.reads} · בפיד רום ${a.reels}${a.reads ? ` · קראו עד הסוף ${Math.round(a.done / a.reads * 100)}%` : ''}` : 'עוד לא נצפה מאז שהתחלנו למדוד';
   const buttons = wait ? '<button class="k" data-do="up">פרסם</button><button data-do="edit">תקן</button><button data-do="down">מחק</button>'
     : down ? '<button class="k" data-do="up">החזר לאוויר</button><button data-do="edit">תקן</button>'
     : `${a.ok_at ? '' : '<button class="k" data-do="keep">השאר</button>'}<button data-do="edit">תקן</button><button data-do="down">הורד</button>`;

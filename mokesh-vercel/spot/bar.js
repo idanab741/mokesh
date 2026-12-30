@@ -2,7 +2,7 @@
 // with the page's first paint and does not wait for the rest of the site's code.
 const BOTTOM_TABS = [
   { id:'home',     label:'ראשי',   href:'/spot',          icon:'<path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z"/>', full:'<path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z" fill="currentColor"/>' },
-  { id:'feed',     label:'רילס', href:'/spot/feed',     icon:'<path d="M4 3h16v18H4z"/><path d="M10 8l6 4-6 4z" fill="currentColor"/>', full:'<path d="M4 3h16v18H4zM10 8v8l6-4z" fill="currentColor" stroke="none"/><path d="M4 3h16v18H4z"/>' },
+  { id:'feed',     label:'פיד רום', href:'/spot/feed',     icon:'<path d="M4 3h16v18H4z"/><path d="M10 8l6 4-6 4z" fill="currentColor"/>', full:'<path d="M4 3h16v18H4zM10 8v8l6-4z" fill="currentColor" stroke="none"/><path d="M4 3h16v18H4z"/>' },
   { id:'discover', label:'גלה',    href:'/spot/discover', icon:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>', full:'<circle cx="11" cy="11" r="7" fill="currentColor" fill-opacity=".22"/><path d="M16.5 16.5L21 21" stroke-width="3.4"/>' },
   { id:'saved',    label:'שמור',   href:'/spot/saved',    icon:'<path d="M6 3h12v18l-6-5-6 5z"/>', full:'<path d="M6 3h12v18l-6-5-6 5z" fill="currentColor"/>' },
 ];
