@@ -509,7 +509,7 @@ const WIDE = matchMedia('(min-width:1000px)');
 const HEAD_MAGS = { now:'חדשות', go:'תיירות', play:'ספורט', pixel:'טכנולוגיה', glam:'סלבס', bite:'אוכל', frame:'קולנוע', echo:'מוזיקה', deal:'צרכנות' };
 function mountWideHead(active){
   const at = location.pathname.replace(/\.html$/, ''), open = at === '/spot/ch' ? new URLSearchParams(location.search).get('id') : '';
-  const cell = (id, name) => `<a class="wq${id && id === open ? ' on' : ''}" href="${id ? '/spot/ch?id=' + id : '/spot#tower'}" data-mag="${id}"${id === open && id ? ' aria-current="page"' : ''} style="--c:${id ? CHAN_BG[id] : '#111113'}" aria-label="${esc(name)}"><span class="wq-w">${esc(name)}</span><span class="wq-a" aria-hidden="true">${esc(name)}</span><span class="wq-b" aria-hidden="true">${id ? `<img src="${markOf(channelOf(id))}" alt="" style="height:${logoH(id, 17)}px">` : esc(name)}</span></a>`;
+  const cell = (id, name) => `<a class="wq${id && id === open ? ' on' : ''}" href="${id ? '/spot/ch?id=' + id : '/spot#tower'}" data-mag="${id}"${id === open && id ? ' aria-current="page"' : ''} style="--c:${id ? CHAN_BG[id] : '#111113'}" aria-label="${esc(name)}"><span class="wq-w">${esc(name)}</span><span class="wq-a" aria-hidden="true">${esc(name)}</span><span class="wq-b" aria-hidden="true">${id ? `<img src="${markOf(channelOf(id))}" alt="" style="height:${logoH(id, 18)}px">` : esc(name)}</span></a>`;
   const tab = t => { const on = t.id === active && at === t.href; return `<a class="wt${on ? ' on' : ''}" href="${t.href}"${on ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">${on ? t.full : t.icon}</svg><span>${esc(t.label)}</span></a>`; };
   const add = () => {
     if(!WIDE.matches || document.querySelector('.w-head')) return;
@@ -627,11 +627,12 @@ const CUBE_TAGS = {
 // How much of each logo's height one letter takes (measured on the artwork). Logos are
 // sized by their LETTERS, so NOW's bubble or FRAME's border doesn't shrink the word.
 // Narrow alphabets (LIFE, GLAM, PIXEL, BITE) are set a touch lower so they look equal too.
-const LETTER = {   // letter height / logo height, measured on the letters themselves, so every logo has the same text size
+const LETTER = {   // letter height / logo height, measured on the letters; narrow letters look smaller at the same height, so NARROW evens them out by eye
   bite:.995, buzz:.485, cosmos:.475, deal:.56, echo:.447, frame:.361, gear:.89, glam:.977,
   rise:.82, go:.983, life:1, look:.94, now:.463, pixel:.997, play:.992, spot:.8, earth:.9
 };
-const logoH = (id, letter) => Math.round(letter / (LETTER[id] || 1) * 10) / 10;
+const NARROW = { go:1.14, earth:1.08, glam:1.46, pixel:1.42, rise:1.4, life:1.42, bite:1.2, now:1.1, gear:1.1, deal:1.08, echo:1.04, look:1.06, frame:.94, play:.94 };
+const logoH = (id, letter) => Math.round(letter * (NARROW[id] || 1) / (LETTER[id] || 1) * 10) / 10;
 // transparent wordmark, trimmed to its content
 const markOf = ch => !ch.logo ? BLANK : '/spot/assets/' + ch.logo.replace('.png', '-m.svg');
 // Size of the logo at the centre of the screen. The home page ends its flight on
