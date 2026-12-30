@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>יצירת קשר · FLOW</title>
+<meta name="description" content="כתבו למערכת FLOW: סיפור, תיקון, זכויות או פרטיות.">
+<meta name="theme-color" content="#FF3305">
+<link rel="icon" type="image/png" href="/spot/assets/flow-app-192.png">
+<link rel="apple-touch-icon" href="/spot/assets/flow-app-180.png">
+<link rel="manifest" href="/spot/app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="FLOW">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/spot/spot.css?v=bf89521c">
+<link rel="stylesheet" href="/spot/wide.css?v=ba05743e" media="(min-width:1000px)">
+<style>@view-transition{navigation:auto}</style>
+</head>
+<body class="info has-tabbar">
+<header class="in-top"><a href="/spot" aria-label="לעמוד הראשי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></a><img src="/spot/assets/flow-flame-w.png" alt="FLOW"></header>
+<main>
+  <h1>יצירת קשר</h1>
+  <p class="in-lead">יש לכם סיפור? מצאתם טעות? כתבו לנו. ההודעה מגיעה ישר למערכת.</p>
+  <form id="ct" novalidate>
+    <fieldset><legend>במה מדובר?</legend>
+      <label><input type="radio" name="kind" value="story" checked><span>יש לי סיפור</span></label>
+      <label><input type="radio" name="kind" value="fix"><span>טעות בכתבה</span></label>
+      <label><input type="radio" name="kind" value="photo"><span>תמונה או זכויות</span></label>
+      <label><input type="radio" name="kind" value="privacy"><span>פרטיות</span></label>
+      <label><input type="radio" name="kind" value="other"><span>משהו אחר</span></label></fieldset>
+    <label class="in-f">ההודעה<textarea name="body" rows="6" maxlength="3000" required></textarea></label>
+    <label class="in-f">שם <small>לא חובה</small><input name="name" maxlength="60" autocomplete="name"></label>
+    <label class="in-f">מייל או טלפון לחזרה <small>לא חובה</small><input name="reply" maxlength="120" dir="ltr" autocomplete="email"></label>
+    <p class="in-err" role="alert"></p>
+    <button class="in-go">שליחה</button>
+    <p class="in-note">בלי מייל או טלפון לא נוכל לחזור אליכם. מה שנעשה עם הפרטים כתוב ב<a href="/spot/privacy">עמוד הפרטיות</a>.</p>
+  </form>
+</main>
+<script src="/spot/spot.js?v=c4e7d106"></script>
+<script>mountBottomNav('');</script>
+<script defer src="/spot/weather.js?v=e8adf889"></script>
+<script src="/spot/contact.js?v=9874f43c"></script>
+</body>
+</html>

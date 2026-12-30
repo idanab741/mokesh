@@ -1,8 +1,8 @@
 /* FLOW on a computer screen. Loaded only from 1000px up (see the media on its link), after spot.css:
    the phone never reads it. One frame for every page: 1240px, with the same gutter (--g) on both sides. */
 :root{--g:max(32px,calc(50% - 620px))}
-.tabbar,#topBar,.home-top,.flow2 .chan-back,.a-top,.pull{display:none!important}
-.flow2,.art-body,.home-body{padding-bottom:0}
+.tabbar,#topBar,.in-top,.home-top,.flow2 .chan-back,.a-top,.pull{display:none!important}
+.flow2,.art-body,.home-body,.info{padding-bottom:0}
 .flow2 .f2-end{height:72px}
 
 /* ---------- the head: one orange bar ---------- */
