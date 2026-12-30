@@ -349,7 +349,7 @@ const pickHTML = a => `<a class="edp" href="${articleUrl(a)}">${photoHTML(a)}<sp
 function renderHome(){
   const arts = (window.SPOT && SPOT.articles) || [], h = planHome(arts);
   let html = '';
-  if(arts[0]) html += tickerHTML(arts) + leadHTML(h.lead) + h.live.map(e => liveHTML(e, h.lead)).join('');
+  if(arts[0]) html += tickerHTML(arts) + leadHTML(h.lead) + liveRow(h.live.slice(0, 3), h.lead);
   html += headHTML('לאן מחליקים?') + '<section class="cstage" id="cube" aria-label="ערוצי FLOW, החליקו לדפדוף"></section><div class="clabel" id="clabel"></div>';
   if(h.you.length) html += headHTML('בשבילך') + deckHTML(h.you);
   if(h.hot.length) html += headHTML('הכי חם עכשיו') + `<div class="srow">${h.hot.map(a => storyCardHTML(a)).join('')}</div>`;

@@ -166,7 +166,7 @@ function drawNow(){
   const live = liveEvents(SPOT.articles || []), running = live.flatMap(e => e.list), n = composeNews(newsOf(SPOT.articles || []).filter(a => !running.includes(a))), box = document.getElementById('magBody');
   const block = (id, name, body) => `<section class="mblock b-${id}">${headHTML(name)}${body}</section>`;
   const list = l => `<div class="v-list">${l.map(newsRow).join('')}</div>`;
-  let html = '<div id="nowHot"></div>' + live.map(e => liveHTML(e)).join('');
+  let html = '<div id="nowHot"></div>' + liveRow(live);
   if(n.lead) html += `<div class="m-lead n-lead">${VIEWS.lead([n.lead])}</div>`;
   if(n.pair.length) html += `<div class="n-pair">${n.pair.map(a => `<a href="${articleUrl(a)}">${pic(a, 700)}<strong>${esc(a.title)}</strong></a>`).join('')}</div>`;
   if(n.israel.length) html += block('israel', 'ישראל', list(n.israel));
