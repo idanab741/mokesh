@@ -189,7 +189,7 @@
 /* ---------- reels: one upright card in the middle with its text on it, the feeds above it, the buttons beside it ---------- */
 .feed-body{--cw:min(520px,calc((100dvh - 142px)*.5625));box-sizing:border-box;padding-top:62px}
 .feed-body .w-head{position:fixed;top:0;right:0;left:0}
-.feed-body .feed{position:relative;z-index:1;height:calc(100dvh - 62px);background:none}.feed-body .feed.gliding{scroll-snap-type:none}
+.feed-body .feed{position:relative;z-index:1;height:calc(100dvh - 62px);background:none}.feed-body .feed.gliding{scroll-snap-type:none;-webkit-mask-image:linear-gradient(transparent 26px,#000 62px);mask-image:linear-gradient(transparent 26px,#000 62px)}
 .feed-body .slide{box-sizing:border-box;height:calc(100dvh - 62px);padding:62px 0 18px;display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) var(--cw) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto}
 .feed-body .slide .ph.bg,.feed-body .slide .scrim{position:relative;inset:auto;grid-area:1/2/5/3;width:auto;height:auto;overflow:hidden}
 .feed-body .slide .ph.bg img{position:absolute;inset:0}
