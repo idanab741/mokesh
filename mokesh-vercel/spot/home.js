@@ -57,8 +57,9 @@ function underLead(list){
 function planHome(arts){
   let left = mixed(arts, homeHeat);
   const take = list => { left = left.filter(a => !list.includes(a)); return list; };
-  const first = opener(left), chosen = deskYou(left.filter(a => a !== first));
-  const lead = take([...(first ? [first] : []), ...underLead(left.filter(a => !a.pick && a !== first && !chosen.includes(a)))]);
+  const first = opener(left), live = liveEvents(arts), running = live.flatMap(e => e.list), chosen = deskYou(left.filter(a => a !== first && !running.includes(a)));
+  const lead = take([...(first ? [first] : []), ...underLead(left.filter(a => !a.pick && a !== first && !chosen.includes(a) && !running.includes(a)))]);
+  take(running);
   const mine = take(chosen);
   const pick = take(left.filter(a => a.pick).slice(0, 1))[0];
   const world = chosenCountries(arts).map(c => ({ c, a: left.find(a => a.country === c.id) })).filter(w => w.a);
@@ -67,7 +68,7 @@ function planHome(arts){
   mine.forEach((a, i) => you.splice([0, 1, 3][i], 0, a));     // the reader's own stories stay between the desk's
   const hot = take(left.slice(0, 8));
   const five = take(left.slice(0, 20).sort((a, b) => readTime(a) - readTime(b)).slice(0, 5));
-  return { lead, pick, world, you: you.length > 2 ? you : [], five: five.length > 2 ? five : [], hot, more: left.slice(0, 6) };
+  return { lead, live, pick, world, you: you.length > 2 ? you : [], five: five.length > 2 ? five : [], hot, more: left.slice(0, 6) };
 }
 
 /* ---------- NOW: a headline ticker that never ends ---------- */
@@ -348,7 +349,7 @@ const pickHTML = a => `<a class="edp" href="${articleUrl(a)}">${photoHTML(a)}<sp
 function renderHome(){
   const arts = (window.SPOT && SPOT.articles) || [], h = planHome(arts);
   let html = '';
-  if(arts[0]) html += tickerHTML(arts) + leadHTML(h.lead);
+  if(arts[0]) html += tickerHTML(arts) + leadHTML(h.lead) + h.live.map(e => liveHTML(e, h.lead)).join('');
   html += headHTML('לאן מחליקים?') + '<section class="cstage" id="cube" aria-label="ערוצי FLOW, החליקו לדפדוף"></section><div class="clabel" id="clabel"></div>';
   if(h.you.length) html += headHTML('בשבילך') + deckHTML(h.you);
   if(h.hot.length) html += headHTML('הכי חם עכשיו') + `<div class="srow">${h.hot.map(a => storyCardHTML(a)).join('')}</div>`;

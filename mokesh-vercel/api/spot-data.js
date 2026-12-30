@@ -73,9 +73,12 @@ async function pick(query) {
   }
   if (about) return { rows: await stories(`ents=cs.{${quoted(about)}}&${NEWEST}&limit=100`) };
   // the home page: the newest, plus the stories of each country and the editor's pick, however old
-  const [fresh, world, picks] = await Promise.all([
-    stories(`${NEWEST}&limit=200`), stories(`country=not.is.null&country=neq.il&${NEWEST}&limit=80`), stories(`pick=is.true&${NEWEST}&limit=2`)]);
-  return { rows: unique([fresh, world, picks]) };
+  const [fresh, news, world, picks] = await Promise.all([
+    stories(`${NEWEST}&limit=200`), stories(`mag=eq.now&order=created_at.desc&limit=60`), stories(`country=not.is.null&country=neq.il&${NEWEST}&limit=80`), stories(`pick=is.true&${NEWEST}&limit=2`)]);
+  // a running event (blocks holds 'live:<its name>') comes with all of its stories
+  const events = [...new Set([...news, ...fresh].flatMap(a => (a.blocks || []).filter(b => b.startsWith('live:'))))].slice(0, 4);
+  const running = await Promise.all(events.map(b => stories(`blocks=cs.{${quoted(b)}}&order=created_at.desc&limit=30`).catch(() => [])));
+  return { rows: unique([fresh, news, world, picks, ...running]) };
 }
 
 export default async function handler(req, res) {
