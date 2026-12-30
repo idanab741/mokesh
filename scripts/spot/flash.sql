@@ -18,7 +18,8 @@ grant select (id, said, said_at, source, url, at, hidden) on public.spot_flash t
 -- picky: a feed that also carries columns and analysis; only what reads like news passes
 create table if not exists public.spot_flash_feeds (
   url text primary key, source text not null, topic text not null, picky boolean not null default false,
-  active boolean not null default true, asked bigint, asked_at timestamptz, ok_at timestamptz, note text);
+  active boolean not null default true, asked bigint, asked_at timestamptz, ok_at timestamptz, note text,
+  every int not null default 50);                                                                         -- seconds between two readings
 alter table public.spot_flash_feeds enable row level security;
 insert into public.spot_flash_feeds (url, source, topic, picky) values
   ('https://www.ynet.co.il/Integration/StoryRss1854.xml', 'ynet', 'news', false),
@@ -31,11 +32,25 @@ insert into public.spot_flash_feeds (url, source, topic, picky) values
   ('https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=585', 'גלובס', 'money', true),
   ('https://www.inn.co.il/Rss.aspx', 'ערוץ 7', 'news', false)
 on conflict (url) do nothing;
+-- Not here on purpose: Walla (its feed is for non-commercial use only), The Times of Israel and Maariv (they refuse automated readers).
+insert into public.spot_flash_feeds (url, source, topic, picky, every) values
+  ('https://www.srugim.co.il/feed', 'סרוגים', 'news', true, 110),
+  ('https://api.axios.com/feed/', 'Axios', 'news', true, 300),
+  ('https://www.cbsnews.com/latest/rss/main', 'CBS News', 'news', true, 110),
+  ('https://feeds.nbcnews.com/nbcnews/public/news', 'NBC News', 'news', true, 110),
+  ('https://moxie.foxnews.com/google-publisher/world.xml', 'Fox News', 'news', true, 300),
+  ('https://rss.politico.com/politics-news.xml', 'Politico', 'news', true, 600),
+  ('https://www.aljazeera.com/xml/rss/all.xml', 'אל-ג׳זירה', 'news', true, 110),
+  ('https://www.france24.com/en/rss', 'France 24', 'news', true, 170),
+  ('https://www.euronews.com/rss', 'Euronews', 'news', true, 110),
+  ('https://www.tmz.com/rss.xml', 'TMZ', 'entertainment', true, 170),
+  ('https://variety.com/feed/', 'Variety', 'entertainment', true, 170)
+on conflict (url) do nothing;
 
 create or replace function public.spot_flash_text(s text) returns text language sql immutable set search_path = '' as $f$
   select btrim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(
-    regexp_replace(coalesce(s, ''), '<!\[CDATA\[|\]\]>', '', 'g'),
-    '&lt;', '<'), '&gt;', '>'), '&quot;', '"'), '&apos;', ''''), '&#39;', ''''), '&nbsp;', ' '), '&amp;', '&'),
+    regexp_replace(regexp_replace(regexp_replace(coalesce(s, ''), '<!\[CDATA\[|\]\]>', '', 'g'), '&#(0?39|821[67]|x27|x2019);', '''', 'g'), '&#(822[01]|0?34);', '"', 'g'),
+    '&#8211;', '-'), '&lt;', '<'), '&gt;', '>'), '&quot;', '"'), '&apos;', ''''), '&nbsp;', ' '), '&amp;', '&'),
     '<[^>]*>', ' ', 'g'), '\s+', ' ', 'g')) $f$;
 
 -- the words that carry a headline, without the letter Hebrew glues to their front
@@ -62,7 +77,7 @@ revoke all on function public.spot_flash_level(text, text[]) from public, anon, 
 -- One number for whoever waits to write: how many heavy leads of the last 45 minutes nobody has said or put aside (hidden) yet.
 create or replace function public.spot_pulse() returns json language sql stable security definer set search_path = '' as $f$
   select json_build_object('now', count(*) filter (where level = 1), 'soon', count(*) filter (where level = 2), 'last', coalesce(max(id), 0))
-  from public.spot_flash where said is null and not hidden and level < 3 and seen_at > now() - interval '45 minutes' $f$;
+  from public.spot_flash where said is null and not hidden and level < 3 and seen_at > now() - interval '45 minutes' and at > now() - interval '3 hours' $f$;
 revoke all on function public.spot_pulse() from public;
 grant execute on function public.spot_pulse() to anon, authenticated;
 
@@ -71,7 +86,7 @@ declare f record; r record; e bigint; i text; t text; u text; d timestamptz; w t
   for f in select * from public.spot_flash_feeds where active and asked is not null loop
     select status_code, content, error_msg into r from net._http_response where id = f.asked;
     if not found then continue; end if;
-    k := k + 1;
+    k := k + 1; delete from net._http_response where id = f.asked;                                      -- some feeds are heavy, and the project is small
     if r.status_code is distinct from 200 then
       update public.spot_flash_feeds set asked = null, note = left(coalesce(r.error_msg, 'HTTP ' || r.status_code), 200) where url = f.url; continue;
     end if;
@@ -80,9 +95,9 @@ declare f record; r record; e bigint; i text; t text; u text; d timestamptz; w t
         begin
           t := public.spot_flash_text(substring(i from '<title>(.*?)</title>'));
           u := public.spot_flash_text(substring(i from '<link>(.*?)</link>'));
-          d := least(public.spot_flash_text(substring(i from '<pubDate>(.*?)</pubDate>'))::timestamptz, now());
+          d := least(public.spot_flash_text(coalesce(substring(i from '<pubDate>(.*?)</pubDate>'), substring(i from '<dc:date>(.*?)</dc:date>')))::timestamptz, now());
         exception when others then continue; end;
-        if u !~ '^https://' or length(t) not between 18 and 130 or d is null or d < now() - interval '24 hours' then continue; end if;
+        if u !~ '^https://' or u ~ '/(video|videos|podcasts?|programmes?)/' or length(t) not between 18 and 130 or d is null or d < now() - interval '24 hours' then continue; end if;
         if t ~ '^אנשי השנה|תוכן (שיווקי|ממומן|מקודם|פרסומי)|^(בשיתוף|בחסות) ' then continue; end if;   -- paid series, not news
         if f.picky and (length(t) < 32 or t ~ '[?!|…]' or t ~ '^["''״]' or t ~ '(^|[ :])(למה|איך|מה|כמה|מדוע|האם|כך|הכירו|דעה|פרשנות|זה|זמן) ') then continue; end if;
         if exists (select 1 from public.spot_flash x where x.url = u) then
@@ -106,7 +121,7 @@ declare f record; r record; e bigint; i text; t text; u text; d timestamptz; w t
   -- asks again once a minute; an answer that never came is given up after two
   update public.spot_flash_feeds x set asked_at = now(), asked = net.http_get(url := x.url,
       headers := '{"User-Agent":"SpotBot/1.0 (+content discovery; contact via site)","Accept":"application/rss+xml, application/xml, text/xml"}'::jsonb, timeout_milliseconds := 15000)
-    where active and (asked_at is null or asked_at < now() - interval '50 seconds') and (asked is null or asked_at < now() - interval '2 minutes');
+    where active and (asked_at is null or asked_at < now() - make_interval(secs => every)) and (asked is null or asked_at < now() - interval '2 minutes');
   if extract(minute from now()) = 7 then                                                                -- the clock's own diary, two runs a minute
     delete from cron.job_run_details where jobid in (select jobid from cron.job where jobname = 'flow-flash') and end_time < now() - interval '6 hours';
   end if;
