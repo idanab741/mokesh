@@ -145,6 +145,8 @@ const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
 // moment and never swaps it. A story without one stays plain until its photo is found.
 const CM_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H11l-5 4v-4H3z"/></svg>';
 const cdnFor = a => a && a.photo ? a.photo.url : BLANK;
+// photo.at is where the person is in the photo, so no crop cuts them out (api/spot-focus.js)
+const atOf = p => p && /^\d{1,3}% \d{1,3}%$/.test(p.at || '') ? ` style="object-position:${p.at}"` : '';
 function creditHTML(p){
   const link = (url, text) => url ? `<a href="${esc(safeLink(url))}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
   return p.license
@@ -156,7 +158,7 @@ async function loadImage(slot){
   const own = ((window.SPOT && SPOT.articles) || []).find(a => a.id === q1 && a.photo);
   const p = own && own.photo;                              // found once by the content engine, so visitors never use up the photo quota
   if(!p){ if(base) base.src = TOPIC_CDN[slot.dataset.topic] || TOPIC_CDN._default; return; }
-  if(!base) slot.insertAdjacentHTML('beforeend', `<img src="${esc(p.url)}" alt="${esc(p.alt)}">`);
+  if(!base) slot.insertAdjacentHTML('beforeend', `<img src="${esc(p.url)}"${atOf(p)} alt="${esc(p.alt)}">`);
   else { if(base.src !== p.url) base.src = p.url; base.alt = p.alt; }
   if(p.photographer) slot.insertAdjacentHTML('beforeend', creditHTML(p));
 }
@@ -296,7 +298,7 @@ function watchFlashes(el, draw){
   ask(); document.addEventListener('visibilitychange', ask);
   const t = setInterval(() => { if(el.isConnected) return ask(); clearInterval(t); document.removeEventListener('visibilitychange', ask); }, 5000);
 }
-const photoSpan = (a, cls = '') => `<span class="ph ${cls}" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic || '')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt=""></span>`;
+const photoSpan = (a, cls = '') => `<span class="ph ${cls}" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic || '')}"><img class="ph-base" src="${esc(cdnFor(a))}"${atOf(a && a.photo)} alt=""></span>`;
 
 // small action-rail icons
 const ACT = {
@@ -442,7 +444,7 @@ function mountFold(head){
   let stories = null, now = null, timer = 0;
   const get = () => stories ??= (spotKept('') ? Promise.resolve(spotKept('').data) : fetchSpot('')).then(d => d.articles || []).catch(() => { stories = null; return []; });
   const small = u => String(u).replace(/([?&]w=)\d+/, '$1480');
-  const card = a => `<a href="${articleUrl(a)}" tabindex="-1"><img src="${esc(small(cdnFor(a)))}" alt=""><b>${esc(a.title)}</b></a>`;
+  const card = a => `<a href="${articleUrl(a)}" tabindex="-1"><img src="${esc(small(cdnFor(a)))}"${atOf(a.photo)} alt=""><b>${esc(a.title)}</b></a>`;
   const make = async id => {
     const seen = new Set(), fresh = a => a.photo && magOf(a).id === id && !seen.has(a.photo.url) && seen.add(a.photo.url);      // the same photo is not shown twice side by side
     const list = id ? (await get()).filter(fresh).slice(0, 5) : CHANNELS.filter(c => c.logo);
@@ -774,7 +776,7 @@ const chipHTML = a => {
 // tall portrait "story" card for the horizontal הכי-חם rail — sharp corners
 function storyCardHTML(a, noChip){
   return `<a class="scard" href="${articleUrl(a)}">
-    <span class="ph" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt=""></span>
+    <span class="ph" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}"${atOf(a && a.photo)} alt=""></span>
     <span class="sc-ov" aria-hidden="true"></span>
     ${noChip ? '' : chipHTML(a)}
     <span class="sc-t">${esc(a.title)}</span>
@@ -818,7 +820,7 @@ function towerHTML(arts){
     if(a) used.add(a.id);
     html += `<article class="tw m-${a ? TOWER_MOVE[id] : 'solo'}" data-id="${id}" data-move="${a ? TOWER_MOVE[id] : 'solo'}" style="--bg:${CHAN_BG[id]};--ink:${CHAN_INK[id]}">
       <a class="tw-a" href="${a ? articleUrl(a) : '/spot/ch?id=' + id}">
-        ${a ? `<span class="tw-pic"><span class="ph" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span></span><span class="tw-plate"></span>` : ''}
+        ${a ? `<span class="tw-pic"><span class="ph" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}"${atOf(a && a.photo)} alt="" loading="lazy"></span></span><span class="tw-plate"></span>` : ''}
         <span class="tw-t"><span>${esc(a ? a.title : CUBE_TAGS[id] || ch.heb)}</span>${a ? '' : '<small>הכתבות הראשונות בדרך</small>'}</span>
       </a>
       <a class="tw-l" href="/spot/ch?id=${id}" aria-label="${esc(ch.name)}"><img src="${markOf(ch)}" alt="" style="--lh:${logoH(id, 22)}px"></a>
@@ -923,7 +925,7 @@ function mountTower(){
 // one big landscape feature card — sharp
 function featureCardHTML(a){
   return `<a class="fcard" href="${articleUrl(a)}">
-    <span class="ph" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span>
+    <span class="ph" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}"${atOf(a && a.photo)} alt="" loading="lazy"></span>
     <span class="fc-ov" aria-hidden="true"></span>
     <span class="fc-b">${chipHTML(a)}<span class="fc-t">${esc(a.title)}</span>
     <span class="fc-m">${readTime(a)} דק׳ קריאה</span></span>
@@ -1028,7 +1030,7 @@ function landSpotLogo(){
 function leadHTML(arts){
   const [a, ...rest] = arts;
   const topic = x => esc(((SPOT.topics || []).find(t => t.id === x.topic) || {}).label || '');
-  const pic = (x, cls) => `<span class="ph ${cls}" data-q="${esc(x.id)}" data-q2="${esc(imgQ2(x))}" data-topic="${esc(x.topic||'')}"><img class="ph-base" src="${esc(cdnFor(x))}" alt=""></span>`;
+  const pic = (x, cls) => `<span class="ph ${cls}" data-q="${esc(x.id)}" data-q2="${esc(imgQ2(x))}" data-topic="${esc(x.topic||'')}"><img class="ph-base" src="${esc(cdnFor(x))}"${atOf(x && x.photo)} alt=""></span>`;
   const meta = x => `<span class="ld-m">${readTime(x)} דק׳ קריאה</span>`;
   return `<section class="lead">
     <a class="ld-main" href="${articleUrl(a)}">${pic(a, 'ld-pic')}
@@ -1041,7 +1043,7 @@ function hotCardHTML(a){
   return `<a class="lrow" href="${articleUrl(a)}">
     <span class="lr-b">${chipHTML(a)}<h3>${esc(a.title)}</h3>
     <span class="lr-m">${readTime(a)} דק׳ קריאה</span></span>
-    <span class="ph lr-thumb" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span>
+    <span class="ph lr-thumb" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}"${atOf(a && a.photo)} alt="" loading="lazy"></span>
   </a>`;
 }
 
