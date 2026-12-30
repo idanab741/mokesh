@@ -54,6 +54,23 @@ function underLead(list){
   const step = a => isLead(a) ? 0 : isBig(a) ? 1 : (a.rank || 3) >= 4 ? 2 : 3;
   return list.map(a => [a, step(a)]).sort((p, q) => p[1] - q[1]).map(p => p[0]).slice(0, 3);   // sort keeps the order inside each step
 }
+// "5 דקות פנויות?" holds only long stories: the ones the desk marked (home-long) first, then the longest
+// there are. A story under three minutes never gets in, and with fewer than three the block stays hidden.
+const LONG_MIN = 3;
+function longReads(list){
+  const desk = a => (a.blocks || []).includes('home-long') ? 1 : 0;
+  return list.filter(a => a.photo && readTime(a) >= LONG_MIN).sort((a, b) => desk(b) - desk(a) || readTime(b) - readTime(a)).slice(0, 5);
+}
+// "בחירת העורך": a story the editor marked (pick) holds the place for a day. After that the place changes
+// by itself every four hours, between the longest full stories of the last days. All were approved by the editor.
+const PICK_HOURS = 4;
+function editorPick(list){
+  const age = a => Date.now() - new Date(a.created_at || a.date || 0), marked = list.find(a => a.pick && age(a) < 864e5);
+  if(marked) return marked;
+  const can = list.filter(a => a.photo && (a.rank || 3) >= 4 && a.mag !== 'now' && age(a) < 3 * 864e5 && !(a.blocks || []).includes('home-long'))
+    .sort((a, b) => readTime(b) - readTime(a) || (a.id < b.id ? -1 : 1)).slice(0, 12);
+  return can[Math.floor(Date.now() / (PICK_HOURS * 36e5)) % (can.length || 1)];
+}
 function planHome(arts){
   let left = mixed(arts, homeHeat);
   const take = list => { left = left.filter(a => !list.includes(a)); return list; };
@@ -61,13 +78,13 @@ function planHome(arts){
   const lead = take([...(first ? [first] : []), ...underLead(left.filter(a => !a.pick && a !== first && !chosen.includes(a) && !running.includes(a)))]);
   take(running);
   const mine = take(chosen);
-  const pick = take(left.filter(a => a.pick).slice(0, 1))[0];
+  const pick = take([editorPick(left)].filter(Boolean))[0];
   const world = chosenCountries(arts).map(c => ({ c, a: left.find(a => a.country === c.id) })).filter(w => w.a);
   take(world.map(w => w.a));
+  const five = take(longReads(left));
   const you = take(forYou(left, 5 - mine.length));
   mine.forEach((a, i) => you.splice([0, 1, 3][i], 0, a));     // the reader's own stories stay between the desk's
   const hot = take(left.slice(0, 8));
-  const five = take(left.slice(0, 20).sort((a, b) => readTime(a) - readTime(b)).slice(0, 5));
   return { lead, live, pick, world, you: you.length > 2 ? you : [], five: five.length > 2 ? five : [], hot, more: left.slice(0, 6) };
 }
 
@@ -255,17 +272,17 @@ function mountDeck(){
   lay();
 }
 
-/* ---------- 5 דקות פנויות?: five short stories, one screen each ---------- */
+/* ---------- 5 דקות פנויות?: five long stories, one screen each ---------- */
 const STORY_MS = 7000;
 function storyHTML(list){
-  return `<section class="st5" aria-label="חמישה סיפורים קצרים" style="--ms:${STORY_MS}ms">
+  return `<section class="st5" aria-label="חמישה סיפורים ארוכים" style="--ms:${STORY_MS}ms">
     ${list.map(a => `<div class="st-s">${photoHTML(a)}<span class="st-ov"></span></div>`).join('')}
     <div class="st-bars">${list.map(() => '<i><b></b></i>').join('')}</div><div class="st-n"></div>
     <button class="st-b st-prev" aria-label="הסיפור הקודם"></button><button class="st-b st-next" aria-label="הסיפור הבא"></button>
     ${list.map((a, i) => `<a class="st-t" href="${articleUrl(a)}"><strong>${esc(a.title)}</strong><span>${esc(a.sub)}</span><em>${i + 1 < list.length ? 'הסיפור הבא: ' + esc(list[i + 1].title) : 'זה הסיפור האחרון להיום'}</em></a>`).join('')}
   </section>`;
 }
-function mountStories(){
+function mountStories(list){
   const box = document.querySelector('.st5');
   if(!box) return;
   const S = [...box.querySelectorAll('.st-s')], T = [...box.querySelectorAll('.st-t')], B = [...box.querySelectorAll('.st-bars i')], n = S.length;
@@ -275,7 +292,7 @@ function mountStories(){
     S.forEach((e, k) => e.classList.toggle('on', k === at));
     T.forEach((e, k) => { e.classList.toggle('on', k === at); e.tabIndex = k === at ? 0 : -1; });
     B.forEach((e, k) => { e.className = ''; e.offsetWidth; e.className = k < at ? 'full' : k === at ? 'now' : ''; });
-    box.querySelector('.st-n').textContent = `${at + 1} מתוך ${n}`;
+    box.querySelector('.st-n').textContent = `${at + 1} מתוך ${n} · ${readTime(list[at])} דק׳ קריאה`;
   };
   box.querySelector('.st-bars').addEventListener('animationend', () => show(at + 1));
   // sides turn the page (Hebrew reads right to left, so next is on the left); a swipe does too
@@ -301,7 +318,7 @@ function mountStories(){
 /* ---------- העולם עכשיו: one story from each country the reader follows ---------- */
 const clockIn = tz => new Date().toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit', timeZone: tz });
 function worldRows(world){
-  return world.map(({ c, a }) => `<a class="wd" href="${articleUrl(a)}">${photoHTML(a)}<span class="wd-b"><span class="wd-c">${esc(c.name)}<time data-tz="${c.tz}">${clockIn(c.tz)}</time></span><strong>${esc(a.title)}</strong></span></a>`).join('');
+  return world.map(({ c, a }) => `<a class="wd" href="${articleUrl(a)}">${photoHTML(a)}<span class="wd-b"><span class="wd-c"><b>${flagHTML(c)}${esc(c.name)}</b><time data-tz="${c.tz}">${clockIn(c.tz)}</time></span><strong>${esc(a.title)}</strong></span></a>`).join('');
 }
 function worldHTML(world){
   return `<section class="world"><div id="worldRows">${worldRows(world)}</div><button class="wd-pick" id="wdPick">+ בחירת מדינות</button></section>`;
@@ -319,7 +336,7 @@ function openCountries(arts, opener){
   d.className = 'cpick'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'בחירת מדינות');
   d.innerHTML = `<div class="cp-sheet"><header><h2>בחירת מדינות</h2><button class="cp-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
       <p>מאילו מדינות להביא לכם סיפורים?</p></header>
-    <div class="cp-list">${open.map(c => `<button class="cp-c" data-id="${c.id}" aria-pressed="${on.has(c.id)}"><img src="https://images.unsplash.com/photo-${c.img}?w=360&h=250&fit=crop&q=75&fm=jpg" alt=""><b>${esc(c.name)}</b><i></i></button>`).join('')}</div>
+    <div class="cp-list">${open.map(c => `<button class="cp-c" data-id="${c.id}" aria-pressed="${on.has(c.id)}">${flagHTML(c)}<b>${esc(c.name)}</b></button>`).join('')}</div>
     <button class="cp-ok"></button></div>`;
   const ok = d.querySelector('.cp-ok');
   const count = () => { ok.disabled = !on.size; ok.textContent = !on.size ? 'בחרו לפחות מדינה אחת' : on.size === 1 ? 'שמירה · מדינה אחת' : `שמירה · ${on.size} מדינות`; };
@@ -362,7 +379,7 @@ function renderHome(){
   document.getElementById('home').innerHTML = html + '<div class="f2-end"></div>';
   mountSpotCube('cube', null, 'clabel');
   if(!WIDE.matches) mountDeck();                           // swiped by a finger; wide.css lays the same stories side by side
-  mountTicker(); mountNewsList(arts); mountAlerts(arts); mountStories(); mountWorld(arts);
+  mountTicker(); mountNewsList(arts); mountAlerts(arts); mountStories(h.five); mountWorld(arts);
   fillImages(); mountTower();
 }
 
