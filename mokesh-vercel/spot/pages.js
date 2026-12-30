@@ -11,8 +11,8 @@ function hottest(arts, n){
   const per = {}, pics = new Set(), told = new Set();
   return arts.filter(a => a.photo).sort((a, b) => hotness(b) - hotness(a)).filter(a => {
     const m = magOf(a).id, s = a.story || a.id;
-    if(pics.has(a.photo.url) || told.has(s) || (per[m] || 0) > 1) return false;
-    pics.add(a.photo.url); told.add(s); per[m] = (per[m] || 0) + 1; return true;
+    if(pics.has(photoKey(a)) || told.has(s) || (per[m] || 0) > 1) return false;
+    pics.add(photoKey(a)); told.add(s); per[m] = (per[m] || 0) + 1; return true;
   }).slice(0, n);
 }
 
@@ -31,7 +31,7 @@ async function discover(){
     + (places.length ? headline('מה חם בכל מדינה') + `<div class="lands" role="tablist">${places.map((p, i) => `<button role="tab" aria-selected="${!i}" data-land="${p.c.id}">${flagHTML(p.c)}<b>${esc(p.c.name)}</b></button>`).join('')}</div><div id="land" class="pg-g"></div>` : '')
     + headline('כל המגזינים') + `<div class="pg-m">${CHANNELS.filter(c => c.logo).map(c => `<a href="/spot/ch?id=${c.id}" style="background:${CHAN_BG[c.id]};color:${CHAN_INK[c.id]}"><img src="${markOf(c)}" alt="${esc(c.name)}" style="height:${logoH(c.id, 20)}px"><span>${esc(c.heb)}</span></a>`).join('')}</div>`;
   const land = id => {
-    const seen = new Set(), l = places.find(p => p.c.id === id).l.filter(a => !seen.has(a.photo.url) && seen.add(a.photo.url)).slice(0, 4);
+    const all = places.find(p => p.c.id === id).l, top = new Set(hot.map(photoKey)), l = [...onePhoto(all, top), ...onePhoto(all).filter(a => top.has(photoKey(a)))].slice(0, 4);   // what is not in the ten comes first
     $('land').innerHTML = l.map(a => card(a)).join(''); fillImages();
   };
   if(places.length) land(places[0].c.id);
