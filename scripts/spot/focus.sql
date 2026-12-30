@@ -20,11 +20,13 @@ declare f record; r record; v text; n int := 0; m int := 0; begin
       where id = f.article and photo->>'url' = f.url and not photo ? 'at';
     n := n + 1;
   end loop;
-  for f in select a.id, a.photo->>'url' u from public.spot_articles a left join public.spot_focus x on x.article = a.id
+  -- newest first, a few at a time, and gently with Wikimedia
+  for f in select id, u from (select a.id, a.photo->>'url' u, row_number() over (partition by a.photo->>'url' ~ 'wikimedia' order by coalesce(a.ok_at, a.created_at) desc) k
+      from public.spot_articles a left join public.spot_focus x on x.article = a.id
       where a.status = 'published' and a.photo->>'url' is not null and not a.photo ? 'at'
         and a.photo->>'url' ~ '^(/|https://(images\.unsplash\.com|(upload|thumb)\.wikimedia\.org|i\.ytimg\.com)/)'
         and (x.article is null or x.url <> a.photo->>'url' or (x.asked is null and x.tries < 5 and x.asked_at < now() - make_interval(mins => x.tries * x.tries)))
-      order by coalesce(a.ok_at, a.created_at) desc limit 2 loop
+      ) q where k <= case when u ~ 'wikimedia' then 2 else 8 end loop
     insert into public.spot_focus as s (article, url, asked, asked_at, tries)
       values (f.id, f.u, net.http_get(url := 'https://mokesh-psi.vercel.app/api/spot-focus?id=' || f.id || '&v=' || left(md5(f.u), 8), timeout_milliseconds := 25000), now(), 1)
       on conflict (article) do update set asked = excluded.asked, asked_at = now(), tries = case when s.url = excluded.url then s.tries + 1 else 1 end, url = excluded.url;
