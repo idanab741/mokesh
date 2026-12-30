@@ -1,15 +1,19 @@
--- The flashes (מבזקים): short live headlines, apart from FLOW's own stories. Lives in the database and
--- needs no AI and no paid service: twice a minute spot_flash_tick() lays the answers that came from the
+-- The flashes (מבזקים): short updates, apart from FEED's own stories. The feeds are only leads: a row is
+-- shown once `said` holds the same news in our own words (update spot_flash set said = '...' where id = ...);
+-- the table refuses five words in a row from the source. Twice a minute spot_flash_tick() lays the answers that came from the
 -- feeds on the table, and once a minute it asks the feeds again. /api/spot-flash shows them.
 -- To take one off the site:  update spot_flash set hidden = true where id = ...
 -- To stop them all:          select cron.unschedule('flow-flash')
 create table if not exists public.spot_flash (
   id bigint generated always as identity primary key,
   url text not null unique, title text not null, topic text not null, source text not null,
-  at timestamptz not null, seen_at timestamptz not null default now(), hidden boolean not null default false);
+  at timestamptz not null, seen_at timestamptz not null default now(), hidden boolean not null default false,
+  said text, said_at timestamptz);
 create index if not exists spot_flash_at on public.spot_flash (at desc);
 alter table public.spot_flash enable row level security;
-create policy spot_flash_public_read on public.spot_flash for select to anon, authenticated using (not hidden);
+create policy spot_flash_public_read on public.spot_flash for select to anon, authenticated using (not hidden and said is not null);
+revoke all on public.spot_flash from anon, authenticated;                                       -- the source's own headline never leaves
+grant select (id, said, said_at, source, url, at, hidden) on public.spot_flash to anon, authenticated;
 
 -- picky: a feed that also carries columns and analysis; only what reads like news passes
 create table if not exists public.spot_flash_feeds (
@@ -59,7 +63,7 @@ declare f record; r record; i text; t text; u text; d timestamptz; w text[]; n i
         if t ~ '^אנשי השנה|תוכן (שיווקי|ממומן|מקודם|פרסומי)|^(בשיתוף|בחסות) ' then continue; end if;   -- paid series, not news
         if f.picky and (length(t) < 32 or t ~ '[?!|…]' or t ~ '^["''״]' or t ~ '(^|[ :])(למה|איך|מה|כמה|מדוע|האם|כך|הכירו|דעה|פרשנות|זה|זמן) ') then continue; end if;
         if exists (select 1 from public.spot_flash x where x.url = u) then
-          update public.spot_flash x set title = t where x.url = u and x.title <> t; continue;           -- the desk there corrected it
+          update public.spot_flash x set title = t, said = null where x.url = u and x.title <> t; continue;   -- the desk there corrected it: say it again
         end if;
         w := public.spot_flash_words(t);
         if exists (select 1 from public.spot_flash x                                                     -- told already, by another desk
@@ -84,4 +88,19 @@ declare f record; r record; i text; t text; u text; d timestamptz; w text[]; n i
 end $f$;
 revoke all on function public.spot_flash_tick() from public, anon, authenticated;
 revoke all on function public.spot_flash_text(text), public.spot_flash_words(text) from public, anon, authenticated;
+-- true when five words in a row of ours stand in theirs
+create or replace function public.spot_flash_copied(ours text, theirs text) returns boolean language sql immutable set search_path = '' as $f$
+  with w as (select array_remove(regexp_split_to_array(regexp_replace(ours, '["''״׳]', '', 'g'), '[^א-תa-zA-Z0-9]+'), '') o,
+                    ' ' || array_to_string(array_remove(regexp_split_to_array(regexp_replace(theirs, '["''״׳]', '', 'g'), '[^א-תa-zA-Z0-9]+'), ''), ' ') || ' ' t)
+  select coalesce(bool_or(position(' ' || array_to_string(o[i:i+4], ' ') || ' ' in t) > 0), false) from w, generate_series(1, greatest(cardinality(o) - 4, 0)) i $f$;
+create or replace function public.spot_flash_own() returns trigger language plpgsql set search_path = '' as $f$ begin
+  if new.said is null then new.said_at := null; return new; end if;
+  if tg_op = 'UPDATE' and new.said is not distinct from old.said and new.title = old.title then return new; end if;
+  if length(new.said) not between 12 and 90 then raise exception 'flash %: 12 to 90 letters', new.id; end if;
+  if btrim(new.said) = btrim(new.title) or public.spot_flash_copied(new.said, new.title) then raise exception 'flash %: copied from the source, say it in our words', new.id; end if;
+  new.said_at := now(); return new;
+end $f$;
+create or replace trigger spot_flash_own before insert or update on public.spot_flash for each row execute function public.spot_flash_own();
+revoke all on function public.spot_flash_copied(text, text), public.spot_flash_own() from public, anon, authenticated;
+
 select cron.schedule('flow-flash', '30 seconds', 'select public.spot_flash_tick()');

@@ -20,7 +20,7 @@ begin
     'top', coalesce((select json_agg(t) from (
       select a.id, a.title, count(distinct w.v) as n from public.spot_views w join public.spot_articles a on a.id = w.article and a.status = 'published'
       where w.at >= d0 group by a.id, a.title order by n desc, a.id limit 5) t), '[]'::json),
-    'flash', (select json_build_object('hour', count(*) filter (where at > now() - interval '1 hour'), 'last', max(at)) from public.spot_flash where not coalesce(hidden, false)),
+    'flash', (select json_build_object('hour', count(*) filter (where at > now() - interval '1 hour'), 'last', max(at)) from public.spot_flash where said is not null and not coalesce(hidden, false)),
     'week', (select json_build_object('ok', count(*) filter (where action in ('up','keep')), 'down', count(*) filter (where action = 'down'),
         'why', (select reason from public.spot_decisions where action = 'down' and reason is not null and at > now() - interval '7 days' group by reason order by count(*) desc, reason limit 1))
       from public.spot_decisions where at > now() - interval '7 days'));
