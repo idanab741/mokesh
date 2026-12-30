@@ -410,17 +410,98 @@ const COUNTRIES = [
 ];
 const flagHTML = c => `<img class="flag" src="/spot/assets/flags/${c.id}.svg" alt="" width="4" height="3" loading="lazy">`;
 const BOTTOM_TABS = [
-  { id:'home',     label:'ראשי',   href:'/spot',          icon:'<path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z"/>' },
-  { id:'feed',     label:'רילס', href:'/spot/feed',     icon:'<path d="M4 3h16v18H4z"/><path d="M10 8l6 4-6 4z" fill="currentColor"/>' },
-  { id:'discover', label:'גלה',    href:'/spot/discover', icon:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>' },
-  { id:'saved',    label:'שמור',   href:'/spot/saved',    icon:'<path d="M6 3h12v18l-6-5-6 5z"/>' },
+  { id:'home',     label:'ראשי',   href:'/spot',          icon:'<path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z"/>', full:'<path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z" fill="currentColor"/>' },
+  { id:'feed',     label:'רילס', href:'/spot/feed',     icon:'<path d="M4 3h16v18H4z"/><path d="M10 8l6 4-6 4z" fill="currentColor"/>', full:'<path d="M4 3h16v18H4zM10 8v8l6-4z" fill="currentColor" stroke="none"/><path d="M4 3h16v18H4z"/>' },
+  { id:'discover', label:'גלה',    href:'/spot/discover', icon:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>', full:'<circle cx="11" cy="11" r="7" fill="currentColor" fill-opacity=".22"/><path d="M16.5 16.5L21 21" stroke-width="3.4"/>' },
+  { id:'saved',    label:'שמור',   href:'/spot/saved',    icon:'<path d="M6 3h12v18l-6-5-6 5z"/>', full:'<path d="M6 3h12v18l-6-5-6 5z" fill="currentColor"/>' },
 ];
 function bottomNavHTML(active){
-  return `<nav class="tabbar" aria-label="ניווט ראשי">` + BOTTOM_TABS.map(t =>
-    `<a class="tab ${t.id===active?'on':''}" href="${t.href}"${t.id===active?' aria-current="page"':''}>
-       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${t.icon}</svg>
-       <span>${esc(t.label)}</span>
-     </a>`).join('') + `</nav>`;
+  const face = (t, icon) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${icon}</svg><span>${esc(t.label)}</span>`;
+  return `<nav class="tabbar glass" aria-label="ניווט ראשי"><div class="gl-row">` + BOTTOM_TABS.map(t =>
+    `<a class="tab ${t.id===active?'on':''}" href="${t.href}" draggable="false"${t.id===active?' aria-current="page"':''}>${face(t, t.icon)}</a>`).join('')
+    + `</div>${lensHTML(BOTTOM_TABS.map(t => `<span class="tab">${face(t, t.full)}</span>`).join(''))}</nav>`;
+}
+// The glass drop over the chosen tab. It holds its own copy of the row, in orange and slightly larger, so what is
+// under it looks seen through a lens; two more copies, bent further and in split colours, show at its rim while it moves.
+function lensHTML(row){
+  return `<div class="lens" aria-hidden="true"><div class="gl-copy">${row}</div><div class="lens-rim"><div class="gl-copy a">${row}</div><div class="gl-copy b">${row}</div></div><i></i></div>`;
+}
+// Moves the drop on a spring: to the finger, to the tab under the mouse, or to the open page's own tab.
+// The next page picks the movement up where this one left it, so a tap reads as one motion.
+function mountGlass(bar, key){
+  const row = bar.querySelector('.gl-row'), lens = bar.querySelector('.lens'), links = [...row.querySelectorAll('a')], calm = calmMotion();
+  const home = links.find(a => a.classList.contains('on')) || null;
+  let over = null, finger = null, down = null, dragged = false, chosen = null;
+  let x = null, v = 0, w = 0, lift = 0, lv = 0, frame = 0, last = 0, spots = [];
+  const measure = () => { spots = links.map(a => ({ a, x: a.offsetLeft + a.offsetWidth / 2, w: a.offsetWidth })); };
+  const spot = a => spots.find(s => s.a === a);
+  const nearest = px => spots.reduce((m, s) => Math.abs(s.x - px) < Math.abs(m.x - px) ? s : m);
+  const aim = () => { const s = spot(chosen || over || home); if(finger === null) return s; const n = nearest(finger); return { x: Math.max(spots.at(-1).x, Math.min(spots[0].x, finger)), w: n.w }; };
+  const paint = () => {
+    const pull = Math.min(.3, Math.abs(v) / 5200), st = bar.style;
+    st.setProperty('--x', x.toFixed(2) + 'px'); st.setProperty('--w', w.toFixed(2) + 'px'); st.setProperty('--lift', Math.max(0, Math.min(1.2, lift)).toFixed(3));
+    st.setProperty('--sx', (1 + pull + lift * .16).toFixed(4)); st.setProperty('--sy', (1 - pull * .45 + lift * .3).toFixed(4));
+  };
+  const tick = now => {
+    const to = aim(); frame = 0;
+    if(!to){ lens.classList.remove('in'); bar.style.setProperty('--w', '0px'); x = null; return; }
+    if(x === null){ x = to.x; w = to.w; v = 0; }
+    lens.classList.add('in');
+    let left = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    const up = finger !== null || down || Math.abs(to.x - x) > 7 ? 1 : 0;
+    for(; left > 0; left -= .004){
+      const d = Math.min(.004, left), k = finger !== null ? 900 : 300, c = finger !== null ? 52 : 25;
+      v += (k * (to.x - x) - c * v) * d; x += v * d;
+      lv += (380 * (up - lift) - 30 * lv) * d; lift += lv * d;
+      w += (to.w - w) * Math.min(1, d * 16);
+    }
+    const still = Math.abs(to.x - x) < .15 && Math.abs(v) < 4 && Math.abs(up - lift) < .004 && Math.abs(lv) < .05 && Math.abs(to.w - w) < .2;
+    if(still || calm){ x = to.x; v = 0; w = to.w; lift = calm ? 0 : up; lv = 0; }
+    paint();
+    if(!still && !calm) frame = requestAnimationFrame(tick);
+  };
+  const go = () => { if(!frame){ last = performance.now(); frame = requestAnimationFrame(tick); } };
+  const start = () => {
+    measure(); if(!bar.offsetWidth) return;
+    let was = null; try { was = JSON.parse(sessionStorage.getItem(key)); sessionStorage.removeItem(key); } catch(e){}
+    if(was && home && Date.now() - was.at < 4000 && was.size === bar.offsetWidth && !calm){ x = was.x; v = was.v; w = was.w; lift = was.lift; } else x = null;
+    last = performance.now(); tick(last);
+  };
+  const keep = () => { if(x !== null && chosen) try { sessionStorage.setItem(key, JSON.stringify({ x, v, w, lift, size: bar.offsetWidth, at: Date.now() })); } catch(e){} };
+  const leave = a => { chosen = a; keep(); go(); };
+
+  bar.addEventListener('pointerover', e => { if(e.pointerType === 'mouse'){ over = e.target.closest('.gl-row a'); go(); } });
+  bar.addEventListener('pointerleave', e => { if(e.pointerType === 'mouse'){ over = null; go(); } });
+  bar.addEventListener('focusin', e => { if(e.target.matches(':focus-visible')){ over = e.target; bar.classList.add('keys'); go(); } });
+  bar.addEventListener('focusout', () => { if(bar.classList.contains('keys')){ over = null; bar.classList.remove('keys'); go(); } });
+  // touch: the drop comes to the finger, follows it along the bar, and opens the tab it is let go on
+  bar.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'mouse' || !e.isPrimary) return;
+    down = { id: e.pointerId, x: e.clientX, left: bar.getBoundingClientRect().left + bar.clientLeft }; dragged = false; over = e.target.closest('.gl-row a'); go();
+  });
+  bar.addEventListener('pointermove', e => {
+    if(!down || e.pointerId !== down.id) return;
+    if(!dragged && Math.abs(e.clientX - down.x) < 9) return;
+    if(!dragged){ dragged = true; try { bar.setPointerCapture(e.pointerId); } catch(err){} }
+    finger = e.clientX - down.left; go();
+  });
+  const up = e => {
+    if(!down || e.pointerId !== down.id) return;
+    const to = dragged && finger !== null && e.type === 'pointerup' ? nearest(finger).a : null;
+    down = null; finger = null; over = null;
+    if(to && to !== home){ leave(to); location.href = to.href; }
+    go();
+  };
+  bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+  bar.addEventListener('click', e => {
+    if(dragged){ dragged = false; e.preventDefault(); return; }
+    const a = e.target.closest('.gl-row a');
+    if(a && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && new URL(a.href).pathname !== location.pathname) leave(a);
+  });
+  addEventListener('pagehide', keep);
+  addEventListener('pageshow', e => { if(e.persisted){ chosen = over = finger = down = null; start(); } });      // back to a page kept in memory
+  new ResizeObserver(() => { cancelAnimationFrame(frame); frame = 0; start(); }).observe(bar);
+  document.fonts?.ready.then(() => { measure(); go(); });
 }
 // On a computer the tabs move to the top (wide.css). The magazines are met in the turning box and on the wall of colour.
 const WIDE = matchMedia('(min-width:1000px)');
@@ -429,8 +510,9 @@ function mountWideHead(active){
     if(!WIDE.matches || document.querySelector('.w-head')) return;
     document.body.insertAdjacentHTML('afterbegin', `<header class="w-head"><div class="w-bar">
       <a class="w-logo" href="/spot" aria-label="FLOW, לעמוד הראשי"><video autoplay muted loop playsinline poster="/spot/assets/flow-bar2.png"><source src="/spot/assets/flow-bar2.webm" type="video/webm"><source src="/spot/assets/flow-bar2.mp4" type="video/mp4"></video></a>
-      <nav aria-label="ניווט ראשי">${BOTTOM_TABS.map(t => `<a href="${t.href}"${t.id === active && !/article|\/a\//.test(location.pathname) ? ' class="on" aria-current="page"' : ''}>${esc(t.label)}</a>`).join('')}<a href="/spot#tower">מגזינים</a></nav>
+      <nav class="glass" aria-label="ניווט ראשי"><div class="gl-row">${BOTTOM_TABS.map(t => `<a href="${t.href}"${t.id === active && !/article|\/a\//.test(location.pathname) ? ' class="on" aria-current="page"' : ''}>${esc(t.label)}</a>`).join('')}<a href="/spot#tower">מגזינים</a></div>${lensHTML([...BOTTOM_TABS.map(t => t.label), 'מגזינים'].map(n => `<span>${esc(n)}</span>`).join(''))}</nav>
       <time>${new Date().toLocaleDateString('he-IL', { weekday:'long', day:'numeric', month:'long' })}</time>${active === 'home' ? '<button class="w-mn f2-mn" data-menu aria-label="הגדרות והעדפות"><i></i></button>' : ''}</div></header>`);
+    mountGlass(document.querySelector('.w-bar .glass'), 'flow_glassTop');
     if(calmMotion()) document.querySelector('.w-logo video').pause();
   };
   add(); WIDE.addEventListener('change', add);
@@ -438,10 +520,7 @@ function mountWideHead(active){
 function mountBottomNav(active){
   document.body.insertAdjacentHTML('beforeend', bottomNavHTML(active));
   mountWideHead(active);
-  const bar = document.querySelector('.tabbar'), mark = to => bar.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === to));
-  const here = bar.querySelector('.on');
-  bar.addEventListener('click', e => { const t = e.target.closest('.tab'); if(t && !e.metaKey && !e.ctrlKey) mark(t); });   // answers the finger at once
-  addEventListener('pageshow', e => { if(e.persisted) mark(here); });                                                  // back to a page kept in memory
+  mountGlass(document.querySelector('.tabbar'), 'flow_glass');
   // once this page is quiet, bring the other tabs to the device, so a tap opens them from there
   const warm = () => { BOTTOM_TABS.filter(t => t.id !== active).forEach(t => fetch(t.href).catch(() => {})); if(!spotKept('')) fetchSpot('').catch(() => {}); };
   const later = () => setTimeout(warm, 900);
