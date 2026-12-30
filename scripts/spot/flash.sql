@@ -43,8 +43,31 @@ create or replace function public.spot_flash_words(s text) returns text[] langua
   select coalesce(array_agg(distinct case when length(w) >= 5 then regexp_replace(w, '^[והבלכמש]', '') else w end), '{}')
   from regexp_split_to_table(regexp_replace(s, '["''״׳]', '', 'g'), '[^א-תa-zA-Z0-9]+') w where length(w) >= 3 $f$;
 
+-- How much a lead weighs. 1 = breaking, 2 = important, 3 = the rest. `echo` = other desks that told the same story since.
+alter table public.spot_flash add column if not exists echo text[] not null default '{}', add column if not exists level smallint not null default 3;
+create or replace function public.spot_flash_level(t text, echo text[]) returns smallint language sql immutable set search_path = '' as $f$
+  with p as (select
+      case when t ~ 'הרוג|נהרג|נרצח|נספ[הו]|פיגוע|יירוט|אזעק|חוסל|חיסול|מת בגיל|הלך לעולמו|הלכה לעולמה|רעידת אדמה|צונאמי|התרסק|קרס|הפסקת אש|הכריז[הו]? מלחמה|מצב חירום|חטופ|שיגור|התפטר|הודח|פורש'
+             or t ~* '\m(killed|dead|dies|died|attack|earthquake|tsunami|crash(es|ed)?|explosion|ceasefire|resigns?|assassinat|shooting|state of emergency|breaking)' then 3 else 0 end
+    + case when t ~ 'תקף|תקפ|תקיפה|מתקפה|לתקוף|השמיד|ירי|ירו |חילופי אש|טיל|כטב|פיצוץ|פינוי|כוננות|קבינט|פיקוד העורף|הצנזורה|נעצר|פסק דין|הורשע|שביתה|שריפה|סופה|שיטפון|עסקה|אקזיט|ריבית'
+             or t ~* '\m(strikes?|missiles?|drones?|troops|arrest(s|ed)?|verdict|guilty|evacuat|wildfire|hurricane|sanctions|deal|recall|outage)\M' then 2 else 0 end
+    + case when t ~ 'טראמפ|איראן|חיזבאללה|לבנון|סוריה|עזה|חמאס|צה["״]?ל|ראש הממשלה|רה["״]מ|פוטין|ארה["״]ב'
+             or t ~* '\m(trump|iran|israeli?|hezbollah|gaza|lebanon|putin|white house)\M' then 1 else 0 end
+    + 2 * cardinality(echo)
+    - case when t ~ '^[^:|]{2,34}: ["״]|["״]$|^["״]|\?$|^צפו|^תיעוד|^שידור חי' then 2 else 0 end                 -- somebody said something
+    - case when t ~ '(רוכב|הולך רגל|קורקינט).*(נפצע|בינוני|קל)' then 2 else 0 end as n)
+  select (case when n >= 5 then 1 when n >= 3 then 2 else 3 end)::smallint from p $f$;
+revoke all on function public.spot_flash_level(text, text[]) from public, anon, authenticated;
+
+-- One number for whoever waits to write: how many heavy leads of the last 45 minutes nobody has said or put aside (hidden) yet.
+create or replace function public.spot_pulse() returns json language sql stable security definer set search_path = '' as $f$
+  select json_build_object('now', count(*) filter (where level = 1), 'soon', count(*) filter (where level = 2), 'last', coalesce(max(id), 0))
+  from public.spot_flash where said is null and not hidden and level < 3 and seen_at > now() - interval '45 minutes' $f$;
+revoke all on function public.spot_pulse() from public;
+grant execute on function public.spot_pulse() to anon, authenticated;
+
 create or replace function public.spot_flash_tick() returns text language plpgsql security definer set search_path = '' as $f$
-declare f record; r record; i text; t text; u text; d timestamptz; w text[]; n int := 0; k int := 0; begin
+declare f record; r record; e bigint; i text; t text; u text; d timestamptz; w text[]; n int := 0; k int := 0; begin
   for f in select * from public.spot_flash_feeds where active and asked is not null loop
     select status_code, content, error_msg into r from net._http_response where id = f.asked;
     if not found then continue; end if;
@@ -63,15 +86,18 @@ declare f record; r record; i text; t text; u text; d timestamptz; w text[]; n i
         if t ~ '^אנשי השנה|תוכן (שיווקי|ממומן|מקודם|פרסומי)|^(בשיתוף|בחסות) ' then continue; end if;   -- paid series, not news
         if f.picky and (length(t) < 32 or t ~ '[?!|…]' or t ~ '^["''״]' or t ~ '(^|[ :])(למה|איך|מה|כמה|מדוע|האם|כך|הכירו|דעה|פרשנות|זה|זמן) ') then continue; end if;
         if exists (select 1 from public.spot_flash x where x.url = u) then
-          update public.spot_flash x set title = t, said = null where x.url = u and x.title <> t; continue;   -- the desk there corrected it: say it again
+          update public.spot_flash x set title = t, said = null, level = public.spot_flash_level(t, x.echo) where x.url = u and x.title <> t; continue;   -- the desk there corrected it: say it again
         end if;
         w := public.spot_flash_words(t);
-        if exists (select 1 from public.spot_flash x                                                     -- told already, by another desk
+        select x.id into e from public.spot_flash x                                                      -- told already, by another desk: the story grows
              cross join lateral (select public.spot_flash_words(x.title) xw) a
              cross join lateral (select count(*) c from unnest(w) q where q = any(a.xw)) b
              where x.source <> f.source and x.at between d - interval '6 hours' and d + interval '6 hours'
-               and b.c >= 3 and b.c * 2 >= least(cardinality(w), cardinality(a.xw))) then continue; end if;
-        insert into public.spot_flash (url, title, topic, source, at) values (u, t, f.topic, f.source, d) on conflict (url) do nothing;
+               and b.c >= 3 and b.c * 2 >= least(cardinality(w), cardinality(a.xw)) order by b.c desc limit 1;
+        if found then
+          update public.spot_flash x set echo = x.echo || f.source, level = public.spot_flash_level(x.title, x.echo || f.source) where x.id = e and f.source <> all(x.echo); continue;
+        end if;
+        insert into public.spot_flash (url, title, topic, source, at, level) values (u, t, f.topic, f.source, d, public.spot_flash_level(t, '{}')) on conflict (url) do nothing;
         n := n + 1;
       end loop;
       update public.spot_flash_feeds set asked = null, ok_at = now(), note = null where url = f.url;
