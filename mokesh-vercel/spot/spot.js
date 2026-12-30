@@ -265,6 +265,14 @@ let FLASHES = [];
 const withinDay = at => Date.now() - new Date(at || 0) < 864e5;                 // last night's flash still shows its hour, not a date
 const flashLine = (arts, n) => [...newsOf(arts).map(a => ({ title: a.title, at: a.created_at, href: articleUrl(a) })),
   ...FLASHES.map(f => ({ title: f.title, at: f.at, href: safeLink(f.url) }))].sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0)).slice(0, n);
+// A page of news left open and looked at again much later starts over: new stories, new flashes, new code.
+let leftAt = document.hidden ? Date.now() : 0;
+const comeBack = () => {
+  if(document.hidden){ leftAt = leftAt || Date.now(); return; }
+  if(leftAt && Date.now() - leftAt > 6e5 && document.querySelector('.tick, #flash')) return location.reload();
+  leftAt = 0;
+};
+document.addEventListener('visibilitychange', comeBack);
 // Asks twice a minute while the page is looked at and el is still on it; draw() runs only when something changed.
 function watchFlashes(el, draw){
   let asked = 0, key = JSON.stringify(FLASHES);
@@ -272,7 +280,7 @@ function watchFlashes(el, draw){
     if(document.hidden || Date.now() - asked < 29000) return;
     asked = Date.now();
     try {
-      const r = await fetch('/api/spot-flash'), list = r.ok && (await r.json()).flashes;
+      const r = await fetch('/api/spot-flash', { cache:'no-store' }), list = r.ok && (await r.json()).flashes;
       if(!Array.isArray(list) || !el.isConnected) return;                       // on a failure, keep what is shown
       const now = JSON.stringify(list);
       if(now !== key){ key = now; FLASHES = list; draw(); }
