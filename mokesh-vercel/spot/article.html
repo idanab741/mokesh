@@ -13,12 +13,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=e7ab7470">
-<link rel="stylesheet" href="/spot/wide.css?v=2a653e09" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/spot.css?v=17d92236">
+<link rel="stylesheet" href="/spot/wide.css?v=79b7ce81" media="(min-width:1000px)">
 </head>
 <body class="art-body">
 <main id="main"></main>
-<script src="/spot/spot.js?v=3f62d668"></script>
+<script src="/spot/spot.js?v=ee0899a2"></script>
 <script defer src="/spot/weather.js?v=9a838c20"></script>
 <script src="/spot/comments.js?v=3124cbfa"></script>
 <script>
@@ -93,7 +93,7 @@
     <article>
       <header class="a-hero${film ? ' film' : ''}">
         ${film ? `<div class="a-film${film.wide ? ' wide' : ''}">${film.player}</div>` : photo(a)}
-        <a class="a-flag" href="/spot/ch?id=${ch.id}" aria-label="למגזין ${esc(ch.name)}"><img src="${markOf(ch)}" alt="${esc(ch.name)}"></a>
+        <a class="a-flag" href="/spot/ch?id=${ch.id}" aria-label="למגזין ${esc(ch.name)}"><img src="${markOf(ch)}" alt="${esc(ch.name)}" style="height:${logoH(ch.id, 21)}px"></a>
         <div class="a-top"><button data-back aria-label="חזרה">${svg('<path d="M9 4l8 8-8 8"/>')}</button><button data-share aria-label="שיתוף">${SHARE}</button></div>
         <div class="a-ht">${a.strap ? `<b class="a-strap">${esc(a.strap)}</b>` : ''}<h1${a.title.length > 46 ? ' class="long"' : ''}>${esc(a.title)}</h1><p>${esc(a.sub)}</p><small>${readTime(a)} דק׳ קריאה${a.date ? ' · ' + shortDate(a.date) : ''} · ${viewsHTML(a.views || 1)}</small></div>
       </header>

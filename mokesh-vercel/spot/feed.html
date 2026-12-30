@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=e7ab7470">
-<link rel="stylesheet" href="/spot/wide.css?v=2a653e09" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/spot.css?v=17d92236">
+<link rel="stylesheet" href="/spot/wide.css?v=79b7ce81" media="(min-width:1000px)">
 <style>@view-transition{navigation:auto}@media (max-width:999px){.r-back,.r-go{display:none}}</style>
 </head>
 <body class="feed-body has-tabbar">
@@ -34,7 +34,7 @@
 
 <div class="feed-hint" id="hint" aria-hidden="true">החליקו למעלה להמשך ↑</div>
 
-<script src="/spot/spot.js?v=3f62d668"></script>
+<script src="/spot/spot.js?v=ee0899a2"></script>
 <script src="/spot/comments.js?v=3124cbfa"></script>
 <script src="/spot/weather.js?v=9a838c20"></script>
 <script>
@@ -118,7 +118,7 @@ mountBottomNav('feed');
   function openMix(first){
     if(document.querySelector('.mix')) return closeMix();
     let picked = only ? [only.id] : mix();
-    const cell = (id, name, bg, logo) => `<button data-id="${id}" aria-label="${name}"><span><b>${name}</b><i style="background:${bg}"><img src="${logo}" alt=""></i></span></button>`;
+    const cell = (id, name, bg, logo) => `<button data-id="${id}" aria-label="${name}"><span><b>${name}</b><i style="background:${bg}"><img src="${logo}" alt="" style="height:${logoH(id, 16)}px"></i></span></button>`;
     document.body.insertAdjacentHTML('beforeend', `<div class="mix" role="dialog" aria-label="מה מעניין אותך?">
       <button class="mix-x" data-close>${first ? 'דילוג' : 'סגירה'}</button><header><h2>מה מעניין אותך?</h2><button class="mix-all"></button></header>
       <div class="mix-g">${SUBJECTS.map(([id, name]) => cell(id, name, id === 'now' ? CHAN_INK_BAND.now : CHAN_BG[id], markOf(channelOf(id)))).join('')}</div>

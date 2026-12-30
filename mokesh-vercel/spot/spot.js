@@ -509,7 +509,7 @@ const WIDE = matchMedia('(min-width:1000px)');
 const HEAD_MAGS = { now:'חדשות', go:'תיירות', play:'ספורט', pixel:'טכנולוגיה', glam:'זוהר', bite:'אוכל', frame:'קולנוע', echo:'מוזיקה', deal:'צרכנות' };
 function mountWideHead(active){
   const at = location.pathname.replace(/\.html$/, ''), open = at === '/spot/ch' ? new URLSearchParams(location.search).get('id') : '';
-  const cell = (id, name) => `<a class="wq${id && id === open ? ' on' : ''}" href="${id ? '/spot/ch?id=' + id : '/spot#tower'}" data-mag="${id}"${id === open && id ? ' aria-current="page"' : ''} style="--c:${id ? CHAN_BG[id] : '#111113'}" aria-label="${esc(name)}"><span class="wq-w">${esc(name)}</span><span class="wq-a" aria-hidden="true">${esc(name)}</span><span class="wq-b" aria-hidden="true">${id ? `<img src="${markOf(channelOf(id))}" alt="">` : esc(name)}</span></a>`;
+  const cell = (id, name) => `<a class="wq${id && id === open ? ' on' : ''}" href="${id ? '/spot/ch?id=' + id : '/spot#tower'}" data-mag="${id}"${id === open && id ? ' aria-current="page"' : ''} style="--c:${id ? CHAN_BG[id] : '#111113'}" aria-label="${esc(name)}"><span class="wq-w">${esc(name)}</span><span class="wq-a" aria-hidden="true">${esc(name)}</span><span class="wq-b" aria-hidden="true">${id ? `<img src="${markOf(channelOf(id))}" alt="" style="height:${logoH(id, 17)}px">` : esc(name)}</span></a>`;
   const tab = t => { const on = t.id === active && at === t.href; return `<a class="wt${on ? ' on' : ''}" href="${t.href}"${on ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">${on ? t.full : t.icon}</svg><span>${esc(t.label)}</span></a>`; };
   const add = () => {
     if(!WIDE.matches || document.querySelector('.w-head')) return;
@@ -535,7 +535,7 @@ function mountFold(head){
     const list = id ? (await get()).filter(fresh).slice(0, 5) : CHANNELS.filter(c => c.logo);
     if(!list.length) return null;
     box.insertAdjacentHTML('beforeend', id ? `<div class="wf" style="--c:${CHAN_BG[id]};--i:${CHAN_INK[id]}">${list.map(card).join('')}</div>`
-      : `<div class="wf wf-all">${list.map(c => `<a href="/spot/ch?id=${c.id}" tabindex="-1" style="background:${CHAN_BG[c.id]};color:${CHAN_INK[c.id]}"><img src="${markOf(c)}" alt=""><span>${esc(c.heb)}</span></a>`).join('')}</div>`);
+      : `<div class="wf wf-all">${list.map(c => `<a href="/spot/ch?id=${c.id}" tabindex="-1" style="background:${CHAN_BG[c.id]};color:${CHAN_INK[c.id]}"><img src="${markOf(c)}" alt="" style="height:${logoH(c.id, 15)}px"><span>${esc(c.heb)}</span></a>`).join('')}</div>`);
     const el = box.lastElementChild;
     await Promise.race([Promise.all([...el.querySelectorAll('img')].map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 450))]);      // opens with its photos, not before them
     return el;
@@ -627,17 +627,17 @@ const CUBE_TAGS = {
 // How much of each logo's height one letter takes (measured on the artwork). Logos are
 // sized by their LETTERS, so NOW's bubble or FRAME's border doesn't shrink the word.
 // Narrow alphabets (LIFE, GLAM, PIXEL, BITE) are set a touch lower so they look equal too.
-const LETTER = {
-  bite:.92, buzz:.48, cosmos:.485, deal:.56, echo:.46, frame:.4, gear:.89, glam:.86,
-  rise:.68, go:.96, life:.86, look:.9, now:.46, pixel:.87, play:1, spot:.78, earth:.8
+const LETTER = {   // letter height / logo height, measured on the letters themselves, so every logo has the same text size
+  bite:.995, buzz:.485, cosmos:.475, deal:.56, echo:.447, frame:.361, gear:.89, glam:.977,
+  rise:.82, go:.983, life:1, look:.94, now:.463, pixel:.997, play:.992, spot:.8, earth:.9
 };
 const logoH = (id, letter) => Math.round(letter / (LETTER[id] || 1) * 10) / 10;
 // transparent wordmark, trimmed to its content
-const markOf = ch => !ch.logo ? BLANK : '/spot/assets/' + ch.logo.replace('.png', '-m.png');
+const markOf = ch => !ch.logo ? BLANK : '/spot/assets/' + ch.logo.replace('.png', '-m.svg');
 // Size of the logo at the centre of the screen. The home page ends its flight on
 // this exact box and the spot page starts from it, so the page change is invisible.
 function centreBox(id, ratio){
-  const h = Math.min(logoH(id, 48), innerWidth * 0.78 / ratio);
+  const h = Math.min(logoH(id, WIDE.matches ? 80 : 48), innerWidth * 0.78 / ratio);
   return { h, w: h * ratio, x: innerWidth / 2, y: innerHeight * 0.45 };
 }
 const calmMotion = () => FS.has('calm', 1) || matchMedia('(prefers-reduced-motion:reduce)').matches;   // the phone's setting, or the one in FLOW's own settings
@@ -668,7 +668,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     d.className = 'cface';
     d.dataset.base = base; d.dataset.id = id;
     d.style.background = CHAN_BG[id] || '#eee';
-    d.innerHTML = `<img src="${markOf(ch)}" alt="${esc(ch.name)}" style="height:${logoH(id, LETTER_H)}px" draggable="false"><span class="cshade"></span>`;
+    d.innerHTML = `<img src="${markOf(ch)}" alt="${esc(ch.name)}" style="height:${logoH(id, LETTER_H) * 2}px" draggable="false"><span class="cshade"></span>`;
     return d;
   }
   function dots(){
@@ -740,7 +740,7 @@ function mountSpotCube(stageId, dotsId, labelId){
     f.dataset.base = base; f.dataset.id = id;
     f.style.background = CHAN_BG[id] || '#eee';
     const img = f.querySelector('img');
-    if(img){ img.src = markOf(ch); img.alt = ch.name; img.style.height = logoH(id, LETTER_H) + 'px'; }
+    if(img){ img.src = markOf(ch); img.alt = ch.name; img.style.height = logoH(id, LETTER_H) * 2 + 'px'; }
   }
   // after a snap, recycle the three faces instead of rebuilding — the front
   // face keeps its exact <img>, so the logo never reloads/flashes
@@ -906,7 +906,7 @@ function towerHTML(arts){
         ${a ? `<span class="tw-pic"><span class="ph" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic||'')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt="" loading="lazy"></span></span><span class="tw-plate"></span>` : ''}
         <span class="tw-t"><span>${esc(a ? a.title : CUBE_TAGS[id] || ch.heb)}</span>${a ? '' : '<small>הכתבות הראשונות בדרך</small>'}</span>
       </a>
-      <a class="tw-l" href="/spot/ch?id=${id}" aria-label="${esc(ch.name)}"><img src="${markOf(ch)}" alt=""></a>
+      <a class="tw-l" href="/spot/ch?id=${id}" aria-label="${esc(ch.name)}"><img src="${markOf(ch)}" alt="" style="--lh:${logoH(id, 22)}px"></a>
     </article>`;
   }
   return html ? `<section class="tower" id="tower">${html}</section>` : '';
