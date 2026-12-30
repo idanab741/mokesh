@@ -2,11 +2,10 @@
 // GET /api/spot-share?id=x   Only a published story's own photo is ever fetched.
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { stories } from './spot-data.js';
+import { stories, SITE } from './spot-data.js';
 
 const W = 1200, H = 630, MARK = 112;
 const LOGO = readFileSync(new URL('../spot/assets/flow-app-512.png', import.meta.url));
-const SITE = 'https://mokesh-psi.vercel.app';
 
 export async function sharePicture(photo) {
   const logo = await sharp(LOGO).resize(MARK, MARK).toBuffer();

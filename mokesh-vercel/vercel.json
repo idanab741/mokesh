@@ -2,6 +2,10 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/spot/sitemap.xml",
+      "destination": "/api/spot-sitemap"
+    },
+    {
       "source": "/spot/a/:id",
       "destination": "/api/spot-story?id=:id"
     }
