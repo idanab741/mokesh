@@ -75,17 +75,21 @@ async function pick(query) {
   }
   if (about) return { rows: await stories(`ents=cs.{${quoted(about)}}&${NEWEST}&limit=100`) };
   // the home page: the newest, plus the stories of each country and the editor's pick, however old
-  const [fresh, news, world, picks] = await Promise.all([
-    stories(`${NEWEST}&limit=200`), stories(`mag=eq.now&order=created_at.desc&limit=60`), stories(`country=not.is.null&country=neq.il&${NEWEST}&limit=160`), stories(`pick=is.true&${NEWEST}&limit=2`)]);
+  // the top of the page, as the editor set it in the desk: slot 1 is the main story, 2 to 4 are beside it
+  const [fresh, news, world, picks, front] = await Promise.all([
+    stories(`${NEWEST}&limit=200`), stories(`mag=eq.now&order=created_at.desc&limit=60`), stories(`country=not.is.null&country=neq.il&${NEWEST}&limit=160`), stories(`pick=is.true&${NEWEST}&limit=2`),
+    table('spot_front', 'select=slot,article_id&order=slot').catch(() => [])]);
   // a running event (blocks holds 'live:<its name>') comes with all of its stories
   const events = [...new Set([...news, ...fresh].flatMap(a => (a.blocks || []).filter(b => b.startsWith('live:'))))].slice(0, 8);
   const running = await Promise.all(events.map(b => stories(`blocks=cs.{${quoted(b)}}&order=created_at.desc&limit=30`).catch(() => [])));
-  return { rows: unique([fresh, news, world, picks, ...running]) };
+  const have = new Set([...fresh, ...news, ...world, ...picks].map(a => a.id)), miss = front.map(f => f.article_id).filter(id => !have.has(id));
+  const top = miss.length ? await stories(`id=in.(${miss.map(quoted).join(',')})`).catch(() => []) : [];
+  return { front, rows: unique([fresh, news, world, picks, top, ...running]) };
 }
 
 export default async function handler(req, res) {
-  let rows, rules, specials;
-  try { ({ rows, rules, specials } = await pick(req.query || {})); }
+  let rows, rules, specials, front;
+  try { ({ rows, rules, specials, front } = await pick(req.query || {})); }
   catch (e) {
     res.setHeader('Cache-Control', 'public, s-maxage=30');
     return res.status(502).json({ error: 'stories unavailable' });
@@ -100,5 +104,5 @@ export default async function handler(req, res) {
   // article is live within about a minute, with no rebuild and no DB hit per visitor.
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=240');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  return res.status(200).json({ topics: TOPICS, hero, flash, articles, ...(rules && { rules }), ...(specials && { specials }) });
+  return res.status(200).json({ topics: TOPICS, hero, flash, articles, ...(front && { front }), ...(rules && { rules }), ...(specials && { specials }) });
 }

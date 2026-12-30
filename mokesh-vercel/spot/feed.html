@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/spot/spot.css?v=bf89521c">
-<link rel="stylesheet" href="/spot/wide.css?v=ba05743e" media="(min-width:1000px)">
-<style>@view-transition{navigation:auto}</style>
+<link rel="stylesheet" href="/spot/wide.css?v=e55542ca" media="(min-width:1000px)">
+<style>@view-transition{navigation:auto}@media (max-width:999px){.r-back,.r-go{display:none}}</style>
 </head>
 <body class="feed-body has-tabbar">
 
@@ -170,12 +170,34 @@ mountBottomNav('feed');
     feed.focus({ preventScroll:true });
   });
 
+  // On a computer: the live story's own photo, blurred, fills the screen behind it, and arrows move between stories.
+  const wide = matchMedia('(min-width:1000px)');
+  document.body.insertAdjacentHTML('afterbegin', '<div class="r-back" aria-hidden="true"></div>');
+  document.body.insertAdjacentHTML('beforeend', `<div class="r-go"><button data-step="-1" aria-label="הסיפור הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button data-step="1" aria-label="הסיפור הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>`);
+  const back = document.querySelector('.r-back'), arrows = document.querySelector('.r-go');
+  const step = n => {
+    const live = feed.querySelector('.slide.live') || feed.querySelector('.slide');
+    (n > 0 ? live?.nextElementSibling : live?.previousElementSibling)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  };
+  function around(){
+    if(!wide.matches) return;
+    const live = feed.querySelector('.slide.live'), img = live?.querySelector('.ph.bg img');
+    const [up, down] = arrows.children; up.disabled = !live?.previousElementSibling; down.disabled = !live?.nextElementSibling;
+    if(!img || !img.complete || !img.naturalWidth || back.dataset.src === img.currentSrc) return;
+    back.dataset.src = img.currentSrc;
+    const i = document.createElement('i'); i.style.backgroundImage = `url(${JSON.stringify(img.currentSrc)})`;
+    back.append(i); setTimeout(() => { while(back.firstChild !== i && back.contains(i)) back.firstChild.remove(); }, 600);
+  }
+  feed.addEventListener('load', e => { if(e.target.closest('.slide.live')) around(); }, true);
+  wide.addEventListener('change', around);
+  arrows.addEventListener('click', e => { const b = e.target.closest('button'); if(b) step(+b.dataset.step); });
+
   function observeSlides(){
     if(io) io.disconnect();
     io = new IntersectionObserver(entries => entries.forEach(e => {
       if(e.isIntersecting && e.intersectionRatio > 0.6){
         feed.querySelectorAll('.slide.live').forEach(s => { if(s!==e.target) s.classList.remove('live'); });
-        e.target.classList.add('live'); watched.delete(e.target.dataset.id); watched.add(e.target.dataset.id);
+        e.target.classList.add('live'); watched.delete(e.target.dataset.id); watched.add(e.target.dataset.id); around();
         const nx = e.target.nextElementSibling?.querySelector('.ph[data-q]');
         if(nx && !nx.querySelector('img,.empty')) loadImage(nx);
       }
@@ -207,12 +229,10 @@ mountBottomNav('feed');
     }
   });
 
-  feed.addEventListener('keydown', e => {
-    if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  document.addEventListener('keydown', e => {
+    if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp' || e.target.closest('input,textarea,[role=dialog]') || document.querySelector('.mix,[role=dialog]:not([hidden])')) return;
     e.preventDefault();
-    const live = feed.querySelector('.slide.live') || feed.querySelector('.slide');
-    const t = e.key === 'ArrowDown' ? live?.nextElementSibling : live?.previousElementSibling;
-    t?.scrollIntoView({ behavior:'smooth' });
+    step(e.key === 'ArrowDown' ? 1 : -1);
   });
 
   let toastT;
