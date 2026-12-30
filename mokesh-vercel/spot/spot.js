@@ -1053,8 +1053,10 @@ function liveEvents(arts){
   arts.forEach(a => (a.blocks || []).filter(b => b.startsWith('live:')).forEach(b => (by[b.slice(5)] = by[b.slice(5)] || []).push(a)));
   const at = a => +new Date(a.created_at || a.date || 0);
   return Object.entries(by).map(([name, l]) => ({ name, list: l.sort((a, b) => at(b) - at(a)), last: Math.max(...l.map(at)) }))
-    .filter(e => e.list.length > 2 && Date.now() - e.last < 2 * 864e5).sort((a, b) => b.last - a.last).slice(0, 2);
+    .filter(e => e.list.length > 2 && Date.now() - e.last < 2 * 864e5).sort((a, b) => b.last - a.last).slice(0, 6);
 }
+// Several events stand side by side: a swipe on the phone, columns on a wide screen.
+const liveRow = (events, seen) => { const l = events.map(e => liveHTML(e, seen)).filter(Boolean); return l.length ? `<div class="lvs" data-n="${Math.min(l.length, 3)}">${l.join('')}</div>` : ''; };
 function liveHTML(e, seen){
   const l = e.list.filter(a => !(seen || []).includes(a)), top = l[0]; if(!top) return '';
   const when = a => { const d = new Date(a.created_at || a.date), t = d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }); return d.toDateString() === new Date().toDateString() ? t : `${d.getDate()}.${d.getMonth() + 1}, ${t}`; };
