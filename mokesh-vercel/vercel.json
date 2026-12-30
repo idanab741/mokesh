@@ -29,7 +29,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=120, s-maxage=0, must-revalidate"
+          "value": "public, max-age=120, s-maxage=0, stale-while-revalidate=86400"
         }
       ]
     },
@@ -38,7 +38,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=120, s-maxage=0, must-revalidate"
+          "value": "public, max-age=120, s-maxage=0, stale-while-revalidate=86400"
         }
       ]
     },
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "source": "/spot/:file(spot.js|spot.css|home.js|blocks.js|magazine.js|comments.js|weather.js|settings.js|contact.js)",
+      "source": "/spot/:file(spot.js|bar.js|pages.js|spot.css|wide.css|home.js|blocks.js|magazine.js|comments.js|weather.js|settings.js|contact.js)",
       "has": [
         {
           "type": "query",

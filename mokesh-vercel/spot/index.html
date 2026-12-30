@@ -37,7 +37,7 @@
 <link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/spot/assets/flow-start-320x568-2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/spot/spot.css?v=d1386b23">
+<link rel="stylesheet" href="/spot/spot.css?v=7cf18d12">
 <link rel="stylesheet" href="/spot/wide.css?v=b0b5ed93" media="(min-width:1000px)">
 <style>@view-transition{navigation:auto}</style>
 <!-- The opening screen: once per visit. Written here, not in the files, so it is the first thing painted. -->
@@ -72,6 +72,7 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
 </script>
 </head>
 <body class="flow2 has-tabbar">
+<script src="/spot/bar.js?v=a1c4ee04"></script><script>mountBar('home')</script>
   <div id="open" role="status" aria-label="FLOW נטען"><i></i><span><img src="/spot/assets/flow-open.png" alt=""></span></div>
   <script>
   /* opened() is called when the page is drawn; the orange then folds into the top bar and the flame lands in its place */
@@ -126,7 +127,7 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
 
   <main id="home"></main>
 
-  <script src="/spot/spot.js?v=0c4ee576"></script>
+  <script src="/spot/spot.js?v=6a3fdeb1"></script>
   <script src="/spot/home.js?v=92a1b0e4"></script>
   <script src="/spot/settings.js?v=afbacabd"></script>
   <script src="/spot/weather.js?v=9a838c20"></script>
