@@ -16,7 +16,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0A060C">
+<meta name="theme-color" content="#FF3305">
 <link rel="icon" type="image/png" href="/spot/assets/flow-app-192.png">
 <link rel="apple-touch-icon" href="/spot/assets/flow-app-180.png">
 <link rel="manifest" href="/spot/app.webmanifest">
@@ -24,49 +24,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=17d92236">
-<link rel="stylesheet" href="/spot/wide.css?v=79b7ce81" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/spot.css?v=d1386b23">
+<link rel="stylesheet" href="/spot/wide.css?v=b0b5ed93" media="(min-width:1000px)">
 <style>@view-transition{navigation:auto}</style>
 </head>
-<body class="home-body has-tabbar">
-
-<header class="home-top">
-  <a class="ht-brand" href="/spot" aria-label="FLOW"><img src="/spot/assets/flow-mark.png" alt=""><span class="word lat">FLOW</span></a>
-</header>
-
-<main class="home" id="page">
-  <div class="page-h"><h1>גלה</h1></div>
-  <section id="hot" class="hot"></section>
-
-  <section class="soon">
-    <div class="sec-title"><h2>בקרוב ב-FLOW</h2></div>
-    <div class="soon-grid">
-      <div class="soon-card"><span class="soon-ic">🗺️</span><b>מה חם בכל מדינה</b><p>מפת עולם אינטראקטיבית — גלו את הסיפורים הבולטים בכל מדינה, גם כאלה שלא הגיעו לתקשורת הבינלאומית.</p><span class="soon-tag">בפיתוח</span></div>
-      <div class="soon-card"><span class="soon-ic">📈</span><b>הטרנד הבא</b><p>זיהוי מוקדם של נושאים שצוברים עניין במהירות — תופעות תרבותיות וטרנדים לפני שהם מתפוצצים.</p><span class="soon-tag">בפיתוח</span></div>
-      <div class="soon-card"><span class="soon-ic">🔍</span><b>מתחת לרדאר</b><p>סיפורים יוצאי דופן ממקורות מקומיים קטנים ברחבי העולם — מקוריות וסקרנות, לא רק פופולריות.</p><span class="soon-tag">בפיתוח</span></div>
-      <div class="soon-card"><span class="soon-ic">⭐</span><b>מעקב אישי</b><p>עקבו אחרי אנשים, חברות, קבוצות ספורט ומדינות — פיד ייעודי לכל מה שמעניין אתכם.</p><span class="soon-tag">בפיתוח</span></div>
-    </div>
-  </section>
+<body class="pg has-tabbar">
+<header class="in-top"><img src="/spot/assets/flow-flame-w.png" alt="FLOW"></header>
+<main id="page">
+  <section class="pg-top"><div class="pg-h"><h1>מה שחם</h1></div>
+    <form class="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input type="search" name="q" placeholder="חיפוש בכל הסיפורים" aria-label="חיפוש בכל הסיפורים" autocomplete="off" enterkeyhint="search" maxlength="60"><button type="button" hidden aria-label="ניקוי החיפוש"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></form>
+    <div id="hot"></div></section>
+  <div id="found" aria-live="polite" hidden></div>
+  <div id="rest"></div>
 </main>
-
 <script src="/spot/spot.js?v=de8d120f"></script>
+<script>mountBottomNav('discover');</script>
+<script src="/spot/pages.js?v=8b9cd9ef"></script>
 <script defer src="/spot/weather.js?v=9a838c20"></script>
-<script>
-mountBottomNav('discover');
-(async function () {
-  try { await loadSpot(); } catch (e) { return; }
-
-  // "what's hot in the world" — ranked by recency (a v1 proxy for popularity)
-  const arts = SPOT.articles.slice(0, 8);
-  document.getElementById('hot').innerHTML = `
-    <div class="sec-title"><span class="flame">🌍</span><h2>מה חם בעולם</h2></div>
-    <ol class="hot-list big">
-      ${arts.map((a,i) => `<li><a href="${articleUrl(a)}"><span class="rank">${i+1}</span>
-        <span class="hli-body"><b>${esc(a.title)}</b><i>${esc(topicOf(a.topic).label)} · ${readTime(a)} דק׳</i></span>
-        <span class="ph" data-q="${esc(a.id)}"></span></a></li>`).join('')}
-    </ol>`;
-  fillImages();
-})();
-</script>
 </body>
 </html>
