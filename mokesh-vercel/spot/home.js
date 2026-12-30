@@ -77,11 +77,11 @@ function planHome(arts){
   const first = opener(left), live = liveEvents(arts), running = live.flatMap(e => e.list), chosen = deskYou(left.filter(a => a !== first && !running.includes(a)));
   const lead = take([...(first ? [first] : []), ...underLead(left.filter(a => !a.pick && a !== first && !chosen.includes(a) && !running.includes(a)))]);
   take(running);
+  const five = take(longReads(left.filter(a => !chosen.includes(a) && !a.pick)));
   const mine = take(chosen);
   const pick = take([editorPick(left)].filter(Boolean))[0];
   const world = chosenCountries(arts).map(c => ({ c, a: left.find(a => a.country === c.id) })).filter(w => w.a);
   take(world.map(w => w.a));
-  const five = take(longReads(left));
   const you = take(forYou(left, 5 - mine.length));
   mine.forEach((a, i) => you.splice([0, 1, 3][i], 0, a));     // the reader's own stories stay between the desk's
   const hot = take(left.slice(0, 8));
@@ -282,7 +282,7 @@ function storyHTML(list){
     ${list.map((a, i) => `<a class="st-t" href="${articleUrl(a)}"><strong>${esc(a.title)}</strong><span>${esc(a.sub)}</span><em>${i + 1 < list.length ? 'הסיפור הבא: ' + esc(list[i + 1].title) : 'זה הסיפור האחרון להיום'}</em></a>`).join('')}
   </section>`;
 }
-function mountStories(list){
+function mountStories(){
   const box = document.querySelector('.st5');
   if(!box) return;
   const S = [...box.querySelectorAll('.st-s')], T = [...box.querySelectorAll('.st-t')], B = [...box.querySelectorAll('.st-bars i')], n = S.length;
@@ -292,7 +292,7 @@ function mountStories(list){
     S.forEach((e, k) => e.classList.toggle('on', k === at));
     T.forEach((e, k) => { e.classList.toggle('on', k === at); e.tabIndex = k === at ? 0 : -1; });
     B.forEach((e, k) => { e.className = ''; e.offsetWidth; e.className = k < at ? 'full' : k === at ? 'now' : ''; });
-    box.querySelector('.st-n').textContent = `${at + 1} מתוך ${n} · ${readTime(list[at])} דק׳ קריאה`;
+    box.querySelector('.st-n').textContent = `${at + 1} מתוך ${n}`;
   };
   box.querySelector('.st-bars').addEventListener('animationend', () => show(at + 1));
   // sides turn the page (Hebrew reads right to left, so next is on the left); a swipe does too
@@ -379,7 +379,7 @@ function renderHome(){
   document.getElementById('home').innerHTML = html + '<div class="f2-end"></div>';
   mountSpotCube('cube', null, 'clabel');
   if(!WIDE.matches) mountDeck();                           // swiped by a finger; wide.css lays the same stories side by side
-  mountTicker(); mountNewsList(arts); mountAlerts(arts); mountStories(h.five); mountWorld(arts);
+  mountTicker(); mountNewsList(arts); mountAlerts(arts); mountStories(); mountWorld(arts);
   fillImages(); mountTower();
 }
 

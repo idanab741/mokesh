@@ -1027,3 +1027,4 @@ img{max-width:100%;display:block}
 .lv summary{padding:0;border-top:1px solid rgba(255,255,255,.2);font:800 17px/52px Heebo,sans-serif;cursor:pointer;list-style:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}.lv summary::-webkit-details-marker{display:none}
 .lvs + .f2-head{padding-top:32.6px!important;margin-top:0!important}@media (prefers-reduced-motion:reduce){.lvs-h i{animation:none}}
 .lv-l .vws{display:none}
+.flow2 .st-t .vws{display:none}
