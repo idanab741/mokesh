@@ -60,6 +60,12 @@ create or replace function public.spot_flash_words(s text) returns text[] langua
 
 -- How much a lead weighs. 1 = breaking, 2 = important, 3 = the rest. `echo` = other desks that told the same story since.
 alter table public.spot_flash add column if not exists echo text[] not null default '{}', add column if not exists level smallint not null default 3;
+-- A story people tell each other, though nobody was hurt: a denial, a split, a lawsuit, an apology, a leaked tape. Never below level 2.
+create or replace function public.spot_flash_talk(t text) returns boolean language sql immutable set search_path = '' as $f$
+  select t !~ '^(סקר|מדד) |^נתניהו' and (t ~ 'מכחיש|הכחיש|התגרש|גירוש|נפרד(ו|ה)? |התארס|מאורס|התחתנ|חתונה|בהריון|הריון|תובע|תבע|התנצל|הודלף|הוקלט|הקלטה|פליטת|סערה|נחשפ|חושפ?ף|חושפת|התוודה|סקנדל|שערורי|פוטר|מסתורי|נעלם|נעלמה|(^| )שיא '
+    or t ~* '\m(den(y|ies|ied)|divorc\w*|splits?|engaged|married|marries|wedding|pregnant|dating|lawsuit|sues|sued|fired|apologi\w+|leaked|slams|feud|cheat\w*|secret|scandal|stolen|missing|viral|bizarre|record|first ever|on leave|reunite\w*|quits)\M') $f$;
+revoke all on function public.spot_flash_talk(text) from public, anon, authenticated;
+alter table public.spot_flash add column if not exists talk boolean generated always as (public.spot_flash_talk(title)) stored;
 create or replace function public.spot_flash_level(t text, echo text[]) returns smallint language sql immutable set search_path = '' as $f$
   with p as (select
       case when t ~ 'הרוג|נהרג|נרצח|נספ[הו]|פיגוע|יירוט|אזעק|חוסל|חיסול|מת בגיל|הלך לעולמו|הלכה לעולמה|רעידת אדמה|צונאמי|התרסק|קרס|הפסקת אש|הכריז[הו]? מלחמה|מצב חירום|חטופ|שיגור|התפטר|הודח|פורש'
@@ -71,7 +77,7 @@ create or replace function public.spot_flash_level(t text, echo text[]) returns 
     + 2 * cardinality(echo)
     - case when t ~ '^[^:|]{2,34}: ["״]|["״]$|^["״]|\?$|^צפו|^תיעוד|^שידור חי' then 2 else 0 end                 -- somebody said something
     - case when t ~ '(רוכב|הולך רגל|קורקינט).*(נפצע|בינוני|קל)' then 2 else 0 end as n)
-  select (case when n >= 5 then 1 when n >= 3 then 2 else 3 end)::smallint from p $f$;
+  select (case when n >= 5 then 1 when n >= 3 or public.spot_flash_talk(t) then 2 else 3 end)::smallint from p $f$;
 revoke all on function public.spot_flash_level(text, text[]) from public, anon, authenticated;
 
 -- One number for whoever waits to write: how many heavy leads of the last 45 minutes nobody has said or put aside (hidden) yet.
