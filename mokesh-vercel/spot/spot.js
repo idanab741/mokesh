@@ -217,6 +217,10 @@ function stepBack(first, rest = []){
   shownNow = next; try { sessionStorage.setItem('flow_shown', JSON.stringify(next)); } catch(e){}
 }
 // The best first, without one magazine filling the top: each repeat among the last three costs a little.
+// A story lists the names it mentions. What it is about are the names its headline, the line under it or its event's name
+// say. A company that only supplied a number is mentioned, but the story is not about it.
+const says = (a, e) => { const t = [a.title, a.sub, a.strap].join(' '); return t.includes(e) || e.split(' ').some(w => w.length > 3 && t.includes(w)); };
+const mainEnts = a => (a.ents || []).filter(e => says(a, e));
 // One photo serves a page once. Two sizes of the same picture count as the same photo.
 const photoKey = a => a.photo && a.photo.url ? a.photo.url.replace(/[?].*$/, '').replace(/\/\d+px-[^/]*$/, '') : '';
 const onePhoto = (list, seen = new Set()) => { const s = new Set(seen); return list.filter(a => { const k = photoKey(a); return !k || (!s.has(k) && s.add(k)); }); };

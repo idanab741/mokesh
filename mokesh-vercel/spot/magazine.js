@@ -109,7 +109,7 @@ const VIEWS = {
   rail: l => `<div class="srow v-rail">${l.map(a => `<a class="scard" href="${articleUrl(a)}">${pic(a, 800)}<span class="sc-ov"></span><span class="sc-t">${kindHTML(a)}${esc(a.title)}</span></a>`).join('')}</div>`,
   list: l => `<div class="v-list">${l.map(row).join('')}</div>`,
   grid: l => `<div class="v-grid">${l.map(a => `<a href="${articleUrl(a)}">${pic(a, 700)}${kindHTML(a)}<strong>${esc(a.title)}</strong></a>`).join('')}</div>`,
-  places: l => `<div class="v-places">${l.map(a => `<a href="${articleUrl(a)}">${pic(a)}<span class="vp-t"><b>${esc(COUNTRY_NAME[a.country] || (a.ents || [])[0] || '')}</b><strong>${esc(a.title)}</strong></span></a>`).join('')}</div>`,
+  places: l => `<div class="v-places">${l.map(a => `<a href="${articleUrl(a)}">${pic(a)}<span class="vp-t"><b>${esc(COUNTRY_NAME[a.country] || (COUNTRIES.find(c => c.id === a.country) || {}).name || mainEnts(a)[0] || '')}</b><strong>${esc(a.title)}</strong></span></a>`).join('')}</div>`,
   // no numbers here: 1, 2, 3 would read as a ranking nobody measured
   index: l => `<ul class="v-index">${l.map(a => `<li><a href="${articleUrl(a)}"><span>${kindHTML(a)}<strong>${esc(a.title)}</strong><span class="mm">${esc(a.sub)}</span></span></a></li>`).join('')}</ul>`,
   guide: l => `<div class="srow v-guide">${l.map(a => `<a href="${articleUrl(a)}">${pic(a, 800)}<span><em class="mk">מדריך</em><strong>${esc(a.title)}</strong><span class="mm">${minutes(a)}</span></span></a>`).join('')}</div>`,
@@ -125,7 +125,7 @@ const blockHTML = b => `<section class="mblock b-${b.view}${b.special ? ' b-spec
 // The reader's own subjects first, then what the magazine really writes about, then its regular ones.
 function subjectsOf(mag, arts){
   const seen = {};
-  arts.forEach(a => (a.ents || []).forEach(e => { seen[e] = (seen[e] || 0) + 1; }));
+  arts.forEach(a => mainEnts(a).forEach(e => { seen[e] = (seen[e] || 0) + 1; }));
   const often = Object.entries(seen).filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).map(([e]) => e);
   const base = (MAGAZINES[mag] || { subs: [] }).subs, mine = FS.get('subs').filter(s => seen[s] || base.includes(s));
   return [...new Set([...mine, ...often.slice(0, 6), ...base])].slice(0, 12);

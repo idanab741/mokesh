@@ -22,11 +22,9 @@ async function discover(){
   const arts = SPOT.articles, hot = hottest(arts, 10);
   $('hot').innerHTML = `<ol class="ht">${hot.map((a, i) => `<li><a href="${articleUrl(a)}"><b class="ht-n">${i + 1}</b>${pic(a)}<span class="pg-t">${tag(a)}<strong>${esc(a.title)}</strong>${i ? '' : `<em>${esc(a.sub || '')}</em>`}</span></a></li>`).join('')}</ol>`;
 
-  // Who and what the stories of the last days are about. A name counts only where the headline, the line under it or the
-  // event's name say it: a company that only supplied the numbers is not what people talk about.
-  const says = (a, e) => { const t = [a.title, a.sub, a.strap].join(' '); return t.includes(e) || e.split(' ').some(w => w.length > 3 && t.includes(w)); };
+  // who and what the stories of the last days are about
   const n = {}, days = arts.filter(a => Date.now() - by(a) < 4 * 864e5), lands = new Set(['ישראל', 'ארצות הברית', 'ארה״ב', 'איחוד האמירויות', 'סין העממית', ...COUNTRIES.map(c => c.name)]);
-  days.forEach(a => new Set(a.ents || []).forEach(e => { if(!lands.has(e) && e.length < 19 && says(a, e)) n[e] = (n[e] || 0) + 1; }));
+  days.forEach(a => new Set(mainEnts(a)).forEach(e => { if(!lands.has(e) && e.length < 19) n[e] = (n[e] || 0) + 1; }));
   const talk = Object.entries(n).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 12);
   const places = COUNTRIES.map(c => ({ c, l: arts.filter(a => a.country === c.id && a.photo).sort((a, b) => by(b) - by(a)) })).filter(x => x.l.length > 1 && x.c.id !== 'il').sort((a, b) => b.l.length - a.l.length);
   $('rest').innerHTML = (talk.length > 3 ? headline('על מה מדברים') + `<div class="talk">${talk.map(([e]) => `<button data-find="${esc(e)}">${esc(e)}</button>`).join('')}</div>` : '')
@@ -45,7 +43,7 @@ async function discover(){
   const local = (q, from = SPOT.articles) => { const w = plain(q).split(/\s+/).filter(Boolean); return from.filter(a => { const t = plain([a.title, a.sub, a.strap, (a.ents || []).join(' '), a.topic, magOf(a).heb].join(' ')); return w.every(x => t.includes(x)); }); };
   const show = (q, l, done) => {
     l = l.filter(a => a.photo).sort((a, b) => by(b) - by(a)).slice(0, 60);
-    $('found').innerHTML = `<div class="pg-line pg-now"><h2>${l.length ? `${l.length === 1 ? 'סיפור אחד' : l.length + ' סיפורים'} על ״${esc(q)}״` : done ? `לא מצאנו סיפור על ״${esc(q)}״` : 'מחפשים…'}</h2><button type="button" data-back>חזרה</button></div>`
+    $('found').innerHTML = `<div class="pg-line pg-now"><h2>${l.length ? `${l.length === 1 ? 'תוצאה אחת' : l.length + ' תוצאות'} ל״${esc(q)}״` : done ? `לא מצאנו סיפור על ״${esc(q)}״` : 'מחפשים…'}</h2><button type="button" data-back>חזרה</button></div>`
       + (l.length ? `<div class="pg-g">${l.map(a => card(a)).join('')}</div>` : done ? '<p class="pg-p">נסו מילה אחת, או שם של אדם, מקום או מותג.</p>' : '');
     fillImages();
   };
