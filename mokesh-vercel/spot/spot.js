@@ -1168,7 +1168,7 @@ function liveEvents(arts){
 function liveRow(events, seen){
   const l = events.map(e => ({ name: e.name, body: liveHTML(e, seen), at: new Date(e.last) })).filter(e => e.body); if(!l.length) return '';
   const time = d => d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : `${d.getDate()}.${d.getMonth() + 1}`;
-  return `<section class="lvs" aria-label="סיפורים שעדיין קורים"><div class="lvs-h"><i></i><b lang="en">NONSTOP</b><span>סיפורים שעדיין קורים</span></div>
+  return `<section class="lvs" aria-label="סיפורים שעדיין קורים"><div class="lvs-h"><i></i><b lang="en">NONSTOP</b></div>
     <div class="lvs-t" role="tablist">${l.map((e, i) => `<button role="tab" id="lvt${i}" aria-controls="lvp${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}><time>${time(e.at)}</time>${esc(e.name)}</button>`).join('')}</div>
     ${l.map((e, i) => `<div class="lv" role="tabpanel" id="lvp${i}" aria-labelledby="lvt${i}"${i ? ' hidden' : ''}>${e.body}</div>`).join('')}</section>`;
 }
