@@ -39,19 +39,26 @@ const deskYou = list => list.filter(a => !a.pick && (a.blocks || []).includes('h
 // The home page is about what came in now: a new story gets a push that fades within hours.
 const justIn = a => 3 * Math.exp(-Math.max(0, Date.now() - new Date(a.created_at || a.date || 0)) / 144e5);
 const homeHeat = a => heat(a) + justIn(a);
-// Not every story can open the site. It is NOW's important stories with a picture, or one the desk
-// marked (home-lead, which adds a point), for two days; the strongest and newest of them opens.
+// Not every story can open the site. The top belongs to the stories the desk marked (home-lead, up to
+// three at a time, for two days). Only when none is marked does the biggest story of NOW take its place.
+const isFresh = a => Date.now() - new Date(a.created_at || a.date || 0) < 2 * 864e5;
+const isLead = a => (a.blocks || []).includes('home-lead') && isFresh(a);
+const isBig = a => isFresh(a) && ((a.rank || 3) >= 5 || (a.mag === 'now' && (a.rank || 3) >= 4));
 function opener(list){
-  const marked = a => (a.blocks || []).includes('home-lead'), fresh = a => Date.now() - new Date(a.created_at || a.date || 0) < 2 * 864e5;
-  const can = list.filter(a => !a.pick && a.photo), fit = can.filter(a => fresh(a) && (marked(a) || (a.mag === 'now' && (a.rank || 3) >= 4)));
-  const score = a => homeHeat(a) + (marked(a) ? 1 : 0);
-  return fit.sort((a, b) => score(b) - score(a))[0] || can[0];
+  const can = list.filter(a => !a.pick && a.photo), now = can.filter(a => a.mag === 'now' && isBig(a));
+  const from = [can.filter(isLead), now.filter(a => a.rank >= 5), now].find(l => l.length) || [];
+  return [...from].sort((a, b) => homeHeat(b) - homeHeat(a))[0] || can[0];
+}
+// The three rows under it: the other marked stories, then big ones, and full stories if those run out.
+function underLead(list){
+  const step = a => isLead(a) ? 0 : isBig(a) ? 1 : (a.rank || 3) >= 4 ? 2 : 3;
+  return list.map(a => [a, step(a)]).sort((p, q) => p[1] - q[1]).map(p => p[0]).slice(0, 3);   // sort keeps the order inside each step
 }
 function planHome(arts){
   let left = mixed(arts, homeHeat);
   const take = list => { left = left.filter(a => !list.includes(a)); return list; };
   const first = opener(left), chosen = deskYou(left.filter(a => a !== first));
-  const lead = take([...(first ? [first] : []), ...left.filter(a => !a.pick && a !== first && !chosen.includes(a))].slice(0, 4));
+  const lead = take([...(first ? [first] : []), ...underLead(left.filter(a => !a.pick && a !== first && !chosen.includes(a)))]);
   const mine = take(chosen);
   const pick = take(left.filter(a => a.pick).slice(0, 1))[0];
   const world = chosenCountries(arts).map(c => ({ c, a: left.find(a => a.country === c.id) })).filter(w => w.a);
@@ -363,7 +370,8 @@ function mountHomePull(){
   mountPull({ area: document.getElementById('home'), back: '#FF3305', ink: '#fff', load: async () => {
     const was = (SPOT && SPOT.articles) || [], ids = new Set(was.map(a => a.id)), got = await refreshSpot('');
     return { n: got.articles.filter(a => !ids.has(a.id)).length, draw: () => {
-      const h = planHome(was); stepBack(h.lead, [...h.you, ...h.hot, ...h.five, ...h.world.map(w => w.a)]);
+      // the one that opened is counted twice, so the next marked story opens after a refresh
+      const h = planHome(was); stepBack([...h.lead, h.lead[0]], [...h.you, ...h.hot, ...h.five, ...h.world.map(w => w.a)]);
       window.SPOT = got; renderHome();
     } };
   } });
