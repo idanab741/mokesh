@@ -1055,13 +1055,27 @@ function liveEvents(arts){
   return Object.entries(by).map(([name, l]) => ({ name, list: l.sort((a, b) => at(b) - at(a)), last: Math.max(...l.map(at)) }))
     .filter(e => e.list.length > 2 && Date.now() - e.last < 2 * 864e5).sort((a, b) => b.last - a.last).slice(0, 6);
 }
-// Several events, the newest first and in full; the rest shorter: from the second on a phone, from the fourth on a wide screen.
-const liveRow = (events, seen) => { const full = innerWidth >= 1000 ? 3 : 1, l = events.map((e, i) => liveHTML(e, seen, i >= full)).filter(Boolean); return l.length ? `<div class="lvs" data-n="${Math.min(l.length, 3)}">${l.join('')}</div>` : ''; };
-function liveHTML(e, seen, small){
+// All running events share one section, NONSTOP: a tab for each, the one that moved last is open.
+function liveRow(events, seen){
+  const l = events.map(e => ({ name: e.name, body: liveHTML(e, seen), at: new Date(e.last) })).filter(e => e.body); if(!l.length) return '';
+  const time = d => d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : `${d.getDate()}.${d.getMonth() + 1}`;
+  return `<section class="lvs" aria-label="סיפורים שעדיין קורים"><div class="lvs-h"><i></i><b lang="en">NONSTOP</b><span>סיפורים שעדיין קורים</span></div>
+    <div class="lvs-t" role="tablist">${l.map((e, i) => `<button role="tab" id="lvt${i}" aria-controls="lvp${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}><time>${time(e.at)}</time>${esc(e.name)}</button>`).join('')}</div>
+    ${l.map((e, i) => `<div class="lv" role="tabpanel" id="lvp${i}" aria-labelledby="lvt${i}"${i ? ' hidden' : ''}>${e.body}</div>`).join('')}</section>`;
+}
+function liveTab(b){
+  b.parentNode.querySelectorAll('button').forEach(x => { const on = x === b; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+  b.parentNode.scrollTo({ left: b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.lvs-t button'); if(b) liveTab(b); });
+document.addEventListener('keydown', e => {
+  const b = e.target.closest && e.target.closest('.lvs-t button'), to = b && { ArrowLeft: b.nextElementSibling, ArrowRight: b.previousElementSibling }[e.key];
+  if(to){ e.preventDefault(); liveTab(to); to.focus({ preventScroll: true }); }
+});
+function liveHTML(e, seen){
   const l = e.list.filter(a => !(seen || []).includes(a)), top = l[0]; if(!top) return '';
   const when = a => { const d = new Date(a.created_at || a.date), t = d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }); return d.toDateString() === new Date().toDateString() ? t : `${d.getDate()}.${d.getMonth() + 1}, ${t}`; };
   const row = a => `<a href="${articleUrl(a)}"><time>${when(a)}</time><b>${esc(a.title)}</b></a>`;
-  return `<section class="lv${small ? ' sm' : ''}" aria-label="${esc(e.name)}"><div class="lv-k"><i></i><b>${esc(e.name)}</b></div>
-    <a class="lv-top" href="${articleUrl(top)}">${photoSpan(top)}<span class="lv-t"><time>עודכן ${when(top)}</time><strong>${esc(top.title)}</strong><em>${esc(top.sub || '')}</em></span></a>
-    ${l.length > 1 ? `<div class="lv-l">${small ? '' : l.slice(1, 4).map(row).join('')}${l.length > (small ? 1 : 4) ? `<details><summary>כל ההתפתחויות (${l.length})</summary>${l.slice(small ? 1 : 4).map(row).join('')}</details>` : ''}</div>` : ''}</section>`;
+  return `<a class="lv-top" href="${articleUrl(top)}">${photoSpan(top)}<span class="lv-t"><time>עודכן ${when(top)}</time><strong>${esc(top.title)}</strong><em>${esc(top.sub || '')}</em></span></a>
+    ${l.length > 1 ? `<div class="lv-l">${l.slice(1, 4).map(row).join('')}${l.length > 4 ? `<details><summary>כל ההתפתחויות (${l.length})</summary>${l.slice(4).map(row).join('')}</details>` : ''}</div>` : ''}`;
 }
