@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FLOW</title>
-<meta name="description" content="FLOW: הסיפורים שזורמים אליך">
+<title>FEED</title>
+<meta name="description" content="FEED: חדשות, תרבות, טכנולוגיה וטיולים">
 <meta name="theme-color" content="#111113">
 <link rel="icon" type="image/png" href="/spot/assets/flow-app-192.png">
 <link rel="apple-touch-icon" href="/spot/assets/flow-app-180.png">
 <link rel="manifest" href="/spot/app.webmanifest">
-<meta name="apple-mobile-web-app-title" content="FLOW">
+<meta name="apple-mobile-web-app-title" content="FEED">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=801b88b2">
-<link rel="stylesheet" href="/spot/wide.css?v=25fdf38d" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/spot.css?v=2cb373d6">
+<link rel="stylesheet" href="/spot/wide.css?v=c4e45775" media="(min-width:1000px)">
 </head>
 <body class="art-body">
 <script src="/spot/bar.js?v=ed215773"></script><script>mountBar('home')</script>
 <main id="main"></main>
-<script src="/spot/spot.js?v=790c8b7f"></script>
-<script defer src="/spot/weather.js?v=9a838c20"></script>
-<script src="/spot/comments.js?v=3124cbfa"></script>
+<script src="/spot/spot.js?v=05a553e4"></script>
+<script defer src="/spot/weather.js?v=696c8a64"></script>
+<script src="/spot/comments.js?v=4fec21fa"></script>
 <script>
 (async function () {
   const id = decodeURIComponent(location.pathname.split('/spot/a/')[1] || new URLSearchParams(location.search).get('id') || '').replace(/\/$/, '');
@@ -32,9 +32,9 @@
   catch (e) { none('הכתבה לא נטענה', 'בדקו את החיבור ורעננו את העמוד.'); return; }
 
   const a = articleOf(id);
-  if (!a) { document.title = 'FLOW · הכתבה לא נמצאה'; none('הכתבה לא נמצאה', 'ייתכן שהקישור שגוי או שהכתבה הוסרה.'); return; }
+  if (!a) { document.title = 'FEED · הכתבה לא נמצאה'; none('הכתבה לא נמצאה', 'ייתכן שהקישור שגוי או שהכתבה הוסרה.'); return; }
 
-  document.title = `${a.title} · FLOW`;
+  document.title = `${a.title} · FEED`;
   document.querySelector('meta[name="description"]').setAttribute('content', a.sub);
   FS.set('reads', [a.topic, ...FS.get('reads')].slice(0, 40));   // on this device only; orders "בשבילך"
   FS.set('readEnts', [...new Set([...mainEnts(a), ...FS.get('readEnts')])].slice(0, 60));
@@ -101,7 +101,7 @@
       </header>
       ${film ? `<div class="a-credit"><span class="credit">סרטון: ${film.byline}</span></div>` : a.photo && a.photo.photographer ? `<div class="a-credit">${creditHTML(a.photo)}</div>` : ''}
       <div class="a-txt${whole ? ' whole' : ''}">${whole || text(a.body, 0)}</div>
-      <p class="a-src">נכתב במערכת FLOW על בסיס דיווח של <a href="${esc(safeLink(a.url))}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
+      <p class="a-src">נכתב במערכת FEED על בסיס דיווח של <a href="${esc(safeLink(a.url))}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
       <div class="a-act">${toggle('saved', '<path d="M6 3h12v18l-6-5-6 5z"/>', 'שמירה', 'נשמר')}${toggle('liked', '<path d="M12 20.500S3.500 15 3.500 8.800C3.500 5.800 5.600 4 8 4c1.800 0 3.200 1 4 2.500C12.800 5 14.200 4 16 4c2.400 0 4.500 1.800 4.500 4.800C20.500 15 12 20.500 12 20.500z"/>', 'אהבתי', 'אהבתי')}<button data-talk>${CM_ICON}<span>תגובות</span></button><button data-share>${SHARE}<span>שיתוף</span></button></div>
     </article>
     ${more.length ? `<section class="a-more"><h2>עוד בנושא הזה</h2>${more.map(x => `<a class="a-m" href="${articleUrl(x)}">${photo(x)}<b>${esc(x.title)}</b></a>`).join('')}${subject && subject[1] ? `<a class="a-go" href="/spot/feed?about=${encodeURIComponent(subject[0])}">להחליק בנושא ${esc(subject[0])}</a>` : ''}</section>` : ''}`;

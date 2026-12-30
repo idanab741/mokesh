@@ -1,4 +1,4 @@
-/* FLOW on a computer screen. Loaded only from 1000px up (see the media on its link), after spot.css:
+/* FEED on a computer screen. Loaded only from 1000px up (see the media on its link), after spot.css:
    the phone never reads it. One frame for every page: 1240px, with the same gutter (--g) on both sides. */
 :root{--g:max(32px,calc(50% - 620px));--g0:max(32px,calc(50vw - 620px))}
 .tabbar,#topBar,.in-top,.home-top,.flow2 .chan-back,.a-top,.pull{display:none!important}
@@ -9,7 +9,8 @@
 .w-head{display:block;position:sticky;top:0;z-index:30;direction:rtl}html{scroll-padding-top:88px}
 .w-bar{position:relative;z-index:2;display:flex;align-items:stretch;height:72px;padding:0 var(--g);background:#FF3305}
 /* its own small film, twice the size shown: a big film shrunk by the browser gets jagged edges */
-.w-bar .w-logo{flex:none;align-self:center;display:block;width:58px;height:58px;margin-left:14px;background:url(/spot/assets/flow-bar2.png) 50%/58px}
+.w-bar .w-logo{position:relative;flex:none;align-self:center;display:block;direction:ltr;width:136px;height:58px;margin-left:14px;background:url(/spot/assets/flow-bar2.png) 0 50%/58px no-repeat}
+.w-logo .wm-word{position:absolute;left:60px;top:18.6px;width:76px;transition:opacity .3s}
 .w-bar video{display:block;width:58px;height:58px}
 .w-head a:focus-visible,.w-head button:focus-visible{outline:3px solid #111113;outline-offset:-3px}
 .w-mags{flex:1;display:flex;min-width:0}

@@ -1,4 +1,4 @@
-// FLOW comments: the sheet that opens from a reel and from a story page.
+// FEED comments: the sheet that opens from a reel and from a story page.
 // Everything is checked in the database (length, links, phone numbers, abuse, speed, reports);
 // the key below is public by design and can only call those checked functions.
 const CM_URL = 'https://tbnhqvabnzuxaxtrlmkg.supabase.co/rest/v1/rpc/', CM_KEY = 'sb_publishable_uTj27DrHLr05T-dBY12jMw_6ZVa0WDj';

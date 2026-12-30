@@ -27,7 +27,7 @@
         <a class="mn-row" href="/spot/saved"><b>שמורים ואהבתי</b><span>${kept || ''}</span>${GO}</a>
         ${hidden ? row('unhide', 'סיפורים שהסתרתי', 'להחזיר ' + (hidden === 1 ? 'אחד' : hidden), ' ') : ''}
         ${row('forget', 'ניקוי היסטוריית הקריאה', sure ? 'בטוח? נגיעה נוספת מנקה' : '', ' ')}</section>
-      <section><h2>FLOW</h2>
+      <section><h2>FEED</h2>
         <a class="mn-row" href="/spot/contact"><b>יצירת קשר</b>${GO}</a>
         <a class="mn-row" href="/spot/privacy"><b>פרטיות</b>${GO}</a></section>
       <p class="mn-note">ההעדפות נשמרות רק במכשיר הזה.</p>`;

@@ -1,4 +1,4 @@
-// Writes a content stamp (?v=...) on every script, stylesheet and picture that FLOW's pages load,
+// Writes a content stamp (?v=...) on every script, stylesheet and picture that FEED's pages load,
 // so phones can keep a file for good and still get a changed one at once.
 // Run before every commit that touches mokesh-vercel/spot:  node scripts/spot/stamp.mjs
 // With --check it only reports whether a stamp is out of date (exit code 1).

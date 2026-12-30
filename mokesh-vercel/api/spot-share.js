@@ -1,20 +1,20 @@
-// The picture of a shared story: its photo, 1200x630, with the small FLOW logo in the corner.
+// The picture of a shared story: its photo, 1200x630, with the small FEED logo in the corner.
 // GET /api/spot-share?id=x   Only a published story's own photo is ever fetched.
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { stories, SITE } from './spot-data.js';
 
-const W = 1200, H = 630, MARK = 112;
-const LOGO = readFileSync(new URL('../spot/assets/flow-app-512.png', import.meta.url));
+const W = 1200, H = 630, MARK = [280, 112];
+const LOGO = readFileSync(new URL('../spot/assets/feed-corner.png', import.meta.url));
 
 export async function sharePicture(photo) {
-  const logo = await sharp(LOGO).resize(MARK, MARK).toBuffer();
+  const logo = await sharp(LOGO).resize(...MARK).toBuffer();
   let base;
   if (photo) {                                              // a tall photo keeps more of its top, where faces are
     const big = await sharp(photo).rotate().resize(W, H, { fit: 'outside' }).flatten({ background: '#fff' }).toBuffer({ resolveWithObject: true });
     base = sharp(big.data).extract({ left: (big.info.width - W) >> 1, top: Math.round((big.info.height - H) * .25), width: W, height: H });
   } else base = sharp({ create: { width: W, height: H, channels: 3, background: '#FF3305' } });
-  return base.composite([{ input: logo, left: W - MARK, top: H - MARK }]).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+  return base.composite([{ input: logo, left: W - MARK[0], top: H - MARK[1] }]).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
 }
 
 export default async function handler(req, res) {

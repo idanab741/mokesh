@@ -1,4 +1,4 @@
-// FLOW home page: the blocks only the home page has, and which story goes where.
+// FEED home page: the blocks only the home page has, and which story goes where.
 // Every block draws from the same published stories; no story appears in two blocks
 // (the NOW ticker is the exception: it is a list of headlines, not a block of stories).
 
@@ -373,7 +373,7 @@ function renderHome(){
   const arts = (window.SPOT && SPOT.articles) || [], h = planHome(arts);
   let html = '';
   if(arts[0]) html += tickerHTML(arts) + leadHTML(h.lead) + liveRow(h.live, h.lead);
-  html += headHTML('לאן מחליקים?') + '<section class="cstage" id="cube" aria-label="ערוצי FLOW, החליקו לדפדוף"></section><div class="clabel" id="clabel"></div>';
+  html += headHTML('לאן מחליקים?') + '<section class="cstage" id="cube" aria-label="ערוצי FEED, החליקו לדפדוף"></section><div class="clabel" id="clabel"></div>';
   if(h.you.length) html += headHTML('בשבילך') + deckHTML(h.you);
   if(h.hot.length) html += headHTML('הכי חם עכשיו') + `<div class="srow">${h.hot.map(a => storyCardHTML(a)).join('')}</div>`;
   if(h.five.length) html += headHTML('5 דקות פנויות?') + storyHTML(h.five);

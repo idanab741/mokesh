@@ -1,4 +1,4 @@
-// FLOW weather. One forecast, four places: the button in the home page's top bar, the full page
+// FEED weather. One forecast, four places: the button in the home page's top bar, the full page
 // (/spot/weather), a slide in the reels, and the whole country in EARTH. Loaded after spot.js.
 (function(){
   const CLOUD = 'M15 36a9.500 9.500 0 0 1-1.200-18.920A13 13 0 0 1 38.300 18.700 8.800 8.800 0 0 1 38 36z';

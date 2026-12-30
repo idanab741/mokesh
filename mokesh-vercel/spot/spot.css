@@ -1,4 +1,4 @@
-/* FLOW — dark editorial design system */
+/* FEED — dark editorial design system */
 :root{
   --bg:#1A131E;--ink:#26202A;--paper:#FFFBF8;--white:#FFFFFF;
   --rasp:#D91F58;--rose:#AA1645;--coral:#FF654A;--apricot:#FFB761;--pink:#F83A78;
@@ -179,7 +179,7 @@ img{max-width:100%;display:block}
 }
 
 /* ============================================================
-   FLOW streaming feed — vertical full-screen experience
+   FEED streaming feed — vertical full-screen experience
    ============================================================ */
 .feed-body{--accent:#FF3305;--grad:#FF3305;--bg:#0B0B0C;--pink:#FF3305;background:#0B0B0C;height:100dvh;overflow:hidden;padding:0;overscroll-behavior:none}
 
@@ -425,13 +425,13 @@ img{max-width:100%;display:block}
 .hot-list .ph .credit,.crail .ph .credit,.home-body .card .ph .credit{display:none}
 
 /* ============================================================
-   FLOW v2 — clean (Apple-style) home + swipeable channel cube
+   FEED v2 — clean (Apple-style) home + swipeable channel cube
    Scoped to body.flow2 so other pages keep the current design.
    ============================================================ */
 .flow2{min-height:100vh;background:radial-gradient(135% 52% at 50% -6%, #FFE6D6 0%, #FBF1EC 38%, #F3F1F6 100%) no-repeat;background-color:#F3F1F6;color:#1D1D1F;font-family:'Assistant',Heebo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;margin:0}
 .flow2 .lat{font-family:'Inter',sans-serif;direction:ltr;display:inline-block}
 .flow2 .f2-nav{display:flex;align-items:center;justify-content:center;position:relative;padding:11px 15px;border-bottom:1px solid rgba(255,255,255,.14);background:#FF3305;position:sticky;top:0;z-index:20}
-/* new FLOW flame — white flame on the bar's exact orange, so the whole row is one color */
+/* new FEED flame — white flame on the bar's exact orange, so the whole row is one color */
 .flow2 .f2-nav .wm-logo{height:60px;width:60px;display:block;object-fit:cover;border:0;border-radius:0}
 .flow2 .f2-nav .f2-search{position:absolute;left:16px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;display:grid;place-items:center}
 .flow2 .f2-nav .f2-search svg{width:20px;height:20px;stroke:#FFFFFF;fill:none;stroke-width:2}
@@ -442,16 +442,21 @@ img{max-width:100%;display:block}
 #topBar::before{content:"";position:absolute;inset:0 0 -1px;background:#FF3305;transition:background-color .3s,bottom .3s,box-shadow .3s}
 /* The film of the flame is an orange square, so it shows only while the bar is fully orange. Over glass a
    cut-out of the same frame takes its place at once, and leaves only after the bar is orange again. */
-#topBar .wm-logo{width:70px;height:70px;margin:-5px;position:relative;transition:opacity 0s .32s,transform .3s}
-#topBar .gl{position:absolute;top:6px;left:50%;margin-left:-35px;width:70px;height:70px;opacity:0;pointer-events:none;transition:opacity 0s .42s,transform .3s}
+/* The logo: the flame, and the name beside it. The two are centred together, 148 px wide; the name is a mask, so it can turn orange with the flame. */
+.wm-word{display:block;aspect-ratio:4318/1908;background:#fff;-webkit-mask:url(/spot/assets/feed-word.svg) 0 0/100% 100% no-repeat;mask:url(/spot/assets/feed-word.svg) 0 0/100% 100% no-repeat}
+#topBar .wm-word{position:absolute;top:25px;left:50%;margin-left:-14px;width:88px;pointer-events:none;transform-origin:14px 50%;transition:transform .3s,background-color .15s .09s,opacity .3s}
+#topBar .wm-logo{width:70px;height:70px;margin:-5px;position:relative;left:-47.4px;transform-origin:82.4px 50%;transition:opacity 0s .32s,transform .3s}
+#topBar .gl{position:absolute;top:6px;left:50%;margin-left:-82.4px;transform-origin:82.4px 50%;width:70px;height:70px;opacity:0;pointer-events:none;transition:opacity 0s .42s,transform .3s}
+@media (max-width:350px){#topBar .wm-logo{left:-27.4px}#topBar .gl{margin-left:-62.4px}#topBar .wm-word{margin-left:6px}}   /* the narrowest phones: clear of the weather */
 #topBar .f2-search{transition:transform .3s}#topBar .f2-search svg{transition:stroke .3s}
 #topBar.glass::before{bottom:18px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);box-shadow:inset 0 -1px rgba(255,255,255,.28)}
+#topBar.glass .wm-word{transform:translateY(-9px) scale(.87)}#topBar.glass.over-light .wm-word{background:#FF3305}
 #topBar.glass .wm-logo{opacity:0}#topBar.glass .gl{opacity:1}
 #topBar.glass .wm-logo,#topBar.glass .gl{transition:opacity 0s,transform .3s;transform:translateY(-9px) scale(.87)}
 #topBar.glass .f2-search{transform:translateY(calc(-50% - 9px))}
 #topBar.glass.over-light .f2-search svg{stroke:#111113}
 #topBar.glass.over-light::before{box-shadow:inset 0 -1px rgba(0,0,0,.1)}
-@media (prefers-reduced-transparency:reduce){#topBar.glass::before{background:#FF3305;-webkit-backdrop-filter:none;backdrop-filter:none}#topBar.glass .f2-search svg{stroke:#fff!important}}
+@media (prefers-reduced-transparency:reduce){#topBar.glass::before{background:#FF3305;-webkit-backdrop-filter:none;backdrop-filter:none}#topBar.glass .f2-search svg{stroke:#fff!important}#topBar.glass .wm-word{background:#fff!important}}
 /* swipe cube */
 .flow2 .cstage{position:relative;z-index:1;/* its corner rises over the page, never over the header */width:100%;height:132px;overflow:visible;overflow-x:clip;margin-top:28px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 /* room around the cube section */
@@ -1102,8 +1107,8 @@ img{max-width:100%;display:block}
 .f2-nav .f2-mn:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 /* ---------- contact and privacy ---------- */
 .info{margin:0;background:#fff;color:#111113;font-family:Assistant,sans-serif;padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}
-.in-top{position:sticky;top:0;z-index:20;height:64px;display:grid;place-items:center;background:#FF3305}
-.in-top img{display:block;height:52px}
+.in-top{position:sticky;top:0;z-index:20;height:64px;display:flex;direction:ltr;align-items:center;justify-content:center;background:#FF3305}
+.in-top img{display:block;height:52px}.in-top .wm-w{height:32px;margin:7px 0 0 2px}
 .in-top a{position:absolute;right:8px;top:10px;width:44px;height:44px;display:grid;place-items:center;color:#fff}.in-top svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.8}
 .info main{max-width:640px;margin:0 auto;padding:28px 20px 40px}
 .info h1{margin:0;font:900 40px/1.05 Heebo,Assistant,sans-serif;letter-spacing:-.045em}

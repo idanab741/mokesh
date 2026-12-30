@@ -1,4 +1,4 @@
-// FLOW: the magazines. composePage() is the editor: it decides which blocks open, in what
+// FEED: the magazines. composePage() is the editor: it decides which blocks open, in what
 // order and with which stories. The views under it draw them. Definitions live in blocks.js.
 
 /* ---------- what is known about the reader, without asking anything ---------- */
@@ -203,7 +203,7 @@ function renderChannelPage(){
   const ch = channelOf(new URLSearchParams(location.search).get('id') || 'now'), bg = CHAN_BG[ch.id] || '#111', dark = !isLight(bg);
   const nav = document.getElementById('chanNav');
   if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', dark); }
-  document.title = ch.name + ' · FLOW';
+  document.title = ch.name + ' · FEED';
   const own = (SPOT.articles || []).filter(a => a.mag === ch.id), root = document.getElementById('chan'), st = document.body.style;
   st.setProperty('--chan', ch.accent); st.setProperty('--mag', CHAN_INK_BAND[ch.id] || bg); st.setProperty('--magink', isLight(CHAN_INK_BAND[ch.id] || bg) ? '#0B0B0C' : '#fff');
   root.innerHTML = `<h1 class="sr">${esc(ch.name)}, ${esc(CUBE_TAGS[ch.id] || ch.heb)}</h1><div id="magBody"></div>`;

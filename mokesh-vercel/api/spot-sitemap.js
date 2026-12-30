@@ -9,7 +9,7 @@ const MAGS = 'now,go,glam,buzz,frame,echo,play,pixel,gear,rise,deal,bite,life,lo
 export function sitemap(rows, now = Date.now()) {
   const story = a => {
     const at = new Date(a.created_at), fresh = now - at < 2 * 864e5;
-    return `<url><loc>${SITE}/spot/a/${safe(a.id)}</loc><lastmod>${at.toISOString()}</lastmod>${fresh ? `<news:news><news:publication><news:name>FLOW</news:name><news:language>he</news:language></news:publication><news:publication_date>${at.toISOString()}</news:publication_date><news:title>${safe(a.title)}</news:title></news:news>` : ''}</url>`;
+    return `<url><loc>${SITE}/spot/a/${safe(a.id)}</loc><lastmod>${at.toISOString()}</lastmod>${fresh ? `<news:news><news:publication><news:name>FEED</news:name><news:language>he</news:language></news:publication><news:publication_date>${at.toISOString()}</news:publication_date><news:title>${safe(a.title)}</news:title></news:news>` : ''}</url>`;
   };
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
 ${[...PAGES, ...MAGS.map(m => '/spot/ch?id=' + m)].map(p => `<url><loc>${SITE}${p}</loc></url>`).join('\n')}

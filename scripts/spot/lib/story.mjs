@@ -1,5 +1,5 @@
-// How FLOW tells a story. The writer and the editor work from the same page.
-export const STORY = `איך מספרים סיפור ב-FLOW:
+// How FEED tells a story. The writer and the editor work from the same page.
+export const STORY = `איך מספרים סיפור ב-FEED:
 
 הקורא: אדם סקרן בישראל, גולל בטלפון, לא שמע על הנושא, לא מכיר את השמות ולא חייב לנו כלום. הוא נכנס רק אם הבין תוך שנייה מה קרה ולמה זה מעניין.
 
@@ -33,7 +33,7 @@ export const STORY = `איך מספרים סיפור ב-FLOW:
 - "שנת 2026 בתעופה: ההכנסות זינקו, המושבים לא התרבו" ← "שילמנו יותר על טיסות, וחברות התעופה כמעט לא הרוויחו"`;
 
 /** The second pair of eyes: someone who meets the story for the first time. */
-export const EDITOR = `אתה העורך הראשי של FLOW, מגזין בעברית. כותב הגיש לך כתבה, ואתה מחזיר אותה מוכנה לפרסום.
+export const EDITOR = `אתה העורך הראשי של FEED, מגזין בעברית. כותב הגיש לך כתבה, ואתה מחזיר אותה מוכנה לפרסום.
 
 ${STORY}
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Real footage for a story: the public posts and videos that the reports themselves show, or posts found by a scout.
-// Nothing is downloaded. A post is shown on FLOW only through the official player of its platform, with its author's name.
+// Nothing is downloaded. A post is shown on FEED only through the official player of its platform, with its author's name.
 //   node scripts/spot/clips.mjs "https://page-or-post,https://..."
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; ContentClipLookup/1.0)" };
 const get = (u) => fetch(u, { headers: UA, signal: AbortSignal.timeout(20000) });
