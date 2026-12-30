@@ -890,7 +890,7 @@ img{max-width:100%;display:block}
 .whole dd{margin:5px 0 0;font-size:19px;line-height:1.55;text-wrap:balance}
 .s-pics{display:grid;gap:3px;margin:8px -20px 0}.s-pics figure{position:relative;margin:0}
 .s-pics img{display:block;width:100%;height:auto;aspect-ratio:auto 4/3;max-height:88svh;object-fit:contain;background:#EDEDEF}
-.s-pics b{position:absolute;top:0;right:0;padding:7px 16px 8px;background:var(--strap);color:var(--strapink);font:900 20px/1.2 Heebo,sans-serif}
+.s-pics b{position:absolute;top:0;right:0;padding:4px 10px 5px;background:var(--strap);color:var(--strapink);font:800 13px/1.25 Heebo,sans-serif}
 .s-pics figcaption{padding:8px 20px 12px;color:#6A6A70;font-size:13px;line-height:1.4;unicode-bidi:plaintext}
 .whole blockquote{margin:28px 0 8px;padding:2px 18px 2px 0;border-right:8px solid var(--strap);font:900 30px/1.14 Heebo,sans-serif;letter-spacing:-.035em;text-wrap:balance}
 .whole cite{display:block;margin-top:12px;color:#55555B;font:600 15px/1.4 Heebo,sans-serif;letter-spacing:0}
