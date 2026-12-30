@@ -192,7 +192,7 @@ const CHANNELS = [
   { id:'now',    name:'NOW',     heb:'עכשיו',  accent:'#ED1C24', logo:'chan-now.png',   topics:'__recent',        desc:'מה קורה עכשיו בעולם' },
   { id:'life',   name:'LIFE',    heb:'לייף',   accent:'#017274', logo:'chan-life.png',  topics:['life','health'], desc:'לייפסטייל, השראה ואנשים' },
   { id:'echo',   name:'ECHO',    heb:'מוזיקה', accent:'#C6F42A', logo:'chan-echo.png',  topics:[],                desc:'מוזיקה, פודקאסטים ואודיו' },
-  { id:'glam',   name:'GLAM',    heb:'זוהר',   accent:'#5E0139', logo:'chan-glam.png',  topics:[],                desc:'ביוטי, סלבס, זוהר ויופי' },
+  { id:'glam',   name:'GLAM',    heb:'סלבס',   accent:'#5E0139', logo:'chan-glam.png',  topics:[],                desc:'סלבס, כוכבים ורכילות' },
   { id:'earth',  name:'EARTH',   heb:'מזג אוויר וטבע', accent:'#0003EA', logo:'chan-earth.png', topics:[],              desc:'מזג אוויר, סופות, חיות ואיתני הטבע' },
   { id:'spot',   name:'SPOT',    heb:'ביזאר',  accent:'#C6F000', logo:'chan-spot.png',  topics:['odd'],           desc:'ביזאר, סיפורים חריגים ותופעות מוזרות' },
 ];
@@ -506,7 +506,7 @@ function mountGlass(bar, key){
 // On a computer the head holds the subjects and the tabs (wide.css). A subject turns over like our cube: its name goes up
 // and the magazine's logo comes round on its own colour, and the newest stories fold down under the bar.
 const WIDE = matchMedia('(min-width:1000px)');
-const HEAD_MAGS = { now:'חדשות', go:'תיירות', play:'ספורט', pixel:'טכנולוגיה', glam:'זוהר', bite:'אוכל', frame:'קולנוע', echo:'מוזיקה', deal:'צרכנות' };
+const HEAD_MAGS = { now:'חדשות', go:'תיירות', play:'ספורט', pixel:'טכנולוגיה', glam:'סלבס', bite:'אוכל', frame:'קולנוע', echo:'מוזיקה', deal:'צרכנות' };
 function mountWideHead(active){
   const at = location.pathname.replace(/\.html$/, ''), open = at === '/spot/ch' ? new URLSearchParams(location.search).get('id') : '';
   const cell = (id, name) => `<a class="wq${id && id === open ? ' on' : ''}" href="${id ? '/spot/ch?id=' + id : '/spot#tower'}" data-mag="${id}"${id === open && id ? ' aria-current="page"' : ''} style="--c:${id ? CHAN_BG[id] : '#111113'}" aria-label="${esc(name)}"><span class="wq-w">${esc(name)}</span><span class="wq-a" aria-hidden="true">${esc(name)}</span><span class="wq-b" aria-hidden="true">${id ? `<img src="${markOf(channelOf(id))}" alt="" style="height:${logoH(id, 17)}px">` : esc(name)}</span></a>`;
