@@ -1055,13 +1055,13 @@ function liveEvents(arts){
   return Object.entries(by).map(([name, l]) => ({ name, list: l.sort((a, b) => at(b) - at(a)), last: Math.max(...l.map(at)) }))
     .filter(e => e.list.length > 2 && Date.now() - e.last < 2 * 864e5).sort((a, b) => b.last - a.last).slice(0, 6);
 }
-// Several events stand side by side: a swipe on the phone, columns on a wide screen.
-const liveRow = (events, seen) => { const l = events.map(e => liveHTML(e, seen)).filter(Boolean); return l.length ? `<div class="lvs" data-n="${Math.min(l.length, 3)}">${l.join('')}</div>` : ''; };
-function liveHTML(e, seen){
+// Several events, the newest first and in full; the rest shorter: from the second on a phone, from the fourth on a wide screen.
+const liveRow = (events, seen) => { const full = innerWidth >= 1000 ? 3 : 1, l = events.map((e, i) => liveHTML(e, seen, i >= full)).filter(Boolean); return l.length ? `<div class="lvs" data-n="${Math.min(l.length, 3)}">${l.join('')}</div>` : ''; };
+function liveHTML(e, seen, small){
   const l = e.list.filter(a => !(seen || []).includes(a)), top = l[0]; if(!top) return '';
   const when = a => { const d = new Date(a.created_at || a.date), t = d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }); return d.toDateString() === new Date().toDateString() ? t : `${d.getDate()}.${d.getMonth() + 1}, ${t}`; };
   const row = a => `<a href="${articleUrl(a)}"><time>${when(a)}</time><b>${esc(a.title)}</b></a>`;
-  return `<section class="lv" aria-label="${esc(e.name)}"><div class="lv-k"><i></i><b>${esc(e.name)}</b></div>
+  return `<section class="lv${small ? ' sm' : ''}" aria-label="${esc(e.name)}"><div class="lv-k"><i></i><b>${esc(e.name)}</b></div>
     <a class="lv-top" href="${articleUrl(top)}">${photoSpan(top)}<span class="lv-t"><time>עודכן ${when(top)}</time><strong>${esc(top.title)}</strong><em>${esc(top.sub || '')}</em></span></a>
-    ${l.length > 1 ? `<div class="lv-l">${l.slice(1, 4).map(row).join('')}${l.length > 4 ? `<details><summary>כל ההתפתחויות (${l.length})</summary>${l.slice(4).map(row).join('')}</details>` : ''}</div>` : ''}</section>`;
+    ${l.length > 1 ? `<div class="lv-l">${small ? '' : l.slice(1, 4).map(row).join('')}${l.length > (small ? 1 : 4) ? `<details><summary>כל ההתפתחויות (${l.length})</summary>${l.slice(small ? 1 : 4).map(row).join('')}</details>` : ''}</div>` : ''}</section>`;
 }
