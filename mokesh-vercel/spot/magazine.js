@@ -148,7 +148,7 @@ function drawMagazine(ch){
 }
 // NOW is a news magazine: the top story, two beside it, Israel, the flashes, the world, the rest.
 // Every story appears once. A breaking event near the reader goes in red above everything.
-const clockOf = at => { const d = new Date(at || 0); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : shortDate(at); };
+const clockOf = at => { const d = new Date(at || 0); return withinDay(d) ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : shortDate(at); };
 const newsRow = a => `<a class="mrow" href="${articleUrl(a)}"><span class="mr-b">${kindHTML(a)}<strong>${esc(a.title)}</strong><span class="mm">${agoText(a.created_at)}</span></span>${pic(a, 500)}</a>`;
 function composeNews(arts){
   const hot = a => heat(a) + ((a.blocks || []).includes('now-1') ? .8 : 0);    // what the desk marked as breaking leads
@@ -160,8 +160,7 @@ function composeNews(arts){
   if(pair.length === 1) pair.push(...take(1));
   if(pair.length === 1) left.unshift(pair.pop());           // one alone would leave half the row empty
   const israel = take(4, il), world = take(6, out);
-  const flash = byTime(left).slice(0, 5);
-  return { lead, pair, israel, world, flash, more: left.filter(a => !flash.includes(a)) };
+  return { lead, pair, israel, world, more: left };
 }
 function drawNow(){
   const n = composeNews(newsOf(SPOT.articles || [])), box = document.getElementById('magBody');
@@ -171,12 +170,21 @@ function drawNow(){
   if(n.lead) html += `<div class="m-lead n-lead">${VIEWS.lead([n.lead])}</div>`;
   if(n.pair.length) html += `<div class="n-pair">${n.pair.map(a => `<a href="${articleUrl(a)}">${pic(a, 700)}<strong>${esc(a.title)}</strong></a>`).join('')}</div>`;
   if(n.israel.length) html += block('israel', 'ישראל', list(n.israel));
-  if(n.flash.length) html += `<section class="n-flash"><h2>מבזקים</h2>${n.flash.map(a => `<a href="${articleUrl(a)}"><time>${clockOf(a.created_at)}</time><strong>${esc(a.title)}</strong></a>`).join('')}</section>`;
+  html += '<section class="n-flash" id="flash"></section>';
   if(n.world.length) html += block('world', 'העולם', n.world.length > 1 ? VIEWS.rail(n.world) : list(n.world));
   if(n.more.length) html += block('more', 'עוד חדשות', list(n.more));
   if(!n.lead) html += '<div class="chan-empty">החדשות הראשונות בדרך</div>';
   box.innerHTML = html + '<div class="f2-end"></div>';
   fillImages();
+  const line = document.getElementById('flash');
+  const draw = () => {                                      // every flash of the last hours, NOW's own stories among them
+    const l = flashLine(SPOT.articles || [], 20);
+    line.hidden = !l.length;
+    line.innerHTML = `<h2>מבזקים</h2>${l.map(f => `<a href="${esc(f.href)}"${f.href[0] === '/' ? '' : ' target="_blank" rel="noopener"'}><time>${clockOf(f.at)}</time><strong>${esc(f.title)}</strong></a>`).join('')}`;
+  };
+  draw();
+  let first = location.hash === '#flash';
+  watchFlashes(line, () => { draw(); if(first){ first = false; line.scrollIntoView(); } });
   askNow();                                                 // after the page is drawn, so a slow answer never holds the news back
 }
 const askNow = () => fetch('/api/spot-alert').then(r => r.ok ? r.json() : {}).then(d => {

@@ -67,18 +67,18 @@ function planHome(arts){
 const tickWhen = at => {
   const d = at && new Date(at);
   if(!d || isNaN(d)) return '';
-  return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : `${d.getDate()}.${d.getMonth() + 1}`;
+  return withinDay(d) ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : `${d.getDate()}.${d.getMonth() + 1}`;
 };
 // The rolling line is one big button: the stories themselves are links in the list under it.
 const tickItem = (at, text) => `<span><b>${tickWhen(at)}</b>${esc(text)}</span>`;
 const tickRun = html => `<div>${html}</div><div>${html}</div>`;
-const newsRun = arts => byTime(newsOf(arts)).slice(0, 8).map(a => tickItem(a.created_at, a.title)).join('');
+const newsRun = arts => flashLine(arts, 14).map(f => tickItem(f.at, f.title)).join('');
 const LIST = 9;                                             // at most; the screen decides how many really fit
 let hotNow = [];                                            // the dramatic events being shown, if any
 function newsList(arts){
   return hotNow.map(a => newsCard(safeLink(a.url), a.title, a.starts_at, true)).join('')
-    + byTime(newsOf(arts)).slice(0, LIST).map(a => newsCard(articleUrl(a), a.title, a.created_at)).join('')
-    + '<a class="nw-all" href="/spot/ch?id=now">לכל המבזקים</a>';
+    + flashLine(arts, LIST).map(f => newsCard(f.href, f.title, f.at)).join('')
+    + '<a class="nw-all" href="/spot/ch?id=now#flash">לכל המבזקים</a>';
 }
 // The open list is exactly one screen: from the line down to the bottom bar, with the button
 // at its foot. As many stories as fit comfortably are kept, and they share the height evenly.
@@ -119,6 +119,15 @@ function mountAlerts(arts){
   const run = tick.querySelector('.tk-run'), say = tick.querySelector('.tk-say');
   const demo = new URLSearchParams(location.search).get('alert') === 'demo';
   let shown = '', asked = 0;
+  const relist = () => { if(tick.classList.contains('open')) { const inner = document.querySelector('.nw-in'); inner.innerHTML = newsList(arts); fitNewsList(tick, inner); } };
+  // New flashes: the line starts again from the newest one. A dramatic event keeps the line to itself.
+  watchFlashes(tick, () => {
+    relist();
+    if(hotNow.length) return;
+    const put = () => { if(hotNow.length) return; run.innerHTML = tickRun(newsRun(arts)); dispatchEvent(new Event('resize')); tick.dispatchEvent(new Event('newest')); };
+    if(calmMotion()) return put();
+    run.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).onfinish = () => { put(); run.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); };
+  });
   const show = list => {
     const key = list.map(a => a.id + a.title).join('|');
     if(key === shown) return;
@@ -130,7 +139,7 @@ function mountAlerts(arts){
       html = once.repeat(Math.max(1, Math.ceil(6 / list.length)));             // enough to fill the line
     }
     run.innerHTML = tickRun(html);
-    if(tick.classList.contains('open')) { const inner = document.querySelector('.nw-in'); inner.innerHTML = newsList(arts); fitNewsList(tick, inner); }
+    relist();
     say.textContent = list.map(a => a.title).join('. ');
     dispatchEvent(new Event('resize'));                                         // the roller measures itself again
   };
@@ -153,6 +162,7 @@ function mountTicker(){
   let w = 0, x = 0, v = PACE, last = 0, id = null, x0 = 0, px = 0, pt = 0, moved = false;
   const size = () => { w = run.firstElementChild.getBoundingClientRect().width; };
   const put = () => { if(w) x = ((x % w) + w) % w; run.style.transform = `translate3d(${x}px,0,0)`; };
+  run.closest('.tick').addEventListener('newest', () => { if(id === null){ x = 0; put(); } });
   size(); if(document.fonts) document.fonts.ready.then(size); addEventListener('resize', size);
   requestAnimationFrame(function step(t){
     if(!run.isConnected) return;                              // the page was drawn again
