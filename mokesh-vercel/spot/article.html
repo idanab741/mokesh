@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=eb4ed0c3">
+<link rel="stylesheet" href="/spot/spot.css?v=d3e972c1">
 <link rel="stylesheet" href="/spot/wide.css?v=3ab388c1" media="(min-width:1000px)">
 </head>
 <body class="art-body">
@@ -59,12 +59,13 @@
   // real footage: the public post itself, in its platform's own player and under its author's name,
   // or a film of ours made from public images. A story may carry one or several.
   const clips = [].concat(a.clip || []).map(c => {
-    const url = c.url || '', yt = (/[?&]v=([\w-]{11})$/.exec(url) || [])[1], xp = /^https:\/\/x\.com\/\w+\/status\/\d+$/.test(url), own = /^\/spot\/assets\/stories\/[\w-]+\.mp4$/.test(url);
+    const url = c.url || '', yt = (/[?&]v=([\w-]{11})$/.exec(url) || [])[1], xp = /^https:\/\/x\.com\/\w+\/status\/\d+$/.test(url), ig = /^https:\/\/www\.instagram\.com\/(p|reel)\/[\w-]+\/$/.test(url), own = /^\/spot\/assets\/stories\/[\w-]+\.mp4$/.test(url);
     const player = yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0" title="${esc(c.say || 'סרטון')}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
       : own ? `<video src="${esc(url)}" poster="${esc(url.replace(/mp4$/, 'webp'))}" autoplay muted loop playsinline controls preload="metadata" aria-label="${esc(c.say || 'סרטון')}"></video>`
+      : ig ? `<blockquote class="instagram-media" data-instgrm-permalink="${esc(url)}" data-instgrm-version="14"><a href="${esc(url)}" target="_blank" rel="noopener">לצפייה בפוסט המקורי באינסטגרם</a></blockquote>`
       : `<blockquote class="twitter-tweet" data-dnt="true" data-conversation="none" data-lang="he"><a href="${esc(url.replace('x.com', 'twitter.com'))}">הפוסט המקורי ב-X</a></blockquote>`;
-    const byline = `${c.say ? esc(c.say) + ' ' : ''}${own ? esc(c.by || '') : `<a href="${esc(safeLink(url))}" target="_blank" rel="noopener">${esc(c.by || '')} / ${yt ? 'YouTube' : 'X'}</a>`}`;
-    return { ...c, yt, xp, own, player, byline, at: Math.min(c.after || 3, a.body.length), ok: !!(yt || xp || own) };
+    const byline = `${c.say ? esc(c.say) + ' ' : ''}${own ? esc(c.by || '') : `<a href="${esc(safeLink(url))}" target="_blank" rel="noopener">${esc(c.by || '')} / ${yt ? 'YouTube' : ig ? 'Instagram' : 'X'}</a>`}`;
+    return { ...c, yt, xp, ig, own, player, byline, at: Math.min(c.after || 3, a.body.length), ok: !!(yt || xp || ig || own) };
   }).filter(c => c.ok);
   const film = clips.find(c => c.yt && c.lead);            // the footage opens the story; nothing may cover the player
   const clipAt = n => clips.filter(c => c !== film && c.at === n).map(c => `<figure class="a-clip${c.wide ? ' wide' : ''}">${c.player}<figcaption>${c.byline}</figcaption></figure>`).join('');
@@ -103,11 +104,13 @@
     </article>
     ${more.length ? `<section class="a-more"><h2>עוד בנושא הזה</h2>${more.map(x => `<a class="a-m" href="${articleUrl(x)}">${photo(x)}<b>${esc(x.title)}</b></a>`).join('')}${subject && subject[1] ? `<a class="a-go" href="/spot/feed?about=${encodeURIComponent(subject[0])}">להחליק בנושא ${esc(subject[0])}</a>` : ''}</section>` : ''}`;
 
-  if(clips.some(c => c.xp)){                                                  // the player is fetched only when the reader gets near it
+  // a platform's own player is fetched only when the reader gets near the post
+  const embed = (post, src) => { const el = main.querySelector(post); if(!el) return;
     const near = new IntersectionObserver(es => { if(!es.some(e => e.isIntersecting)) return; near.disconnect();
-      const j = document.createElement('script'); j.src = 'https://platform.twitter.com/widgets.js'; j.async = true; document.body.append(j); }, { rootMargin: '700px' });
-    near.observe(main.querySelector('.twitter-tweet'));
-  }
+      const j = document.createElement('script'); j.src = src; j.async = true; document.body.append(j); }, { rootMargin: '700px' });
+    near.observe(el); };
+  embed('.twitter-tweet', 'https://platform.twitter.com/widgets.js');
+  embed('.instagram-media', 'https://www.instagram.com/embed.js');
   const talk = main.querySelector('.a-act [data-talk] span'), count = n => { talk.textContent = n ? `תגובות ${n}` : 'תגובות'; };
   commentCounts([a.id]).then(n => count(n[a.id]));
   main.addEventListener('click', async e => {

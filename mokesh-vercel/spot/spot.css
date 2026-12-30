@@ -820,6 +820,8 @@ img{max-width:100%;display:block}
 .a-clip{margin:8px 0 28px}
 .a-clip iframe[src*="youtube"]{display:block;width:100%;aspect-ratio:9/16;max-height:78svh;border:0;background:#111}
 .a-clip .twitter-tweet{margin:0!important;min-height:60px}
+.a-clip .instagram-media{width:100%!important;max-width:540px!important;min-width:0!important;margin:0 auto!important;border:1px solid #E3E3E6!important;border-radius:0!important;box-shadow:none!important}
+.a-clip blockquote.instagram-media{padding:26px 20px;font:700 18px/1.4 Heebo,sans-serif;letter-spacing:0;text-align:center}
 .a-clip figcaption{padding-top:9px;color:#6A6A70;font-size:14.5px;line-height:1.45}
 .a-clip figcaption a{color:inherit;text-decoration:underline;text-underline-offset:3px;unicode-bidi:isolate}
 .a-clip.wide iframe[src*="youtube"]{aspect-ratio:16/9}
