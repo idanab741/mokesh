@@ -259,6 +259,28 @@ const newsCard = (href, title, at, hot) => {
   const tag = href ? 'a' : 'div';
   return `<${tag} class="nw${hot ? ' nw-hot' : ''}"${href ? ` href="${esc(href)}"` : ''}${href && href[0] !== '/' ? ' target="_blank" rel="noopener"' : ''}><strong>${esc(title)}</strong><time>${agoText(at)}</time></${tag}>`;
 };
+// The flashes: live headlines that come by themselves, minute by minute (api/spot-flash). Not every one has a
+// story here, so a flash opens the report it came from. NOW's own stories stand among them, by their time.
+let FLASHES = [];
+const withinDay = at => Date.now() - new Date(at || 0) < 864e5;                 // last night's flash still shows its hour, not a date
+const flashLine = (arts, n) => [...newsOf(arts).map(a => ({ title: a.title, at: a.created_at, href: articleUrl(a) })),
+  ...FLASHES.map(f => ({ title: f.title, at: f.at, href: safeLink(f.url) }))].sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0)).slice(0, n);
+// Asks twice a minute while the page is looked at and el is still on it; draw() runs only when something changed.
+function watchFlashes(el, draw){
+  let asked = 0, key = JSON.stringify(FLASHES);
+  const ask = async () => {
+    if(document.hidden || Date.now() - asked < 29000) return;
+    asked = Date.now();
+    try {
+      const r = await fetch('/api/spot-flash'), list = r.ok && (await r.json()).flashes;
+      if(!Array.isArray(list) || !el.isConnected) return;                       // on a failure, keep what is shown
+      const now = JSON.stringify(list);
+      if(now !== key){ key = now; FLASHES = list; draw(); }
+    } catch(e){}
+  };
+  ask(); document.addEventListener('visibilitychange', ask);
+  const t = setInterval(() => { if(el.isConnected) return ask(); clearInterval(t); document.removeEventListener('visibilitychange', ask); }, 5000);
+}
 const photoSpan = (a, cls = '') => `<span class="ph ${cls}" data-q="${esc(a.id)}" data-q2="${esc(imgQ2(a))}" data-topic="${esc(a.topic || '')}"><img class="ph-base" src="${esc(cdnFor(a))}" alt=""></span>`;
 
 // small action-rail icons
