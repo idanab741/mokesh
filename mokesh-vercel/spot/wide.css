@@ -205,6 +205,9 @@ main:not(:has(.a-more)) article>:not(.a-hero){grid-column:2/5;width:100%;max-wid
 .wx-body .chan-nav{display:none}
 /* the forecast: a blue band across the whole screen, then the days, then the country, all in the site's frame */
 .wx-page{padding-bottom:0}
+.wx-more6{grid-template-columns:repeat(6,1fr);padding:0 var(--g)}.wx-more6 div,.wx-more6 div:nth-child(3n),.wx-more6 div:nth-child(3n+1){gap:12px;padding:28px 20px 30px;border-bottom:0;border-left:1px solid #D9D9DC}.wx-more6 div:nth-child(1){padding-right:0}.wx-more6 div:nth-child(6){border:0}.wx-more6 b{font-size:18px}.wx-more6 .wx-n{font-size:46px}.wx-more6 small{font-size:16px}
+.wx-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,620px);grid-template-rows:1fr auto auto;column-gap:56px;padding:56px var(--g)}.wx-mh{padding:0}.wx-mh h2,.wx-season h2{font-size:58px}.wx-mh p,.wx-season>p{font-size:23px}.wx-tabs{max-width:360px;margin-top:30px}.wx-mb{display:contents}.wx-ms{grid-area:1/2/4/3}.wx-play,.wx-key{padding-inline:0}.wx-key{padding-bottom:0}
+.wx-season{padding:56px var(--g) 20px}.wx-rows{display:grid;grid-template-columns:repeat(3,1fr);column-gap:44px;margin-top:28px}.wx-rows b{font-size:23px}.wx-rows .wx-n{font-size:44px}
 .wx-now{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto auto;column-gap:40px;padding:40px var(--g) 0}
 .wx-now .wx-top{grid-area:1/1;justify-content:flex-start;gap:26px}.wx-now .wx-top b{font-size:34px;letter-spacing:-.035em}.wx-now .wx-top button{font-size:17px}
 .wx-now .wx-big{grid-area:1/2/4/3;gap:44px;margin:0;align-items:center}.wx-now .wx-big .wx-n{font-size:232px;line-height:.86;margin:0}.wx-now .wx-big .wx-i{width:196px}
