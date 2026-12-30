@@ -1059,7 +1059,7 @@ function liveHTML(e, seen){
   const l = e.list.filter(a => !(seen || []).includes(a)), top = l[0]; if(!top) return '';
   const when = a => { const d = new Date(a.created_at || a.date), t = d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }); return d.toDateString() === new Date().toDateString() ? t : `${d.getDate()}.${d.getMonth() + 1}, ${t}`; };
   const row = a => `<a href="${articleUrl(a)}"><time>${when(a)}</time><b>${esc(a.title)}</b></a>`;
-  return `<section class="lv" aria-label="אירוע מתמשך: ${esc(e.name)}"><div class="lv-k"><i></i><b>${esc(e.name)}</b><span>אירוע מתמשך</span></div>
+  return `<section class="lv" aria-label="${esc(e.name)}"><div class="lv-k"><i></i><b>${esc(e.name)}</b></div>
     <a class="lv-top" href="${articleUrl(top)}">${photoSpan(top)}<span class="lv-t"><time>עודכן ${when(top)}</time><strong>${esc(top.title)}</strong><em>${esc(top.sub || '')}</em></span></a>
     ${l.length > 1 ? `<div class="lv-l">${l.slice(1, 4).map(row).join('')}${l.length > 4 ? `<details><summary>כל ההתפתחויות (${l.length})</summary>${l.slice(4).map(row).join('')}</details>` : ''}</div>` : ''}</section>`;
 }
