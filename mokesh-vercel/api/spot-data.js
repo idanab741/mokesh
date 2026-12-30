@@ -28,12 +28,14 @@ const LABEL = Object.fromEntries(TOPICS.map(t => [t.id, t.label]));
 const SELECT = 'id,topic,source,url,date,q,title,sub,body,why,lang,country,pick,created_at,photo,mag,blocks,ents,kind,rank,story,photo2,strap,clip,parts';
 const NEWEST = 'order=date.desc.nullslast,created_at.desc';
 
-async function table(name, query) {
+export async function table(name, query) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${name}?${query}`,
     { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, accept: 'application/json' } });
   if (!r.ok) throw new Error(`supabase ${r.status}`);
   return r.json();
 }
+// The site's own address. A new domain is changed here, in spot/*.html and in robots.txt.
+export const SITE = 'https://mokesh-psi.vercel.app';
 export const stories = q => table('spot_articles', `select=${SELECT}&status=eq.published&${q}`);
 // how many viewed each story; without the numbers the stories still load
 async function withViews(rows) {
