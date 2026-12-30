@@ -171,7 +171,7 @@
 .s-bars div{height:300px;gap:14px}.s-bars figcaption{font-size:20px}.s-bars b{font-size:16px}.s-bars span:last-child b{font-size:22px}.s-bars em{font-size:14px}
 .whole h2{margin-top:48px;font-size:38px}.s-big,.s-pics{margin-inline:0}.s-big{padding:32px}.s-big b{font-size:132px}
 .whole dl div{display:grid;grid-template-columns:150px 1fr}.whole dd{margin:0;font-size:21px}
-.s-pics.n2{grid-template-columns:1fr 1fr;gap:12px}.s-pics figcaption{padding-inline:0}.whole blockquote{font-size:40px;padding-right:24px}
+.s-pics.n2{grid-template-columns:1fr 1fr;gap:12px;align-items:start}.s-pics figcaption{padding-inline:0}.whole blockquote{font-size:40px;padding-right:24px}
 .a-src{padding:22px 0!important}
 .a-act{margin-bottom:80px}
 .a-more{grid-column:4;grid-row:2/span 12;align-self:start;position:sticky;top:24px;padding:36px 0 60px}
