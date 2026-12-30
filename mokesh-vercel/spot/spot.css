@@ -296,21 +296,21 @@ img{max-width:100%;display:block}
   padding-bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}
 
 /* bottom tab bar */
-/* the glass bars: a capsule of glass, and a drop of clearer glass that slides over the chosen tab (mountGlass in spot.js) */
+/* the glass bar: a capsule of glass, and a drop of clearer glass that slides over the chosen tab (mountGlass in spot.js) */
 .glass{--x:0px;--w:0px;--lift:0;--sx:1;--sy:1;position:relative;border-radius:999px;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.gl-row,.gl-copy{display:flex;direction:rtl}
+.glass .gl-row,.glass .gl-copy{display:flex;direction:rtl}
 /* the row is open under the drop: there only the drop's own copy is seen */
-.gl-row{-webkit-mask-image:linear-gradient(to right,#000 calc(var(--x) - var(--w)*var(--sx)/2 + 3px),transparent 0,transparent calc(var(--x) + var(--w)*var(--sx)/2 - 3px),#000 0);mask-image:linear-gradient(to right,#000 calc(var(--x) - var(--w)*var(--sx)/2 + 3px),transparent 0,transparent calc(var(--x) + var(--w)*var(--sx)/2 - 3px),#000 0)}
-.lens{position:absolute;top:var(--in);bottom:var(--in);left:0;width:var(--w);border-radius:999px;overflow:hidden;isolation:isolate;pointer-events:none;visibility:hidden;transform:translateX(calc(var(--x) - var(--w)/2)) scale(var(--sx),var(--sy));will-change:transform}
-.lens.in{visibility:visible}
-.lens::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--rest);opacity:calc(1 - var(--lift)*.9)}
-.lens::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(255,255,255,.9);opacity:var(--lift)}
+.glass .gl-row{-webkit-mask-image:linear-gradient(to right,#000 calc(var(--x) - var(--w)*var(--sx)/2 + 3px),transparent 0,transparent calc(var(--x) + var(--w)*var(--sx)/2 - 3px),#000 0);mask-image:linear-gradient(to right,#000 calc(var(--x) - var(--w)*var(--sx)/2 + 3px),transparent 0,transparent calc(var(--x) + var(--w)*var(--sx)/2 - 3px),#000 0)}
+.glass .lens{position:absolute;top:var(--in);bottom:var(--in);left:0;width:var(--w);border-radius:999px;overflow:hidden;isolation:isolate;pointer-events:none;visibility:hidden;transform:translateX(calc(var(--x) - var(--w)/2)) scale(var(--sx),var(--sy));will-change:transform}
+.glass .lens.in{visibility:visible}
+.glass .lens::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--rest);opacity:calc(1 - var(--lift)*.9)}
+.glass .lens::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(255,255,255,.9);opacity:var(--lift)}
 .gl-copy{position:absolute;top:calc(var(--in)*-1);bottom:calc(var(--in)*-1);left:0;width:var(--bar);color:var(--drop);transform-origin:var(--x) 50%;transform:translateX(calc(var(--w)/2 - var(--x))) scale(calc((1 + var(--lift)*.12)/var(--sx)),calc((1 + var(--lift)*.12)/var(--sy)))}
-.lens-rim{position:absolute;inset:0;opacity:calc(var(--lift)*.9);-webkit-mask-image:radial-gradient(closest-side,transparent 66%,#000 92%);mask-image:radial-gradient(closest-side,transparent 66%,#000 92%)}
-.lens-rim .gl-copy{mix-blend-mode:multiply}
-.lens-rim .a{color:#FF2BD6;transform:translateX(calc(var(--w)/2 - var(--x) - 4px)) scale(1.5,1.32)}
-.lens-rim .b{color:#FFC400;transform:translateX(calc(var(--w)/2 - var(--x) + 5px)) scale(1.72,1.46)}
-.lens i{position:absolute;inset:0;border-radius:inherit;opacity:var(--lift);box-shadow:inset 0 0 0 1px rgba(17,17,19,.2),inset 0 3px 5px -1px #fff,inset 0 -3px 6px -2px rgba(17,17,19,.22),inset 6px 0 9px -6px rgba(255,43,214,.6),inset -6px 0 9px -6px rgba(255,150,0,.65)}
+.glass .lens-rim{position:absolute;inset:0;opacity:calc(var(--lift)*.9);-webkit-mask-image:radial-gradient(closest-side,transparent 66%,#000 92%);mask-image:radial-gradient(closest-side,transparent 66%,#000 92%)}
+.glass .lens-rim .gl-copy{mix-blend-mode:multiply}
+.glass .lens-rim .a{color:#FF2BD6;transform:translateX(calc(var(--w)/2 - var(--x) - 4px)) scale(1.5,1.32)}
+.glass .lens-rim .b{color:#FFC400;transform:translateX(calc(var(--w)/2 - var(--x) + 5px)) scale(1.72,1.46)}
+.glass .lens i{position:absolute;inset:0;border-radius:inherit;opacity:var(--lift);box-shadow:inset 0 0 0 1px rgba(17,17,19,.2),inset 0 3px 5px -1px #fff,inset 0 -3px 6px -2px rgba(17,17,19,.22),inset 6px 0 9px -6px rgba(255,43,214,.6),inset -6px 0 9px -6px rgba(255,150,0,.65)}
 .glass.keys .lens{outline:3px solid #111113;outline-offset:-3px}
 
 /* bottom tab bar: floats over the page */

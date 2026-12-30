@@ -426,7 +426,7 @@ function bottomNavHTML(active){
 function lensHTML(row){
   return `<div class="lens" aria-hidden="true"><div class="gl-copy">${row}</div><div class="lens-rim"><div class="gl-copy a">${row}</div><div class="gl-copy b">${row}</div></div><i></i></div>`;
 }
-// Moves the drop on a spring: to the finger, to the tab under the mouse, or to the open page's own tab.
+// Moves the drop (on a computer: the white line under the menu) on a spring: to the finger, to the tab under the mouse, or to the open page's own tab.
 // The next page picks the movement up where this one left it, so a tap reads as one motion.
 function mountGlass(bar, key){
   const row = bar.querySelector('.gl-row'), lens = bar.querySelector('.lens'), links = [...row.querySelectorAll('a')], calm = calmMotion();
@@ -510,9 +510,9 @@ function mountWideHead(active){
     if(!WIDE.matches || document.querySelector('.w-head')) return;
     document.body.insertAdjacentHTML('afterbegin', `<header class="w-head"><div class="w-bar">
       <a class="w-logo" href="/spot" aria-label="FLOW, לעמוד הראשי"><video autoplay muted loop playsinline poster="/spot/assets/flow-bar2.png"><source src="/spot/assets/flow-bar2.webm" type="video/webm"><source src="/spot/assets/flow-bar2.mp4" type="video/mp4"></video></a>
-      <nav class="glass" aria-label="ניווט ראשי"><div class="gl-row">${BOTTOM_TABS.map(t => `<a href="${t.href}"${t.id === active && !/article|\/a\//.test(location.pathname) ? ' class="on" aria-current="page"' : ''}>${esc(t.label)}</a>`).join('')}<a href="/spot#tower">מגזינים</a></div>${lensHTML([...BOTTOM_TABS.map(t => t.label), 'מגזינים'].map(n => `<span>${esc(n)}</span>`).join(''))}</nav>
+      <nav class="w-nav" aria-label="ניווט ראשי"><div class="gl-row">${BOTTOM_TABS.map(t => `<a href="${t.href}"${t.id === active && !/article|\/a\//.test(location.pathname) ? ' class="on" aria-current="page"' : ''}>${esc(t.label)}</a>`).join('')}<a href="/spot#tower">מגזינים</a></div><i class="lens" aria-hidden="true"></i></nav>
       <time>${new Date().toLocaleDateString('he-IL', { weekday:'long', day:'numeric', month:'long' })}</time>${active === 'home' ? '<button class="w-mn f2-mn" data-menu aria-label="הגדרות והעדפות"><i></i></button>' : ''}</div></header>`);
-    mountGlass(document.querySelector('.w-bar .glass'), 'flow_glassTop');
+    mountGlass(document.querySelector('.w-nav'), 'flow_glassTop');
     if(calmMotion()) document.querySelector('.w-logo video').pause();
   };
   add(); WIDE.addEventListener('change', add);
