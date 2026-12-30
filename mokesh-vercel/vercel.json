@@ -12,7 +12,7 @@
   ],
   "functions": {
     "api/spot-story.js": { "includeFiles": "spot/article.html" },
-    "api/spot-share.js": { "includeFiles": "spot/assets/flow-app-512.png" }
+    "api/spot-share.js": { "includeFiles": "spot/assets/feed-corner.png" }
   },
   "headers": [
     {

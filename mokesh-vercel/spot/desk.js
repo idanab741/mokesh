@@ -13,7 +13,7 @@ async function call(name, args){
 }
 const ERR = { pass: 'הסיסמה לא נכונה', link: 'הקישור כבר נוצל או שפג תוקפו', short: 'צריך סיסמה של 10 תווים לפחות', wait: 'יותר מדי ניסיונות. נסו שוב בעוד רבע שעה' };
 function enter(first){
-  app.innerHTML = `<form class="enter"><img src="/spot/assets/flow-logo-static.png" alt="FLOW" height="40"><h1>${first ? 'בחירת סיסמה' : 'אישורים'}</h1>
+  app.innerHTML = `<form class="enter"><img src="/spot/assets/flow-logo-static.png" alt="FEED" height="40"><h1>${first ? 'בחירת סיסמה' : 'אישורים'}</h1>
     <input type="text" name="user" autocomplete="username" value="flow" hidden>
     <label>${first ? 'סיסמה חדשה, 10 תווים לפחות' : 'סיסמה'}<input type="password" name="pass" dir="ltr" autocomplete="${first ? 'new-password' : 'current-password'}" required maxlength="72"></label>
     <p class="err" role="alert"></p><button class="big">${first ? 'שמירה וכניסה' : 'כניסה'}</button></form>`;
@@ -105,7 +105,7 @@ const TABS = [['new', 'לבדיקה'], ['wait', 'מחכה לאישור'], ['up',
 function draw(){
   const t = data.stats, w = data.week || [], top = Math.max(1, ...w.map(x => x.n)), c = data.counts;
   const n = { new: c.look + c.wait, wait: c.wait, down: c.down };
-  app.innerHTML = `<header><div class="top"><img src="/spot/assets/flow-logo-static.png" alt="FLOW"><button data-out>יציאה</button></div><h1>ניהול</h1>${c.wait + c.look ? `<button class="go" data-tab="new">${num(c.wait + c.look)} לבדיקה</button>` : ''}
+  app.innerHTML = `<header><div class="top"><img src="/spot/assets/flow-logo-static.png" alt="FEED"><button data-out>יציאה</button></div><h1>ניהול</h1>${c.wait + c.look ? `<button class="go" data-tab="new">${num(c.wait + c.look)} לבדיקה</button>` : ''}
     <div class="st"><div><b>${t.visitors}</b>קוראים היום</div><div><b>${t.back}</b>מהם חזרו</div><div><b>${t.reads}</b>כתבות נפתחו</div><div><b>${t.reels}</b>רילס נצפו</div></div>
     <div class="wk" role="img" aria-label="קוראים בשבוע האחרון: ${w.map(x => x.d + ' ' + x.n).join(', ')}">${w.map(x => `<div>${x.n}<i style="height:${Math.round(x.n / top * 56)}px"></i>${x.d}</div>`).join('')}</div>${frontHTML()}${mailHTML()}${boardHTML()}
     <nav id="list">${TABS.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${l}${n[k] !== undefined ? ` (${n[k]})` : ''}</button>`).join('')}</nav>${tab.startsWith('mag:') ? magLine() : ''}</header>

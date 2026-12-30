@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>רילס · FLOW</title>
+<title>רילס · FEED</title>
 <meta name="description" content="סיפורים קצרים מהארץ ומהעולם, אחד אחרי השני.">
 <link rel="canonical" href="https://mokesh-psi.vercel.app/spot/feed">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="FLOW">
+<meta property="og:site_name" content="FEED">
 <meta property="og:locale" content="he_IL">
-<meta property="og:title" content="רילס · FLOW">
+<meta property="og:title" content="רילס · FEED">
 <meta property="og:description" content="סיפורים קצרים מהארץ ומהעולם, אחד אחרי השני.">
 <meta property="og:url" content="https://mokesh-psi.vercel.app/spot/feed">
-<meta property="og:image" content="https://mokesh-psi.vercel.app/spot/assets/flow-share.jpg">
+<meta property="og:image" content="https://mokesh-psi.vercel.app/spot/assets/feed-share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,24 +20,24 @@
 <link rel="icon" type="image/png" href="/spot/assets/flow-app-192.png">
 <link rel="apple-touch-icon" href="/spot/assets/flow-app-180.png">
 <link rel="manifest" href="/spot/app.webmanifest">
-<meta name="apple-mobile-web-app-title" content="FLOW">
+<meta name="apple-mobile-web-app-title" content="FEED">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=801b88b2">
-<link rel="stylesheet" href="/spot/wide.css?v=25fdf38d" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/spot.css?v=2cb373d6">
+<link rel="stylesheet" href="/spot/wide.css?v=c4e45775" media="(min-width:1000px)">
 <style>@view-transition{navigation:auto}@media (max-width:999px){.r-back,.r-go{display:none}}</style>
 </head>
 <body class="feed-body has-tabbar">
 <script src="/spot/bar.js?v=ed215773"></script><script>mountBar('feed')</script>
 
-<main class="feed" id="feed" tabindex="-1" aria-label="פיד FLOW"></main>
+<main class="feed" id="feed" tabindex="-1" aria-label="רילס"></main>
 
 <div class="feed-hint" id="hint" aria-hidden="true">החליקו למעלה להמשך ↑</div>
 
-<script src="/spot/spot.js?v=790c8b7f"></script>
-<script src="/spot/comments.js?v=3124cbfa"></script>
-<script src="/spot/weather.js?v=9a838c20"></script>
+<script src="/spot/spot.js?v=05a553e4"></script>
+<script src="/spot/comments.js?v=4fec21fa"></script>
+<script src="/spot/weather.js?v=696c8a64"></script>
 <script>
 mountBottomNav('feed');
 (async function () {
@@ -59,7 +59,7 @@ mountBottomNav('feed');
   try { await add(subject ? '?about=' + encodeURIComponent(subject) : one ? queryOf(one.id) : ''); }
   catch (e) {
     document.body.classList.remove('mix-first');
-    feed.innerHTML = '<div class="feed-empty"><img src="/spot/assets/flow-logo-static.png" alt=""><h2>רגע, טוענים את FLOW…</h2><p>רעננו את העמוד בעוד רגע.</p></div>';
+    feed.innerHTML = '<div class="feed-empty"><img src="/spot/assets/flow-logo-static.png" alt=""><h2>רגע, טוענים את FEED…</h2><p>רעננו את העמוד בעוד רגע.</p></div>';
     return;
   }
 
@@ -186,7 +186,7 @@ mountBottomNav('feed');
     let from = goal?.isConnected ? goal : here(), to = n > 0 ? from?.nextElementSibling : from?.previousElementSibling;
     if(!to?.classList.contains('slide')) return;
     cancelAnimationFrame(frame); goal = to; ready(to); around(to);
-    const top = () => to.offsetTop - feed.firstElementChild.offsetTop, start = feed.scrollTop, t0 = performance.now(), time = FS.has('calm', 1) ? 0 : 760;      // the reader moves it, like any scroll, so only FLOW's own setting stops it
+    const top = () => to.offsetTop - feed.firstElementChild.offsetTop, start = feed.scrollTop, t0 = performance.now(), time = FS.has('calm', 1) ? 0 : 760;      // the reader moves it, like any scroll, so only FEED's own setting stops it
     feed.querySelectorAll('.slide[style*=scale]').forEach(rest);
     const end = () => { rest(from); rest(to); feed.scrollTop = top(); feed.classList.remove('gliding'); goal = null; };
     if(!time) return end();

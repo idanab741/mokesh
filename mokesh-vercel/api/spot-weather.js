@@ -1,4 +1,4 @@
-// FLOW weather. GET /api/spot-weather -> { cities:[{id,name,lat,lon,hours,days}], warn }
+// FEED weather. GET /api/spot-weather -> { cities:[{id,name,lat,lon,hours,days}], warn }
 // Days and warnings: the Israel Meteorological Service (public files). Hours: MET Norway (CC BY 4.0).
 // Both are free. The CDN keeps the answer, so visitors never reach the services themselves.
 const UA = { 'User-Agent': 'SpotWeather/1.0' };

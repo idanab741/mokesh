@@ -1,4 +1,4 @@
-// FLOW rain radar. GET /api/spot-radar -> { frames:['202612300845', …] }, Israeli clock, oldest first. GET /api/spot-radar?at=202612300845 -> that picture.
+// FEED rain radar. GET /api/spot-radar -> { frames:['202612300845', …] }, Israeli clock, oldest first. GET /api/spot-radar?at=202612300845 -> that picture.
 // Pictures: the Israel Meteorological Service. They come through here so the page can recolour them, and so visitors never reach the service.
 const UA = { 'User-Agent': 'SpotWeather/1.0' }, HOST = 'https://ims.gov.il', DIR = '/sites/default/files/ims_data/map_images/IMSRadar4GIS/IMSRadar4GIS_';
 const get = async url => { const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(7000) }); if (!r.ok) throw new Error(`${url} ${r.status}`); return r; };

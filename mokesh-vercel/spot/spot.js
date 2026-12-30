@@ -1,6 +1,6 @@
 // After any change to a script or stylesheet here, run: node scripts/spot/stamp.mjs
 // Phones keep these files for good; the stamp in the pages is what brings them the new one.
-// FLOW: shared helpers for the home page and the article page.
+// FEED: shared helpers for the home page and the article page.
 // Content is served live from Supabase through /api/spot-data (no rebuild per article).
 // loadSpot() fetches it and fills window.SPOT = {topics, hero, flash, articles}.
 // query: '' for the newest of everything, or ?mag= ?id= ?ids= ?about= for part of the archive
@@ -171,10 +171,10 @@ function fillImages(){
 }
 
 /* ============================================================
-   FLOW streaming feed — vertical full-screen "בשבילך" + branded channels
+   FEED streaming feed — vertical full-screen "בשבילך" + branded channels
    ============================================================ */
 
-// Branded content channels. Each has its own logo + accent, over the shared FLOW language.
+// Branded content channels. Each has its own logo + accent, over the shared FEED language.
 const CHANNELS = [
   { id:'foryou', name:'בשבילך', heb:'בשבילך', accent:'#FF3305', logo:null,              topics:null,       desc:'הפיד שלך' },
   { id:'hot',    name:'מה חם',   heb:'מה חם',  accent:'#FF3305', logo:null,              topics:'__recent', desc:'הכי נצפה עכשיו' },
@@ -427,7 +427,7 @@ function mountWideHead(active){
   const add = () => {
     if(!WIDE.matches || document.querySelector('.w-head')) return;
     document.body.insertAdjacentHTML('afterbegin', `<header class="w-head"><div class="w-bar">
-      <a class="w-logo" href="/spot" aria-label="FLOW, לעמוד הראשי"><video autoplay muted loop playsinline poster="/spot/assets/flow-bar2.png"><source src="/spot/assets/flow-bar2.webm" type="video/webm"><source src="/spot/assets/flow-bar2.mp4" type="video/mp4"></video></a>
+      <a class="w-logo" href="/spot" aria-label="FEED, לעמוד הראשי"><video autoplay muted loop playsinline poster="/spot/assets/flow-bar2.png"><source src="/spot/assets/flow-bar2.webm" type="video/webm"><source src="/spot/assets/flow-bar2.mp4" type="video/mp4"></video><i class="wm-word" aria-hidden="true"></i></a>
       <nav class="w-mags" aria-label="נושאים">${Object.entries(HEAD_MAGS).map(([id, name]) => cell(id, name)).join('')}${cell('', 'עוד')}</nav>
       <nav class="w-tabs" aria-label="ניווט ראשי">${BOTTOM_TABS.filter(t => t.id !== 'home').map(tab).join('')}</nav>
       <a class="w-wx" href="/spot/weather" hidden></a>${active === 'home' ? '<button class="w-mn f2-mn" data-menu aria-label="הגדרות והעדפות"><i></i></button>' : ''}</div><div class="w-fold"></div></header>`);
@@ -515,7 +515,7 @@ function channelRailHTML(ch){
 }
 
 /* ============================================================
-   FLOW v2 — swipeable 3D channel cube (Instagram-story style)
+   FEED v2 — swipeable 3D channel cube (Instagram-story style)
    ============================================================ */
 // exact background colour sampled from each logo tile, so a tile placed on a
 // header/wash of this colour has no visible edge (the square blends seamlessly).
@@ -555,7 +555,7 @@ function centreBox(id, ratio){
   const h = Math.min(logoH(id, WIDE.matches ? 80 : 48), innerWidth * 0.78 / ratio);
   return { h, w: h * ratio, x: innerWidth / 2, y: innerHeight * 0.45 };
 }
-const calmMotion = () => FS.has('calm', 1) || matchMedia('(prefers-reduced-motion:reduce)').matches;   // the phone's setting, or the one in FLOW's own settings
+const calmMotion = () => FS.has('calm', 1) || matchMedia('(prefers-reduced-motion:reduce)').matches;   // the phone's setting, or the one in FEED's own settings
 
 const CUBE_LETTER = 33, AUTO_TURN = 4000, AFTER_TOUCH = 8000;   // letter height in px; pauses in ms
 const REST = -20;                                          // resting angle, so it always reads as a solid box

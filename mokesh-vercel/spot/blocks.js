@@ -1,4 +1,4 @@
-// FLOW: every magazine and every block, in one place. Read by the site (magazine.js) and by
+// FEED: every magazine and every block, in one place. Read by the site (magazine.js) and by
 // the content engine (scripts/spot), which sorts each new story into these blocks.
 //
 // A block is one line:  name | what belongs in it | view | rules
