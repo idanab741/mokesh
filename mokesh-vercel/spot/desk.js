@@ -130,4 +130,11 @@ app.addEventListener('click', e => {
   const box = b.closest('article'), a = data.items.find(x => x.id === box.dataset.id), f = box.querySelector('form'); if(!f.reportValidity()) return;
   act(a, 'edit', { p_patch: { strap: f.strap.value, title: f.title.value, sub: f.sub.value, paras: [...f.querySelectorAll('[name=p]')].map(x => x.value.trim()) } }, 'נשמר. יתעדכן באתר בתוך כמה דקות');
 });
+// Opened from the home screen there is no reload button: coming back after a minute brings the list up to date,
+// unless something is being edited or taken down.
+let left = 0;
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ left = Date.now(); return; }
+  if(left && s && data && Date.now() - left > 6e4 && !app.querySelector('article form, .why')) load();
+});
 if(setup) enter(true); else if(s) load(); else enter();
