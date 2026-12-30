@@ -227,11 +227,11 @@
   }
 
   // the choice of a city is kept on this device; the location is used here only and is not sent anywhere
-  function openPick(){
+  function openPick(then){
     const now = mine().id;
     document.body.insertAdjacentHTML('beforeend', `<div class="wx-pick" role="dialog" aria-modal="true" aria-label="בחירת עיר"><header><h2>איפה אתם?</h2><button type="button" data-x>סגירה</button></header>
       ${navigator.geolocation ? '<button type="button" class="near" data-near>לפי המיקום שלי</button>' : ''}<div>${data.cities.map(c => `<button type="button" data-city="${c.id}" aria-pressed="${c.id === now}"><b>${esc(c.name)}</b>${deg(hoursOf(c)[0].c)}</button>`).join('')}</div></div>`);
-    const box = document.querySelector('.wx-pick'), back = document.activeElement, shut = () => { box.remove(); document.removeEventListener('keydown', key); back?.focus?.({ preventScroll:true }); };
+    const box = document.querySelector('.wx-pick'), back = document.activeElement, shut = () => { box.remove(); document.removeEventListener('keydown', key); back?.focus?.({ preventScroll:true }); if(then) then(); };
     const key = e => { if(e.key === 'Escape') shut(); };
     const set = id => { FS.set('city', [id]); shown = ''; if(/[?&]city=/.test(location.search)) history.replaceState(null, '', location.pathname); draw(); shut(); };
     document.addEventListener('keydown', key); box.querySelector('[data-x]').focus({ preventScroll:true });
@@ -255,7 +255,7 @@
       };
       const still = feed.firstElementChild; put(); load().then(() => { if(feed.firstElementChild === still) put(); }).catch(() => {});
     },
-    draw, load,
+    draw, load, pick: openPick, city: () => data ? mine().name : '',
     page(){ shown = new URLSearchParams(location.search).get('city') || ''; draw(); load().then(draw).catch(() => { if(!data) document.getElementById('wxPage').innerHTML = '<div class="chan-empty">התחזית לא נטענה. רעננו בעוד רגע</div>'; }); },
   };
   const start = () => { draw(); load().then(draw).catch(() => {}); };

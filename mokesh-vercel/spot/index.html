@@ -25,8 +25,8 @@
 <link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/spot/assets/flow-start-320x568-2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/spot/spot.css?v=4cfb3451">
-<link rel="stylesheet" href="/spot/wide.css?v=4012e952" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/spot.css?v=0b2772aa">
+<link rel="stylesheet" href="/spot/wide.css?v=1b000f61" media="(min-width:1000px)">
 <style>@view-transition{navigation:auto}</style>
 <!-- The opening screen: once per visit. Written here, not in the files, so it is the first thing painted. -->
 <style>
@@ -104,6 +104,7 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
       <source src="/spot/assets/flow-open.mp4" type="video/mp4">
     </video>
     <canvas class="gl" width="180" height="180" aria-hidden="true"></canvas>
+    <button class="f2-search f2-mn" data-menu aria-label="הגדרות והעדפות"><i></i></button>
     <a class="f2-search f2-wx" href="/spot/weather" aria-label="מזג האוויר"></a>
   </header>
   <script>
@@ -113,9 +114,10 @@ try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.sear
 
   <main id="home"></main>
 
-  <script src="/spot/spot.js?v=da7c8fd4"></script>
-  <script src="/spot/home.js?v=910f313f"></script>
-  <script src="/spot/weather.js?v=3ae6a6fb"></script>
+  <script src="/spot/spot.js?v=c4e7d106"></script>
+  <script src="/spot/home.js?v=99f0b19d"></script>
+  <script src="/spot/settings.js?v=b162c0a7"></script>
+  <script src="/spot/weather.js?v=e8adf889"></script>
   <script>
     mountBottomNav('home');
     (async () => {

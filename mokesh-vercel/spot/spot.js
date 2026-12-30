@@ -308,6 +308,10 @@ const FS = {
   toggle(k,id){ const a=this.get(k); const i=a.indexOf(id); if(i<0)a.push(id); else a.splice(i,1); this.set(k,a); return i<0; },
 };
 
+// the size of the text in stories, as chosen in the settings
+function applyText(){ document.documentElement.dataset.text = FS.get('text')[0] || ''; }
+applyText();
+
 function slideHTML(a, place = ''){
   const t = topicOf(a.topic);
   const ch = magOf(a);
@@ -426,7 +430,7 @@ function mountWideHead(active){
     document.body.insertAdjacentHTML('afterbegin', `<header class="w-head"><div class="w-bar">
       <a class="w-logo" href="/spot" aria-label="FLOW, לעמוד הראשי"><video autoplay muted loop playsinline poster="/spot/assets/flow-bar2.png"><source src="/spot/assets/flow-bar2.webm" type="video/webm"><source src="/spot/assets/flow-bar2.mp4" type="video/mp4"></video></a>
       <nav aria-label="ניווט ראשי">${BOTTOM_TABS.map(t => `<a href="${t.href}"${t.id === active && !/article|\/a\//.test(location.pathname) ? ' class="on" aria-current="page"' : ''}>${esc(t.label)}</a>`).join('')}<a href="/spot#tower">מגזינים</a></nav>
-      <time>${new Date().toLocaleDateString('he-IL', { weekday:'long', day:'numeric', month:'long' })}</time></div></header>`);
+      <time>${new Date().toLocaleDateString('he-IL', { weekday:'long', day:'numeric', month:'long' })}</time>${active === 'home' ? '<button class="w-mn f2-mn" data-menu aria-label="הגדרות והעדפות"><i></i></button>' : ''}</div></header>`);
     if(calmMotion()) document.querySelector('.w-logo video').pause();
   };
   add(); WIDE.addEventListener('change', add);
@@ -512,7 +516,7 @@ function centreBox(id, ratio){
   const h = Math.min(logoH(id, 48), innerWidth * 0.78 / ratio);
   return { h, w: h * ratio, x: innerWidth / 2, y: innerHeight * 0.45 };
 }
-const calmMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const calmMotion = () => FS.has('calm', 1) || matchMedia('(prefers-reduced-motion:reduce)').matches;   // the phone's setting, or the one in FLOW's own settings
 
 const CUBE_LETTER = 33, AUTO_TURN = 4000, AFTER_TOUCH = 8000;   // letter height in px; pauses in ms
 const REST = -20;                                          // resting angle, so it always reads as a solid box
