@@ -56,18 +56,23 @@ mountBottomNav('feed');
   const mix = () => FS.get('mix').filter(id => MAGS.some(c => c.id === id));
   const placeOf = x => (COUNTRIES.find(c => c.id === x.country) || {}).name || '';
 
-  // The three feeds. בשבילך: what this reader follows and reads, then by importance and time.
-  // המיקס: only the magazines the reader picked. גלובלי: stories that belong to a country, biggest first.
-  const age = x => (Date.now() - new Date(x.created_at || 0)) / 864e5;
+  // The three feeds, always the newest first. בשבילך: everything; among stories that went up in the same
+  // minute, what this reader follows and reads leads. המיקס: only the magazines the reader picked.
+  // גלובלי: everything, the same for every reader.
+  const taste = () => {
+    const follow = FS.get('follow'), subs = FS.get('subs'), ents = FS.get('readEnts'), topics = FS.get('reads');
+    return x => (x.rank || 3) + (follow.includes(magOf(x).id) ? 2 : 0) + ((x.ents || []).some(e => subs.includes(e)) ? 2 : 0)
+      + Math.min(2, (x.ents || []).filter(e => ents.includes(e)).length) + Math.min(1.5, topics.filter(t => t === x.topic).length * .3);
+  };
+  const newest = (all, score) => {
+    const by = new Map(), minute = x => Math.floor(new Date(x.created_at || 0) / 6e4);
+    all.forEach(x => by.set(minute(x), [...(by.get(minute(x)) || []), x]));
+    return [...by.keys()].sort((x, y) => y - x).flatMap(k => mixed(by.get(k), score));
+  };
   const LISTS = {
-    foryou(all){
-      const follow = FS.get('follow'), subs = FS.get('subs'), ents = FS.get('readEnts'), topics = FS.get('reads');
-      const score = x => heat(x) + (follow.includes(magOf(x).id) ? 2 : 0) + ((x.ents || []).some(e => subs.includes(e)) ? 2 : 0)
-        + Math.min(2, (x.ents || []).filter(e => ents.includes(e)).length) + Math.min(1.5, topics.filter(t => t === x.topic).length * .3);
-      return mixed(all, score);
-    },
-    mix: all => all.filter(x => only ? belongs(x, only.id) : mix().some(id => belongs(x, id))),
-    global: all => all.filter(placeOf).sort((x, y) => (y.rank || 3) - age(y) - (x.rank || 3) + age(x)),
+    foryou: all => newest(all, taste()),
+    mix: all => newest(all.filter(x => only ? belongs(x, only.id) : mix().some(id => belongs(x, id))), taste()),
+    global: all => newest(all, x => x.rank || 3),
   };
 
   // a subject opened from a story shows its name; otherwise the three feeds
@@ -82,7 +87,7 @@ mountBottomNav('feed');
       nav.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-pressed', b.dataset.tab === tab); });
       nav.querySelector('[data-tab=mix] span').textContent = only ? only.name : 'המיקס שלי';
     }
-    let list = (subject ? SPOT.articles : LISTS[tab](SPOT.articles)).filter(a => !muted.includes(a.id));
+    let list = (subject ? newest(SPOT.articles, x => x.rank || 3) : LISTS[tab](SPOT.articles)).filter(a => !muted.includes(a.id));
     // after a pull: what just came in, then what was not watched yet, then the longest ago
     if(pulled){ const past = [...watched], at = a => justIn.has(a.id) ? -2 : past.indexOf(a.id); list = list.map((a, i) => [a, at(a), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(x => x[0]); }
     feed.innerHTML = list.length
