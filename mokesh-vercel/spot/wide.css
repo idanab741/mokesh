@@ -6,15 +6,16 @@
 .flow2 .f2-end{height:72px}
 
 /* ---------- the head: one orange bar ---------- */
-.w-head{display:block;position:relative;z-index:30;direction:rtl}
+.w-head{display:block;position:sticky;top:0;z-index:30;direction:rtl}html{scroll-padding-top:78px}
 .w-bar{display:flex;align-items:center;gap:36px;height:62px;padding:0 var(--g);background:#FF3305}
 /* its own small film, twice the size shown: a big film shrunk by the browser gets jagged edges */
 .w-bar .w-logo{flex:none;display:block;width:58px;height:58px;margin-right:-4px}
 .w-bar video{display:block;width:58px;height:58px}
-.w-bar nav{display:flex;gap:32px;flex:1}
-.w-bar nav a{position:relative;color:#fff;text-decoration:none;font:800 18px/62px Heebo,Assistant,sans-serif;letter-spacing:-.02em}
-.w-bar nav a::after{content:"";position:absolute;right:0;left:0;bottom:0;height:4px;background:#fff;transform:scaleX(0);transition:transform .2s}
-.w-bar nav a:hover::after,.w-bar nav .on::after{transform:none}
+.w-bar nav{--in:4px;--drop:#FF3305;--rest:#fff;--bar:100%;height:46px;margin-left:auto;background:rgba(255,255,255,.17);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 1px 3px rgba(255,255,255,.4),0 3px 12px rgba(120,20,0,.16)}
+.w-bar .gl-row{height:100%;padding:0 4px}.w-bar .gl-copy{width:max-content;padding:0 4px}
+.w-bar .gl-row a,.w-bar .gl-copy span{padding:0 22px;color:#fff;text-decoration:none;font:800 18px/46px Heebo,Assistant,sans-serif;letter-spacing:-.02em;white-space:nowrap;outline:0}
+.w-bar .gl-copy span{color:inherit}
+.w-bar .lens::before{opacity:calc(1 - var(--lift)*.1)}
 .w-bar time{color:#fff;font:600 16px Assistant,sans-serif}
 .w-head a:focus-visible{outline:3px solid #111113;outline-offset:-3px}
 
@@ -174,7 +175,7 @@
 .s-pics.n2{grid-template-columns:1fr 1fr;gap:12px;align-items:start}.s-pics figcaption{padding-inline:0}.whole blockquote{font-size:40px;padding-right:24px}
 .a-src{padding:22px 0!important}
 .a-act{margin-bottom:80px}
-.a-more{grid-column:4;grid-row:2/span 12;align-self:start;position:sticky;top:24px;padding:36px 0 60px}
+.a-more{grid-column:4;grid-row:2/span 12;align-self:start;position:sticky;top:86px;padding:36px 0 60px}
 .a-more h2{padding:0 0 18px;font-size:28px}
 .a-m{height:210px;margin-bottom:10px}
 .art-body main:not(:has(.a-more)) article>:not(.a-hero){grid-column:2/5;width:100%;max-width:700px;justify-self:center}

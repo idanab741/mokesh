@@ -115,7 +115,7 @@ function newsList(arts){
 // at its foot. As many stories as fit comfortably are kept, and they share the height evenly.
 function fitNewsList(tick, inner){
   const bar = document.querySelector('.tabbar'), head = document.querySelector('.f2-nav');
-  const room = innerHeight - (bar ? bar.offsetHeight : 0) - tick.offsetHeight - (head ? head.offsetHeight : 0);
+  const room = (bar && bar.offsetHeight ? bar.getBoundingClientRect().top - 10 : innerHeight) - tick.offsetHeight - (head ? head.offsetHeight : 0);
   inner.style.height = 'auto';
   while(inner.scrollHeight > room && inner.querySelectorAll('.nw:not(.nw-hot)').length > 1) [...inner.querySelectorAll('.nw')].pop().remove();
   if(inner.scrollHeight <= room) inner.style.height = room + 'px';
