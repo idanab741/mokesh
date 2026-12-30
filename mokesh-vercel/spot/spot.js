@@ -949,12 +949,10 @@ function flyToSpot(id, frontImg, shape){
   // The tapped logo itself lifts off the rectangle and travels to the centre while
   // its brand colour opens up from the rectangle to fill the screen.
   // Hand the already-loaded logo to the next page, so it is there on the first frame.
-  try {
-    const cv = document.createElement('canvas');
-    cv.width = frontImg.naturalWidth; cv.height = frontImg.naturalHeight;
-    cv.getContext('2d').drawImage(frontImg, 0, 0);
-    sessionStorage.setItem('flowFly', JSON.stringify({ id, w:cv.width, h:cv.height, src:cv.toDataURL() }));
-  } catch(_){}
+  // The drawing itself, not a copy on a canvas: iPhones draw an SVG there at its size on screen, small in the corner.
+  const ratio = frontImg.naturalWidth / frontImg.naturalHeight;
+  fetch(frontImg.src, { cache:'force-cache' }).then(r => r.ok ? r.text() : Promise.reject()).then(t =>
+    sessionStorage.setItem('flowFly', JSON.stringify({ id, w:ratio, h:1, src:'data:image/svg+xml,' + encodeURIComponent(t) }))).catch(() => {});
   const from = frontImg.getBoundingClientRect();
   const stage = frontImg.closest('.cstage');
   const face = stage ? stage.getBoundingClientRect() : from;       // in the tower the colour opens from the logo itself
