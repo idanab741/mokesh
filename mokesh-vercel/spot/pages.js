@@ -24,10 +24,10 @@ async function discover(){
 
   // who and what the stories of the last days are about
   const n = {}, days = arts.filter(a => Date.now() - by(a) < 4 * 864e5), lands = new Set(['ישראל', 'ארצות הברית', 'ארה״ב', 'איחוד האמירויות', 'סין העממית', ...COUNTRIES.map(c => c.name)]);
-  days.forEach(a => new Set(a.ents || []).forEach(e => { if(!lands.has(e) && e.length < 19) n[e] = (n[e] || 0) + 1; }));
+  days.forEach(a => new Set(mainEnts(a)).forEach(e => { if(!lands.has(e) && e.length < 19) n[e] = (n[e] || 0) + 1; }));
   const talk = Object.entries(n).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 12);
   const places = COUNTRIES.map(c => ({ c, l: arts.filter(a => a.country === c.id && a.photo).sort((a, b) => by(b) - by(a)) })).filter(x => x.l.length > 1 && x.c.id !== 'il').sort((a, b) => b.l.length - a.l.length);
-  $('rest').innerHTML = (talk.length > 3 ? headline('על מה מדברים') + `<div class="talk">${talk.map(([e, k]) => `<button data-find="${esc(e)}">${esc(e)}<i>${k}</i></button>`).join('')}</div>` : '')
+  $('rest').innerHTML = (talk.length > 3 ? headline('על מה מדברים') + `<div class="talk">${talk.map(([e]) => `<button data-find="${esc(e)}">${esc(e)}</button>`).join('')}</div>` : '')
     + (places.length ? headline('מה חם בכל מדינה') + `<div class="lands" role="tablist">${places.map((p, i) => `<button role="tab" aria-selected="${!i}" data-land="${p.c.id}">${flagHTML(p.c)}<b>${esc(p.c.name)}</b></button>`).join('')}</div><div id="land" class="pg-g"></div>` : '')
     + headline('כל המגזינים') + `<div class="pg-m">${CHANNELS.filter(c => c.logo).map(c => `<a href="/spot/ch?id=${c.id}" style="background:${CHAN_BG[c.id]};color:${CHAN_INK[c.id]}"><img src="${markOf(c)}" alt="${esc(c.name)}" style="height:${logoH(c.id, 20)}px"><span>${esc(c.heb)}</span></a>`).join('')}</div>`;
   const land = id => {
@@ -43,7 +43,7 @@ async function discover(){
   const local = (q, from = SPOT.articles) => { const w = plain(q).split(/\s+/).filter(Boolean); return from.filter(a => { const t = plain([a.title, a.sub, a.strap, (a.ents || []).join(' '), a.topic, magOf(a).heb].join(' ')); return w.every(x => t.includes(x)); }); };
   const show = (q, l, done) => {
     l = l.filter(a => a.photo).sort((a, b) => by(b) - by(a)).slice(0, 60);
-    $('found').innerHTML = `<div class="pg-line"><h2>${l.length ? `${l.length === 1 ? 'סיפור אחד' : l.length + ' סיפורים'} על ״${esc(q)}״` : done ? `לא מצאנו סיפור על ״${esc(q)}״` : 'מחפשים…'}</h2><i></i></div>`
+    $('found').innerHTML = `<div class="pg-line pg-now"><h2>${l.length ? `${l.length === 1 ? 'תוצאה אחת' : l.length + ' תוצאות'} ל״${esc(q)}״` : done ? `לא מצאנו סיפור על ״${esc(q)}״` : 'מחפשים…'}</h2><button type="button" data-back>חזרה</button></div>`
       + (l.length ? `<div class="pg-g">${l.map(a => card(a)).join('')}</div>` : done ? '<p class="pg-p">נסו מילה אחת, או שם של אדם, מקום או מותג.</p>' : '');
     fillImages();
   };
@@ -65,6 +65,7 @@ async function discover(){
   box.addEventListener('input', find);
   form.addEventListener('submit', e => { e.preventDefault(); box.blur(); });
   clear.addEventListener('click', () => { box.value = ''; find(); box.focus(); });
+  $('found').addEventListener('click', e => { if(e.target.closest('[data-back]')){ box.value = ''; find(); scrollTo(0, 0); } });
   $('rest').addEventListener('click', e => {
     const t = e.target.closest('[data-find]'), c = e.target.closest('[data-land]');
     if(t){ box.value = t.dataset.find; find(); scrollTo({ top: 0, behavior: calmMotion() ? 'auto' : 'smooth' }); }

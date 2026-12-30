@@ -287,3 +287,4 @@
 .sv-g:not(.sv-s) .sv:first-child{grid-column:span 2;grid-row:span 2}.sv-g:not(.sv-s) .sv:first-child .pg-c{height:100%;min-height:420px;margin:0}.sv-g:not(.sv-s) .sv:first-child .pg-t{inset:auto 28px 26px}.sv-g:not(.sv-s) .sv:first-child strong{font-size:40px}.sv-s{padding-top:0}
 .sv-0{flex-direction:row;align-items:center;gap:26px;padding-top:56px}.sv-0>svg{width:118px;height:118px}.sv-0 h2{font-size:48px}.sv-0 p{font-size:21px}
 .undo{left:auto;right:var(--g);bottom:32px;width:380px}
+.pg .pg-now{top:72px;padding:20px var(--g);margin-bottom:26px}.pg-now h2{font-size:32px}.pg main .pg-now button{padding:12px 18px;font-size:17px}

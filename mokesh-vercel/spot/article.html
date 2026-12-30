@@ -13,13 +13,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=7cf18d12">
-<link rel="stylesheet" href="/spot/wide.css?v=b0b5ed93" media="(min-width:1000px)">
+<link rel="stylesheet" href="/spot/spot.css?v=c1b29a6c">
+<link rel="stylesheet" href="/spot/wide.css?v=25fdf38d" media="(min-width:1000px)">
 </head>
 <body class="art-body">
 <script src="/spot/bar.js?v=a1c4ee04"></script><script>mountBar('home')</script>
 <main id="main"></main>
-<script src="/spot/spot.js?v=6a3fdeb1"></script>
+<script src="/spot/spot.js?v=790c8b7f"></script>
 <script defer src="/spot/weather.js?v=9a838c20"></script>
 <script src="/spot/comments.js?v=3124cbfa"></script>
 <script>
@@ -37,7 +37,7 @@
   document.title = `${a.title} · FLOW`;
   document.querySelector('meta[name="description"]').setAttribute('content', a.sub);
   FS.set('reads', [a.topic, ...FS.get('reads')].slice(0, 40));   // on this device only; orders "בשבילך"
-  FS.set('readEnts', [...new Set([...(a.ents || []), ...FS.get('readEnts')])].slice(0, 60));
+  FS.set('readEnts', [...new Set([...mainEnts(a), ...FS.get('readEnts')])].slice(0, 60));
 
   const ch = magOf(a), bg = CHAN_BG[ch.id], band = CHAN_INK_BAND[ch.id] || bg, st = document.body.style;
   st.setProperty('--bg', bg); st.setProperty('--mag', band); const deep = c => { const n = parseInt(c.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16); return ((n >> 16) * 3 + (n >> 8 & 255) * 6 + (n & 255)) / 10 < 20; };
@@ -45,10 +45,11 @@
 
   // Only stories that really touch this one: the same event, or the same person, company,
   // place or subject. Never just the same category; with none, the block is not shown.
-  const shared = x => (x.ents || []).filter(e => (a.ents || []).includes(e));
+  // A name counts when at least one of the two is about it: two stories that only mention the same company are not related.
+  const shared = x => (x.ents || []).filter(e => (a.ents || []).includes(e) && (says(a, e) || says(x, e)));
   const more = SPOT.articles.filter(x => x.id !== a.id).map(x => ({ x, n: shared(x).length * 2 + (a.story && x.story === a.story ? 5 : 0) }))
     .filter(o => o.n).sort((p, q) => q.n - p.n || (q.x.date || '').localeCompare(p.x.date || '')).slice(0, 4).map(o => o.x);
-  const subject = (a.ents || []).map(e => [e, more.filter(x => (x.ents || []).includes(e)).length]).sort((p, q) => q[1] - p[1])[0];
+  const subject = mainEnts(a).map(e => [e, more.filter(x => (x.ents || []).includes(e)).length]).sort((p, q) => q[1] - p[1])[0];
 
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const SHARE = svg('<path d="M12 15V3M7 8l5-5 5 5M5 13v8h14v-8"/>');
