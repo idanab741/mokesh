@@ -164,7 +164,7 @@
 .a-hero.film .a-film{align-self:center;min-height:0}
 .a-credit .credit{padding:12px 0 0}
 .a-txt{padding:36px 0 14px}
-.a-txt p{margin-bottom:24px;font-size:21px;line-height:1.68}.a-txt p:first-child{font-size:27px;line-height:1.4}
+.a-txt p{margin-bottom:24px;font-size:calc(21px*var(--tx,1));line-height:1.68}.a-txt p:first-child{font-size:calc(27px*var(--tx,1));line-height:1.4}
 .a-pic,.a-parts,.a-clip.wide{margin-inline:0}.a-pic .credit,.a-clip.wide figcaption,.a-parts figcaption,.a-parts .in{padding-inline:0}
 .a-clip:not(.wide){max-width:400px;margin-inline:auto}
 .a-parts{display:block}

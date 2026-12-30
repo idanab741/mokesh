@@ -21,12 +21,13 @@ function forYou(pool, n){
   const score = {};
   FS.get('reads').forEach(t => { score[t] = (score[t] || 0) + 1; });
   [...FS.get('saved'), ...FS.get('liked')].forEach(id => { const a = articleOf(id); if(a) score[a.topic] = (score[a.topic] || 0) + 2; });
+  const follow = FS.get('follow');                          // magazines chosen in the settings
   const out = [], used = {};
   while(out.length < n && out.length < pool.length){
     let best = null, top = -Infinity;
     pool.forEach((a, i) => {
       if(out.includes(a)) return;
-      const s = (score[a.topic] || 0) / (1 + (used[a.topic] || 0)) - (used[a.topic] || 0) * .6 - i * .01;
+      const s = (score[a.topic] || 0) / (1 + (used[a.topic] || 0)) - (used[a.topic] || 0) * .6 - i * .01 + (follow.includes(magOf(a)?.id) ? 2 : 0);
       if(s > top){ top = s; best = a; }
     });
     out.push(best); used[best.topic] = (used[best.topic] || 0) + 1;
@@ -330,7 +331,7 @@ function mountWorld(arts){
   mountWorld.t = setInterval(() => document.querySelectorAll('.wd time').forEach(t => { t.textContent = clockIn(t.dataset.tz); }), 20000);
   btn.onclick = () => openCountries(arts, btn);
 }
-function openCountries(arts, opener){
+function openCountries(arts, opener, then){
   const open = worldCountries(arts), on = new Set(chosenCountries(arts).map(c => c.id));
   const d = document.createElement('div');
   d.className = 'cpick'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'בחירת מדינות');
@@ -340,7 +341,7 @@ function openCountries(arts, opener){
     <button class="cp-ok"></button></div>`;
   const ok = d.querySelector('.cp-ok');
   const count = () => { ok.disabled = !on.size; ok.textContent = !on.size ? 'בחרו לפחות מדינה אחת' : on.size === 1 ? 'שמירה · מדינה אחת' : `שמירה · ${on.size} מדינות`; };
-  const close = () => { d.classList.remove('in'); document.documentElement.style.overflow = ''; setTimeout(() => d.remove(), 260); opener.focus({ preventScroll: true }); };
+  const close = () => { d.classList.remove('in'); document.documentElement.style.overflow = ''; setTimeout(() => d.remove(), 260); opener.focus({ preventScroll: true }); if(then) then(); };
   d.addEventListener('click', e => {
     const c = e.target.closest('.cp-c');
     if(c){ const id = c.dataset.id; on.has(id) ? on.delete(id) : on.add(id); c.setAttribute('aria-pressed', on.has(id)); count(); }
