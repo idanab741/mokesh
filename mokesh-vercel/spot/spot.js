@@ -516,6 +516,7 @@ const calmMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 const CUBE_LETTER = 33, AUTO_TURN = 4000, AFTER_TOUCH = 8000;   // letter height in px; pauses in ms
 const REST = -20;                                          // resting angle, so it always reads as a solid box
+let cubeAt = null;                                        // where the box stopped, kept when the page is drawn again
 function mountSpotCube(stageId, dotsId, labelId){
   const stage = document.getElementById(stageId);
   if(!stage) return;
@@ -524,7 +525,8 @@ function mountSpotCube(stageId, dotsId, labelId){
   const ids = CUBE_CHANNELS.filter(id => channelOf(id) && channelOf(id).logo);
   if(!ids.length) return;
   const LETTER_H = CUBE_LETTER * (WIDE.matches ? 1.9 : 1);
-  let idx = 0, angle = 0, dragging = false, startX = 0, moved = false, busy = false, raf = 0;
+  const again = cubeAt !== null;
+  let idx = Math.max(0, ids.indexOf(cubeAt || FS.get('cube')[0])), angle = 0, dragging = false, startX = 0, moved = false, busy = false, raf = 0;
   const depth = () => stage.clientWidth / 2;              // cube half-width = turn radius
 
   const cube = document.createElement('div');
@@ -548,23 +550,33 @@ function mountSpotCube(stageId, dotsId, labelId){
   let shown = -1;
   function label(){
     if(!labelEl || idx === shown) return;
-    shown = idx;
+    shown = idx; cubeAt = ids[idx]; FS.set('cube', [cubeAt]);
     const ch = channelOf(ids[idx]);
     const tag = CUBE_TAGS[ids[idx]] || ch.desc || ch.heb;
     labelEl.innerHTML = `<span class="cl-name lat">${esc(ch.name)}</span><span class="cl-cat">${esc(tag)}</span>`;
   }
   // place each face on the cube and light/shade it by how far it faces away from us
   let edge = 0, outline = {};                               // the near corner's x, and each visible face's shape on screen
+  let sized = '', size = 1;
+  function sizeFor(d, P){
+    if(sized === d + '/' + P) return size;
+    sized = d + '/' + P; size = 1;
+    for(let deg = 0; deg <= 45; deg++){
+      const c = Math.cos(deg * Math.PI / 180), n = Math.sin(deg * Math.PI / 180);
+      const xs = [[-d, d], [d, d], [d, -d], [-d, -d]].map(([x, z]) => (x * c + z * n) * P / (P + d - (z * c - x * n)));
+      size = Math.max(size, d / Math.min(-Math.min(...xs), Math.max(...xs)));
+    }
+    return size;
+  }
   function apply(){
     // keep the angle within half a turn of the front face; only a hidden face is ever repainted
     while(angle > 45){ angle -= 90; shift(1); }
     while(angle <= -45){ angle += 90; shift(-1); }
     const d = depth(), P = WIDE.matches ? d * 3.6 : 700, H = stage.clientHeight / 2, t = angle * Math.PI / 180;
     const at = (x, z) => { const k = P / (P + d - (z * Math.cos(t) - x * Math.sin(t))); return { x: (x * Math.cos(t) + z * Math.sin(t)) * k, k }; };
-    // Grow just enough that the box always reaches both screen edges;
-    // its near corner then rises out of the rectangle.
-    const c = [at(-d, d), at(d, d), at(d, -d), at(-d, -d)], xs = c.map(p => p.x);
-    const grow = Math.max(1, d / Math.min(-Math.min(...xs), Math.max(...xs)));
+    // One size for the whole turn, large enough to reach both screen edges at every angle,
+    // so the box never swells or shrinks while it moves.
+    const c = [at(-d, d), at(d, d), at(d, -d), at(-d, -d)], grow = sizeFor(d, P);
     const quad = (l, r) => [[l.x, -l.k], [r.x, -r.k], [r.x, r.k], [l.x, l.k]].map(([x, k]) => [d + x * grow, H + k * H * grow]);
     outline = { 0: quad(c[0], c[1]), 90: quad(c[1], c[2]), '-90': quad(c[3], c[0]) };
     edge = d + grow * (angle > 0 ? c[0].x : c[1].x);
@@ -577,7 +589,8 @@ function mountSpotCube(stageId, dotsId, labelId){
       if(!seen) continue;
       f.style.transform = `scale(${grow}) perspective(${P}px) translateZ(${-d}px) rotateY(${angle + base}deg) translateZ(${d}px)`;
       const world = (angle + base) * Math.PI / 180;         // 0 = facing viewer
-      f.querySelector('.cshade').style.opacity = Math.min(.5, Math.max(0, .9 - Math.cos(world)) * .64).toFixed(3);
+      f.querySelector('.cshade').style.opacity = Math.min(.5, Math.max(0, .9 - Math.cos(world)) * .5).toFixed(3);
+      f.querySelector('img').style.opacity = Math.max(0, Math.min(1, (Math.cos(world) - .4) / .2)).toFixed(3);   // a squashed logo is not shown
     }
     label();
   }
@@ -690,7 +703,7 @@ function mountSpotCube(stageId, dotsId, labelId){
   // turns by itself every few seconds; after a touch it leaves more time to read and tap
   // The moment it comes into view it turns once, and once more shortly after, so it is
   // clear at a glance that this is a box that turns. Then it settles into the slow pace.
-  let seen = false, hello = 0;
+  let seen = again, hello = 0;
   still = performance.now();
   if(!calmMotion()) var turning = setInterval(() => {
     if(!stage.isConnected) return clearInterval(turning);       // the page was drawn again
