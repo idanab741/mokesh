@@ -4,7 +4,7 @@ const DK = { url: 'https://tbnhqvabnzuxaxtrlmkg.supabase.co/rest/v1/rpc/spot_adm
 FS.set('me', [1]);                                            // the editor's own visits are not counted
 const app = document.getElementById('app'), sayBox = document.getElementById('say');
 const setup = /^#new=([a-f0-9]{48})$/.exec(location.hash)?.[1]; if(setup) history.replaceState(null, '', location.pathname);
-let s = FS.get('desk')[0] || '', tab = 'new', data = null, board = null, sayT = 0;
+let s = FS.get('desk')[0] || '', tab = 'new', data = null, board = null, mail = null, sayT = 0;
 const tell = t => { sayBox.textContent = t; clearTimeout(sayT); sayT = setTimeout(() => sayBox.textContent = '', 2600); };
 async function call(name, args){
   const r = await fetch(DK.url + name, { method: 'POST', headers: { apikey: DK.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
@@ -27,9 +27,9 @@ function enter(first){
   };
 }
 async function load(){
-  let r, b; try { [r, b] = await Promise.all([call('list', { p_s: s, p_tab: tab }), call('board', { p_s: s }).catch(() => null)]); } catch(x){ if(data) return tell('אין חיבור כרגע'); app.innerHTML = '<p class="none enter">אין חיבור כרגע. רעננו את העמוד.</p>'; return; }
+  let r, b, m; try { [r, b, m] = await Promise.all([call('list', { p_s: s, p_tab: tab }), call('board', { p_s: s }).catch(() => null), call('letters', { p_s: s }).catch(() => null)]); } catch(x){ if(data) return tell('אין חיבור כרגע'); app.innerHTML = '<p class="none enter">אין חיבור כרגע. רעננו את העמוד.</p>'; return; }
   if(r.error){ FS.set('desk', []); s = ''; return enter(); }
-  data = r; board = b && !b.error ? b : board; draw();
+  data = r; board = b && !b.error ? b : board; mail = m && !m.error ? m : mail; draw();
 }
 const ago = at => { const m = Math.max(0, (Date.now() - new Date(at)) / 6e4); return m < 60 ? `לפני ${Math.max(1, Math.floor(m))} דק׳` : m < 1440 ? `לפני ${Math.floor(m / 60)} שע׳` : new Date(at).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }); };
 const num = n => Number(n || 0).toLocaleString('he-IL');
@@ -37,6 +37,14 @@ const LEADS = 3;                                              // as in the datab
 const canLead = a => !!a.photo && (a.status === 'waiting' || a.status === 'published' && Date.now() - new Date(a.created_at) < 2 * 864e5);
 const isLead = a => (a.blocks || []).includes('home-lead') && canLead(a);
 const leftOf = at => { const h = Math.max(1, Math.round(48 - (Date.now() - new Date(at)) / 36e5)); return h === 1 ? 'עוד שעה' : `עוד ${h} שעות`; };
+// Messages from the contact page. They wait here until they are marked as handled.
+const KINDS = { story: 'סיפור', fix: 'טעות בכתבה', photo: 'תמונה או זכויות', privacy: 'פרטיות', other: 'משהו אחר' };
+function mailHTML(){
+  if(!mail || !mail.items.length) return '';
+  const back = r => /@/.test(r) ? `<a href="mailto:${esc(r)}">${esc(r)}</a>` : r ? `<a href="tel:${esc(r.replace(/[^0-9+]/g, ''))}">${esc(r)}</a>` : 'לא השאירו פרטים';
+  return `<section class="bd"><h2>פניות מהקוראים <span>${num(mail.open)} פתוחות</span></h2>
+    ${mail.items.map(l => `<div class="lt" data-letter="${l.id}"><p><b>${KINDS[l.kind] || ''}</b> · ${ago(l.created_at)}${l.name ? ` · ${esc(l.name)}` : ''}</p><p class="lt-b">${esc(l.body)}</p><p class="lt-r"><bdi>${back(l.reply)}</bdi><button data-handled>טופל</button></p></div>`).join('')}</section>`;
+}
 // What the whole site holds right now: who opens it, how full each magazine is, what is read.
 function boardHTML(){
   if(!board) return '';
@@ -70,7 +78,7 @@ function draw(){
   const n = { new: c.look + c.wait, wait: c.wait, down: c.down };
   app.innerHTML = `<header><div class="top"><img src="/spot/assets/flow-logo-static.png" alt="FLOW"><button data-out>יציאה</button></div><h1>ניהול</h1>${c.wait + c.look ? `<button class="go" data-tab="new">${num(c.wait + c.look)} לבדיקה</button>` : ''}
     <div class="st"><div><b>${t.visitors}</b>קוראים היום</div><div><b>${t.back}</b>מהם חזרו</div><div><b>${t.reads}</b>כתבות נפתחו</div><div><b>${t.reels}</b>רילס נצפו</div></div>
-    <div class="wk" role="img" aria-label="קוראים בשבוע האחרון: ${w.map(x => x.d + ' ' + x.n).join(', ')}">${w.map(x => `<div>${x.n}<i style="height:${Math.round(x.n / top * 56)}px"></i>${x.d}</div>`).join('')}</div>${boardHTML()}
+    <div class="wk" role="img" aria-label="קוראים בשבוע האחרון: ${w.map(x => x.d + ' ' + x.n).join(', ')}">${w.map(x => `<div>${x.n}<i style="height:${Math.round(x.n / top * 56)}px"></i>${x.d}</div>`).join('')}</div>${mailHTML()}${boardHTML()}
     <nav id="list">${TABS.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${l}${n[k] !== undefined ? ` (${n[k]})` : ''}</button>`).join('')}</nav>${tab.startsWith('mag:') ? magLine() : ''}</header>
     <main>${data.items.map(card).join('') || '<p class="none">אין כאן כלום כרגע.</p>'}</main>`;
 }
@@ -110,6 +118,7 @@ app.addEventListener('click', e => {
   if('out' in b.dataset){ call('leave', { p_s: s }).catch(() => {}); FS.set('desk', []); s = ''; data = null; return enter(); }
   if(b.dataset.tab || b.dataset.mag){ tab = b.dataset.tab || 'mag:' + b.dataset.mag; const jump = b.dataset.mag || b.className === 'go';
     return load().then(() => jump && document.getElementById('list')?.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth' })); }
+  if('handled' in b.dataset){ b.disabled = true; return call('letter_done', { p_s: s, p_id: +b.closest('[data-letter]').dataset.letter }).then(r => { if(r.error){ FS.set('desk', []); return enter(); } tell('סומן כטופל'); return load(); }).catch(() => { b.disabled = false; tell('לא נשמר. נסו שוב'); }); }
   if('unlead' in b.dataset) return setLead(b.closest('[data-lead]').dataset.lead, false, b);
   const box = b.closest('article'), a = box && data.items.find(x => x.id === box.dataset.id); if(!a) return;
   if('leadSet' in b.dataset) return setLead(a.id, !!b.dataset.leadSet, b);
