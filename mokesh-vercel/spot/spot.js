@@ -426,7 +426,7 @@ function bottomNavHTML(active){
 function lensHTML(row){
   return `<div class="lens" aria-hidden="true"><div class="gl-copy">${row}</div><div class="lens-rim"><div class="gl-copy a">${row}</div><div class="gl-copy b">${row}</div></div><i></i></div>`;
 }
-// Moves the drop (on a computer: the white line under the menu) on a spring: to the finger, to the tab under the mouse, or to the open page's own tab.
+// Moves the drop on a spring: to the finger, to the tab under the mouse, or to the open page's own tab.
 // The next page picks the movement up where this one left it, so a tap reads as one motion.
 function mountGlass(bar, key){
   const row = bar.querySelector('.gl-row'), lens = bar.querySelector('.lens'), links = [...row.querySelectorAll('a')], calm = calmMotion();
@@ -503,19 +503,64 @@ function mountGlass(bar, key){
   new ResizeObserver(() => { cancelAnimationFrame(frame); frame = 0; start(); }).observe(bar);
   document.fonts?.ready.then(() => { measure(); go(); });
 }
-// On a computer the tabs move to the top (wide.css). The magazines are met in the turning box and on the wall of colour.
+// On a computer the head holds the subjects and the tabs (wide.css). A subject turns over like our cube: its name goes up
+// and the magazine's logo comes round on its own colour, and the newest stories fold down under the bar.
 const WIDE = matchMedia('(min-width:1000px)');
+const HEAD_MAGS = { now:'חדשות', go:'תיירות', play:'ספורט', pixel:'טכנולוגיה', glam:'זוהר', bite:'אוכל', frame:'קולנוע', echo:'מוזיקה', deal:'צרכנות' };
 function mountWideHead(active){
+  const at = location.pathname.replace(/\.html$/, ''), open = at === '/spot/ch' ? new URLSearchParams(location.search).get('id') : '';
+  const cell = (id, name) => `<a class="wq${id && id === open ? ' on' : ''}" href="${id ? '/spot/ch?id=' + id : '/spot#tower'}" data-mag="${id}"${id === open && id ? ' aria-current="page"' : ''} style="--c:${id ? CHAN_BG[id] : '#111113'}" aria-label="${esc(name)}"><span class="wq-w">${esc(name)}</span><span class="wq-a" aria-hidden="true">${esc(name)}</span><span class="wq-b" aria-hidden="true">${id ? `<img src="${markOf(channelOf(id))}" alt="">` : esc(name)}</span></a>`;
+  const tab = t => { const on = t.id === active && at === t.href; return `<a class="wt${on ? ' on' : ''}" href="${t.href}"${on ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">${on ? t.full : t.icon}</svg><span>${esc(t.label)}</span></a>`; };
   const add = () => {
     if(!WIDE.matches || document.querySelector('.w-head')) return;
     document.body.insertAdjacentHTML('afterbegin', `<header class="w-head"><div class="w-bar">
       <a class="w-logo" href="/spot" aria-label="FLOW, לעמוד הראשי"><video autoplay muted loop playsinline poster="/spot/assets/flow-bar2.png"><source src="/spot/assets/flow-bar2.webm" type="video/webm"><source src="/spot/assets/flow-bar2.mp4" type="video/mp4"></video></a>
-      <nav class="w-nav" aria-label="ניווט ראשי"><div class="gl-row">${BOTTOM_TABS.map(t => `<a href="${t.href}"${t.id === active && !/article|\/a\//.test(location.pathname) ? ' class="on" aria-current="page"' : ''}>${esc(t.label)}</a>`).join('')}<a href="/spot#tower">מגזינים</a></div><i class="lens" aria-hidden="true"></i></nav>
-      <time>${new Date().toLocaleDateString('he-IL', { weekday:'long', day:'numeric', month:'long' })}</time>${active === 'home' ? '<button class="w-mn f2-mn" data-menu aria-label="הגדרות והעדפות"><i></i></button>' : ''}</div></header>`);
-    mountGlass(document.querySelector('.w-nav'), 'flow_glassTop');
+      <nav class="w-mags" aria-label="נושאים">${Object.entries(HEAD_MAGS).map(([id, name]) => cell(id, name)).join('')}${cell('', 'עוד')}</nav>
+      <nav class="w-tabs" aria-label="ניווט ראשי">${BOTTOM_TABS.filter(t => t.id !== 'home').map(tab).join('')}</nav>
+      <a class="w-wx" href="/spot/weather" hidden></a>${active === 'home' ? '<button class="w-mn f2-mn" data-menu aria-label="הגדרות והעדפות"><i></i></button>' : ''}</div><div class="w-fold"></div></header>`);
     if(calmMotion()) document.querySelector('.w-logo video').pause();
+    mountFold(document.querySelector('.w-head'));
   };
   add(); WIDE.addEventListener('change', add);
+}
+// The fold under the bar: five new stories of the magazine under the mouse, or all the magazines under "עוד".
+function mountFold(head){
+  const box = head.querySelector('.w-fold'), folds = {};
+  let stories = null, now = null, timer = 0;
+  const get = () => stories ??= (spotKept('') ? Promise.resolve(spotKept('').data) : fetchSpot('')).then(d => d.articles || []).catch(() => { stories = null; return []; });
+  const small = u => String(u).replace(/([?&]w=)\d+/, '$1480');
+  const card = a => `<a href="${articleUrl(a)}" tabindex="-1"><img src="${esc(small(cdnFor(a)))}" alt=""><b>${esc(a.title)}</b></a>`;
+  const make = async id => {
+    const seen = new Set(), fresh = a => a.photo && magOf(a).id === id && !seen.has(a.photo.url) && seen.add(a.photo.url);      // the same photo is not shown twice side by side
+    const list = id ? (await get()).filter(fresh).slice(0, 5) : CHANNELS.filter(c => c.logo);
+    if(!list.length) return null;
+    box.insertAdjacentHTML('beforeend', id ? `<div class="wf" style="--c:${CHAN_BG[id]};--i:${CHAN_INK[id]}">${list.map(card).join('')}</div>`
+      : `<div class="wf wf-all">${list.map(c => `<a href="/spot/ch?id=${c.id}" tabindex="-1" style="background:${CHAN_BG[c.id]};color:${CHAN_INK[c.id]}"><img src="${markOf(c)}" alt=""><span>${esc(c.heb)}</span></a>`).join('')}</div>`);
+    const el = box.lastElementChild;
+    await Promise.race([Promise.all([...el.querySelectorAll('img')].map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 450))]);      // opens with its photos, not before them
+    return el;
+  };
+  const near = cell => [cell.previousElementSibling, cell.nextElementSibling].forEach(c => { if(c && c.dataset.mag) folds[c.dataset.mag] ??= make(c.dataset.mag); });
+  const show = async cell => {
+    now = cell; const id = cell.dataset.mag, el = await (folds[id] ??= make(id));
+    if(!el) delete folds[id];
+    if(now !== cell) return;
+    head.querySelectorAll('.wq').forEach(q => q.classList.toggle('turn', q === cell));
+    const was = box.querySelector('.wf.open');
+    box.querySelectorAll('.wf').forEach(f => f.classList.toggle('under', f === was && f !== el && !!el));   // the last one stays put until the new one covers it
+    if(was && was !== el) was.classList.remove('open');
+    if(el){ el.offsetWidth; el.classList.add('open'); }
+    near(cell);
+  };
+  const hide = () => { now = null; head.querySelectorAll('.wq.turn').forEach(q => q.classList.remove('turn')); box.querySelectorAll('.wf').forEach(f => f.classList.remove('open', 'under')); };
+  head.addEventListener('pointerover', e => {
+    if(e.pointerType !== 'mouse') return;
+    const cell = e.target.closest('.wq'); clearTimeout(timer);
+    if(cell){ if(cell !== now){ head.querySelectorAll('.wq').forEach(q => q.classList.toggle('turn', q === cell)); timer = setTimeout(show, now ? 90 : 150, cell); } else cell.classList.add('turn'); }
+    else if(!e.target.closest('.w-fold')) timer = setTimeout(hide, 200);
+  });
+  head.addEventListener('pointerleave', () => { clearTimeout(timer); timer = setTimeout(hide, 200); });
+  head.addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
 }
 function mountBottomNav(active){
   document.body.insertAdjacentHTML('beforeend', bottomNavHTML(active));

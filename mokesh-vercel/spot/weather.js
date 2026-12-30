@@ -214,8 +214,8 @@
   function drawButtons(){
     const c = mine(), h = hoursOf(c)[0], inside = `${ic(h.k)}${deg(h.c)}`, say = `מזג האוויר ב${c.name.replace(/^ה/, '')}: ${h.c} מעלות, ${SAY[h.k]}`;
     const b = document.querySelector('.f2-wx'); if(b){ b.innerHTML = inside; b.setAttribute('aria-label', say); }
-    const t = document.querySelector('.w-bar time'); if(!t) return;
-    let a = document.querySelector('.w-wx'); if(!a){ a = document.createElement('a'); a.className = 'w-wx'; a.href = '/spot/weather'; t.before(a); }
+    const a = document.querySelector('.w-wx'); if(!a) return;
+    a.hidden = false;
     a.innerHTML = inside; a.setAttribute('aria-label', say);
   }
   function draw(){
