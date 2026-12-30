@@ -1045,3 +1045,21 @@ const viewsHTML = n => `<span class="vws" aria-label="${n === 1 ? 'צפייה א
   }, 1000);
   document.addEventListener('visibilitychange', () => { if(document.hidden){ push(own); if(reel) push(reel); } });
 })();
+
+/* ---------- a running event: one block that keeps its place while its headline changes ---------- */
+// The desk marks each new development with 'live:<name of the event>'. Three stories make a block; two quiet days close it.
+function liveEvents(arts){
+  const by = {};
+  arts.forEach(a => (a.blocks || []).filter(b => b.startsWith('live:')).forEach(b => (by[b.slice(5)] = by[b.slice(5)] || []).push(a)));
+  const at = a => +new Date(a.created_at || a.date || 0);
+  return Object.entries(by).map(([name, l]) => ({ name, list: l.sort((a, b) => at(b) - at(a)), last: Math.max(...l.map(at)) }))
+    .filter(e => e.list.length > 2 && Date.now() - e.last < 2 * 864e5).sort((a, b) => b.last - a.last).slice(0, 2);
+}
+function liveHTML(e, seen){
+  const l = e.list.filter(a => !(seen || []).includes(a)), top = l[0]; if(!top) return '';
+  const when = a => { const d = new Date(a.created_at || a.date), t = d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }); return d.toDateString() === new Date().toDateString() ? t : `${d.getDate()}.${d.getMonth() + 1}, ${t}`; };
+  const row = a => `<a href="${articleUrl(a)}"><time>${when(a)}</time><b>${esc(a.title)}</b></a>`;
+  return `<section class="lv" aria-label="אירוע מתמשך: ${esc(e.name)}"><div class="lv-k"><i></i><b>${esc(e.name)}</b><span>אירוע מתמשך</span></div>
+    <a class="lv-top" href="${articleUrl(top)}">${photoSpan(top)}<span class="lv-t"><time>עודכן ${when(top)}</time><strong>${esc(top.title)}</strong><em>${esc(top.sub || '')}</em></span></a>
+    ${l.length > 1 ? `<div class="lv-l">${l.slice(1, 4).map(row).join('')}${l.length > 4 ? `<details><summary>כל ההתפתחויות (${l.length})</summary>${l.slice(4).map(row).join('')}</details>` : ''}</div>` : ''}</section>`;
+}
