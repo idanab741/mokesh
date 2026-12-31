@@ -249,3 +249,8 @@ FLOW אינו אתר חדשות. לא לוקחים ידיעה של N12, ynet א�
 
 ## כתבה שמחזיקה בראש עד שעה מסוימת
 - `parts.lead_until` (שעה ב-UTC): הכתבה נשארת הראשית עד אז, ורק ברייקינג של ממש ב-NOW (דירוג 5) שעלה אחריה מחליף אותה. דירוג 5 שמור לאירוע ממשי, לא לעדכון או לאיום נוסף.
+
+## The desk (/spot/desk)
+`desk.html` + `desk.css` + `desk.js`. Six views: today (the top of the site as it is now, what is next, the numbers), on the way (by hour), on air, magazines, readers, letters.
+A story opens in a window at the side (`openStory`): live preview, headline lengths (52/55/28), its hour (`spot_admin_time`), its place at the top, all paragraphs. Unsaved text is never lost without asking, and nothing is redrawn while a window is open.
+The top is asked for every 8 seconds and the lists every 90. The database side is `scripts/spot/desk.sql`.
