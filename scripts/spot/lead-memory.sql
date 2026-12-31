@@ -10,7 +10,8 @@ declare pin text; cur record; nxt text;
 begin
   perform pg_advisory_xact_lock(771204);
   select l.article_id, l.at, a.rank, a.created_at, (coalesce(a.blocks,'{}') @> '{security}' and a.mag = 'now') sec,
-      coalesce((a.parts->>'lead_until')::timestamptz > now(), false) held into cur
+      coalesce((a.parts->>'lead_until')::timestamptz > now(), false) held,
+      (a.mag = 'now' and a.rank < 5 and coalesce(a.blocks,'{}') @> '{now-5}' and not coalesce(a.blocks,'{}') @> '{now-4}') far into cur
     from public.spot_lead l join public.spot_articles a on a.id = l.article_id and a.status = 'published' order by l.at desc limit 1;
   select f.article_id into pin from public.spot_front f join public.spot_articles a on a.id = f.article_id and a.status = 'published'
     where f.slot = 1 and f.at > now() - interval '1 hour';
@@ -24,12 +25,13 @@ begin
     where a.status = 'published' and a.photo->>'url' is not null
       and (a.rank >= 4 or (a.rank = 3 and a.mag = 'now' and cur.at < now() - interval '90 minutes' and not coalesce(a.blocks,'{}') @> '{quiet}'))  -- no big story for an hour and a half: the newest news leads
       and (a.mag = 'now' or coalesce(a.blocks,'{}') @> '{home-lead}') and not coalesce(a.blocks,'{}') @> '{home-side}'
+      and (a.mag <> 'now' or a.rank = 5 or coalesce(a.blocks,'{}') @> '{now-4}' or not coalesce(a.blocks,'{}') @> '{now-5}')  -- news from abroad leads only when it is huge (rank 5): the top is for what matters in Israel
       and a.created_at > now() - interval '4 hours' and a.created_at <= now()
-      and (cur.article_id is null or a.created_at > cur.created_at)                    -- only forward
+      and (cur.article_id is null or cur.far or a.created_at > cur.created_at)                    -- only forward
       and not exists (select 1 from public.spot_lead l where l.article_id = a.id)      -- never one that already led
       and not exists (select 1 from public.spot_front f where f.article_id = a.id and f.at > now() - interval '1 hour')
       and (not coalesce(cur.held, false) or (a.mag = 'now' and a.rank = 5))
-      and (cur.article_id is null or cur.held
+      and (cur.article_id is null or cur.held or cur.far
         or (coalesce(a.blocks,'{}') @> '{security}' and a.mag = 'now' and (a.rank = 5 or not cur.sec or cur.at < now() - interval '45 minutes'))
         or (not cur.sec and (a.rank > cur.rank or cur.at < now() - interval '45 minutes'))
         or cur.at < now() - interval '4 hours')                                        -- security keeps the top, up to four hours without anything new
