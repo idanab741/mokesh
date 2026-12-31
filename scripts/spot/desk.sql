@@ -71,3 +71,10 @@ end $f$;
 revoke all on function public.spot_admin_one(text, text), public.spot_admin_time(text, text, timestamp) from public, authenticated;
 grant execute on function public.spot_admin_one(text, text), public.spot_admin_time(text, text, timestamp) to anon, service_role;
 -- spot_admin_list (kept in the database): 'mag:<id>' returns only that magazine, on air and waiting (migration spot_desk_mag_list_only_its_own).
+
+-- Another picture for a story (the desk's "להחליף תמונה"). The live source is the database:
+--   spot_photo_key(url)              one picture under all its addresses (size and crop do not make it another one)
+--   spot_admin_photo(p_s, p_id, p_photo)
+--     errors: url, credit, license (not needed for Unsplash), alt, text, same, inside (already further down this story),
+--             used + title (another story, published or waiting, has it). ok: photo is replaced without "at", so the face
+--             finder looks at the new one, and the change is kept in spot_decisions (action 'photo').
