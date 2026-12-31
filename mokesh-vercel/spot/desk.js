@@ -251,7 +251,7 @@ async function openStory(id){
     if(v.do === 'up') return act('up', {}, 'עולה לאתר בתוך כמה דקות');
     if(v.do === 'keep') return act('keep', {}, 'סומן');
     if('when' in v){ if(dirty()) return tell('קודם לשמור את השינויים'); const x = d.querySelector('.pc input').value; if(!x) return tell('צריך לבחור שעה'); return act('time', { p_at: x }, 'השעה נשמרה'); }
-    if(v.slot){ const on = slotOf(a.id) === +v.slot; b.disabled = true; await setFront(+v.slot, on ? null : a.id); b.disabled = false; if(w && !wait.some(x => x.id === a.id)) return d.close();   // it went up just now d.querySelectorAll('[data-slot]').forEach(x => x.setAttribute('aria-pressed', slotOf(a.id) === +x.dataset.slot)); return; }
+    if(v.slot){ const on = slotOf(a.id) === +v.slot; b.disabled = true; await setFront(+v.slot, on ? null : a.id); b.disabled = false; if(w && !wait.some(x => x.id === a.id)) return d.close(); d.querySelectorAll('[data-slot]').forEach(x => x.setAttribute('aria-pressed', slotOf(a.id) === +x.dataset.slot)); return; }
     if('save' in v){ const ps = [...f.querySelectorAll('[name=p]')].map(x => x.value.trim()); if(!F.title.value.trim() || !F.sub.value.trim() || ps.some(x => !x)) return tell('יש שדה ריק'); return act('edit', { p_patch: { strap: F.strap.value, title: F.title.value, sub: F.sub.value, paras: ps } }, 'נשמר. יתעדכן באתר בתוך כמה דקות'); }
   });
   feet();
