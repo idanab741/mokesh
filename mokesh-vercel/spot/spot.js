@@ -207,7 +207,9 @@ function channelForTopic(topicId){
 // the magazine a story belongs to
 const magOf = a => CHANNELS.find(c => c.id === a.mag) || channelForTopic(a.topic === 'news' ? '' : a.topic) || channelOf('now');
 // What comes first for a reader in Israel: importance, how fresh it is, and whether it is about here.
-const heat = a => (a.rank || 3) + (a.country === 'il' ? 1.5 : 0) - (Date.now() - new Date(a.created_at || a.date || 0)) / 864e5 - shownCost(a);
+// what happened this week or is still to come (when:new, when:next) stands before a story from the past
+const timely = a => (a.blocks || []).some(b => b === 'when:new' || b === 'when:next') ? 1 : 0;
+const heat = a => timely(a) + (a.rank || 3) + (a.country === 'il' ? 1.5 : 0) - (Date.now() - new Date(a.created_at || a.date || 0)) / 864e5 - shownCost(a);
 // Every refresh brings other stories forward: what was just on show steps back for the rest of the
 // visit, a little less each time, so a page does not come back the same and new stories rise first.
 let shownNow; try { shownNow = JSON.parse(sessionStorage.getItem('flow_shown') || '{}'); } catch(e){ shownNow = {}; }
