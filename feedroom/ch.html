@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>המגזינים של FEED</title>
+<meta name="description" content="חדשות, טיולים, אוכל, רכב, מוזיקה, קולנוע ועוד. 17 מגזינים במקום אחד.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FEED">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="המגזינים של FEED">
+<meta property="og:description" content="חדשות, טיולים, אוכל, רכב, מוזיקה, קולנוע ועוד. 17 מגזינים במקום אחד.">
+<meta property="og:image" content="https://feedroom.co.il/assets/feed-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/assets/flow-app-192.png">
+<link rel="apple-touch-icon" href="/assets/flow-app-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="FEED">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/spot.css?v=cfd14d0f">
+<link rel="stylesheet" href="/wide.css?v=ae8eecb0" media="(min-width:1000px)">
+<!-- in the head on purpose: nothing paints until the brand colour is known, so no dark flash between pages -->
+<script src="/spot.js?v=2941d2dd"></script>
+<script src="/blocks.js?v=33752421"></script>
+<script src="/magazine.js?v=5b9bfa69"></script>
+<script src="/weather.js?v=f4bd60e7"></script>
+</head>
+<body class="flow2 chan has-tabbar">
+<script src="/bar.js?v=df194191"></script><script>mountBar('')</script>
+  <!-- full-screen brand-colour wash that fades out to reveal the page (continues the tap transition) -->
+  <div class="chan-enter" id="chanEnter"></div>
+
+  <header class="f2-nav chan-nav entering" id="chanNav">
+    <a class="chan-back" href="/" aria-label="חזרה">
+      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <img class="chan-logo" id="chanLogo" src="" alt="">
+  </header>
+
+  <main id="chan"></main>
+
+  <script>
+    // Paint the spot's brand colour immediately (before data loads) so there's
+    // no flash, then render the content once articles arrive.
+    (function paint(){
+      try {
+        const id = new URLSearchParams(location.search).get('id') || 'now';
+        const ch = channelOf(id), bg = CHAN_BG[id] || '#111';
+        const enter = document.getElementById('chanEnter'); if(enter) enter.style.background = bg;
+        const nav = document.getElementById('chanNav'); if(nav){ nav.style.background = bg; nav.classList.toggle('on-dark', !isLight(bg)); }
+        const lg = document.getElementById('chanLogo'); if(lg){ lg.style.visibility = 'hidden'; lg.style.height = logoH(id, WIDE.matches ? 26 : 23) + 'px'; lg.src = markOf(ch); lg.alt = ch.name; }
+      } catch(e){}
+    })();
+    mountBottomNav('');
+    const held = holdSpotLogo();
+    (async () => {
+      try { const id = new URLSearchParams(location.search).get('id') || 'now'; await loadSpot(id === 'now' ? '' : '?mag=' + encodeURIComponent(id)); } catch (e) { console.error(e); }
+      window.SPOT = window.SPOT || { articles: [] };   // data failed: still land the logo and show the page
+      await held;
+      renderChannelPage();
+    })();
+  </script>
+<script src="/a11y.js?v=577edc03"></script>
+</body>
+</html>

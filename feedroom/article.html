@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FEED</title>
+<meta name="description" content="FEED: חדשות, תרבות, טכנולוגיה וטיולים">
+<meta name="theme-color" content="#111113">
+<link rel="icon" type="image/png" href="/assets/flow-app-192.png">
+<link rel="apple-touch-icon" href="/assets/flow-app-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="FEED">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/spot.css?v=cfd14d0f">
+<link rel="stylesheet" href="/wide.css?v=ae8eecb0" media="(min-width:1000px)">
+</head>
+<body class="art-body">
+<script src="/bar.js?v=df194191"></script><script>mountBar('home')</script>
+<main id="main"></main>
+<script src="/spot.js?v=2941d2dd"></script>
+<script defer src="/weather.js?v=f4bd60e7"></script>
+<script src="/comments.js?v=4fec21fa"></script>
+<script>
+(async function () {
+  const id = decodeURIComponent(location.pathname.split('/a/')[1] || new URLSearchParams(location.search).get('id') || '').replace(/\/$/, '');
+  const main = document.getElementById('main');
+  const none = (title, text) => { main.innerHTML = `<div class="a-none"><h1>${title}</h1><p>${text}</p><a href="/">לעמוד הראשי</a></div>`; };
+  mountBottomNav('home');
+  try { await loadSpot(/^[a-z0-9-]+$/.test(id) ? '?id=' + id : ''); }
+  catch (e) { none('הכתבה לא נטענה', 'בדקו את החיבור ורעננו את העמוד.'); return; }
+
+  const a = articleOf(id);
+  if (!a) { document.title = 'FEED · הכתבה לא נמצאה'; none('הכתבה לא נמצאה', 'ייתכן שהקישור שגוי או שהכתבה הוסרה.'); return; }
+
+  document.title = `${a.title} · FEED`;
+  document.querySelector('meta[name="description"]').setAttribute('content', a.sub);
+  FS.set('reads', [a.topic, ...FS.get('reads')].slice(0, 40));   // on this device only; orders "בשבילך"
+  FS.set('readEnts', [...new Set([...mainEnts(a), ...FS.get('readEnts')])].slice(0, 60));
+
+  const ch = magOf(a), bg = CHAN_BG[ch.id], band = CHAN_INK_BAND[ch.id] || bg, st = document.body.style;
+  st.setProperty('--bg', bg); st.setProperty('--mag', band); const deep = c => { const n = parseInt(c.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16); return ((n >> 16) * 3 + (n >> 8 & 255) * 6 + (n & 255)) / 10 < 20; };
+  const line = deep(band) ? '#FFFFFF' : /^#f{3,6}$/i.test(band) ? ch.accent : band; st.setProperty('--strap', line); st.setProperty('--strapink', isLight(line) ? '#0B0B0C' : '#fff'); st.setProperty('--magink', isLight(band) ? '#0B0B0C' : '#fff');
+
+  // Only stories that really touch this one: the same event, or the same person, company,
+  // place or subject. Never just the same category; with none, the block is not shown.
+  // A name counts when at least one of the two is about it: two stories that only mention the same company are not related.
+  const shared = x => (x.ents || []).filter(e => (a.ents || []).includes(e) && (says(a, e) || says(x, e)));
+  const more = SPOT.articles.filter(x => x.id !== a.id).map(x => ({ x, n: shared(x).length * 2 + (a.story && x.story === a.story ? 5 : 0) }))
+    .filter(o => o.n).sort((p, q) => q.n - p.n || (q.x.date || '').localeCompare(p.x.date || '')).slice(0, 4).map(o => o.x);
+  const subject = mainEnts(a).map(e => [e, more.filter(x => (x.ents || []).includes(e)).length]).sort((p, q) => q[1] - p[1])[0];
+
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const SHARE = svg('<path d="M12 15V3M7 8l5-5 5 5M5 13v8h14v-8"/>');
+  const photo = x => `<span class="ph"><img src="${esc(x.photo ? x.photo.url : TOPIC_CDN[x.topic] || TOPIC_CDN._default)}"${atOf(x.photo)} alt="${esc(x === a && x.photo ? x.photo.alt : '')}"></span>`;
+  const toggle = (k, icon, label, done) => `<button data-k="${k}" data-off="${label}" data-on="${done}" aria-pressed="${FS.has(k, a.id)}">${svg(icon)}<span>${FS.has(k, a.id) ? done : label}</span></button>`;
+  // more photos sit inside the text: the first after the second paragraph, then one after each that follows
+  const pics = [].concat(a.photo2 || []).filter(p => p && p.url);
+  const picAt = n => pics.map((p, i) => Math.min(2 + i, a.body.length - (i ? 0 : 1)) === n ? `<figure class="a-pic"><img src="${esc(p.url)}" alt="${esc(p.alt)}" loading="lazy"><figcaption>${creditHTML(p)}</figcaption></figure>` : '').join('');
+  // real footage: the public post itself, in its platform's own player and under its author's name,
+  // or a film of ours made from public images. A story may carry one or several.
+  const clips = [].concat(a.clip || []).map(c => {
+    const url = c.url || '', yt = (/[?&]v=([\w-]{11})$/.exec(url) || [])[1], xp = /^https:\/\/x\.com\/\w+\/status\/\d+$/.test(url), ig = /^https:\/\/www\.instagram\.com\/(p|reel)\/[\w-]+\/$/.test(url), own = /^\/(?:spot\/)?assets\/stories\/[\w-]+\.mp4$/.test(url);
+    const player = yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0" title="${esc(c.say || 'סרטון')}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+      : own ? `<video src="${esc(url)}" poster="${esc(url.replace(/mp4$/, 'webp'))}" autoplay muted loop playsinline controls preload="metadata" aria-label="${esc(c.say || 'סרטון')}"></video>`
+      : ig ? `<blockquote class="instagram-media" data-instgrm-permalink="${esc(url)}" data-instgrm-version="14"><a href="${esc(url)}" target="_blank" rel="noopener">לצפייה בפוסט המקורי באינסטגרם</a></blockquote>`
+      : `<blockquote class="twitter-tweet" data-dnt="true" data-conversation="none" data-lang="he"><a href="${esc(url.replace('x.com', 'twitter.com'))}">הפוסט המקורי ב-X</a></blockquote>`;
+    const byline = `${c.say ? esc(c.say) + ' ' : ''}${own ? esc(c.by || '') : `<a href="${esc(safeLink(url))}" target="_blank" rel="noopener">${esc(c.by || '')} / ${yt ? 'YouTube' : ig ? 'Instagram' : 'X'}</a>`}`;
+    return { ...c, yt, xp, ig, own, player, byline, at: Math.min(c.after || 3, a.body.length), ok: !!(yt || xp || ig || own) };
+  }).filter(c => c.ok);
+  const film = clips.find(c => c.yt && c.lead);            // the footage opens the story; nothing may cover the player
+  const clipAt = n => clips.filter(c => c !== film && c.at === n).map(c => `<figure class="a-clip${c.wide ? ' wide' : ''}">${c.player}<figcaption>${c.byline}</figcaption></figure>`).join('');
+  // a story told in parts: each has its own picture and credit, a date or an hour, and a few lines
+  const pt = a.parts || {}, partsAt = Math.min(pt.after || a.body.length, a.body.length);
+  const parts = (pt.items || []).length ? `<div class="a-parts">${pt.items.map(x => `<section>${x.photo ? `<figure><img src="${esc(x.photo.url)}" alt="${esc(x.photo.alt)}" loading="lazy"><figcaption>${esc(x.photo.credit)}</figcaption></figure>` : ''}<div class="in">
+    ${x.when ? `<div class="when"><b>${esc(x.when)}</b>${x.note ? `<i>${esc(x.note)}</i>` : ''}</div>` : ''}${x.title ? `<h2>${esc(x.title)}</h2>` : ''}${x.tag ? `<small>${esc(x.tag)}</small>` : ''}${(x.text || []).map(p => `<p>${esc(p)}</p>`).join('')}</div></section>`).join('')}</div>` : '';
+  const text = (ps, from) => ps.map((p, i) => `<p>${esc(p)}</p>${from + i + 1 === partsAt ? parts : ''}${clipAt(from + i + 1)}${picAt(from + i + 1)}`).join('');
+  // a full story: headings, one big number, a list, a pair of photos, a quote and a question, in the order the writer chose
+  const fig = x => `<figure><img src="${esc(x.url)}" alt="${esc(x.alt)}" loading="lazy">${x.tag ? `<b>${esc(x.tag)}</b>` : ''}<figcaption>${esc(x.credit)}</figcaption></figure>`;
+  // one series, every value written on its bar; true as a third value leaves a gap in time after it
+  const barsHTML = x => { const top = Math.max(...x.bars.map(b => b[1]));
+    return `<figure class="s-bars"><figcaption>${esc(x.say)}</figcaption><div dir="ltr">${x.bars.map(([t, v, gap]) =>
+      `<span${gap ? ' class="gap"' : ''}><b>${v.toFixed(x.fix)}</b><i style="height:${(v / top * 100).toFixed(1)}%"></i><em>${esc(t)}</em></span>`).join('')}</div></figure>`; };
+  // a full ranking: place, name, a short note under it, and the value written on its own bar, which starts from zero
+  const rankHTML = x => { const top = Math.max(...x.rank.map(r => r[2]));
+    return `<figure class="s-rank">${x.say ? `<figcaption>${esc(x.say)}</figcaption>` : ''}<ol>${x.rank.map(([n, note, v], i) =>
+      `<li><em>${i + 1}</em><div><b>${esc(n)}</b>${note ? `<small>${esc(note)}</small>` : ''}</div><strong dir="ltr">${v}${esc(x.unit || '')}</strong><i style="width:${(v / top * 100).toFixed(1)}%"></i></li>`).join('')}</ol></figure>`; };
+  const piece = x => x.p ? `<p>${esc(x.p)}</p>` : x.h ? `<h2>${esc(x.h)}</h2>`
+    : x.big ? `<div class="s-big"><b>${esc(x.big)}${x.unit ? `<i>${esc(x.unit)}</i>` : ''}</b><span>${esc(x.say)}</span></div>`
+    : x.bars ? barsHTML(x)
+    : x.rank ? rankHTML(x)
+    : x.zones ? `<ol class="s-zones">${zonesHTML(a)}</ol>`
+    : x.list ? `<dl>${x.list.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`
+    : x.photos ? `<div class="s-pics n${x.photos.length}">${x.photos.map(fig).join('')}</div>`
+    : x.quote ? `<blockquote>${esc(x.quote)}<cite>${esc(x.by)}</cite></blockquote>`
+    : x.clip ? clips.filter((c, i) => i === x.clip - 1).map(c => `<figure class="a-clip${c.wide ? ' wide' : ''}">${c.player}<figcaption>${c.byline}</figcaption></figure>`).join('')
+    : x.ask ? `<button class="s-ask" data-talk><b>${esc(x.ask)}</b><span>לתגובות ←</span></button>` : '';
+  const whole = Array.isArray(pt.flow) && pt.flow.length ? pt.flow.map(piece).join('') : '';
+  main.innerHTML = `
+    <article>
+      <header class="a-hero${film ? ' film' : ''}">
+        ${film ? `<div class="a-film${film.wide ? ' wide' : ''}">${film.player}</div>` : photo(a)}
+        <a class="a-flag" href="/ch?id=${ch.id}" aria-label="למגזין ${esc(ch.name)}"><img src="${markOf(ch)}" alt="${esc(ch.name)}" style="height:${logoH(ch.id, 21)}px"></a>
+        <div class="a-top"><button data-back aria-label="חזרה">${svg('<path d="M9 4l8 8-8 8"/>')}</button><button data-share aria-label="שיתוף">${SHARE}</button></div>
+        <div class="a-ht">${a.strap ? `<b class="a-strap">${esc(a.strap)}</b>` : ''}<h1${a.title.length > 46 ? ' class="long"' : ''}>${esc(a.title)}</h1><p>${esc(a.sub)}</p><small>${readTime(a)} דק׳ קריאה${a.date ? ' · ' + shortDate(a.date) : ''} · ${viewsHTML(a.views || 1)}</small></div>
+      </header>
+      ${film ? `<div class="a-credit"><span class="credit">סרטון: ${film.byline}</span></div>` : a.photo && a.photo.photographer ? `<div class="a-credit">${creditHTML(a.photo)}</div>` : ''}
+      <div class="a-txt${whole ? ' whole' : ''}">${whole || text(a.body, 0)}</div>
+      <p class="a-src">נכתב במערכת FEED על בסיס דיווח של <a href="${esc(safeLink(a.url))}" target="_blank" rel="noopener">${esc(a.source)}</a></p>
+      <div class="a-act">${toggle('saved', '<path d="M6 3h12v18l-6-5-6 5z"/>', 'שמירה', 'נשמר')}${toggle('liked', '<path d="M12 20.500S3.500 15 3.500 8.800C3.500 5.800 5.600 4 8 4c1.800 0 3.200 1 4 2.500C12.800 5 14.200 4 16 4c2.400 0 4.500 1.800 4.500 4.800C20.500 15 12 20.500 12 20.500z"/>', 'אהבתי', 'אהבתי')}<button data-talk>${CM_ICON}<span>תגובות</span></button><button data-share>${SHARE}<span>שיתוף</span></button></div>
+    </article>
+    ${more.length ? `<section class="a-more"><h2>עוד בנושא הזה</h2>${more.map(x => `<a class="a-m" href="${articleUrl(x)}">${photo(x)}<b>${esc(x.title)}</b></a>`).join('')}${subject && subject[1] ? `<a class="a-go" href="/feed?about=${encodeURIComponent(subject[0])}">להחליק בנושא ${esc(subject[0])}</a>` : ''}</section>` : ''}`;
+
+  const zones = main.querySelector('.s-zones'); if(zones) setInterval(() => { zones.innerHTML = zonesHTML(a); }, 20000);
+  // a platform's own player is fetched only when the reader gets near the post
+  const embed = (post, src) => { const el = main.querySelector(post); if(!el) return;
+    const near = new IntersectionObserver(es => { if(!es.some(e => e.isIntersecting)) return; near.disconnect();
+      const j = document.createElement('script'); j.src = src; j.async = true; document.body.append(j); }, { rootMargin: '700px' });
+    near.observe(el); };
+  embed('.twitter-tweet', 'https://platform.twitter.com/widgets.js');
+  embed('.instagram-media', 'https://www.instagram.com/embed.js');
+  const talk = main.querySelector('.a-act [data-talk] span'), count = n => { talk.textContent = n ? `תגובות ${n}` : 'תגובות'; };
+  commentCounts([a.id]).then(n => count(n[a.id]));
+  main.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ('back' in b.dataset) {                              // back to where the reader came from, or home from an outside link
+      if (document.referrer.startsWith(location.origin) && history.length > 1) history.back(); else location.href = '/';
+    } else if ('talk' in b.dataset) { openComments(a.id, count);
+    } else if ('share' in b.dataset) {
+      try {
+        if (navigator.share) return void await navigator.share({ title: a.title, url: location.href });
+        await navigator.clipboard.writeText(location.href);
+        const s = b.querySelector('span') || main.querySelector('.a-act [data-share] span');
+        s.textContent = 'הועתק'; setTimeout(() => { s.textContent = 'שיתוף'; }, 1800);
+      } catch (err) {}                                      // the reader closed the share sheet
+    } else if (b.dataset.k) {
+      const on = FS.toggle(b.dataset.k, a.id);
+      b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? b.dataset.on : b.dataset.off;
+    }
+  });
+})();
+</script>
+<script src="/a11y.js?v=577edc03"></script>
+</body>
+</html>

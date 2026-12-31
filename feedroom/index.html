@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FEED · חדשות, תרבות, טכנולוגיה וטיולים</title>
+<meta name="description" content="הסיפורים שמדברים עליהם היום, בארץ ובעולם. 17 מגזינים במקום אחד.">
+<link rel="canonical" href="https://feedroom.co.il/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FEED">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="FEED · חדשות, תרבות, טכנולוגיה וטיולים">
+<meta property="og:description" content="הסיפורים שמדברים עליהם היום, בארץ ובעולם. 17 מגזינים במקום אחד.">
+<meta property="og:url" content="https://feedroom.co.il/">
+<meta property="og:image" content="https://feedroom.co.il/assets/feed-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F5F5F7">
+<link rel="icon" type="image/png" href="/assets/flow-app-192.png">
+<link rel="apple-touch-icon" href="/assets/flow-app-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="FEED">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/flow-start-440x956-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/flow-start-420x912-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/flow-start-402x874-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/flow-start-430x932-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/flow-start-393x852-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/flow-start-428x926-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/flow-start-390x844-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/flow-start-375x812-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/flow-start-414x896-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/assets/flow-start-414x896-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/assets/flow-start-375x667-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/assets/flow-start-414x736-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/assets/flow-start-320x568-2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/spot.css?v=cfd14d0f">
+<link rel="stylesheet" href="/wide.css?v=ae8eecb0" media="(min-width:1000px)">
+<style>@view-transition{navigation:auto}</style>
+<!-- The opening screen: once per visit. Written here, not in the files, so it is the first thing painted. -->
+<style>
+#open{display:none}
+.opening,.opening body{overflow:hidden}
+.opening{background:#FF3305}
+.opening #open{display:block;position:fixed;inset:0;z-index:9999;overflow:hidden;--p:min(44vw,212px)}
+.opening #topBar .wm-logo{visibility:hidden}.opening .wm-word{opacity:0!important}
+#open i{position:absolute;inset:0;background:#FF3305;transform-origin:top;will-change:transform}
+#open span{position:absolute;top:calc(50% + var(--dy,0px));left:50%;width:var(--p);height:var(--p);margin:calc(var(--p)/-2) 0 0 calc(var(--p)/-2);will-change:transform}
+#open img,#open video{position:absolute;inset:0;width:100%;height:100%;display:block;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+#open video{opacity:0}#open.on video{opacity:1}#open.on img{opacity:0}
+/* the phone would not play the film (low power mode): the still flame sways instead */
+#open.still img{transform-origin:35% 82%;animation:sway 2.6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:none}to{transform:skewX(-7deg) scaleY(1.06)}}
+#open.go i{transform:scaleY(var(--sy));transition:transform .62s cubic-bezier(.72,0,.16,1)}
+#open.go span{transform:translate(var(--tx),var(--ty)) scale(var(--s));transition:transform .62s cubic-bezier(.72,0,.16,1)}
+@media (prefers-reduced-motion:reduce){#open video{display:none}#open.still img{animation:none}#open.go{opacity:0;transition:opacity .3s}#open.go i,#open.go span{transform:none}}
+</style>
+<script>
+try { if(!sessionStorage.getItem('flow_open') || /[?&]open\b/.test(location.search)){ document.documentElement.classList.add('opening'); sessionStorage.setItem('flow_open', '1'); } } catch(e){}
+// behind the opening screen the fonts load on the side: a slow font server must not hold back the first paint
+(function(u){
+  if(!document.documentElement.classList.contains('opening')) return document.write('<link rel="stylesheet" href="' + u + '">');
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u;
+  window.fontsIn = new Promise(function(ok){ l.onload = l.onerror = ok; }).then(function(){ return document.fonts && document.fonts.ready; });
+  document.head.appendChild(l);
+})('https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap');
+</script>
+</head>
+<body class="flow2 has-tabbar">
+<script src="/bar.js?v=df194191"></script><script>mountBar('home')</script>
+  <div id="open" role="status" aria-label="FEED נטען"><i></i><span><img src="/assets/flow-open.png" alt=""></span></div>
+  <script>
+  /* opened() is called when the page is drawn; the orange then folds into the top bar and the flame lands in its place */
+  var opened = function(){};
+  (function(){
+    var root = document.documentElement, box = document.getElementById('open'), began = performance.now(), done = false, v;
+    if(!root.classList.contains('opening')){ box.remove(); return; }
+    // an installed app starts below the phone's status bar: keep the flame in the middle of the whole screen
+    if(navigator.standalone) box.style.setProperty('--dy', -Math.max(0, Math.min(70, screen.height - innerHeight)) / 2 + 'px');
+    v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto';
+    v.innerHTML = '<source src="/assets/flow-open.webm" type="video/webm"><source src="/assets/flow-open.mp4" type="video/mp4">';
+    v.addEventListener('timeupdate', function(){ if(v.currentTime > 0) box.classList.add('on'); });
+    box.querySelector('span').appendChild(v);
+    var p = v.play(); if(p) p.catch(function(){ box.classList.add('still'); });
+    function leave(){
+      if(done) return; done = true;
+      var wideBar = matchMedia('(min-width:1000px)').matches && document.querySelector('.w-bar');
+      var bar = (wideBar || document.getElementById('topBar')).getBoundingClientRect(), logo = (wideBar || document).querySelector(wideBar ? 'video' : '#topBar .wm-logo'), l = logo.getBoundingClientRect(), f = box.querySelector('span').getBoundingClientRect();
+      box.style.setProperty('--sy', bar.height / innerHeight);
+      var cut = wideBar ? l.width / 480 : 0;                  // the computer's film is a 480 cut of the same 560 one, its middle 10 right and 27 up
+      box.style.setProperty('--s', (cut ? cut * 560 : l.width) / f.width);
+      box.style.setProperty('--tx', (l.left + l.width / 2 - 10 * cut - f.left - f.width / 2) + 'px');
+      box.style.setProperty('--ty', (l.top + l.height / 2 + 27 * cut - f.top - f.height / 2) + 'px');
+      try { if(box.classList.contains('on')) logo.currentTime = (v.currentTime + .62) % 10; } catch(e){}      // the same moment of the same film
+      box.classList.add('go');
+      setTimeout(function(){ root.classList.remove('opening'); box.remove(); }, 660);
+    }
+    opened = function(){
+      var first = document.querySelector('#home .ph img'), wait = Math.max(0, 1500 - (performance.now() - began));
+      setTimeout(function(){
+        var photo = !first || first.complete ? 0 : new Promise(function(ok){ first.onload = first.onerror = ok; });
+        Promise.all([photo, window.fontsIn]).then(leave, leave); setTimeout(leave, 1500);      // the first photo and the fonts, but not for long
+      }, wait);
+    };
+    setTimeout(leave, 9000);                                 // whatever happens, the page opens
+  })();
+  </script>
+  <header class="f2-nav" id="topBar">
+    <video class="wm-logo" autoplay muted loop playsinline preload="auto"
+           poster="/assets/flow-open.png" aria-label="FEED">
+      <source src="/assets/flow-open.webm" type="video/webm">
+      <source src="/assets/flow-open.mp4" type="video/mp4">
+    </video>
+    <canvas class="gl" width="180" height="180" aria-hidden="true"></canvas>
+    <i class="wm-word" aria-hidden="true"></i>
+    <button class="f2-search f2-mn" data-menu aria-label="הגדרות והעדפות"><i></i></button>
+    <a class="f2-search f2-wx" href="/weather" aria-label="מזג האוויר"></a>
+  </header>
+  <script>
+    /* respect reduced-motion: pause the animated logo, show poster */
+    (function(){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){var v=document.querySelector('.f2-nav .wm-logo');if(v&&v.pause){v.removeAttribute('autoplay');v.pause();}}}catch(e){}})();
+  </script>
+
+  <h1 class="vh">FEED, חדשות ומגזינים</h1>
+  <main id="home"></main>
+
+  <script src="/spot.js?v=2941d2dd"></script>
+  <script src="/plan.js?v=b82ae6eb"></script>
+  <script src="/home.js?v=c5188507"></script>
+  <script src="/settings.js?v=db413bb5"></script>
+  <script src="/weather.js?v=f4bd60e7"></script>
+  <script>
+    mountBottomNav('home');
+    (async () => {
+      try { await loadSpot(); await topFirst(); } catch (e) { console.error(e); }
+      try {
+        renderHome();
+      } catch (e) { console.error(e); }
+      opened();
+      if(location.hash === '#tower') document.getElementById('tower')?.scrollIntoView();
+      mountHomePull();
+      WIDE.addEventListener('change', renderHome);         // the blocks are built differently on a phone and on a computer
+    })();
+  </script>
+<script src="/a11y.js?v=577edc03"></script>
+</body>
+</html>
