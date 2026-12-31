@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot.css?v=d9a813dd">
+<link rel="stylesheet" href="/spot.css?v=3e1aaa88">
 <link rel="stylesheet" href="/wide.css?v=2100e983" media="(min-width:1000px)">
 </head>
 <body class="art-body">
@@ -60,9 +60,11 @@
   const picAt = n => pics.map((p, i) => Math.min(2 + i, a.body.length - (i ? 0 : 1)) === n ? `<figure class="a-pic"><img src="${esc(p.url)}" alt="${esc(p.alt)}" loading="lazy"><figcaption>${creditHTML(p)}</figcaption></figure>` : '').join('');
   // real footage: the public post itself, in its platform's own player and under its author's name,
   // or a film of ours made from public images. A story may carry one or several.
+  const shutHTML = (yt, say) => `<a class="a-shut" data-vw="0" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${yt}/hq2.jpg" alt="${esc(say || '')}" loading="lazy"><b>לצפייה ב־YouTube</b></a>`;
   const clips = [].concat(a.clip || []).map(c => {
     const url = c.url || '', yt = (/[?&]v=([\w-]{11})$/.exec(url) || [])[1], xp = /^https:\/\/x\.com\/\w+\/status\/\d+$/.test(url), ig = /^https:\/\/www\.instagram\.com\/(p|reel)\/[\w-]+\/$/.test(url), own = /^\/(?:spot\/)?assets\/stories\/[\w-]+\.mp4$/.test(url);
-    const player = yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0" title="${esc(c.say || 'סרטון')}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+    // AFP lets no other site play its films: a picture that opens the film on YouTube, instead of a black box
+    const player = yt && /^AFP\b/.test(c.by || '') ? shutHTML(yt, c.say) : yt ? `<iframe data-yt="${yt}" src="https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(c.say || 'סרטון')}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
       : own ? `<video src="${esc(url)}" poster="${esc(url.replace(/mp4$/, 'webp'))}" autoplay muted loop playsinline controls preload="metadata" aria-label="${esc(c.say || 'סרטון')}"></video>`
       : ig ? `<blockquote class="instagram-media" data-instgrm-permalink="${esc(url)}" data-instgrm-version="14"><a href="${esc(url)}" target="_blank" rel="noopener">לצפייה בפוסט המקורי באינסטגרם</a></blockquote>`
       : `<blockquote class="twitter-tweet" data-dnt="true" data-conversation="none" data-lang="he"><a href="${esc(url.replace('x.com', 'twitter.com'))}">הפוסט המקורי ב-X</a></blockquote>`;
@@ -118,6 +120,19 @@
     const near = new IntersectionObserver(es => { if(!es.some(e => e.isIntersecting)) return; near.disconnect();
       const j = document.createElement('script'); j.src = src; j.async = true; document.body.append(j); }, { rootMargin: '700px' });
     near.observe(el); };
+  // any other film its owner closed to us: the player says so, and the same picture takes its place
+  const films = [...document.querySelectorAll('.a-clip iframe[data-yt]')], YT = 'https://www.youtube-nocookie.com';
+  films.forEach(f => f.addEventListener('load', () => { let n = 0;
+    const ask = () => { if(!f.isConnected || f.dataset.up || n++ > 9) return;
+      f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', YT);
+      f.contentWindow.postMessage('{"event":"command","func":"addEventListener","args":["onError"],"id":1,"channel":"widget"}', YT); setTimeout(ask, 400); };
+    ask(); }));
+  addEventListener('message', e => {
+    const f = e.origin === YT && films.find(x => x.contentWindow && x.contentWindow === e.source); if(!f) return;
+    let m; try { m = JSON.parse(e.data); } catch(x){ return; }
+    f.dataset.up = 1;
+    if(m.event === 'onError' && [100, 101, 150, 153].includes(+m.info)) f.outerHTML = shutHTML(f.dataset.yt, f.title);
+  });
   embed('.twitter-tweet', 'https://platform.twitter.com/widgets.js');
   embed('.instagram-media', 'https://www.instagram.com/embed.js');
   const talk = main.querySelector('.a-act [data-talk] span'), count = n => { talk.textContent = n ? `תגובות ${n}` : 'תגובות'; };

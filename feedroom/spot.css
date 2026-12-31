@@ -849,6 +849,10 @@ img{max-width:100%;display:block}
 .a-clip figcaption a{color:inherit;text-decoration:underline;text-underline-offset:3px;unicode-bidi:isolate}
 .a-clip.wide iframe[src*="youtube"]{aspect-ratio:16/9}
 .a-clip video{display:block;width:100%;height:auto;background:#111}
+.a-shut{position:relative;display:block;aspect-ratio:9/16;max-height:78svh;overflow:hidden;background:#111}
+.a-clip.wide .a-shut{aspect-ratio:16/9}
+.a-shut img{width:100%;height:100%;object-fit:cover;opacity:.72}
+.a-shut b{position:absolute;inset:auto 0 0;margin:auto;top:0;width:max-content;height:52px;padding:0 24px;background:#fff;color:#111113;font:800 18px/52px Heebo,Assistant,sans-serif}
 .a-clip.wide{margin-inline:-20px}
 .a-clip.wide figcaption{padding-inline:20px}
 .a-parts{margin:28px -20px 8px}
