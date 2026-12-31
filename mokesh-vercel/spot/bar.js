@@ -28,7 +28,7 @@ window.bringTab = href => { if(Date.now() - (brought[href] || 0) < 60e3) return;
 function glass(bar){
   const $ = q => bar.querySelector(q), row = $('.gl-row'), lens = $('.lens'), white = $('.lens s'), shine = $('.lens i'), main = $('.lens>.gl-copy');
   const links = [...row.querySelectorAll('a')], still = calm(), home = links.find(a => a.classList.contains('on')) || null;
-  let over = null, down = null, chosen = null, finger = null, off = 0, skip = false;
+  let over = null, down = null, chosen = null, leaving = '', finger = null, off = 0, skip = false;
   let x = null, v = 0, w = 0, lift = 0, lv = 0, frame = 0, last = 0, spots = [], size = 0, wide = -1, glassy = null, tall = 0, hid = false;
   const optics = () => glassy ||= refraction(bar, main);
   const measure = () => { size = bar.offsetWidth; tall = lens.offsetHeight; spots = links.map(a => ({ a, x: a.offsetLeft + a.offsetWidth / 2, w: a.offsetWidth })); };
@@ -50,7 +50,8 @@ function glass(bar){
     if(!to){ lens.classList.remove('in'); x = null; return; }
     if(x === null){ x = to.x; w = to.w; v = 0; }
     lens.classList.add('in');
-    const dt = Math.min(.05, (now - last) / 1000 || .016), held = down || Math.abs(to.x - x) > 7 ? 1 : 0; last = now;
+    const dt = Math.min(.05, (now - last) / 1000 || .016), gap = Math.abs(to.x - x), held = down || gap > (leaving ? 24 : 7) ? 1 : 0; last = now;
+    if(leaving && gap < 14) leave();
     if(finger !== null){                                     // under the finger: what is left of the first gap closes, and from then on there is none
       off *= Math.exp(-dt / .035); if(Math.abs(off) < .3) off = 0;
       const nx = to.x + off; v += ((nx - x) / dt - v) * Math.min(1, dt * 22); x = nx;
@@ -70,14 +71,16 @@ function glass(bar){
   const start = () => {
     measure(); if(!size) return;
     let was = null; try { was = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); } catch(e){}
-    if(was && home && Date.now() - was.at < 4000 && was.size === size && !still){ x = was.x; v = was.v; w = was.w; lift = was.lift; } else x = null;
+    if(was && home && Date.now() - was.at < 4000 && was.size === size && !still && Math.abs(was.x - spots.find(s => s.a === home).x) > 16){ x = was.x; v = was.v; w = was.w; lift = was.lift; } else x = null;
     last = performance.now(); cancelAnimationFrame(frame); tick(last);
   };
   const keep = () => { if(x !== null && chosen) try { sessionStorage.setItem(KEY, JSON.stringify({ x, v, w, lift, size, at: Date.now() })); } catch(e){} };
   const here = a => new URL(a.href).pathname === location.pathname;
+  // The drop first gets to its tab and only then is the page changed: a page that starts loading in the middle stops the movement.
+  const leave = () => { const to = leaving; leaving = ''; if(to){ keep(); location.href = to; } };
   const open = a => {
     if(here(a)){ go(); if(scrollY > 40) scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); else location.reload(); return; }   // the open tab again: up to the top, and from there a new page
-    chosen = a; keep(); go(); location.href = a.href;
+    chosen = a; leaving = a.href; if(still) return leave(); go(); setTimeout(leave, 300);
   };
 
   bar.addEventListener('pointerover', e => { if(e.pointerType === 'mouse'){ over = e.target.closest('.gl-row a'); go(); } });
@@ -120,7 +123,7 @@ function glass(bar){
   });
   bar.addEventListener('contextmenu', e => { if(down) e.preventDefault(); });
   addEventListener('pagehide', keep);
-  addEventListener('pageshow', e => { if(e.persisted){ chosen = over = finger = down = null; start(); } });      // back to a page kept in memory
+  addEventListener('pageshow', e => { if(e.persisted){ chosen = over = finger = down = null; leaving = ''; start(); } });      // back to a page kept in memory
   start();
   new ResizeObserver(() => { if(bar.offsetWidth !== size){ if(glassy) glassy.stale(); start(); } }).observe(bar);
   if(!still) setTimeout(() => { if(bar.offsetWidth) optics(); }, 350);                       // ready before the first touch, and not in the way of the page's own drawing
@@ -189,9 +192,10 @@ void main(){
     gl.uniform2f(U.size, W, H); gl.uniform2f(U.bar, bw, bh); gl.uniform1f(U.dpr, dpr); gl.uniform3f(U.page, ...(dark ? [.2, .2, .22] : [.87, .865, .86]));
     return fresh = true;
   };
-  const clear = () => { if(shown){ shown = false; cv.style.display = 'none'; } };
-  cv.style.display = 'none'; setup(); if(U) picture();
-  document.fonts?.ready.then(() => { fresh = false; });
+  const clear = () => { if(shown){ shown = false; cv.style.opacity = 0; } };
+  // it stays on the page, unseen, and is drawn once in advance: making it at the first touch held the first movement back
+  cv.style.opacity = 0; setup(); if(U && picture()) gl.drawArrays(gl.TRIANGLES, 0, 3);
+  document.fonts?.ready.then(() => { fresh = false; if(U && !lost) picture(); });      // drawn again now, not at the first touch
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; clear(); });
   cv.addEventListener('webglcontextrestored', () => { lost = false; setup(); });
   return { clear, stale: () => { fresh = false; }, draw(x, a, b, mag, up){
@@ -199,7 +203,7 @@ void main(){
     gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.max(0, Math.floor((MX + x - a - 26) * dpr)), 0, Math.ceil((a * 2 + 52) * dpr), cv.height);      // only the drop and its shadow
     gl.uniform2f(U.at, MX + x, H / 2); gl.uniform2f(U.half_, a, b); gl.uniform1f(U.mag, mag); gl.uniform1f(U.up, Math.min(1, up)); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if(!shown){ shown = true; cv.style.display = 'block'; }
+    if(!shown){ shown = true; cv.style.opacity = 1; }
     return true;
   } };
 }

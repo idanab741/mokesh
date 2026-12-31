@@ -24,12 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=d9d1e4ab">
+<link rel="stylesheet" href="/spot/spot.css?v=713f660e">
 <link rel="stylesheet" href="/spot/wide.css?v=c4e45775" media="(min-width:1000px)">
 <style>@view-transition{navigation:auto}@media (max-width:999px){.r-back,.r-go{display:none}}</style>
 </head>
 <body class="feed-body has-tabbar">
-<script src="/spot/bar.js?v=191ed7f0"></script><script>mountBar('feed')</script>
+<script src="/spot/bar.js?v=85f2e4b5"></script><script>mountBar('feed')</script>
 
 <main class="feed" id="feed" tabindex="-1" aria-label="פיד רום"></main>
 
@@ -93,6 +93,30 @@ mountBottomNav('feed');
     : `<nav class="r-tabs" aria-label="פידים"><button data-tab="foryou">בשבילך</button><button data-tab="mix"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><button data-tab="global">גלובלי</button></nav>`);
   const nav = document.querySelector('.r-tabs');
 
+  // Hundreds of stories stand in line, but only the ones next to the reader are really drawn, with their photo:
+  // a phone closes a page that holds all of them at once.
+  const NEAR = 3, counts = {};
+  let tidy = 0;
+  const fill = s => {
+    if(s.firstChild) return;
+    const a = pool.get(s.dataset.id); if(!a) return;
+    const t = document.createElement('template'); t.innerHTML = slideHTML(a, tab === 'global' ? placeOf(a) : '');
+    s.replaceChildren(...t.content.firstElementChild.childNodes);
+    loadImage(s.querySelector('.ph'));
+    if(counts[a.id]) s.querySelector('.js-talk i').textContent = counts[a.id];
+  };
+  const empty = s => { s.querySelectorAll('img').forEach(i => i.removeAttribute('src')); s.replaceChildren(); };
+  function fillNear(s){
+    if(!s) return;
+    fill(s);
+    for(let i = 0, up = s, down = s; i < NEAR; i++){ if((down = down?.nextElementSibling)) fill(down); if((up = up?.previousElementSibling)) fill(up); }
+    clearTimeout(tidy);
+    tidy = setTimeout(() => {                                          // what was left far behind is cleared once the scroll has settled
+      const all = [...feed.querySelectorAll('.slide')], at = all.indexOf(here());
+      all.forEach((x, i) => { if(Math.abs(i - at) > NEAR + 1 && x.firstChild && !x.matches('.wx-slide')) empty(x); });
+    }, 500);
+  }
+
   function render(){
     const muted = FS.get('muted');
     if(nav){
@@ -103,10 +127,10 @@ mountBottomNav('feed');
     // after a pull: what just came in, then what was not watched yet, then the longest ago
     if(pulled){ const past = [...watched], at = a => justIn.has(a.id) ? -2 : past.indexOf(a.id); list = list.map((a, i) => [a, at(a), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(x => x[0]); }
     feed.innerHTML = list.length
-      ? list.map(a => slideHTML(a, tab === 'global' ? placeOf(a) : '')).join('')
+      ? list.map(a => `<article class="slide" data-id="${esc(a.id)}" data-topic="${esc(a.topic)}"></article>`).join('')
       : `<div class="feed-empty"><img src="/spot/assets/flow-logo-static.png" alt=""><h2>אין כאן סיפורים כרגע</h2><p>סיפורים חדשים נכנסים כל הזמן. בינתיים אפשר לעבור ל״בשבילך״.</p></div>`;
     feed.scrollTo(0, 0);
-    fillImages();
+    fillNear(feed.querySelector('.slide'));
     observeSlides();
     if(tab === 'foryou' && !subject) WX.slide(feed, s => io.observe(s));
   }
@@ -185,7 +209,7 @@ mountBottomNav('feed');
   const step = n => {
     let from = goal?.isConnected ? goal : here(), to = n > 0 ? from?.nextElementSibling : from?.previousElementSibling;
     if(!to?.classList.contains('slide')) return;
-    cancelAnimationFrame(frame); goal = to; ready(to); around(to);
+    cancelAnimationFrame(frame); goal = to; fillNear(to); around(to);
     const top = () => to.offsetTop - feed.firstElementChild.offsetTop, start = feed.scrollTop, t0 = performance.now(), time = FS.has('calm', 1) ? 0 : 760;      // the reader moves it, like any scroll, so only FEED's own setting stops it
     feed.querySelectorAll('.slide[style*=scale]').forEach(rest);
     const end = () => { rest(from); rest(to); feed.scrollTop = top(); feed.classList.remove('gliding'); goal = null; };
@@ -204,8 +228,6 @@ mountBottomNav('feed');
     };
     frame = requestAnimationFrame(move);
   };
-  // the photos of the next two stories are there before the reader is
-  const ready = slide => { for(let s = slide, i = 0; s && i < (wide.matches ? 3 : 2); s = s.nextElementSibling, i++){ const p = s.querySelector('.ph[data-q]'); if(p && !p.querySelector('img,.empty')) loadImage(p); } };
   // A touchpad keeps sending the same push for a second: only a new push, after a pause or clearly stronger, counts.
   // Small pushes add up, and a wheel that keeps turning keeps moving.
   let pushAt = 0, push = 0, sum = 0, used = false, moved = 0;
@@ -234,14 +256,14 @@ mountBottomNav('feed');
   function observeSlides(){
     if(io) io.disconnect();
     io = new IntersectionObserver(entries => entries.forEach(e => {
+      if(e.isIntersecting) fill(e.target);
       if(e.isIntersecting && e.intersectionRatio > 0.6){
         feed.querySelectorAll('.slide.live').forEach(s => { if(s!==e.target) s.classList.remove('live'); });
-        e.target.classList.add('live'); watched.delete(e.target.dataset.id); watched.add(e.target.dataset.id); around();
-        ready(e.target);
+        e.target.classList.add('live'); watched.delete(e.target.dataset.id); watched.add(e.target.dataset.id); fillNear(e.target); around();
       }
     }), { root: feed, threshold: [0, 0.6, 1] });
     feed.querySelectorAll('.slide').forEach(s => io.observe(s));
-    commentCounts([...feed.querySelectorAll('.slide')].map(s => s.dataset.id)).then(n => feed.querySelectorAll('.slide').forEach(s => { if(n[s.dataset.id]) s.querySelector('.js-talk i').textContent = n[s.dataset.id]; }));
+    commentCounts([...feed.querySelectorAll('.slide')].map(s => s.dataset.id)).then(n => { Object.assign(counts, n); feed.querySelectorAll('.slide').forEach(s => { const i = n[s.dataset.id] && s.querySelector('.js-talk i'); if(i) i.textContent = n[s.dataset.id]; }); });
   }
 
   feed.addEventListener('click', e => {
@@ -254,7 +276,7 @@ mountBottomNav('feed');
       const on = FS.toggle('liked', id); btn.classList.toggle('on', on);
       btn.innerHTML = on ? ACT.liked : ACT.like; if(on) burst(btn);
     } else if(btn.classList.contains('js-talk')){
-      openComments(id, n => { btn.lastElementChild.textContent = n || ''; });
+      openComments(id, n => { counts[id] = n; btn.lastElementChild.textContent = n || ''; });
     } else if(btn.classList.contains('js-share')){
       const a = articleOf(id); const url = location.origin + articleUrl(a);
       if(navigator.share){ navigator.share({ title: a.title, url }).catch(()=>{}); }
