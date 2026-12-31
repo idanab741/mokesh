@@ -14,7 +14,7 @@
 .w-bar video{display:block;width:58px;height:58px}
 .w-head a:focus-visible,.w-head button:focus-visible{outline:3px solid #111113;outline-offset:-3px}
 .w-mags{flex:1;display:flex;min-width:0}
-.wq{position:relative;flex:1 1 auto;overflow:hidden;perspective:700px;color:#fff;text-decoration:none;font:800 18.5px/72px Heebo,Assistant,sans-serif;letter-spacing:-.025em;white-space:nowrap;text-align:center}
+.wq{position:relative;flex:1 1 auto;overflow:hidden;perspective:700px;color:#fff;text-decoration:none;font:800 16.5px/72px Heebo,Assistant,sans-serif;letter-spacing:-.025em;white-space:nowrap;text-align:center}
 .wq-w{visibility:hidden;padding:0 11px}
 .wq-a,.wq-b{position:absolute;inset:0;display:grid;place-items:center;transform-origin:50% 50% -36px;backface-visibility:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility .5s}
 .wq-b{background:var(--c);transform:rotateX(90deg);visibility:hidden}
@@ -22,8 +22,8 @@
 .wq.turn .wq-a,.wq.on .wq-a,.wq:focus-visible .wq-a{transform:rotateX(-90deg);visibility:hidden}.wq.turn .wq-b,.wq.on .wq-b,.wq:focus-visible .wq-b{transform:none;visibility:visible}
 /* the app's own tabs, with their icons */
 .w-tabs{position:relative;flex:none;display:flex;margin-right:12px;padding-right:12px}.w-tabs::before{content:"";position:absolute;right:0;top:21px;width:2px;height:30px;background:#fff}
-.wt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:60px;color:#fff;text-decoration:none;font:700 14px/1.2 Heebo,Assistant,sans-serif}
-.wt svg{width:27px;height:27px;transition:transform .2s}.wt:hover svg{transform:translateY(-3px)}
+.wt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:60px;color:#fff;text-decoration:none;font:700 13px/1.2 Heebo,Assistant,sans-serif}
+.wt svg{width:25px;height:25px;transition:transform .2s}.wt:hover svg{transform:translateY(-3px)}
 .wt.on{background:#fff;color:#FF3305}
 .w-bar .w-mn{align-self:center}
 /* the fold */
@@ -37,7 +37,7 @@
 .wf .vws{display:none!important}
 .wf-all{grid-template-columns:repeat(17,1fr);gap:0;padding-top:0;padding-bottom:0;background:#111113}
 .wf-all a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:112px;font:700 13px/1.1 Heebo,Assistant,sans-serif;text-align:center}.wf-all img{width:auto;max-width:86%;object-fit:contain;object-position:50%}
-@media (max-width:1240px){.wq{font-size:16.5px}.wq-w{padding:0 7px}.wt{width:52px}.w-bar .w-logo{margin-left:6px}.wq[data-mag=deal],.wq[data-mag=echo]{display:none}.wf-all{grid-template-columns:repeat(9,1fr)}.wf b{font-size:15px}.wf img{height:96px}}
+@media (max-width:1240px){.wq{font-size:15px}.wq-w{padding:0 7px}.wt{width:52px}.w-bar .w-logo{margin-left:6px}.wq[data-mag=deal],.wq[data-mag=echo]{display:none}.wf-all{grid-template-columns:repeat(9,1fr)}.wf b{font-size:15px}.wf img{height:96px}}
 @media (max-width:1100px){.wq[data-mag=frame]{display:none}}
 
 /* ---------- shared pieces ---------- */
