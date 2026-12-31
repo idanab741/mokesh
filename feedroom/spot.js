@@ -288,16 +288,16 @@ function agoText(at){
   if(d.toDateString() === new Date(Date.now() - 864e5).toDateString()) return `אתמול, ${clock}`;
   return `${d.getDate()}.${d.getMonth() + 1}, ${clock}`;
 }
-const newsCard = (href, title, at, hot, src) => {
+const newsCard = (href, title, at, hot) => {
   const tag = href ? 'a' : 'div';
-  return `<${tag} class="nw${hot ? ' nw-hot' : ''}"${href ? ` href="${esc(href)}"` : ''}${href && href[0] !== '/' ? ' target="_blank" rel="noopener"' : ''}><strong>${esc(title)}</strong><time>${agoText(at)}${src ? ` · לפי ${esc(src)}` : ''}</time></${tag}>`;
+  return `<${tag} class="nw${hot ? ' nw-hot' : ''}"${href ? ` href="${esc(href)}"` : ''}${href && href[0] !== '/' ? ' target="_blank" rel="noopener"' : ''}><strong>${esc(title)}</strong><time>${agoText(at)}</time></${tag}>`;
 };
 // The flashes: short updates in our own words (api/spot-flash). Not every one has a story here, so a flash
-// names the report it came from and opens it. NOW's own stories stand among them, by their time.
+// opens the report it came from. The outlet's name isn't shown (the editor's rule). NOW's own stories stand among them, by their time.
 let FLASHES = [];
 const withinDay = at => Date.now() - new Date(at || 0) < 864e5;                 // last night's flash still shows its hour, not a date
 const flashLine = (arts, n) => [...newsOf(arts).map(a => ({ title: a.title, at: a.created_at, href: articleUrl(a) })),
-  ...FLASHES.map(f => ({ title: f.title, at: f.at, href: safeLink(f.url), src: f.source }))].sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0)).slice(0, n);
+  ...FLASHES.map(f => ({ title: f.title, at: f.at, href: safeLink(f.url) }))].sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0)).slice(0, n);
 // A page of news left open and looked at again much later starts over: new stories, new flashes, new code.
 let leftAt = document.hidden ? Date.now() : 0;
 const comeBack = () => {
