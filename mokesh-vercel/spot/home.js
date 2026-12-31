@@ -2,15 +2,22 @@
 // Every block draws from the same published stories; no story appears in two blocks
 // (the NOW ticker is the exception: it is a list of headlines, not a block of stories).
 
-// Countries a reader can choose from in "העולם עכשיו". This list is ours: a country is
-// offered only if it is here AND has a published story marked with it.
+// "העולם עכשיו" is what a country is busy with right now, not any story that mentions it.
+// A story gets in with the mark `world` (what people there talk about, up to 3 days), and until
+// a country has one, with a news story from there of the last 2 days. A country with neither is left out.
 // (COUNTRIES itself is in spot.js: the reels page shows the names too)
 const WORLD_ROWS = 5;                                       // countries shown before the reader chooses
 const photoHTML = photoSpan;
 const labelOf = a => ((SPOT.topics || []).find(t => t.id === a.topic) || {}).label || '';
 
 /* ---------- which story goes where ---------- */
-function worldCountries(arts){ return COUNTRIES.filter(c => arts.some(a => a.country === c.id)); }
+const marked = a => (a.blocks || []).includes('world');
+const hoursOld = a => (Date.now() - new Date(a.created_at || 0)) / 36e5;
+const hotStories = arts => arts.filter(a => a.country && a.country !== 'il' && (marked(a) ? hoursOld(a) < 72 : a.mag === 'now' && hoursOld(a) < 48))
+  .sort((a, b) => marked(b) - marked(a) || new Date(b.created_at) - new Date(a.created_at));
+const hotIn = (c, arts) => hotStories(arts).find(a => a.country === c.id);
+// the countries with something going on, the hottest first
+function worldCountries(arts){ return [...new Set(hotStories(arts).map(a => a.country))].map(id => COUNTRIES.find(c => c.id === id)).filter(Boolean); }
 function chosenCountries(arts){
   const open = worldCountries(arts), mine = FS.get('countries');
   const picked = open.filter(c => mine.includes(c.id));
@@ -88,10 +95,11 @@ function planHome(arts){
   const auto = underLead(onePhoto(free.filter(a => !a.pick && a !== first && !chosen.includes(a) && !running.includes(a)), new Set([first, ...placed].filter(Boolean).map(photoKey))));
   const lead = take([first, ...[2, 3, 4].map(n => set[n] || auto[n])].filter(Boolean));
   take(running);
+  const open = left.filter(a => !chosen.includes(a) && !a.pick);
+  const world = chosenCountries(open).map(c => ({ c, a: take([hotIn(c, left.filter(a => open.includes(a)))].filter(Boolean))[0] })).filter(w => w.a);
   const five = take(longReads(onePhoto(left.filter(a => !chosen.includes(a) && !a.pick), new Set(chosen.map(photoKey)))));
   const mine = take(chosen);
   const pick = take([editorPick(left)].filter(Boolean))[0];
-  const world = chosenCountries(arts).map(c => ({ c, a: take([left.find(a => a.country === c.id)].filter(Boolean))[0] })).filter(w => w.a);
   const you = take(forYou(onePhoto(left), 5 - mine.length));
   mine.forEach((a, i) => you.splice([0, 1, 3][i], 0, a));     // the reader's own stories stay between the desk's
   const hot = take(onePhoto(left).slice(0, 8));
@@ -328,7 +336,7 @@ function mountStories(){
 /* ---------- העולם עכשיו: one story from each country the reader follows ---------- */
 const clockIn = tz => new Date().toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit', timeZone: tz });
 function worldRows(world){
-  return world.map(({ c, a }) => `<a class="wd" href="${articleUrl(a)}">${photoHTML(a)}<span class="wd-b"><span class="wd-c"><b>${flagHTML(c)}${esc(c.name)}</b><time data-tz="${c.tz}">${clockIn(c.tz)}</time></span><strong>${esc(a.title)}</strong></span></a>`).join('');
+  return world.map(({ c, a }) => `<a class="wd" data-c="${c.id}" href="${articleUrl(a)}">${photoHTML(a)}<span class="wd-b"><span class="wd-c"><b>${flagHTML(c)}${esc(c.name)}</b><time data-tz="${c.tz}">${clockIn(c.tz)}</time></span><strong>${esc(a.title)}</strong></span></a>`).join('');
 }
 function worldHTML(world){
   return `<section class="world"><div id="worldRows">${worldRows(world)}</div><button class="wd-pick" id="wdPick">+ בחירת מדינות</button></section>`;
@@ -341,11 +349,12 @@ function mountWorld(arts){
   btn.onclick = () => openCountries(arts, btn);
 }
 function openCountries(arts, opener, then){
-  const open = worldCountries(arts), on = new Set(chosenCountries(arts).map(c => c.id));
+  const open = worldCountries(arts), shown = [...document.querySelectorAll('.wd')].map(r => r.dataset.c);
+  const on = new Set(shown.length && !open.some(c => FS.get('countries').includes(c.id)) ? shown : chosenCountries(arts).map(c => c.id));
   const d = document.createElement('div');
   d.className = 'cpick'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'בחירת מדינות');
   d.innerHTML = `<div class="cp-sheet"><header><h2>בחירת מדינות</h2><button class="cp-x" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-      <p>מאילו מדינות להביא לכם סיפורים?</p></header>
+      <p>המדינות שקורה בהן משהו עכשיו. אילו מעניינות אתכם?</p></header>
     <div class="cp-list">${open.map(c => `<button class="cp-c" data-id="${c.id}" aria-pressed="${on.has(c.id)}">${flagHTML(c)}<b>${esc(c.name)}</b></button>`).join('')}</div>
     <button class="cp-ok"></button></div>`;
   const ok = d.querySelector('.cp-ok');
@@ -356,8 +365,9 @@ function openCountries(arts, opener, then){
     if(c){ const id = c.dataset.id; on.has(id) ? on.delete(id) : on.add(id); c.setAttribute('aria-pressed', on.has(id)); count(); }
     if(e.target === d || e.target.closest('.cp-x')) close();
     if(e.target.closest('.cp-ok') && on.size){
-      FS.set('countries', [...on]);
-      const world = chosenCountries(arts).map(k => ({ c: k, a: arts.find(a => a.country === k.id && !a.pick) || arts.find(a => a.country === k.id) }));
+      // a country the reader chose before and is quiet today stays chosen
+      FS.set('countries', [...on, ...FS.get('countries').filter(id => !open.some(c => c.id === id))]);
+      const world = chosenCountries(arts).map(k => ({ c: k, a: hotIn(k, arts) }));
       document.getElementById('worldRows').innerHTML = worldRows(world);
       fillImages(); close();
     }
