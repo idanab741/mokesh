@@ -75,16 +75,6 @@
   },
   "redirects": [
     {
-      "source": "/spot",
-      "destination": "https://feedroom.co.il/",
-      "permanent": false
-    },
-    {
-      "source": "/spot/:path((?!assets/|.*\\.(?:js|css)$).*)",
-      "destination": "https://feedroom.co.il/:path",
-      "permanent": false
-    },
-    {
       "source": "/parents",
       "destination": "https://lilbaby.vercel.app/",
       "permanent": true
