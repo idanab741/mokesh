@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /desk
+
+Sitemap: https://feedroom.co.il/sitemap.xml

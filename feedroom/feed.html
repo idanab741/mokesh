@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>פיד רום · FEED</title>
+<meta name="description" content="סיפורים קצרים מהארץ ומהעולם, אחד אחרי השני.">
+<link rel="canonical" href="https://feedroom.co.il/feed">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FEED">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="פיד רום · FEED">
+<meta property="og:description" content="סיפורים קצרים מהארץ ומהעולם, אחד אחרי השני.">
+<meta property="og:url" content="https://feedroom.co.il/feed">
+<meta property="og:image" content="https://feedroom.co.il/assets/feed-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="icon" type="image/png" href="/assets/flow-app-192.png">
+<link rel="apple-touch-icon" href="/assets/flow-app-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="FEED">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/spot.css?v=cfd14d0f">
+<link rel="stylesheet" href="/wide.css?v=ae8eecb0" media="(min-width:1000px)">
+<style>@view-transition{navigation:auto}@media (max-width:999px){.r-back,.r-go{display:none}}</style>
+</head>
+<body class="feed-body has-tabbar">
+<script src="/bar.js?v=df194191"></script><script>mountBar('feed')</script>
+
+<main class="feed" id="feed" tabindex="-1" aria-label="פיד רום"></main>
+
+<div class="feed-hint" id="hint" aria-hidden="true">החליקו למעלה להמשך ↑</div>
+
+<script src="/spot.js?v=2941d2dd"></script>
+<script src="/comments.js?v=4fec21fa"></script>
+<script src="/weather.js?v=f4bd60e7"></script>
+<script>
+mountBottomNav('feed');
+(async function () {
+  const MAGS = CHANNELS.filter(c => c.logo);
+  const belongs = (x, id) => magOf(x).id === id;
+  const queryOf = id => '?mag=' + id;
+  const feed = document.getElementById('feed');
+  const params = new URLSearchParams(location.search), subject = params.get('about') || '', magId = params.get('ch') || '';
+  // every story loaded so far; each tab only adds what it still misses
+  const pool = new Map();
+  const add = async query => {
+    const got = await loadSpot(query);
+    got.articles.forEach(x => pool.set(x.id, x));
+    SPOT.articles = [...pool.values()].sort((x, y) => (y.created_at || '').localeCompare(x.created_at || ''));
+  };
+  const first = !subject && !magId && !FS.get('mixSeen').length && !FS.get('mix').length;
+  if(first) document.body.classList.add('mix-first');                // white from the first moment, no flash of black
+  const one = MAGS.find(c => c.id === magId);                        // opened from one magazine
+  try { await add(subject ? '?about=' + encodeURIComponent(subject) : one ? queryOf(one.id) : ''); }
+  catch (e) {
+    document.body.classList.remove('mix-first');
+    feed.innerHTML = '<div class="feed-empty"><img src="/assets/flow-logo-static.png" alt=""><h2>רגע, טוענים את FEED…</h2><p>רעננו את העמוד בעוד רגע.</p></div>';
+    return;
+  }
+
+  let justIn = new Set(), pulled = false; const watched = new Set();              // in the order they were watched
+  let io = null, tab = one ? 'mix' : 'foryou', only = one || null;
+  const mix = () => FS.get('mix').filter(id => MAGS.some(c => c.id === id));
+  const placeOf = x => (COUNTRIES.find(c => c.id === x.country) || {}).name || '';
+
+  // The three feeds, always the newest first. בשבילך: everything; among stories that went up in the same
+  // minute, what this reader follows and reads leads. המיקס: only the magazines the reader picked.
+  // גלובלי: everything, the same for every reader.
+  const taste = () => {
+    const follow = FS.get('follow'), subs = FS.get('subs'), ents = FS.get('readEnts'), topics = FS.get('reads');
+    return x => (x.rank || 3) + (follow.includes(magOf(x).id) ? 2 : 0) + ((x.ents || []).some(e => subs.includes(e)) ? 2 : 0)
+      + Math.min(2, (x.ents || []).filter(e => ents.includes(e)).length) + Math.min(1.5, topics.filter(t => t === x.topic).length * .3);
+  };
+  const newest = (all, score) => {
+    const by = new Map(), minute = x => Math.floor(new Date(x.created_at || 0) / 6e4);
+    all.forEach(x => by.set(minute(x), [...(by.get(minute(x)) || []), x]));
+    return [...by.keys()].sort((x, y) => y - x).flatMap(k => mixed(by.get(k), score));
+  };
+  const LISTS = {
+    foryou: all => newest(all, taste()),
+    mix: all => newest(all.filter(x => only ? belongs(x, only.id) : mix().some(id => belongs(x, id))), taste()),
+    global: all => newest(all, x => x.rank || 3),
+  };
+
+  // a subject opened from a story shows its name; otherwise the three feeds
+  document.body.insertAdjacentHTML('afterbegin', subject
+    ? `<div class="feedbar"><h1 class="feed-about">${esc(subject)}</h1></div>`
+    : `<nav class="r-tabs" aria-label="פידים"><button data-tab="foryou">בשבילך</button><button data-tab="mix"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><button data-tab="global">גלובלי</button></nav>`);
+  const nav = document.querySelector('.r-tabs');
+
+  // Hundreds of stories stand in line, but only the ones next to the reader are really drawn, with their photo:
+  // a phone closes a page that holds all of them at once.
+  const NEAR = 3, counts = {};
+  let tidy = 0;
+  const fill = s => {
+    if(s.firstChild) return;
+    const a = pool.get(s.dataset.id); if(!a) return;
+    const t = document.createElement('template'); t.innerHTML = slideHTML(a, tab === 'global' ? placeOf(a) : '');
+    s.replaceChildren(...t.content.firstElementChild.childNodes);
+    loadImage(s.querySelector('.ph'));
+    if(counts[a.id]) s.querySelector('.js-talk i').textContent = counts[a.id];
+  };
+  const empty = s => { s.querySelectorAll('img').forEach(i => i.removeAttribute('src')); s.replaceChildren(); };
+  function fillNear(s){
+    if(!s) return;
+    fill(s);
+    for(let i = 0, up = s, down = s; i < NEAR; i++){ if((down = down?.nextElementSibling)) fill(down); if((up = up?.previousElementSibling)) fill(up); }
+    clearTimeout(tidy);
+    tidy = setTimeout(() => {                                          // what was left far behind is cleared once the scroll has settled
+      const all = [...feed.querySelectorAll('.slide')], at = all.indexOf(here());
+      all.forEach((x, i) => { if(Math.abs(i - at) > NEAR + 1 && x.firstChild && !x.matches('.wx-slide')) empty(x); });
+    }, 500);
+  }
+
+  function render(){
+    const muted = FS.get('muted');
+    if(nav){
+      nav.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-pressed', b.dataset.tab === tab); });
+      nav.querySelector('[data-tab=mix] span').textContent = only ? only.name : 'המיקס שלי';
+    }
+    let list = (subject ? newest(SPOT.articles, x => x.rank || 3) : LISTS[tab](SPOT.articles)).filter(a => !muted.includes(a.id));
+    // after a pull: what just came in, then what was not watched yet, then the longest ago
+    if(pulled){ const past = [...watched], at = a => justIn.has(a.id) ? -2 : past.indexOf(a.id); list = list.map((a, i) => [a, at(a), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(x => x[0]); }
+    feed.innerHTML = list.length
+      ? list.map(a => `<article class="slide" data-id="${esc(a.id)}" data-topic="${esc(a.topic)}"></article>`).join('')
+      : `<div class="feed-empty"><img src="/assets/flow-logo-static.png" alt=""><h2>אין כאן סיפורים כרגע</h2><p>סיפורים חדשים נכנסים כל הזמן. בינתיים אפשר לעבור ל״בשבילך״.</p></div>`;
+    feed.scrollTo(0, 0);
+    fillNear(feed.querySelector('.slide'));
+    observeSlides();
+    if(tab === 'foryou' && !subject) WX.slide(feed, s => io.observe(s));
+  }
+
+  // The mix: pick subjects, then watch only them. Kept on this device. A picked subject turns
+  // over and shows its magazine. Opens by itself the first time a reader comes to the reels.
+  const SUBJECTS = [['now', 'חדשות'], ['go', 'תיירות'], ['bite', 'אוכל'], ['play', 'ספורט'], ['frame', 'קולנוע'], ['pixel', 'טכנולוגיה'], ['echo', 'מוזיקה'], ['look', 'אופנה'], ['gear', 'רכבים'],
+    ['cosmos', 'חלל ומדע'], ['earth', 'מזג אוויר וטבע'], ['rise', 'כלכלה'], ['glam', 'סלבס'], ['life', 'לייפסטייל'], ['buzz', 'טרנדים'], ['deal', 'צרכנות'], ['spot', 'ביזאר']];
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function openMix(first){
+    if(document.querySelector('.mix')) return closeMix();
+    let picked = only ? [only.id] : mix();
+    const cell = (id, name, bg, logo) => `<button data-id="${id}" aria-label="${name}"><span><b>${name}</b><i style="background:${bg}"><img src="${logo}" alt="" style="height:${logoH(id, 16)}px"></i></span></button>`;
+    document.body.insertAdjacentHTML('beforeend', `<div class="mix" role="dialog" aria-label="מה מעניין אותך?">
+      <button class="mix-x" data-close>${first ? 'דילוג' : 'סגירה'}</button><header><h2>מה מעניין אותך?</h2><button class="mix-all"></button></header>
+      <div class="mix-g">${SUBJECTS.map(([id, name]) => cell(id, name, id === 'now' ? CHAN_INK_BAND.now : CHAN_BG[id], markOf(channelOf(id)))).join('')}</div>
+      <button class="mix-go"></button></div>`);
+    const box = document.querySelector('.mix'), go = box.querySelector('.mix-go'), cells = [...box.querySelectorAll('[data-id]')];
+    const isOn = id => picked.includes(id), full = () => picked.length === SUBJECTS.length;
+    const paint = still => {
+      let order = 0;
+      cells.forEach(b => {
+        const on = isOn(b.dataset.id), face = b.firstElementChild;
+        if((b.getAttribute('aria-pressed') === 'true') === on && b.hasAttribute('aria-pressed')) return;
+        b.setAttribute('aria-pressed', on);
+        const turn = () => b.classList.toggle('on', isOn(b.dataset.id));          // the side that is right now, even after quick taps
+        if(still || calm) return turn();
+        const wait = order++ * 35;
+        face.animate([{ transform:'rotateX(0)' }, { transform:'rotateX(90deg)' }], { duration:190, delay:wait, easing:'cubic-bezier(.5,0,.9,.5)' }).onfinish = () => {
+          turn(); face.animate([{ transform:'rotateX(-90deg)' }, { transform:'rotateX(0)' }], { duration:260, easing:'cubic-bezier(.1,.6,.3,1)' });
+        };
+      });
+      const n = picked.length;
+      box.querySelector('.mix-all').textContent = full() ? 'ניקוי' : 'הכול';
+      go.classList.toggle('show', n > 0); go.disabled = !n;
+      if(n) go.textContent = n === 1 ? 'המשך עם נושא אחד' : n === 2 ? 'המשך עם שני נושאים' : n === SUBJECTS.length ? 'המשך עם כל הנושאים' : `המשך עם ${n} נושאים`;
+    };
+    paint(true);
+    box.addEventListener('click', async e => {
+      const t = e.target.closest('button'); if(!t) return;
+      if('close' in t.dataset){ FS.set('mixSeen', [1]); return closeMix(); }
+      if(t.className === 'mix-all'){ picked = full() ? [] : SUBJECTS.map(x => x[0]); return paint(); }
+      const id = t.dataset.id;
+      if(id){
+        picked = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id];
+        return paint();
+      }
+      FS.set('mix', picked); FS.set('mixSeen', [1]); only = null; tab = 'mix'; go.disabled = true;
+      await Promise.all(picked.map(id => add(queryOf(id)).catch(() => {})));       // each magazine has its own archive
+      closeMix(); render();
+    });
+  }
+  function closeMix(){ document.querySelector('.mix')?.remove(); document.body.classList.remove('mix-first'); }
+
+  nav?.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if(!b) return;
+    const to = b.dataset.tab;
+    if(to === 'mix' && (tab === 'mix' || !mix().length)) return openMix();         // nothing picked yet, or a second tap: choose
+    closeMix(); tab = to; only = null;
+    await (to === 'mix' ? Promise.all(mix().map(id => add(queryOf(id)).catch(() => {}))) : add('').catch(() => {}));
+    if(tab === to) render();
+    feed.focus({ preventScroll:true });
+  });
+
+  // On a computer: the live story's own photo, blurred, fills the screen behind it, and arrows move between stories.
+  const wide = matchMedia('(min-width:1000px)');
+  document.body.insertAdjacentHTML('afterbegin', '<div class="r-back" aria-hidden="true"></div>');
+  document.body.insertAdjacentHTML('beforeend', `<div class="r-go"><button data-step="-1" aria-label="הסיפור הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button data-step="1" aria-label="הסיפור הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>`);
+  const back = document.querySelector('.r-back'), arrows = document.querySelector('.r-go');
+  // One turn of the wheel, one arrow or one key moves exactly one story, in one roll that the eye can follow:
+  // the story on screen sinks back as it leaves, and the next one rides in from below and comes forward.
+  // Where the reader is comes from the scroll itself: a card can be drawn again (the forecast) and lose its 'live' mark.
+  let goal = null, frame = 0;
+  const here = () => { const all = feed.querySelectorAll('.slide'); return all[Math.max(0, Math.min(all.length - 1, Math.round(feed.scrollTop / (feed.clientHeight || 1))))]; };
+  const rest = s => { s.style.transform = s.style.opacity = ''; };
+  const step = n => {
+    let from = goal?.isConnected ? goal : here(), to = n > 0 ? from?.nextElementSibling : from?.previousElementSibling;
+    if(!to?.classList.contains('slide')) return;
+    cancelAnimationFrame(frame); goal = to; fillNear(to); around(to);
+    const top = () => to.offsetTop - feed.firstElementChild.offsetTop, start = feed.scrollTop, t0 = performance.now(), time = FS.has('calm', 1) ? 0 : 760;      // the reader moves it, like any scroll, so only FEED's own setting stops it
+    feed.querySelectorAll('.slide[style*=scale]').forEach(rest);
+    const end = () => { rest(from); rest(to); feed.scrollTop = top(); feed.classList.remove('gliding'); goal = null; };
+    if(!time) return end();
+    feed.classList.add('gliding');
+    const move = now => {
+      // the forecast card may be drawn again in the middle: go on with the new one
+      if(!to.isConnected) goal = to = n > 0 ? from.nextElementSibling : from.previousElementSibling;
+      else if(!from.isConnected) from = n > 0 ? to.previousElementSibling : to.nextElementSibling;
+      if(!to || !from){ feed.classList.remove('gliding'); goal = null; return; }
+      const t = Math.min(1, Math.max(0, (now - t0) / time)), k = t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
+      feed.scrollTop = start + (top() - start) * k;
+      from.style.transform = `scale(${1 - .16 * k})`; from.style.opacity = 1 - .75 * k;
+      to.style.transform = `scale(${.84 + .16 * k})`; to.style.opacity = Math.min(1, .25 + k);
+      if(t < 1) frame = requestAnimationFrame(move); else end();
+    };
+    frame = requestAnimationFrame(move);
+  };
+  // A touchpad keeps sending the same push for a second: only a new push, after a pause or clearly stronger, counts.
+  // Small pushes add up, and a wheel that keeps turning keeps moving.
+  let pushAt = 0, push = 0, sum = 0, used = false, moved = 0;
+  feed.addEventListener('wheel', e => {
+    if(!wide.matches || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    const now = performance.now(), by = e.deltaY * [1, 33, 800][e.deltaMode], size = Math.abs(by), since = now - moved;   // some browsers count lines or pages
+    if(now - pushAt > 160 || since > 560 && size > push * 1.5 + 8 || since > 1000 && size > 24){ sum = 0; used = false; }
+    pushAt = now; push = size; sum += by;
+    if(used || since < 560 || Math.abs(sum) < 12) return;
+    used = true; moved = now; step(Math.sign(sum));
+  }, { passive: false });
+  function around(live = goal || here()){
+    if(!wide.matches) return;
+    const img = live?.querySelector('.ph.bg img');
+    const [up, down] = arrows.children; up.disabled = !live?.previousElementSibling; down.disabled = !live?.nextElementSibling;
+    if(!img || !img.complete || !img.naturalWidth || back.dataset.src === img.currentSrc) return;
+    back.dataset.src = img.currentSrc;
+    const i = document.createElement('i'); i.style.backgroundImage = `url(${JSON.stringify(img.currentSrc)})`;
+    back.append(i); setTimeout(() => { while(back.firstChild !== i && back.contains(i)) back.firstChild.remove(); }, 600);
+  }
+  feed.addEventListener('load', e => { if(e.target.closest('.slide') === (goal || here())) around(); }, true);
+  wide.addEventListener('change', () => around());
+  arrows.addEventListener('click', e => { const b = e.target.closest('button'); if(b) step(+b.dataset.step); });
+
+  function observeSlides(){
+    if(io) io.disconnect();
+    io = new IntersectionObserver(entries => entries.forEach(e => {
+      if(e.isIntersecting) fill(e.target);
+      if(e.isIntersecting && e.intersectionRatio > 0.6){
+        feed.querySelectorAll('.slide.live').forEach(s => { if(s!==e.target) s.classList.remove('live'); });
+        e.target.classList.add('live'); watched.delete(e.target.dataset.id); watched.add(e.target.dataset.id); fillNear(e.target); around();
+      }
+    }), { root: feed, threshold: [0, 0.6, 1] });
+    feed.querySelectorAll('.slide').forEach(s => io.observe(s));
+    commentCounts([...feed.querySelectorAll('.slide')].map(s => s.dataset.id)).then(n => { Object.assign(counts, n); feed.querySelectorAll('.slide').forEach(s => { const i = n[s.dataset.id] && s.querySelector('.js-talk i'); if(i) i.textContent = n[s.dataset.id]; }); });
+  }
+
+  feed.addEventListener('click', e => {
+    const btn = e.target.closest('.act'); if(!btn) return;
+    const slide = btn.closest('.slide'); const id = slide.dataset.id;
+    if(btn.classList.contains('js-save')){
+      const on = FS.toggle('saved', id); btn.classList.toggle('on', on);
+      btn.innerHTML = on ? ACT.saved : ACT.save; toast(on ? 'נשמר לרשימה שלך' : 'הוסר מהרשימה');
+    } else if(btn.classList.contains('js-like')){
+      const on = FS.toggle('liked', id); btn.classList.toggle('on', on);
+      btn.innerHTML = on ? ACT.liked : ACT.like; if(on) burst(btn);
+    } else if(btn.classList.contains('js-talk')){
+      openComments(id, n => { counts[id] = n; btn.lastElementChild.textContent = n || ''; });
+    } else if(btn.classList.contains('js-share')){
+      const a = articleOf(id); const url = location.origin + articleUrl(a);
+      if(navigator.share){ navigator.share({ title: a.title, url }).catch(()=>{}); }
+      else { navigator.clipboard?.writeText(url); toast('הקישור הועתק'); }
+    } else if(btn.classList.contains('js-skip')){
+      FS.toggle('muted', id);
+      const next = slide.nextElementSibling;
+      slide.style.transition = 'opacity .25s'; slide.style.opacity = '0';
+      setTimeout(() => { if(next) next.scrollIntoView({ behavior:'smooth' }); slide.remove(); }, 230);
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp' || e.target.closest('input,textarea,[role=dialog]') || document.querySelector('.mix,[role=dialog]:not([hidden])')) return;
+    e.preventDefault();
+    step(e.key === 'ArrowDown' ? 1 : -1);
+  });
+
+  let toastT;
+  function toast(msg){
+    let el = document.getElementById('toast');
+    if(!el){ el = document.createElement('div'); el.id='toast'; el.className='toast'; document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1600);
+  }
+  function burst(btn){ btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); }
+
+  const hint = document.getElementById('hint');
+  feed.addEventListener('scroll', () => hint.classList.add('gone'), { once:true });
+  setTimeout(() => hint.classList.add('gone'), 5000);
+
+  mountPull({ area: feed, scroller: feed, over: true, load: async () => {
+    const ask = subject ? ['?about=' + encodeURIComponent(subject)] : only ? [queryOf(only.id)] : tab === 'mix' ? mix().map(queryOf) : [''];
+    const got = (await Promise.all(ask.map(q => refreshSpot(q)))).flatMap(g => g.articles), muted = FS.get('muted');
+    const fresh = got.filter(x => !pool.has(x.id));
+    got.forEach(x => pool.set(x.id, x));
+    SPOT.articles = [...pool.values()].sort((x, y) => (y.created_at || '').localeCompare(x.created_at || ''));
+    const here = (subject ? fresh : LISTS[tab](fresh)).filter(a => !muted.includes(a.id));
+    return { n: here.length, draw: () => { justIn = new Set(here.map(a => a.id)); pulled = true; render(); } };
+  } });
+
+  if(first) openMix(true);
+  render();
+  if(nav) MAGS.forEach(c => { new Image().src = markOf(c); });                    // the chooser opens with every logo ready
+})();
+</script>
+<script src="/a11y.js?v=577edc03"></script>
+</body>
+</html>

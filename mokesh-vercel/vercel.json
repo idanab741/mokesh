@@ -1,13 +1,5 @@
 {
   "cleanUrls": true,
-  "redirects": [
-    {
-      "source": "/",
-      "has": [{ "type": "host", "value": "(www\\.)?feedroom\\.co\\.il" }],
-      "destination": "/spot",
-      "permanent": false
-    }
-  ],
   "rewrites": [
     {
       "source": "/spot/sitemap.xml",

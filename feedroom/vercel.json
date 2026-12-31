@@ -1,0 +1,99 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/spot",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/spot/:path((?!assets/).*)",
+      "destination": "/:path",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/spot-sitemap"
+    },
+    {
+      "source": "/a/:id",
+      "destination": "/api/spot-story?id=:id"
+    },
+    {
+      "source": "/spot/assets/:path*",
+      "destination": "/assets/:path*"
+    }
+  ],
+  "functions": {
+    "api/spot-story.js": {
+      "includeFiles": "article.html"
+    },
+    "api/spot-share.js": {
+      "includeFiles": "assets/feed-corner.png"
+    },
+    "api/spot-focus.js": {
+      "includeFiles": "api/_faces/**",
+      "maxDuration": 30
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/(index|feed|discover|saved|weather)?",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=120, s-maxage=0, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/spot/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/:file(a11y.js|bar.js|blocks.js|comments.js|contact.js|desk.css|desk.js|home.js|magazine.js|pages.js|plan.js|settings.js|spot.css|spot.js|weather.js|wide.css)",
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "claude/**": false
+    }
+  }
+}
