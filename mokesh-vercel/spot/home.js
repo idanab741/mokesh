@@ -41,22 +41,25 @@ const deskYou = list => list.filter(a => !a.pick && (a.blocks || []).includes('h
 const justIn = a => 3 * Math.exp(-Math.max(0, Date.now() - new Date(a.created_at || a.date || 0)) / 144e5);
 const homeHeat = a => heat(a) + justIn(a);
 // The editor sets the top in the desk: slot 1 is the main story, 2 to 4 are the three beside it. What was set holds
-// for four hours (scripts/spot/front-hold.sql) and then gives its place back. An empty slot is filled by itself:
-// the stories the desk marked (home-lead) come first, then the news of the last twelve hours, the weightiest and newest first.
+// for four hours (scripts/spot/front-hold.sql) and then gives its place back. An empty slot is filled by itself.
+// The editor's rule: a security report about Israel always opens the site. Only when the last twelve hours have none
+// does a story the desk marked (home-lead) open it, and after that the weightiest and newest piece of news.
 const isFresh = a => Date.now() - new Date(a.created_at || a.date || 0) < 432e5;
 const isLead = a => (a.blocks || []).includes('home-lead') && isFresh(a);
-const isBig = a => isFresh(a) && ((a.rank || 3) >= 5 || (a.mag === 'now' && (a.rank || 3) >= 4));
+const isSecurity = a => { const b = a.blocks || []; return a.mag === 'now' && isFresh(a) && (b.includes('security') || (b.includes('now-1') && b.some(x => /^live:.*(איראן|לבנון|חיזבאללה|עזה|חמאס|תימן|סוריה)/.test(x)))); };
+const byHeat = (a, b) => homeHeat(b) + shownCost(b) - homeHeat(a) - shownCost(a);   // a refresh does not move the big news from the top; only the leisure place changes
 function opener(list){
   const can = list.filter(a => !a.pick && a.photo), now = can.filter(a => a.mag === 'now' && isFresh(a));
-  const from = [can.filter(isLead), now].find(l => l.length) || [];
-  return [...from].sort((a, b) => homeHeat(b) - homeHeat(a))[0] || can[0];
+  const from = [can.filter(isSecurity), can.filter(isLead), now].find(l => l.length) || [];
+  return [...from].sort(byHeat)[0] || can[0];
 }
-// The three rows under it, the way the editor builds them: two pieces of today's news, then one good story from a magazine.
+// The three beside it, each place with its own kind: two pieces of today's news, then travel or leisure at the bottom.
+const LEISURE = { go: 1, bite: 0, frame: 0, echo: 0, life: 0 };
 function underLead(list){
-  const step = a => isLead(a) ? 0 : isBig(a) ? 1 : (a.rank || 3) >= 4 ? 2 : 3;
-  const news = list.filter(a => a.mag === 'now' && isFresh(a)).sort((a, b) => homeHeat(b) - homeHeat(a)).slice(0, 2);
-  const rest = list.filter(a => a.mag !== 'now').map(a => [a, step(a)]).sort((p, q) => p[1] - q[1]).map(p => p[0]);   // sort keeps the order inside each step
-  return [...news, ...rest].slice(0, 3);
+  const news = list.filter(a => a.mag === 'now' && isFresh(a)).sort(byHeat), rest = list.filter(a => a.mag !== 'now');
+  const fun = rest.filter(a => a.mag in LEISURE && a.photo).sort((a, b) => homeHeat(b) + LEISURE[b.mag] - homeHeat(a) - LEISURE[a.mag])[0];
+  const more = rest.filter(a => a !== fun);
+  return { 2: news[0] || more.shift(), 3: news[1] || more.shift(), 4: fun || more.shift() };
 }
 // "5 דקות פנויות?" holds only long stories: the ones the desk marked (home-long) first, then the longest
 // there are. A story under three minutes never gets in, and with fewer than three the block stays hidden.
@@ -83,7 +86,7 @@ function planHome(arts){
   const placed = Object.values(set), free = left.filter(a => !placed.includes(a));
   const first = set[1] || opener(free), live = liveEvents(arts), running = live.flatMap(e => e.list), chosen = deskYou(free.filter(a => a !== first && !running.includes(a)));
   const auto = underLead(onePhoto(free.filter(a => !a.pick && a !== first && !chosen.includes(a) && !running.includes(a)), new Set([first, ...placed].filter(Boolean).map(photoKey))));
-  const lead = take([first, ...[2, 3, 4].map(n => set[n] || auto.shift())].filter(Boolean));
+  const lead = take([first, ...[2, 3, 4].map(n => set[n] || auto[n])].filter(Boolean));
   take(running);
   const five = take(longReads(onePhoto(left.filter(a => !chosen.includes(a) && !a.pick), new Set(chosen.map(photoKey)))));
   const mine = take(chosen);
