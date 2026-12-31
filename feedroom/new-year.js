@@ -26,8 +26,8 @@
   const now = () => Date.now();
   function draw(box){
     const t = (now() - IL) / H, on = CITIES.filter(c => t >= c[1]).length, next = CITIES[on];
-    const spot = i => (i + .5) / CITIES.length, a = CITIES[on - 1];      // where a city stands on the line, 0 to 1 from the right
-    box.style.setProperty('--at', next ? (spot(on - 1) + (spot(on) - spot(on - 1)) * Math.min(.85, Math.max(.15, (t - a[1]) / (next[1] - a[1])))).toFixed(3) : 1.2);
+    const a = CITIES[on - 1];                                 // how far along the line, 0 at the first city and 1 at the last
+    box.style.setProperty('--at', next ? ((on - 1 + Math.min(.8, Math.max(.25, (t - a[1]) / (next[1] - a[1])))) / (CITIES.length - 1)).toFixed(3) : 1);
     if(box.dataset.on !== String(on)){
       box.dataset.on = on;
       box.querySelector('b').textContent = t < 0 ? 'מי כבר ב־2027?' : '2027 כבר כאן';
@@ -46,7 +46,7 @@
       let box = document.querySelector('.ny');
       if(!show){ document.querySelectorAll('.ny,.ny-sky').forEach(e => e.remove()); return; }
       if(!box && list){
-        list.insertAdjacentHTML('afterend', '<a class="ny" href="/a/new-year-2027-live" aria-label="מי כבר ב־2027? לעדכונים מהסילבסטר בעולם"><span class="ny-h"><b></b><span><span class="ny-w"></span><span class="ny-c" dir="ltr" aria-hidden="true"></span></span></span><ol class="ny-l"></ol></a>');
+        list.insertAdjacentHTML('afterend', '<a class="ny" data-vw="0" href="/a/new-year-2027-live" aria-label="מי כבר ב־2027? לעדכונים מהסילבסטר בעולם"><span class="ny-h"><b></b><span><span class="ny-w"></span><span class="ny-c" dir="ltr" aria-hidden="true"></span></span></span><ol class="ny-l"></ol></a>');
         box = document.querySelector('.ny');
       }
       const bar = document.getElementById('topBar'), wide = document.querySelector('.w-bar');
