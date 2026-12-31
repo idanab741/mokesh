@@ -1297,3 +1297,12 @@ function startReels(){
     }, { threshold: .4 }).observe(stage);
   });
 }
+
+/* ---------- on the home screen FEED behaves like an app: the page keeps its size ---------- */
+// The editor's choice. In a browser two fingers still zoom, for readers who need it, and the text size in the menu works in both.
+if(navigator.standalone || matchMedia('(display-mode:standalone)').matches){
+  document.documentElement.classList.add('app');
+  const v = document.querySelector('meta[name=viewport]'); if(v) v.content += ', maximum-scale=1, user-scalable=no';
+  ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));       // Safari's own two-finger event
+  document.addEventListener('touchmove', e => { if(e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+}

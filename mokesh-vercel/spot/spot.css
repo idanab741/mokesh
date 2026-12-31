@@ -1181,3 +1181,4 @@ main:focus{outline:0}
 @media print{.ax,.skip{display:none}}
 /* two quick taps never zoom the page by accident. Two fingers still do: readers who see less need it, and the accessibility standard asks for it */
 html,body{touch-action:manipulation}
+html.app,html.app body{touch-action:pan-x pan-y}
