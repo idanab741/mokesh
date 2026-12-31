@@ -1098,6 +1098,14 @@ function hotCardHTML(a){
 }
 
 /* ---------- pull down to refresh ---------- */
+// One short tap in the hand. Android has a call for it. An iPhone has none for sites: turning a system switch gives it, up to iOS 26.4; newer ones stay still.
+const canBuzz = typeof navigator.vibrate === 'function';
+function buzz(){
+  if(calmMotion()) return;
+  if(canBuzz){ try { navigator.vibrate(18); } catch(e){} return; }
+  const l = document.createElement('label'); l.hidden = true; l.innerHTML = '<input type="checkbox" switch>';
+  l.addEventListener('click', e => e.stopPropagation()); document.head.appendChild(l); l.click(); l.remove();
+}
 // The page follows the finger and a circle fills in the gap; past the line it turns while we look
 // for news. load() answers { n: how many new stories, draw: shows the page again }.
 // over: the reels. The picture stays where it is, and the words take the place of the tabs.
@@ -1109,6 +1117,7 @@ function mountPull({ area, scroller, back, ink, hold = 66, load, over }){
   const say = box.querySelector('b'), ring = box.querySelector('svg'), arc = box.querySelector('.pl-r'), pause = ms => new Promise(ok => setTimeout(ok, ms));
   let mode = 0, busy = false, d = 0, x0 = 0, y0 = 0;                               // mode: 0 not ours, 1 a finger is down, 2 pulling
   const put = (v, soft) => {
+    if(over && canBuzz && mode === 2 && v >= hold && d < hold) buzz();              // felt as the line is crossed, while the finger is still down
     d = v; const p = Math.min(1, v / hold);
     if(over){
       document.body.classList.toggle('pulling', v > 5);
@@ -1151,7 +1160,7 @@ function mountPull({ area, scroller, back, ink, hold = 66, load, over }){
     if(e.cancelable) e.preventDefault();
     put(dy > 0 ? MAX * (1 - Math.exp(-dy / MAX)) : 0);
   }, { passive: false });
-  const up = e => { if(mode !== 2) return; mode = 0; if(e.type === 'touchend' && d >= hold) go(); else close(); };
+  const up = e => { if(mode !== 2) return; mode = 0; if(e.type === 'touchend' && d >= hold){ if(over && !canBuzz) buzz(); go(); } else close(); };
   document.addEventListener('touchend', up); document.addEventListener('touchcancel', up);
   addEventListener('pageswap', e => { if(d && e.viewTransition) e.viewTransition.skipTransition(); });   // a page left in the middle of a pull does not fade into the next
 }
