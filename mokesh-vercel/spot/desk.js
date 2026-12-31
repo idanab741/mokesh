@@ -34,7 +34,8 @@ const badge = (id, letter = 14) => { const c = channelOf(id); return c.logo ? `<
 const SLOTS = ['הראשית', 'לצידה, למעלה', 'לצידה, באמצע', 'לצידה, למטה'];
 const slotOf = id => (front.find(f => f.id === id) || {}).slot;
 const topNow = () => { try { return window.SPOT ? planHome(SPOT.articles).lead : []; } catch(e){ return []; } };
-const known = id => wait.find(a => a.id === id) || list.find(a => a.id === id);
+let found = [];
+const known = id => wait.find(a => a.id === id) || list.find(a => a.id === id) || found.find(a => a.id === id);
 
 /* ---------- entry ---------- */
 const ERR = { pass:'הסיסמה לא נכונה', link:'הקישור כבר נוצל או שפג תוקפו', short:'צריך סיסמה של 10 תווים לפחות', wait:'יותר מדי ניסיונות. נסו שוב בעוד רבע שעה' };
@@ -91,16 +92,19 @@ function rowHTML(a, dated){
     <span class="en">${w ? (a.go_at ? 'עולה לבד' : 'מחכה לאישור') : a.status === 'hidden' ? 'ירדה מהאתר' : slotOf(a.id) ? '<b>בראש</b>' : `<b>${num(seen)}</b>${seen === 1 ? 'צפייה' : 'צפיות'}`}</span></button>`;
 }
 let frontWas = '';
+const whenUp = a => a.go_at ? `תעלה לבד ${dayName(a.go_at)} ב־${clock(a.go_at)}` : 'תעלה אחרי אישור';
 function stageHTML(){
   const auto = topNow(), one = front.find(x => x.slot === 1), late = one && one.at && window.SPOT && newerSecurity(SPOT.articles, one.id, one.at), next = comingUp()[0];
-  const at = i => { const f = front.find(x => x.slot === i + 1), own = !f && auto[i], st = window.SPOT && SPOT.articles.find(x => x.id === (f || own || {}).id), until = !f && i === 0 && st && st.parts && new Date(st.parts.lead_until || 0) > new Date() ? st.parts.lead_until : '';
-    return { f, id: (f || own || {}).id, title: (f || own || {}).title || (window.SPOT ? 'האתר בוחר כתבה' : 'טוען'), sub: st ? st.sub : '', photo: f ? f.photo : own && own.photo && own.photo.url,
-      note: f && f.status === 'waiting' ? 'תופיע כשהכתבה תעלה' : f && f.at ? `בחירה שלך, עד ${clock(+new Date(f.at) + 36e5)}` : until ? `נשארת עד ${clock(until)}, או עד ברייקינג` : 'האתר בחר, ומתעדכן לבד' }; };
+  const at = i => { const got = front.find(x => x.slot === i + 1), keep = got && got.status === 'waiting' ? got : null, f = keep ? null : got, own = !f && auto[i], st = window.SPOT && SPOT.articles.find(x => x.id === (f || own || {}).id), until = !f && i === 0 && st && st.parts && new Date(st.parts.lead_until || 0) > new Date() ? st.parts.lead_until : '';
+    return { f, keep, id: (f || own || {}).id, title: (f || own || {}).title || (window.SPOT ? 'האתר בוחר כתבה' : 'טוען'), sub: st ? st.sub : '', photo: f ? f.photo : own && own.photo && own.photo.url,
+      note: f && f.at ? `בחירה שלך, עד ${clock(+new Date(f.at) + 36e5)}` : until ? `נשארת עד ${clock(until)}, או עד ברייקינג` : 'האתר בחר, ומתעדכן לבד' }; };
   const [a, ...rest] = [0, 1, 2, 3].map(at), free = (x, i) => x.f ? `<button class="${i ? '' : 'wb'}" data-auto="${i + 1}" aria-label="לבטל את הבחירה: ${SLOTS[i]}">לבטל</button>` : '';
+  // a place kept for a story that is not on the site yet: above it is still what readers see now
+  const kept = x => x.keep ? `<p class="kp"><span>המקום שמור ל: <b>${esc(x.keep.title)}</b> ${whenUp(x.keep)}</span><button data-now="${esc(x.keep.id)}">להעלות עכשיו</button><button data-auto="${x.keep.slot}">לבטל</button></p>` : '';
   return frontWas = `<section class="stage" id="front"><div class="st-h"><h1>ככה נראה האתר עכשיו</h1><p>מתעדכן לבד. לחיצה על כתבה פותחת אותה לעריכה.</p></div>
     ${late ? `<div class="late"><div><span>דיווח ביטחוני חדש נכנס אחרי הבחירה שלך</span><b>${esc(late.title)}</b></div><button class="wb" data-raise="${esc(late.id)}">להעלות לראשית</button></div>` : ''}
-    <div class="st-g"><div><button class="pl"${a.id ? ` data-open="${esc(a.id)}"` : ' disabled'}>${pic(a.photo)}<div><b>${esc(a.title)}</b>${a.sub ? `<p>${esc(a.sub)}</p>` : ''}</div></button><div class="un"><span>${a.note}</span>${free(a, 0)}<button class="wb" data-choose="1">להחליף ראשית</button></div></div>
-    <div class="sd">${rest.map((x, i) => `<div class="sm">${okUrl(x.photo) ? pic(x.photo) : '<i></i>'}<div><span>${x.f ? x.note : 'האתר בחר'}</span><b>${esc(x.title)}</b><button data-choose="${i + 2}" aria-label="להחליף: ${SLOTS[i + 1]}">להחליף</button>${x.id ? `<button data-open="${esc(x.id)}" aria-label="לערוך: ${esc(x.title)}">לערוך</button>` : ''}${free(x, i + 1)}</div></div>`).join('')}</div>
+    <div class="st-g"><div><button class="pl"${a.id ? ` data-open="${esc(a.id)}"` : ' disabled'}>${pic(a.photo)}<div><b>${esc(a.title)}</b>${a.sub ? `<p>${esc(a.sub)}</p>` : ''}</div></button><div class="un"><span>${a.note}</span>${free(a, 0)}<button class="wb" data-choose="1">להחליף ראשית</button></div>${kept(a)}</div>
+    <div class="sd">${rest.map((x, i) => `<div class="sm">${okUrl(x.photo) ? pic(x.photo) : '<i></i>'}<div><span>${x.f ? x.note : 'האתר בחר'}</span><b>${esc(x.title)}</b><button data-choose="${i + 2}" aria-label="להחליף: ${SLOTS[i + 1]}">להחליף</button>${x.id ? `<button data-open="${esc(x.id)}" aria-label="לערוך: ${esc(x.title)}">לערוך</button>` : ''}${free(x, i + 1)}</div>${kept(x)}</div>`).join('')}</div>
     ${next ? `<div class="nx"><div class="nx-t"><span>הבאה בתור, ${dayName(next.go_at)}</span><strong>${clock(next.go_at)}</strong></div><div class="nx-b"><div>${badge(magOf(next).id)}<b style="display:block">${esc(next.title)}</b></div><p><button class="bb" data-open="${esc(next.id)}">לפתוח ולערוך</button><button class="bo" data-now="${esc(next.id)}">להעלות עכשיו</button></p></div></div>`
       : '<div class="nx"><div class="nx-t"><span>הבאה בתור</span></div><div class="nx-b"><b>אין כרגע כתבות שמחכות לשעה שלהן</b></div></div>'}</div></section>`;
 }
@@ -162,10 +166,26 @@ async function followFront(){
 }
 setInterval(followFront, 8000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden && s && stats && Date.now() - loadedAt > 6e4 && !document.querySelector('dialog')) load(); else followFront(); });
+// A story that is not on the site yet cannot be at its top. The desk asks: put it up now, or keep the place for its hour.
 async function setFront(slot, id){
+  const a = id && known(id);
+  if(a && a.status === 'waiting'){
+    const how = await askNow(a); if(!how) return false;
+    if(how === 'now') try { const r = await call('set', { p_id: id, p_action:'up' }); if(r.error) throw 0; a.status = 'published'; } catch(x){ if(x.message !== 'enter') tell('לא נשמר. נסו שוב'); return false; }
+    return saveFront(slot, id, how === 'now' ? '' : 'המקום נשמר. הכתבה תופיע בו כשתעלה');
+  }
+  return saveFront(slot, id);
+}
+const askNow = a => new Promise(done => {
+  document.body.insertAdjacentHTML('beforeend', `<dialog class="qs"><h2>הכתבה עוד לא באתר</h2><p><b>${esc(a.title)}</b><br>${whenUp(a)}</p><button class="bb" value="now">להעלות עכשיו לאתר</button><button class="bo" value="keep">לשמור לה את המקום</button><button class="lk" value="">ביטול</button></dialog>`);
+  const d = [...document.querySelectorAll('.qs')].pop(); let how = '';
+  d.addEventListener('click', e => { const b = e.target.closest('button'); if(b){ how = b.value; d.close(); } });
+  d.addEventListener('close', () => { d.remove(); done(how); }); d.showModal();
+});
+async function saveFront(slot, id, said){
   try { const r = await call('front_set', { p_slot: slot, p_id: id });
     if(r.error){ tell(r.error === 'gone' ? 'הכתבה כבר לא באתר' : 'לא נשמר. נסו שוב'); return false; }
-    tell(id ? 'נשמר. עולה לאתר עכשיו' : 'הבחירה בוטלה. האתר ימשיך לבד'); await load(); return true; }
+    tell(said || id ? said || 'נשמר. עולה לאתר עכשיו' : 'הבחירה בוטלה. האתר ימשיך לבד'); await load(); return true; }
   catch(x){ if(x.message !== 'enter') tell('לא נשמר. נסו שוב'); return false; }
 }
 
@@ -184,7 +204,7 @@ function finder(slot){
   const q = d.querySelector('input'), m = d.querySelector('select'), box = d.querySelector('.pk-l'); let turn = 0, t = 0;
   const find = async () => { const mine = ++turn;
     try { const r = await call('find', { p_q: q.value, p_mag: m.value }); if(mine !== turn) return;
-      box.innerHTML = r.items.map(a => { const at = slotOf(a.id); return `<button class="rw" data-take="${esc(a.id)}"${slot && at === slot ? ' disabled' : ''}><span class="im">${pic(a.photo)}</span><span class="tt">${badge(magOf(a).id)}<h3>${esc(a.title)}</h3><p>${a.status === 'waiting' ? 'עוד לא באתר' : ago(a.created_at)}${at ? `, עכשיו ${SLOTS[at - 1]}` : ''}</p></span></button>`; }).join('') || '<p class="none">לא נמצאה כתבה. אפשר לנסות מילה אחרת.</p>'; box.scrollTop = 0; }
+      found = r.items; box.innerHTML = r.items.map(a => { const at = slotOf(a.id); return `<button class="rw" data-take="${esc(a.id)}"${slot && at === slot ? ' disabled' : ''}><span class="im">${pic(a.photo)}</span><span class="tt">${badge(magOf(a).id)}<h3>${esc(a.title)}</h3><p>${a.status === 'waiting' ? `עוד לא באתר${known(a.id).go_at ? `, ${whenUp(known(a.id))}` : ''}` : ago(a.created_at)}${at ? `, עכשיו ${SLOTS[at - 1]}` : ''}</p></span></button>`; }).join('') || '<p class="none">לא נמצאה כתבה. אפשר לנסות מילה אחרת.</p>'; box.scrollTop = 0; }
     catch(x){ if(mine === turn) box.innerHTML = '<p class="none">אין חיבור כרגע. נסו שוב.</p>'; } };
   q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(find, 250); }); m.addEventListener('change', find);
   d.addEventListener('click', async e => { const b = e.target.closest('button'); if(!b) return; if('shut' in b.dataset) return d.close(); if(!b.dataset.take) return;
@@ -231,7 +251,7 @@ async function openStory(id){
     if(v.do === 'up') return act('up', {}, 'עולה לאתר בתוך כמה דקות');
     if(v.do === 'keep') return act('keep', {}, 'סומן');
     if('when' in v){ if(dirty()) return tell('קודם לשמור את השינויים'); const x = d.querySelector('.pc input').value; if(!x) return tell('צריך לבחור שעה'); return act('time', { p_at: x }, 'השעה נשמרה'); }
-    if(v.slot){ const on = slotOf(a.id) === +v.slot; b.disabled = true; await setFront(+v.slot, on ? null : a.id); b.disabled = false; d.querySelectorAll('[data-slot]').forEach(x => x.setAttribute('aria-pressed', slotOf(a.id) === +x.dataset.slot)); return; }
+    if(v.slot){ const on = slotOf(a.id) === +v.slot; b.disabled = true; await setFront(+v.slot, on ? null : a.id); b.disabled = false; if(w && !wait.some(x => x.id === a.id)) return d.close();   // it went up just now d.querySelectorAll('[data-slot]').forEach(x => x.setAttribute('aria-pressed', slotOf(a.id) === +x.dataset.slot)); return; }
     if('save' in v){ const ps = [...f.querySelectorAll('[name=p]')].map(x => x.value.trim()); if(!F.title.value.trim() || !F.sub.value.trim() || ps.some(x => !x)) return tell('יש שדה ריק'); return act('edit', { p_patch: { strap: F.strap.value, title: F.title.value, sub: F.sub.value, paras: ps } }, 'נשמר. יתעדכן באתר בתוך כמה דקות'); }
   });
   feet();
