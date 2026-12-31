@@ -45,3 +45,28 @@ end $f$;
 
 revoke all on function public.spot_admin_board(text), public.spot_admin_lead(text, text, boolean) from public, authenticated;
 grant execute on function public.spot_admin_board(text), public.spot_admin_lead(text, text, boolean) to anon, service_role;
+
+-- One story in full, for the desk's own window (the lists hold the last 60 only).
+create or replace function public.spot_admin_one(p_s text, p_id text) returns json language plpgsql security definer set search_path to '' as $f$
+begin
+  if not public.spot_admin_ok(p_s) then return json_build_object('error','enter'); end if;
+  return json_build_object('item', (select row_to_json(i) from (
+    select a.id, a.mag, a.topic, a.strap, a.title, a.sub, a.photo->>'url' as photo, a.source, a.url, a.status, a.created_at, a.ok_at, a.go_at, a.score, a.score_why, a.blocks, a.rank, a.body, a.parts,
+      coalesce(c.reads, 0) as reads, coalesce(c.reels, 0) as reels
+    from public.spot_articles a left join public.spot_view_counts c on c.article = a.id where a.id = p_id) i));
+end $f$;
+
+-- Moves the hour of a story that is still waiting. p_at is the clock in Israel. Between 01:00 and 07:00 nothing goes up (release.sql).
+create or replace function public.spot_admin_time(p_s text, p_id text, p_at timestamp) returns json language plpgsql security definer set search_path to '' as $f$
+declare v timestamptz := p_at at time zone 'Asia/Jerusalem';
+begin
+  if not public.spot_admin_ok(p_s) then return json_build_object('error','enter'); end if;
+  if v is null or v < now() - interval '1 minute' or v > now() + interval '60 days' then return json_build_object('error','time'); end if;
+  if extract(hour from p_at) between 1 and 6 then return json_build_object('error','night'); end if;
+  update public.spot_articles set go_at = v where id = p_id and status = 'waiting';
+  if not found then return json_build_object('error','gone'); end if;
+  return json_build_object('ok', true);
+end $f$;
+
+revoke all on function public.spot_admin_one(text, text), public.spot_admin_time(text, text, timestamp) from public, authenticated;
+grant execute on function public.spot_admin_one(text, text), public.spot_admin_time(text, text, timestamp) to anon, service_role;
