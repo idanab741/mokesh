@@ -29,7 +29,7 @@ function enter(first){
 async function load(){
   let r, b, m, f; try { [r, b, m, f] = await Promise.all([call('list', { p_s: s, p_tab: tab }), call('board', { p_s: s }).catch(() => null), call('letters', { p_s: s }).catch(() => null), call('front', { p_s: s }).catch(() => null)]); } catch(x){ if(data) return tell('אין חיבור כרגע'); app.innerHTML = '<p class="none enter">אין חיבור כרגע. רעננו את העמוד.</p>'; return; }
   if(r.error){ FS.set('desk', []); s = ''; return enter(); }
-  data = r; board = b && !b.error ? b : board; mail = m && !m.error ? m : mail; front = f && !f.error ? f.items : front; draw();
+  data = r; board = b && !b.error ? b : board; mail = m && !m.error ? m : mail; front = f && !f.error ? f.items : front; draw(); followFront();
 }
 const ago = at => { const m = Math.max(0, (Date.now() - new Date(at)) / 6e4); return m < 60 ? `לפני ${Math.max(1, Math.floor(m))} דק׳` : m < 1440 ? `לפני ${Math.floor(m / 60)} שע׳` : new Date(at).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }); };
 const num = n => Number(n || 0).toLocaleString('he-IL');
@@ -37,16 +37,40 @@ const num = n => Number(n || 0).toLocaleString('he-IL');
 const SLOTS = ['הכתבה הראשית', 'לצידה, למעלה', 'לצידה, באמצע', 'לצידה, למטה'];
 const thumb = u => /^(https:\/\/|\/spot\/)/.test(u || '') ? `<img src="${esc(u)}" alt="" loading="lazy">` : '<i></i>';
 const slotOf = id => (front.find(f => f.id === id) || {}).slot;
+// The four stories that are at the top of the site right now, by the site's own plan
+const topNow = () => { try { return window.SPOT ? planHome(SPOT.articles).lead : []; } catch(e){ return []; } };
+// Kept true while the page is open: the choice every 8 seconds, the stories once a minute; only this part is drawn again
+let frontBusy = false, storiesAt = 0, frontWas = '';
+async function followFront(){
+  if(document.hidden || !s || !data || frontBusy) return;
+  frontBusy = true;
+  try {
+    if(Date.now() - storiesAt > 6e4){ const got = await refreshSpot(''); storiesAt = Date.now(); window.SPOT = got; }
+    await syncFront(SPOT);
+    const f = await call('front', { p_s: s }); if(f && !f.error) front = f.items;
+    const el = document.getElementById('front'), was = frontWas, html = frontHTML();
+    if(el && html !== was){
+      const on = el.contains(document.activeElement) && Object.entries(document.activeElement.dataset)[0];   // the button in hand stays in hand
+      el.outerHTML = html;
+      if(on) document.querySelector(`#front [data-${on[0]}="${CSS.escape(on[1])}"]`)?.focus({ preventScroll: true });
+    }
+  } catch(e){}
+  frontBusy = false;
+}
+setInterval(followFront, 8000); document.addEventListener('visibilitychange', followFront);
 function frontHTML(){
-  return `<section class="bd" id="front"><h2>ראש האתר</h2><p class="nt">מה שבחרת נשאר שעה, ואז המקום חוזר להתעדכן לבד. אפשר לבחור שוב מתי שרוצים.</p>
+  const auto = topNow(), one = front.find(x => x.slot === 1), late = one && one.at && window.SPOT && newerSecurity(SPOT.articles, one.id, one.at);
+  return frontWas = `<section class="bd" id="front"><h2>ראש האתר</h2><p class="nt">זה מה שנמצא עכשיו באתר. מה שבחרת נשאר שעה, ואז המקום חוזר להתעדכן לבד.</p>
+    ${late ? `<div class="late"><span>דיווח ביטחוני חדש נכנס אחרי הבחירה שלך</span><b>${esc(late.title)}</b><button class="k" data-raise="${esc(late.id)}">להעלות לראשית</button></div>` : ''}
     ${SLOTS.map((name, i) => { const f = front.find(x => x.slot === i + 1);
-      return `<div class="ld${i ? '' : ' ld1'}">${thumb(f && f.photo)}<div><span>${name}${f && f.at ? ` · עד ${new Date(+new Date(f.at) + 36e5).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}` : ''}</span><b>${f ? esc(f.title) : 'האתר בוחר לבד'}</b>${f && f.status === 'waiting' ? '<span>תופיע אחרי אישור</span>' : ''}</div><p><button class="k" data-choose="${i + 1}">${f ? 'להחליף' : 'לבחור'}</button>${f ? `<button data-auto="${i + 1}" aria-label="לרוקן: ${name}">לרוקן</button>` : ''}</p></div>`; }).join('')}</section>`;
+      const own = !f && auto[i];                                       // what the site chose by itself for this place
+      return `<div class="ld${i ? '' : ' ld1'}">${thumb(f ? f.photo : own && own.photo && own.photo.url)}<div><span>${name}${f && f.at ? ` · עד ${new Date(+new Date(f.at) + 36e5).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}` : ' · האתר בחר לבד'}</span><b>${f ? esc(f.title) : own ? esc(own.title) : 'האתר בוחר לבד'}</b>${f && f.status === 'waiting' ? '<span>תופיע אחרי אישור</span>' : ''}</div><p><button class="k" data-choose="${i + 1}">${f ? 'להחליף' : 'לבחור'}</button>${f ? `<button data-auto="${i + 1}" aria-label="לרוקן: ${name}">לרוקן</button>` : ''}</p></div>`; }).join('')}</section>`;
 }
 async function setFront(slot, id){
   try { const r = await call('front_set', { p_s: s, p_slot: slot, p_id: id });
     if(r.error === 'enter'){ FS.set('desk', []); pick?.close(); return enter(); }
     if(r.error) return tell(r.error === 'gone' ? 'הכתבה כבר לא באתר' : 'לא נשמר. נסו שוב');
-    pick?.close(); tell(id ? 'נשמר. יופיע באתר בתוך כמה דקות' : 'המקום ריק. האתר יבחר לבד'); await load(); }
+    pick?.close(); tell(id ? 'נשמר. עולה לאתר עכשיו' : 'המקום ריק. האתר יבחר לבד'); await load(); }
   catch(x){ tell('לא נשמר. נסו שוב'); }
 }
 // The chooser: search in every story of the site, or look through one magazine.
@@ -142,6 +166,7 @@ app.addEventListener('click', e => {
   if('handled' in b.dataset){ b.disabled = true; return call('letter_done', { p_s: s, p_id: +b.closest('[data-letter]').dataset.letter }).then(r => { if(r.error){ FS.set('desk', []); return enter(); } tell('סומן כטופל'); return load(); }).catch(() => { b.disabled = false; tell('לא נשמר. נסו שוב'); }); }
   if(b.dataset.choose) return choose(+b.dataset.choose);
   if(b.dataset.auto){ b.disabled = true; return setFront(+b.dataset.auto, null).then(() => { b.disabled = false; }); }
+  if('raise' in b.dataset){ b.disabled = true; return setFront(1, b.dataset.raise); }
   const box = b.closest('article'), a = box && data.items.find(x => x.id === box.dataset.id); if(!a) return;
   if('top' in b.dataset){ if(slotOf(a.id)) return document.getElementById('front').scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth' }); b.disabled = true; return setFront(1, a.id).then(() => { b.disabled = false; }); }
   if('back' in b.dataset){ box.outerHTML = card(a); return; }

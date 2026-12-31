@@ -110,9 +110,9 @@ export default async function handler(req, res) {
   // newest few headlines as the ticker: [topic label, title, id]
   const flash = articles.slice(0, 7).map(a => [LABEL[a.topic] || '', a.title, a.id]);
 
-  // The CDN serves a cached copy for 60s, then refreshes in the background — a new
+  // The CDN serves a cached copy for 30s, then refreshes in the background — a new
   // article is live within about a minute, with no rebuild and no DB hit per visitor.
-  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=240');
+  res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   return res.status(200).json({ topics: TOPICS, hero, flash, articles, ...(front && { front }), ...(rules && { rules }), ...(specials && { specials }) });
 }

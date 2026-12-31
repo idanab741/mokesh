@@ -19,9 +19,9 @@ async function askSpot(query, again = true){
   } catch(e){ if(again) return askSpot(query, false); throw e; }
   finally { clearTimeout(t); }
 }
-function keepSpot(query, data){
+function keepSpot(query, data, at = Date.now()){
   if(/^\?ids?=/.test(query)) return;
-  const text = JSON.stringify({ at: Date.now(), data });
+  const text = JSON.stringify({ at, data });
   try { sessionStorage.setItem('flow_data' + query, text); }
   catch(e){                                                 // full: keep only this one
     try { Object.keys(sessionStorage).filter(k => k.startsWith('flow_data')).forEach(k => sessionStorage.removeItem(k)); sessionStorage.setItem('flow_data' + query, text); } catch(e2){}
