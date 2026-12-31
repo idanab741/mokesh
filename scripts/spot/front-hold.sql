@@ -14,3 +14,12 @@ do $do$ declare d text; begin
     if position('ran out' in d) = 0 or position('set at = now()' in d) = 0 then raise exception 'set'; end if; execute d;
   end if;
 end $do$;
+-- A place kept for a story that is still waiting (migration spot_front_reserved_place): its row has at = 'epoch', so the site ignores it and fills the place itself.
+-- When the story goes up the trigger spot_front_arrive starts its hour. spot_admin_front returns kept places too, with go_at.
+create or replace function public.spot_front_arrive() returns trigger language plpgsql security definer set search_path = '' as $f$
+begin
+  update public.spot_front set at = now() where article_id = new.id;
+  return new;
+end $f$;
+revoke all on function public.spot_front_arrive() from public, anon, authenticated;
+create or replace trigger spot_front_arrive after update of status on public.spot_articles for each row when (old.status = 'waiting' and new.status = 'published') execute function public.spot_front_arrive();

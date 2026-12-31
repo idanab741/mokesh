@@ -60,7 +60,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;flex
 
 .bb{background:var(--ink);color:#fff;font-weight:700;font-size:16px;min-height:48px;padding:0 20px;text-align:center}
 .bo{border:1.5px solid var(--ink);font-weight:700;font-size:16px;min-height:48px;padding:0 18px;text-align:center;background:#fff}
-.bb:hover:enabled{background:var(--or)}.bo:hover:enabled{background:var(--ink);color:#fff}
+@media (hover:hover){.bb:hover:enabled{background:var(--or)}.bo:hover:enabled{background:var(--ink);color:#fff}}
 
 /* numbers in one line */
 .nm{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);padding:0 var(--pad)}
@@ -215,5 +215,11 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;flex
 
 .fm .pc{margin-inline:-22px;border-top:1px solid var(--line)}.fm .pc+.pc{border-top:0}
 .pl img,.sm img,.rw .im img,.pv>img{object-position:center 25%}
-@media (max-width:999px){.fm .pc{margin-inline:-16px}.pc input{flex:1;min-width:0}.pc>b{width:100%}.dr .sr{flex-direction:column;padding:14px 16px 6px}.dr .sr input,.dr .sr select{flex:none;width:100%}.pk-l{padding-inline:16px}}
+@media (max-width:999px){.fm .pc{margin-inline:-16px}.pc input{flex:1 1 100%;min-width:0}.pc .bo,.pc .bb{flex:1;padding:0 8px}.pc>b{width:100%}.dr .sr{flex-direction:column;padding:14px 16px 6px}.dr .sr input,.dr .sr select{flex:none;width:100%}.pk-l{padding-inline:16px}}
 .pg-h h1 .ml{height:60px;padding:0 14px;margin:0 0 0 16px;vertical-align:middle}.pg-h h1 .ml img{max-height:46px}.pg-h h1 .m-now{padding:0}.pg-h h1 .m-now img{height:56px;max-height:56px}
+.kp{grid-column:1/-1;margin-top:8px;border-inline-start:4px solid var(--or);padding:2px 12px;font-size:15px;line-height:1.35;color:#D6D6DB}
+.sm .kp span,.sm .kp b{display:inline;font-size:15px;color:inherit;margin:0}.sm .kp b,.kp b{font-weight:700;color:#fff}.kp span{display:block!important}
+.kp button{font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:36px;margin-inline-end:16px;color:#fff}
+.qs{width:min(440px,calc(100% - 32px));margin:auto;border:0;border-top:6px solid var(--or);padding:26px 24px 12px;background:#fff;color:var(--ink)}
+.qs[open]{display:grid;gap:10px}.qs::backdrop{background:rgba(14,14,16,.62)}
+.qs h2{font-size:27px;font-weight:900;letter-spacing:-.03em;line-height:1.05}.qs p{font-size:17px;margin-bottom:8px}.qs .lk{text-align:center}
