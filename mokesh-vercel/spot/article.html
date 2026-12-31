@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=bf47265b">
+<link rel="stylesheet" href="/spot/spot.css?v=2c6fb97a">
 <link rel="stylesheet" href="/spot/wide.css?v=cc531a74" media="(min-width:1000px)">
 </head>
 <body class="art-body">
@@ -94,7 +94,7 @@
     : x.list ? `<dl>${x.list.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`
     : x.photos ? `<div class="s-pics n${x.photos.length}">${x.photos.map(fig).join('')}</div>`
     : x.quote ? `<blockquote>${esc(x.quote)}<cite>${esc(x.by)}</cite></blockquote>`
-    : x.clip ? clips.filter((c, i) => i === x.clip - 1).map(c => `<figure class="a-clip${c.wide ? ' wide' : ''}">${c.player}<figcaption>${c.byline}</figcaption></figure>`).join('')
+    : x.clip ? clips.filter((c, i) => i === Math.max(x.clip, 1) - 1).map(c => `<figure class="a-clip${c.wide ? ' wide' : ''}">${c.player}<figcaption>${c.byline}</figcaption></figure>`).join('')
     : x.ask ? `<button class="s-ask" data-talk><b>${esc(x.ask)}</b><span>לתגובות ←</span></button>` : '';
   const whole = Array.isArray(pt.flow) && pt.flow.length ? pt.flow.map(piece).join('') : '';
   main.innerHTML = `

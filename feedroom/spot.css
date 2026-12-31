@@ -872,7 +872,7 @@ img{max-width:100%;display:block}
 .whole h2{margin:38px 0 14px;font:900 31px/1.08 Heebo,Assistant,sans-serif;letter-spacing:-.04em;text-wrap:balance}
 .whole p{margin-bottom:18px;text-wrap:pretty}
 .s-big{margin:30px -20px 6px;padding:26px 20px 24px;background:var(--strap);color:var(--strapink)}
-.s-big b{display:flex;align-items:baseline;gap:10px;font:900 104px/.82 Inter,Heebo,sans-serif;letter-spacing:-.07em}
+.s-big b{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;font:900 104px/.82 Inter,Heebo,sans-serif;letter-spacing:-.07em}
 .s-big i{font:900 30px/1 Heebo,sans-serif;letter-spacing:-.03em}
 .s-big span{display:block;margin-top:16px;font:700 19px/1.35 Heebo,sans-serif;letter-spacing:-.01em;text-wrap:balance}
 /* a small bar chart: thin bars from one baseline, the last one in the magazine's colour */
