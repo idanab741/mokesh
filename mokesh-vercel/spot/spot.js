@@ -344,6 +344,19 @@ const FS = {
 // the size of the text in stories, as chosen in the settings
 function applyText(){ document.documentElement.dataset.text = FS.get('text')[0] || ''; }
 applyText();
+// what was chosen in the accessibility panel (a11y.js). Strong contrast darkens every orange ground, so white text on it passes 4.5:1
+function applyAccess(){
+  const h = document.documentElement, a = FS.get('a11y');
+  ['hc', 'ln', 'rf'].forEach(k => h.classList.toggle(k, a.includes(k))); h.classList.toggle('calm', FS.has('calm', 1));
+  if(FS.has('calm', 1)) document.querySelectorAll('video[autoplay]').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+  const old = document.getElementById('hc-css'); if(!a.includes('hc')) return old && old.remove(); if(old) return;
+  const out = [], dark = (rules, wrap) => { for(const r of rules){
+    if(r.cssRules && r.cssRules.length && !r.style) dark(r.cssRules, r.media ? `@media ${r.media.mediaText}` : wrap);
+    else if(r.style && r.selectorText && /rgb\(255, 51, 5\)|#ff3305/i.test(r.style.background + r.style.backgroundColor)){ const s = `${r.selectorText}{background-color:#B32300!important}`; out.push(wrap ? `${wrap}{${s}}` : s); } } };
+  for(const f of document.styleSheets) try { dark(f.cssRules, f.media.mediaText ? `@media ${f.media.mediaText}` : ''); } catch(e){}   // fonts from elsewhere cannot be read
+  h.querySelector('head').insertAdjacentHTML('beforeend', `<style id="hc-css">${out.join('')}</style>`);
+}
+applyAccess(); addEventListener('load', applyAccess);
 
 function slideHTML(a, place = ''){
   const t = topicOf(a.topic);
