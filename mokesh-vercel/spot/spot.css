@@ -1179,3 +1179,5 @@ main:focus{outline:0}
 .hc main a[href*="ch?id="]>span,.hc .tw-t>span{background-color:#111113!important;color:#fff!important}
 .hc .mn-sheet p,.hc .mn-sheet small,.hc .mn-sheet span{color:#111113!important}
 @media print{.ax,.skip{display:none}}
+/* two quick taps never zoom the page by accident. Two fingers still do: readers who see less need it, and the accessibility standard asks for it */
+html,body{touch-action:manipulation}
