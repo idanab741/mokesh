@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=f5dca041">
+<link rel="stylesheet" href="/spot/spot.css?v=a94f8fc9">
 <link rel="stylesheet" href="/spot/wide.css?v=c4e45775" media="(min-width:1000px)">
 </head>
 <body class="art-body">
@@ -82,9 +82,14 @@
   const barsHTML = x => { const top = Math.max(...x.bars.map(b => b[1]));
     return `<figure class="s-bars"><figcaption>${esc(x.say)}</figcaption><div dir="ltr">${x.bars.map(([t, v, gap]) =>
       `<span${gap ? ' class="gap"' : ''}><b>${v.toFixed(x.fix)}</b><i style="height:${(v / top * 100).toFixed(1)}%"></i><em>${esc(t)}</em></span>`).join('')}</div></figure>`; };
+  // a full ranking: place, name, a short note under it, and the value written on its own bar, which starts from zero
+  const rankHTML = x => { const top = Math.max(...x.rank.map(r => r[2]));
+    return `<figure class="s-rank">${x.say ? `<figcaption>${esc(x.say)}</figcaption>` : ''}<ol>${x.rank.map(([n, note, v], i) =>
+      `<li><em>${i + 1}</em><div><b>${esc(n)}</b>${note ? `<small>${esc(note)}</small>` : ''}</div><strong dir="ltr">${v}${esc(x.unit || '')}</strong><i style="width:${(v / top * 100).toFixed(1)}%"></i></li>`).join('')}</ol></figure>`; };
   const piece = x => x.p ? `<p>${esc(x.p)}</p>` : x.h ? `<h2>${esc(x.h)}</h2>`
     : x.big ? `<div class="s-big"><b>${esc(x.big)}${x.unit ? `<i>${esc(x.unit)}</i>` : ''}</b><span>${esc(x.say)}</span></div>`
     : x.bars ? barsHTML(x)
+    : x.rank ? rankHTML(x)
     : x.zones ? `<ol class="s-zones">${zonesHTML(a)}</ol>`
     : x.list ? `<dl>${x.list.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`
     : x.photos ? `<div class="s-pics n${x.photos.length}">${x.photos.map(fig).join('')}</div>`
