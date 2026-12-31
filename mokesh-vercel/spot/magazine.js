@@ -40,6 +40,13 @@ function worth(a, ctx, age = 30){
   const mine = Math.min(1.2, (about(a, ctx.subs) ? 1 : 0) + (a.ents || []).filter(e => ctx.reads.includes(e)).length * .15);
   return (a.rank || 3) * 1.4 + 4 * Math.exp(-ageDays(a, ctx.now) / age) + mine - shownCost(a) * 1.4;
 }
+// The top of a magazine is what is happening now: the writer's mark (when:) or the one the database read from the opening (age:, scripts/spot/age.sql).
+// 3 new, 2 about what is coming, 1 says neither, 0 a story from the past. The past never opens a page while there is anything else.
+const nowness = a => { const b = a.blocks || [], is = x => b.includes(x); return is('when:past') || is('age:past') ? 0 : is('when:new') || is('age:new') ? 3 : is('when:next') ? 2 : 1; };
+const upFor = (a, now) => Math.max(0, (now - new Date(a.created_at || a.date || 0)) / 864e5);
+const topWorth = (a, ctx) => (a.rank || 3) * 1.2 + Math.min(2.4, nowness(a) * .8) + 4 * Math.exp(-upFor(a, ctx.now) / 1.2) - shownCost(a) * 1.4;
+// Those that may open, in steps: today's and yesterday's news of the subject, then this week's, then what says neither, and only then all the rest.
+const topSteps = (list, now) => [a => nowness(a) >= 2 && upFor(a, now) < 2, a => nowness(a) >= 2 && upFor(a, now) < 7, a => nowness(a) === 1 && upFor(a, now) < 7, () => true].map(ok => list.filter(ok));
 function inSeason(s, now){
   const md = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   return s.from <= s.to ? md >= s.from && md <= s.to : md >= s.from || md <= s.to;
@@ -61,9 +68,13 @@ function composePage(mag, arts, ctx, rules = [], specials = []){
   const take = list => { list.forEach(a => { used.add(a.id); seen.add(photoKey(a)); }); return list; };
   const ranked = (list, age) => list.filter(a => !used.has(a.id)).sort((a, b) => worth(b, ctx, age) - worth(a, ctx, age));
   const best = (list, n, age) => onePhoto(ranked(list, age), seen).slice(0, n);        // a photo is shown once on a page
-  const lead = take(best(pool, 1, 5))[0];
+  const upTop = (list, n) => { const out = [], got = new Set(seen);
+    for(const step of topSteps(list.filter(a => !used.has(a.id)), ctx.now)) for(const a of onePhoto(step.filter(a => !out.includes(a)).sort((a, b) => topWorth(b, ctx) - topWorth(a, ctx)), got)){
+      if(out.length === n) return out; out.push(a); got.add(photoKey(a)); }
+    return out; };
+  const lead = take(upTop(pool.filter(a => a.photo), 1).concat(upTop(pool, 1)).slice(0, 1))[0];
   // what the reader follows is kept for the personal block; the rest is chosen on merit
-  const hot = take(best(pool.filter(a => ageDays(a, ctx.now) < 21 && !about(a, ctx.subs)), pool.length > 14 ? 6 : pool.length > 7 ? 3 : 0, 3));
+  const hot = take(upTop(pool.filter(a => ageDays(a, ctx.now) < 21 && !about(a, ctx.subs)), pool.length > 14 ? 6 : pool.length > 7 ? 3 : 0));
 
   // the manager's rules sit on top of the definitions
   const rule = Object.fromEntries(rules.filter(r => (!r.starts_at || new Date(r.starts_at) <= ctx.now) && (!r.ends_at || new Date(r.ends_at) > ctx.now)).map(r => [r.block_id, r]));
@@ -159,7 +170,8 @@ function drawMagazine(ch){
 const clockOf = at => { const d = new Date(at || 0); return withinDay(d) ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : shortDate(at); };
 const newsRow = a => `<a class="mrow" href="${articleUrl(a)}"><span class="mr-b">${kindHTML(a)}<strong>${esc(a.title)}</strong><span class="mm">${agoText(a.created_at)}</span></span>${BARE.has(a) ? '' : pic(a, 500)}</a>`;
 function composeNews(arts, seen = new Set()){
-  const hot = a => heat(a) + ((a.blocks || []).includes('now-1') ? .8 : 0);    // what the desk marked as breaking leads
+  const hot = a => (a.rank || 3) + (a.country === 'il' ? 1 : 0) - (Date.now() - new Date(a.created_at || a.date || 0)) / 288e5 - shownCost(a) + ((a.blocks || []).includes('now-1') ? .8 : 0);   // news gets old by the hour: eight hours weigh as much as one rank
+     // what the desk marked as breaking leads
   let left = dedupe(arts).sort((a, b) => hot(b) - hot(a));
   const take = (n, ok = () => true) => { const l = onePhoto(left.filter(ok), seen).slice(0, n); l.forEach(a => seen.add(photoKey(a))); left = left.filter(a => !l.includes(a)); return l; };
   const il = a => a.country === 'il', out = a => !il(a);
