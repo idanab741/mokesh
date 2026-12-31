@@ -195,6 +195,7 @@ function drawNow(){
   if(n.more.length) html += block('more', 'עוד חדשות', list(n.more));
   if(!n.lead) html += '<div class="chan-empty">החדשות הראשונות בדרך</div>';
   box.innerHTML = html + '<div class="f2-end"></div>';
+  startReels();
   fillImages();
   const line = document.getElementById('flash');
   const draw = () => {                                      // every flash of the last hours, NOW's own stories among them

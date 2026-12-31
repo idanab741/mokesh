@@ -1232,9 +1232,59 @@ document.addEventListener('keydown', e => {
   if(to){ e.preventDefault(); liveTab(to); to.focus({ preventScroll: true }); }
 });
 function liveHTML(e, seen){
-  const l = e.list.filter(a => !(seen || []).includes(a)), top = l[0]; if(!top) return '';
+  const reel = reelOf(e.list), host = reel && e.list.find(a => Array.isArray((a.parts || {}).reel));      // the headline under the films is the story they belong to
+  const l = e.list.filter(a => a !== host && !(seen || []).includes(a)); if(host) l.unshift(host);
+  const top = l[0]; if(!top) return '';
   const when = a => { const d = new Date(a.created_at || a.date), t = d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }); return d.toDateString() === new Date().toDateString() ? t : `${d.getDate()}.${d.getMonth() + 1}, ${t}`; };
   const row = a => `<a href="${articleUrl(a)}"><time>${when(a)}</time><b>${esc(a.title)}</b></a>`;
-  return `<a class="lv-top" href="${articleUrl(top)}">${photoSpan(top)}<span class="lv-t"><time>עודכן ${when(top)}</time><strong>${esc(top.title)}</strong><em>${esc(top.sub || '')}</em></span></a>
+  const head = `<a class="lv-top" href="${articleUrl(top)}">${reel ? '' : photoSpan(top)}<span class="lv-t"><time>עודכן ${when(top)}</time><strong>${esc(top.title)}</strong><em>${esc(top.sub || '')}</em></span></a>`;
+  return `${reel ? `<div class="lv-m">${reel}${head}</div>` : head}
     ${l.length > 1 ? `<div class="lv-l">${l.slice(1, 4).map(row).join('')}${l.length > 4 ? `<details><summary>כל ההתפתחויות (${l.length})</summary>${l.slice(4).map(row).join('')}</details>` : ''}</div>` : ''}`;
+}
+/* ---------- films inside a running event: they play by themselves, without sound, one after the other ---------- */
+// A story of the event carries parts.reel: [{ yt, say, live, start, from, until }]. Live broadcasts leave by themselves when their hour (until) passes.
+const REEL_AT = 'https://www.youtube-nocookie.com';
+function reelOf(list){
+  const now = Date.now(), l = (list.map(a => (a.parts || {}).reel).find(Array.isArray) || [])
+    .filter(v => /^[\w-]{11}$/.test(v.yt || '') && !(v.from && new Date(v.from) > now) && !(v.until && new Date(v.until) < now));
+  if(!l.length) return '';
+  return `<div class="lv-v"><div class="lv-f"><img src="https://i.ytimg.com/vi/${l[0].yt}/hqdefault.jpg" alt=""></div>
+    <div class="lv-c" role="group" aria-label="בחירת סרטון">${l.map((v, i) => `<button type="button" data-yt="${v.yt}" data-start="${+v.start || 0}"${v.until ? ` data-until="${esc(v.until)}"` : ''} aria-pressed="${!i}">${v.live ? '<i>LIVE</i>' : ''}${esc(v.say)}</button>`).join('')}</div></div>`;
+}
+function startReels(){
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.querySelectorAll('.lv-v:not([data-on])').forEach(box => {
+    box.dataset.on = 1;
+    const stage = box.querySelector('.lv-f'), row = box.querySelector('.lv-c'), all = () => [...row.children];
+    let film = null, state = -1, rested = false, tries = 0;
+    const tell = m => film && film.contentWindow && film.contentWindow.postMessage(JSON.stringify({ id: 1, channel: 'widget', ...m }), REEL_AT);
+    const ask = (func, args = []) => tell({ event: 'command', func, args });
+    const play = (b, chosen) => {
+      all().forEach(x => x.setAttribute('aria-pressed', x === b)); state = -1; rested = false;
+      row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
+      film = document.createElement('iframe');
+      film.title = b.textContent; film.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; film.allowFullscreen = true; film.referrerPolicy = 'strict-origin-when-cross-origin';
+      film.onload = () => { tell({ event: 'listening' }); ask('addEventListener', ['onError']); };
+      film.src = `${REEL_AT}/embed/${b.dataset.yt}?autoplay=${calm && !chosen ? 0 : 1}&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${+b.dataset.start ? '&start=' + b.dataset.start : ''}`;
+      stage.replaceChildren(film);
+    };
+    const next = () => {
+      const l = all(), at = l.findIndex(x => x.getAttribute('aria-pressed') === 'true');
+      for(let i = 1; i <= l.length; i++){ const b = l[(at + i) % l.length]; if(!b.dataset.until || new Date(b.dataset.until) > new Date()) return play(b); }
+    };
+    addEventListener('message', e => {
+      if(!film || e.origin !== REEL_AT || e.source !== film.contentWindow) return;
+      let m; try { m = JSON.parse(e.data); } catch(x){ return; }
+      if(m.event === 'onError'){ if(++tries < all().length) next(); return; }        // a film its owner closed is skipped
+      const now = m.info && m.info.playerState; if(typeof now !== 'number' || now === state) return;
+      state = now; if(now === 1) tries = 0; if(now === 0) next();
+    });
+    row.addEventListener('click', e => { const b = e.target.closest('button'); if(b) play(b, true); });
+    new IntersectionObserver(l => {                              // plays only while it is seen
+      const seen = l[l.length - 1].isIntersecting;
+      if(seen && !film) play(all()[0]);
+      else if(seen && rested){ rested = false; ask('playVideo'); }
+      else if(!seen && film && (state === 1 || state === 3)){ rested = true; ask('pauseVideo'); }
+    }, { threshold: .4 }).observe(stage);
+  });
 }
