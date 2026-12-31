@@ -70,7 +70,7 @@ async function setFront(slot, id){
   try { const r = await call('front_set', { p_s: s, p_slot: slot, p_id: id });
     if(r.error === 'enter'){ FS.set('desk', []); pick?.close(); return enter(); }
     if(r.error) return tell(r.error === 'gone' ? 'הכתבה כבר לא באתר' : 'לא נשמר. נסו שוב');
-    pick?.close(); tell(id ? 'נשמר. עולה לאתר עכשיו' : 'המקום ריק. האתר יבחר לבד'); await load(); }
+    pick?.close(); tell(id ? 'נשמר. עולה לאתר עכשיו' : 'הבחירה בוטלה. האתר יחליף כשתיכנס ידיעה חדשה'); await load(); }
   catch(x){ tell('לא נשמר. נסו שוב'); }
 }
 // The chooser: search in every story of the site, or look through one magazine.

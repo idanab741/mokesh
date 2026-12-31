@@ -47,6 +47,7 @@ const justIn = a => 3 * Math.exp(-Math.max(0, Date.now() - new Date(a.created_at
 const homeHeat = a => heat(a) + justIn(a);
 // The editor sets the top in the desk: slot 1 is the main story, 2 to 4 are the three beside it. What was set holds
 // for one hour (scripts/spot/front-hold.sql), whatever else comes in, and then gives its place back; an empty slot is filled by itself.
+// The main story never goes back: the database remembers what already led (scripts/spot/lead-memory.sql) and sends it as slot 1; opener() is only for when it sent none.
 // A very big security report (rank 5) that came after the editor's choice is offered to the editor in the desk (newerSecurity).
 // The editor's rule: a security report about Israel always opens the site. Only when the last twelve hours have none
 // does a story the desk marked (home-lead) open it, and after that the weightiest and newest piece of news.
@@ -62,7 +63,9 @@ function opener(list){
 // The three beside it, each place with its own kind: two pieces of today's news, then travel or leisure at the bottom.
 const LEISURE = { go: 1, bite: 0, frame: 0, echo: 0, life: 0 };
 function underLead(list){
-  const news = list.filter(a => a.mag === 'now' && isFresh(a)).sort(byHeat), rest = list.filter(a => a.mag !== 'now');
+  // the two news places only move forward: the big ones by the hour they came in, never by a score that rises and falls
+  const big = a => (a.rank || 3) >= 4 ? 1 : 0;
+  const news = list.filter(a => a.mag === 'now' && isFresh(a)).sort((a, b) => big(b) - big(a) || new Date(b.created_at) - new Date(a.created_at)), rest = list.filter(a => a.mag !== 'now');
   const fun = rest.filter(a => a.mag in LEISURE && a.photo).sort((a, b) => homeHeat(b) + LEISURE[b.mag] - homeHeat(a) - LEISURE[a.mag])[0];
   const more = rest.filter(a => a !== fun);
   return { 2: news[0] || more.shift(), 3: news[1] || more.shift(), 4: fun || more.shift() };
@@ -113,7 +116,7 @@ const newerSecurity = (arts, id, at) => arts.find(a => a.id !== id && a.photo &&
 // Read straight from the database, past every copy on the way, so a choice in the desk is on open pages within seconds.
 const frontKey = f => (f || []).map(x => x.slot + ':' + x.article_id).join('|');
 async function askFront(){
-  const r = await fetch('https://tbnhqvabnzuxaxtrlmkg.supabase.co/rest/v1/spot_front?select=slot,article_id,at&order=slot', { cache:'no-store', headers:{ apikey:'sb_publishable_uTj27DrHLr05T-dBY12jMw_6ZVa0WDj' } });
+  const r = await fetch('https://tbnhqvabnzuxaxtrlmkg.supabase.co/rest/v1/spot_top?select=slot,article_id,at&order=slot', { cache:'no-store', headers:{ apikey:'sb_publishable_uTj27DrHLr05T-dBY12jMw_6ZVa0WDj' } });
   if(!r.ok) throw new Error('front ' + r.status);
   return r.json();
 }
@@ -124,3 +127,5 @@ async function syncFront(data){
   if(miss.length) data.articles.push(...((await askSpot('?ids=' + miss.map(encodeURIComponent).join(',') + '&fresh=' + Math.floor(Date.now() / 15000))).articles || []));
   data.front = now; return true;
 }
+// Before the first drawing: a copy kept on the way may hold the top of a few minutes ago, and must not flash it. Waits up to a second.
+const topFirst = () => Promise.race([syncFront(SPOT).catch(() => {}), new Promise(r => setTimeout(r, 1000))]);
