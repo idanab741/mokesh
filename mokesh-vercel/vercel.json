@@ -53,7 +53,7 @@
       ]
     },
     {
-      "source": "/spot/:file(spot.js|bar.js|pages.js|spot.css|wide.css|home.js|blocks.js|magazine.js|comments.js|weather.js|settings.js|contact.js|a11y.js)",
+      "source": "/spot/:file(spot.js|bar.js|pages.js|spot.css|wide.css|home.js|blocks.js|magazine.js|comments.js|weather.js|settings.js|contact.js|a11y.js|new-year.js|new-year.css)",
       "has": [
         {
           "type": "query",
