@@ -298,6 +298,7 @@ function renderHome(){
   mountSpotCube('cube', null, 'clabel');
   if(!WIDE.matches) mountDeck();                           // swiped by a finger; wide.css lays the same stories side by side
   if(window.mountNewYear) mountNewYear();
+  startReels();
   mountTicker(); mountNewsList(arts); mountAlerts(arts); mountStories(); mountWorld(arts);
   fillImages(); mountTower(); mountTop();
 }

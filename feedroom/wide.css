@@ -267,6 +267,7 @@
 .lv-top{position:relative;height:460px;overflow:hidden;background:#17171B}.lv-top .ph{position:absolute;inset:0;height:100%}.lv-top .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(14,14,17,.94))}
 .lv-t{position:absolute;z-index:2;inset:auto 0 0;padding:0 32px 28px}.lv-t strong{max-width:15em;font-size:42px;line-height:1.040}.lv-t time{color:#FF8A6B}
 .lv-l{display:flex;flex-direction:column;height:460px;padding:0;overflow-y:auto;background:none;scrollbar-width:thin;scrollbar-color:#55555C transparent}.lv-l>a{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:10px 0}.lv-l time{font-size:14px}.lv-l a b{font-size:21px;line-height:1.180;letter-spacing:-.03em}.lv-l details a{display:block;padding:13px 0}.lv-l details b{display:block;margin-top:3px;font-size:18px}.lv summary{font-size:16px;line-height:50px}
+.lv-m .lv-top{height:auto;background:none}.lv-m .lv-t{position:static;padding:22px 0 0}.lv-m + .lv-l{height:auto;max-height:720px}
 .lvs a:hover strong,.lv-l a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 
 /* ---------- what is hot, and the reader's own list ---------- */
