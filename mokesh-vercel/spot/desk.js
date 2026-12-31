@@ -139,7 +139,7 @@ function readHTML(){
     ${b ? `<section class="co"><h2>הכי נצפות היום</h2>${b.top.length ? `<ul class="li">${b.top.map(a => li(`<button data-open="${esc(a.id)}">${esc(a.title)}</button>`, num(a.n))).join('')}</ul>` : '<p class="none">עוד אין צפיות היום.</p>'}</section>
     <section class="co"><h2>קצב העבודה</h2><ul class="li">${li('כתבות מלאות באתר', num(b.total.stories))}${li('קצרים בפיד רום', num(b.total.reels))}${li('מבזקים בשעה האחרונה', num(b.flash.hour))}${li('המבזק האחרון', b.flash.last ? ago(b.flash.last) : 'אין')}${li('הורדת השבוע', num(b.week.down))}${b.week.why ? li('הסיבה הנפוצה', esc(b.week.why)) : ''}</ul></section>` : ''}</div></div>`;
 }
-const KINDS = { story:'סיפור', fix:'טעות בכתבה', photo:'תמונה או זכויות', privacy:'פרטיות', other:'משהו אחר' };
+const KINDS = { story:'סיפור', fix:'טעות בכתבה', photo:'תמונה או זכויות', privacy:'פרטיות', access:'נגישות', other:'משהו אחר' };
 function mailHTML(){
   const back = r => /@/.test(r) ? `<a href="mailto:${esc(r)}">${esc(r)}</a>` : r ? `<a href="tel:${esc(r.replace(/[^0-9+]/g, ''))}">${esc(r)}</a>` : 'לא השאירו פרטים';
   return `<div class="pg"><div class="pg-h"><h1>פניות מהקוראים</h1></div>${(mail ? mail.items : []).map(l => `<div class="lt" data-letter="${l.id}"><p>${KINDS[l.kind] || ''}, ${ago(l.created_at)}${l.name ? `, ${esc(l.name)}` : ''}</p><p class="lt-b">${esc(l.body)}</p><div><bdi>${back(l.reply)}</bdi><button class="bo" data-handled>טופל</button></div></div>`).join('') || '<p class="none">אין פניות פתוחות.</p>'}</div>`;

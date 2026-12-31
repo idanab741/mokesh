@@ -1157,3 +1157,23 @@ img{max-width:100%;display:block}
 .pg main button:focus-visible,.pg main a:focus-visible{outline:3px solid #FF3305;outline-offset:2px}
 /* what was searched, and the way back, stay in sight while the results are scrolled */
 .pg .pg-now{position:sticky;top:64px;z-index:10;justify-content:space-between;padding:14px var(--s);margin-bottom:8px;background:#F7F2F0;border-bottom:2px solid #111113}.pg-now h2{min-width:0;font-size:22px}.pg main .pg-now button{flex:none;padding:9px 12px;border:0;border-radius:0;background:#111113;color:#fff;font-weight:800;font-size:15px;letter-spacing:-.02em}
+
+/* ---------- accessibility (a11y.js) ---------- */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;z-index:99;top:0;right:16px;padding:14px 22px;background:#111113;color:#fff;font:800 18px Heebo,Assistant,sans-serif;text-decoration:none;transform:translateY(-110%)}.skip:focus{transform:none;outline:3px solid #fff;outline-offset:-6px}
+main:focus{outline:0}
+.info main ul{margin:10px 0 0;padding-right:20px;font-size:18px;line-height:1.6}.info main li{margin-top:4px}
+.ax{position:fixed;z-index:29;left:0;top:30%;width:44px;height:44px;padding:0;border:0;border-radius:0;display:grid;place-items:center;background:#111113;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.35);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ax svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square}.ax circle{fill:currentColor;stroke:none}
+@media (max-width:999px){.ax{transition:transform .25s}.ax.away:not(:focus-visible){transform:translateX(-101%)}}   /* reading down: it steps aside, scrolling up brings it back */
+.ax:hover{background:#B32300}.ax:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.ax-d{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0}.ax-d::backdrop{background:none}
+.calm *,.calm *::before,.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+.ln main a{text-decoration:underline!important;text-decoration-thickness:2px!important;text-underline-offset:4px!important}
+.rf body *:not(svg *){font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.01em!important}.rf main p{line-height:1.8!important;word-spacing:.06em}
+.hc .chip,.hc .pg-tag,.hc .chan-badge{background:#111113!important;color:#fff!important}
+.hc .wm-logo,.hc .w-logo video{object-fit:none!important;object-position:999px 999px;background:url(/spot/assets/flow-flame-w.png) center/74% no-repeat!important}.hc .w-bar .w-logo{background:none!important}
+.hc .wt.on{color:#B32300}.hc .lv-l time{color:#fff}.hc .chan .b-rail h2{color:#111113!important}.hc .s-read{background:#B32300}
+.hc main a[href*="ch?id="]>span,.hc .tw-t>span{background-color:#111113!important;color:#fff!important}
+.hc .mn-sheet p,.hc .mn-sheet small,.hc .mn-sheet span{color:#111113!important}
+@media print{.ax,.skip{display:none}}

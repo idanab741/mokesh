@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=a94f8fc9">
+<link rel="stylesheet" href="/spot/spot.css?v=bf47265b">
 <link rel="stylesheet" href="/spot/wide.css?v=cc531a74" media="(min-width:1000px)">
 <style>@view-transition{navigation:auto}</style>
 </head>
@@ -40,18 +40,20 @@
       <label><input type="radio" name="kind" value="fix"><span>טעות בכתבה</span></label>
       <label><input type="radio" name="kind" value="photo"><span>תמונה או זכויות</span></label>
       <label><input type="radio" name="kind" value="privacy"><span>פרטיות</span></label>
+      <label><input type="radio" name="kind" value="access"><span>נגישות</span></label>
       <label><input type="radio" name="kind" value="other"><span>משהו אחר</span></label></fieldset>
     <label class="in-f">ההודעה<textarea name="body" rows="6" maxlength="3000" required></textarea></label>
     <label class="in-f">שם <small>לא חובה</small><input name="name" maxlength="60" autocomplete="name"></label>
     <label class="in-f">מייל או טלפון לחזרה <small>לא חובה</small><input name="reply" maxlength="120" dir="ltr" autocomplete="email"></label>
     <p class="in-err" role="alert"></p>
     <button class="in-go">שליחה</button>
-    <p class="in-note">בלי מייל או טלפון לא נוכל לחזור אליכם. מה שנעשה עם הפרטים כתוב ב<a href="/spot/privacy">עמוד הפרטיות</a>.</p>
+    <p class="in-note">בלי מייל או טלפון לא נוכל לחזור אליכם. מה שנעשה עם הפרטים כתוב ב<a href="/spot/privacy">עמוד הפרטיות</a>. יש גם <a href="/spot/accessibility">הצהרת נגישות</a>.</p>
   </form>
 </main>
-<script src="/spot/spot.js?v=db48bc29"></script>
+<script src="/spot/spot.js?v=efa2a8af"></script>
 <script>mountBottomNav('');</script>
 <script defer src="/spot/weather.js?v=696c8a64"></script>
 <script src="/spot/contact.js?v=9874f43c"></script>
+<script src="/spot/a11y.js?v=5add5bd3"></script>
 </body>
 </html>
