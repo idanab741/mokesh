@@ -48,7 +48,7 @@ const deskYou = list => list.filter(a => !a.pick && (a.blocks || []).includes('h
 const justIn = a => 3 * Math.exp(-Math.max(0, Date.now() - new Date(a.created_at || a.date || 0)) / 144e5);
 const homeHeat = a => heat(a) + justIn(a);
 // The editor sets the top in the desk: slot 1 is the main story, 2 to 4 are the three beside it. What was set holds
-// for four hours (scripts/spot/front-hold.sql) and then gives its place back. An empty slot is filled by itself.
+// for one hour (scripts/spot/front-hold.sql) and then gives its place back; a very big security report (rank 5) that came later opens at once. An empty slot is filled by itself.
 // The editor's rule: a security report about Israel always opens the site. Only when the last twelve hours have none
 // does a story the desk marked (home-lead) open it, and after that the weightiest and newest piece of news.
 const isFresh = a => Date.now() - new Date(a.created_at || a.date || 0) < 432e5;
@@ -90,6 +90,8 @@ function planHome(arts){
   const seen = new Set();                                   // photos already on the page: no section shows one again
   const take = list => { list.forEach(a => seen.add(photoKey(a))); left = left.filter(a => !list.includes(a) && !(a.photo && seen.has(photoKey(a)))); return list; };
   const set = {}; (SPOT.front || []).forEach(f => { const a = arts.find(x => x.id === f.article_id); if(a) set[f.slot] = a; });
+  const held = (SPOT.front || []).find(f => f.slot === 1);
+  if(set[1] && arts.some(a => a !== set[1] && a.photo && a.rank === 5 && isSecurity(a) && new Date(a.created_at) > new Date(held.at))) delete set[1];
   const placed = Object.values(set), free = left.filter(a => !placed.includes(a));
   const first = set[1] || opener(free), live = liveEvents(arts), running = live.flatMap(e => e.list), chosen = deskYou(free.filter(a => a !== first && !running.includes(a)));
   const auto = underLead(onePhoto(free.filter(a => !a.pick && a !== first && !chosen.includes(a) && !running.includes(a)), new Set([first, ...placed].filter(Boolean).map(photoKey))));
