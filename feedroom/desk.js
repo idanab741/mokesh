@@ -193,7 +193,7 @@ async function saveFront(slot, id, said){
 function windowOf(label, html){
   document.querySelector('.dr')?.remove();
   document.body.insertAdjacentHTML('beforeend', `<dialog class="dr" aria-label="${esc(label)}">${html}</dialog>`);
-  const d = document.querySelector('.dr'); document.documentElement.style.overflow = 'hidden';
+  const d = [...document.querySelectorAll('.dr')].at(-1); document.documentElement.style.overflow = 'hidden';
   d.addEventListener('close', () => { document.body.append(sayBox); d.remove(); if(!document.querySelector('.dr')) document.documentElement.style.overflow = ''; });
   d.showModal(); return d;
 }
@@ -221,7 +221,7 @@ async function openStory(id){
   const w = a.status === 'waiting', down = a.status === 'hidden', seen = (a.reads || 0) + (a.reels || 0), ch = magOf(a);
   const field = (n, name, v, max, cls) => `<label><span><b>${name}</b><i data-n="${n}" style="font-style:normal"></i></span><textarea name="${n}" class="${cls}" rows="1" maxlength="${{ title:120, sub:200, strap:40 }[n]}" data-max="${max}">${esc(v || '').replace(/\u00a0/g, ' ')}</textarea></label>`;
   const d = windowOf(a.title, `<div class="dr-h"><p>${w ? (a.go_at ? `עולה לבד ${dayName(a.go_at)} ב־${clock(a.go_at)}` : 'מחכה לאישור שלך') : down ? 'ירדה מהאתר' : 'באוויר'}<small>${w ? `נכתבה ${ago(a.created_at)}` : `${dayName(a.created_at)}, ${clock(a.created_at)}. ${num(seen)} ${seen === 1 ? 'צפייה' : 'צפיות'}`}</small></p>${!w && !down ? `<a class="bo" style="display:grid;place-items:center;text-decoration:none;color:inherit;min-height:44px" href="${articleUrl(a)}" target="_blank" rel="noopener">לראות באתר</a>` : ''}<button class="x" data-shut aria-label="סגירה">${icon('x')}</button></div>
-    <div class="dr-b"><div class="pv">${pic(a.photo)}${badge(ch.id, 20)}<div aria-hidden="true"><span></span><b></b><p></p></div></div>
+    <div class="dr-b"><div class="pv">${pic(a.photo)}${badge(ch.id, 20)}<button class="pv-c" data-photo>להחליף תמונה</button><div aria-hidden="true"><span></span><b></b><p></p></div></div>
     <form class="fm">${field('title', 'כותרת', a.title, TITLE_MAX, 't1')}${field('sub', 'כותרת משנה', a.sub, SUB_MAX, 't2')}${field('strap', 'שורה צבעונית', a.strap, STRAP_MAX, 't2')}
     ${w ? `<div class="pc"><b>מתי תעלה?</b><input type="datetime-local" aria-label="שעת העלייה" value="${a.go_at ? day(a.go_at) + 'T' + clock(a.go_at) : ''}"><button class="bo" data-when>לשמור שעה</button><button class="bb" data-do="up">להעלות עכשיו</button></div>` : ''}
     ${!down && okUrl(a.photo) ? `<div class="pc"><b>מקום בראש האתר</b><div class="sl">${SLOTS.map((n, i) => `<button data-slot="${i + 1}" aria-pressed="${slotOf(a.id) === i + 1}">${n}</button>`).join('')}</div></div>` : ''}
@@ -244,6 +244,7 @@ async function openStory(id){
   d.addEventListener('click', async e => {
     if(e.target === d) return shut();
     const b = e.target.closest('button'), v = b && b.dataset; if(!b) return;
+    if('photo' in v) return dirty() ? tell('קודם לשמור את השינויים') : photoFor(a, () => { d.close(); openStory(a.id); });
     if('shut' in v) return shut(); if('drop' in v) return d.close(); if('back' in v) return feet();
     if('ask' in v){ foot.className = 'dr-f ask'; foot.innerHTML = `<p class="q">למה?</p><div class="fl">${['לא מעניין', 'כותרת חלשה', 'כתוב לא טוב', 'לא מדויק', 'תמונה לא מתאימה', 'כבר היה'].map(x => `<button data-why="${x}">${x}</button>`).join('')}<button data-back>ביטול</button></div>`; return foot.querySelector('button').focus(); }
     if(v.why) return act('down', { p_reason: v.why }, 'ירדה. תיעלם מהאתר בתוך כמה דקות');
@@ -255,6 +256,49 @@ async function openStory(id){
     if('save' in v){ const ps = [...f.querySelectorAll('[name=p]')].map(x => x.value.trim()); if(!F.title.value.trim() || !F.sub.value.trim() || ps.some(x => !x)) return tell('יש שדה ריק'); return act('edit', { p_patch: { strap: F.strap.value, title: F.title.value, sub: F.sub.value, paras: ps } }, 'נשמר. יתעדכן באתר בתוך כמה דקות'); }
   });
   feet();
+}
+
+// Another picture for the story: found in the free libraries, or by its address. No picture goes up without its credit and licence,
+// and the database refuses one that another story already uses (spot_admin_photo).
+const PHOTO_ERR = { url:'הכתובת צריכה להתחיל ב־https ולהוביל לתמונה עצמה', credit:'חסר שם הצלם או בעל התמונה', license:'חסר לפי מה מותר לפרסם', alt:'צריך לכתוב במילים מה רואים בתמונה', same:'זאת התמונה שכבר בכתבה', inside:'התמונה כבר מופיעה בהמשך הכתבה', text:'אחד השדות ארוך מדי או לא תקין', gone:'הכתבה לא נמצאה' };
+const plain = h => new DOMParser().parseFromString(h || '', 'text/html').body.textContent.trim().replace(/\s+/g, ' ');
+async function commons(q){
+  const u = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ action:'query', format:'json', origin:'*', generator:'search', gsrnamespace:6, gsrlimit:24, gsrsearch:'filetype:bitmap ' + q, prop:'imageinfo', iiprop:'url|size|extmetadata', iiurlwidth:1280, iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl' });
+  const j = await (await fetch(u)).json(); if(j.error) throw new Error('busy');
+  return Object.values(j.query?.pages || {}).sort((a, b) => a.index - b.index).map(p => ({ p, i: p.imageinfo?.[0] })).filter(({ i }) => i && i.width >= 1000 && i.width > i.height && i.extmetadata?.LicenseShortName).map(({ p, i }) => ({
+    url: i.thumburl || i.url, name: p.title.replace(/^File:|\.\w+$/g, ''), photographer: plain(i.extmetadata.Artist?.value).slice(0, 80) || 'Wikimedia Commons', photographerUrl: i.descriptionurl, source:'Wikimedia Commons', sourceUrl: i.descriptionurl, license: i.extmetadata.LicenseShortName.value.replace(/^Public domain$/i, 'נחלת הכלל'), licenseUrl: (i.extmetadata.LicenseUrl?.value || '').replace(/^http:/, 'https:') }));
+}
+async function unsplash(q){
+  const r = await fetch('/api/spot-image?n=12&q=' + encodeURIComponent(q)); if(!r.ok) throw new Error(r.status);
+  return ((await r.json()).results || []).map(x => ({ url: x.url, name: x.alt, photographer: x.photographer, photographerUrl: x.photographerUrl, unsplashUrl: x.unsplashUrl }));
+}
+function photoFor(a, done){
+  const d = windowOf('החלפת תמונה', `<div class="dr-h"><p>החלפת תמונה<small>${esc(a.title)}</small></p><button class="x" data-shut aria-label="סגירה">${icon('x')}</button></div>
+    <form class="sr" role="search"><input type="search" placeholder="מה לחפש? באנגלית יש יותר תוצאות" aria-label="חיפוש תמונה" maxlength="80"><select aria-label="מאיפה"><option value="commons">מקומות, אנשים ואירועים</option><option value="unsplash">תמונות אווירה</option></select><button class="bb">חיפוש</button></form>
+    <div class="dr-b"><p class="ph-n">או <button class="ph-a" data-own>להדביק כתובת של תמונה</button></p><div class="ph-g" aria-live="polite"></div></div>`);
+  const q = d.querySelector('input'), from = d.querySelector('select'), box = d.querySelector('.dr-b'); let got = [], turn = 0;
+  const grid = html => { const g = d.querySelector('.ph-g'); if(g) g.innerHTML = html; };
+  const list = box.innerHTML;
+  d.querySelector('form').addEventListener('submit', async e => { e.preventDefault(); const w = q.value.trim(); if(!w) return q.focus(); const mine = ++turn;
+    if(!d.querySelector('.ph-g')) box.innerHTML = list; grid('<p class="none">מחפש…</p>');
+    try { const l = await (from.value === 'commons' ? commons(w) : unsplash(w)); if(mine !== turn) return; got = l;
+      grid(l.map((p, i) => `<button data-pick="${i}"><img src="${esc(p.url)}" alt="${esc(p.name)}" loading="lazy"><span>${esc(p.photographer)}<small>${esc(p.license || 'Unsplash')}</small></span></button>`).join('') || '<p class="none">לא נמצאו תמונות. אפשר לנסות מילה אחרת, או באנגלית.</p>'); }
+    catch(x){ if(mine === turn) grid(`<p class="none">${x.message === 'busy' ? 'המאגר עמוס כרגע. נסו שוב בעוד רגע.' : 'החיפוש לא עבד. נסו שוב, או בחרו מאגר אחר.'}</p>`); } });
+  const form = p => { const own = !p; p = p || {}; const f = (n, name, v, tip, ltr) => `<label><span><b>${name}</b><i style="font-style:normal">${tip}</i></span><input name="${n}" value="${esc(v || '')}"${ltr ? ' dir="ltr"' : ''} maxlength="${n === 'url' ? 900 : 160}"></label>`;
+    box.innerHTML = `<div class="pv ph-v">${pic(p.url)}</div><form class="fm">${own ? f('url', 'כתובת התמונה', '', 'מתחילה ב־https', 1) : ''}${f('alt', 'מה רואים בתמונה', '', 'משפט קצר')}
+      ${own ? f('photographer', 'צילום', '', 'שם הצלם או הגוף') + f('license', 'לפי מה מותר לפרסם', '', 'למשל: ברישיון רויטרס') + f('photographerUrl', 'קישור למקור', '', 'לא חובה', 1) : `<p class="if">צילום: ${esc(p.photographer)}${p.license ? `, ${esc(p.license)}` : ', Unsplash'}. הקרדיט יופיע לבד בכתבה.</p>`}
+      <button class="bb ph-s">להחליף</button><button class="bo" type="button" data-again>חזרה</button></form>`;
+    box.scrollTop = 0; const F = box.querySelector('form'), go = F.querySelector('.ph-s'); F.elements[0].focus();
+    if(own) F.elements.url.addEventListener('change', () => { box.querySelector('.ph-v').innerHTML = pic(F.elements.url.value.trim()); });
+    F.addEventListener('submit', async e => { e.preventDefault(); const v = { ...p, ...Object.fromEntries(new FormData(F)) }; delete v.name; go.disabled = true;
+      try { if(own) await new Promise((ok, no) => { const i = new Image(); i.onload = () => i.naturalWidth >= 600 ? ok() : no(new Error('small')); i.onerror = () => no(new Error('url')); i.src = v.url; });
+        const r = await call('photo', { p_id: a.id, p_photo: v }); if(r.error) throw new Error(r.error === 'used' ? '+' + r.title : r.error);
+        d.close(); tell('התמונה הוחלפה. תתעדכן באתר בתוך כמה דקות'); done(); load(); }
+      catch(x){ if(x.message === 'enter') return; go.disabled = false; tell(x.message[0] === '+' ? `התמונה כבר בכתבה אחרת: ${x.message.slice(1)}` : x.message === 'small' ? 'התמונה קטנה מדי. צריך רוחב של 600 פיקסלים לפחות' : PHOTO_ERR[x.message] || 'לא נשמר. נסו שוב'); } }); };
+  d.addEventListener('click', e => { if(e.target === d) return d.close(); const b = e.target.closest('button'), v = b && b.dataset; if(!b) return;
+    if('shut' in v) return d.close(); if('own' in v) return form(); if(v.pick) return form(got[+v.pick]);
+    if('again' in v){ box.innerHTML = list; grid(got.map((p, i) => `<button data-pick="${i}"><img src="${esc(p.url)}" alt="${esc(p.name)}" loading="lazy"><span>${esc(p.photographer)}<small>${esc(p.license || 'Unsplash')}</small></span></button>`).join('')); } });
+  q.focus();
 }
 
 /* ---------- clicks ---------- */
