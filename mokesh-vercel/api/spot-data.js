@@ -85,7 +85,7 @@ async function pick(query) {
   // the top of the page, as the editor set it in the desk: slot 1 is the main story, 2 to 4 are beside it
   const [fresh, news, world, hot, picks, front] = await Promise.all([
     stories(`${NEWEST}&limit=200`), stories(`mag=eq.now&order=created_at.desc&limit=60`), stories(`country=not.is.null&country=neq.il&${NEWEST}&limit=160`), stories(`blocks=ov.{world,home-side}&order=created_at.desc&limit=80`), stories(`pick=is.true&${NEWEST}&limit=2`),
-    table('spot_front', 'select=slot,article_id,at&order=slot').catch(() => [])]);
+    table('spot_top', 'select=slot,article_id,at&order=slot').catch(() => [])]);
   // a running event (blocks holds 'live:<its name>') comes with all of its stories
   const events = [...new Set([...news, ...fresh].flatMap(a => (a.blocks || []).filter(b => b.startsWith('live:'))))].slice(0, 8);
   const running = await Promise.all(events.map(b => stories(`blocks=cs.{${quoted(b)}}&order=created_at.desc&limit=30`).catch(() => [])));
