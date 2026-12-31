@@ -125,7 +125,7 @@ function magLine(){
   const id = tab.slice(4), m = board?.mags.find(x => x.mag === id), c = channelOf(id);
   return `<p class="ml"><b>${esc(c.name)}</b> ${m ? `${num(m.stories)} כתבות · ${num(m.reels)} בפיד רום · ${num(m.views)} צפיות${m.wait ? ` · ${m.wait} מחכות` : ''}${m.last ? ` · האחרונה ${ago(m.last)}` : ''}` : 'עוד אין כאן כתבות'}</p>`;
 }
-const TABS = [['new', 'לבדיקה'], ['wait', 'מחכה לאישור'], ['up', 'באוויר'], ['down', 'ירדו']];
+const TABS = [['new', 'לבדיקה'], ['wait', 'בדרך לאתר'], ['up', 'באוויר'], ['down', 'ירדו']];
 function draw(){
   const t = data.stats, w = data.week || [], top = Math.max(1, ...w.map(x => x.n)), c = data.counts;
   const n = { new: c.look + c.wait, wait: c.wait, down: c.down };
@@ -135,17 +135,25 @@ function draw(){
     <nav id="list">${TABS.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${l}${n[k] !== undefined ? ` (${n[k]})` : ''}</button>`).join('')}</nav>${tab.startsWith('mag:') ? magLine() : ''}</header>
     <main>${data.items.map(card).join('') || '<p class="none">אין כאן כלום כרגע.</p>'}</main>`;
 }
+// A waiting story with an hour goes up by itself (scripts/spot/release.sql); one without an hour waits for the editor.
+function goesUp(a){
+  if(!a.go_at) return 'מחכה לאישור';
+  const z = { timeZone:'Asia/Jerusalem' }, d = new Date(a.go_at), day = x => new Date(x).toLocaleDateString('he-IL', z);
+  if(d <= new Date()) return 'עוד לא באתר · תעלה לבד בדקות הקרובות';
+  const when = day(d) === day(Date.now()) ? 'היום' : day(d) === day(Date.now() + 864e5) ? 'מחר' : d.toLocaleDateString('he-IL', { ...z, day:'numeric', month:'numeric' });
+  return `עוד לא באתר · תעלה לבד ${when} ב־${d.toLocaleTimeString('he-IL', { ...z, hour:'2-digit', minute:'2-digit' })}`;
+}
 function card(a){
   const ch = magOf(a), wait = a.status === 'waiting', down = a.status === 'hidden';
-  const state = wait ? 'מחכה לאישור' : down ? 'ירד' : a.ok_at ? 'באוויר, אושר' : 'באוויר';
+  const state = wait ? goesUp(a) : down ? 'ירד' : a.ok_at ? 'באוויר, אושר' : 'באוויר';
   const seen = a.reads + a.reels;                             // opened as a story, or watched in the reels
   const read = seen ? `בכתבה ${a.reads} · בפיד רום ${a.reels}${a.reads ? ` · קראו עד הסוף ${Math.round(a.done / a.reads * 100)}%` : ''}` : 'עוד לא נצפה מאז שהתחלנו למדוד';
-  const buttons = wait ? '<button class="k" data-do="up">פרסם</button><button data-do="edit">תקן</button><button data-do="down">מחק</button>'
+  const buttons = wait ? `<button class="k" data-do="up">${a.go_at ? 'פרסם עכשיו' : 'פרסם'}</button><button data-do="edit">תקן</button><button data-do="down">מחק</button>`
     : down ? '<button class="k" data-do="up">החזר לאוויר</button><button data-do="edit">תקן</button>'
     : `${a.ok_at ? '' : '<button class="k" data-do="keep">השאר</button>'}<button data-do="edit">תקן</button><button data-do="down">הורד</button>`;
   const lead = a.photo && !down ? `<button class="op${slotOf(a.id) ? ' on' : ''}" data-top>${slotOf(a.id) ? `בראש האתר: ${SLOTS[slotOf(a.id) - 1]}` : 'להפוך לכתבה הראשית'}</button>` : '';
   return `<article data-id="${esc(a.id)}" class="${wait ? 'w' : ''}"><div class="im">${/^(https:\/\/|\/spot\/)/.test(a.photo || '') ? `<img src="${esc(a.photo)}" alt="" loading="lazy">` : ''}${ch && ch.logo ? `<img class="lg" src="/spot/assets/${ch.logo}" alt="${esc(ch.name)}">` : ''}<p class="vw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>${seen.toLocaleString('he-IL')}</b> ${seen === 1 ? 'צפייה' : 'צפיות'}</p></div>
-    <div class="tx"><p class="me"><b>${state}</b> · ${ago(a.created_at)}${a.score ? ` · ציון ${a.score}` : ''}</p>${a.strap ? `<span class="sp">${esc(a.strap)}</span>` : ''}
+    <div class="tx"><p class="me"><b>${state}</b> · ${wait ? 'נכתבה ' : ''}${ago(a.created_at)}${a.score ? ` · ציון ${a.score}` : ''}</p>${a.strap ? `<span class="sp">${esc(a.strap)}</span>` : ''}
     <h2>${wait || down ? esc(a.title) : `<a href="${articleUrl(a)}" target="_blank" rel="noopener">${esc(a.title)}</a>`}</h2><p>${esc(a.sub)}</p>
     <p class="wy">${a.score_why ? `למה נבחר: ${esc(a.score_why)}<br>` : ''}${read}<br>מקור: ${esc(a.source)}</p></div>${lead}<div class="bt">${buttons}</div></article>`;
 }

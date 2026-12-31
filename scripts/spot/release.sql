@@ -20,3 +20,4 @@ end $$;
 revoke all on function public.spot_release() from public, anon, authenticated;
 
 select cron.schedule('flow-release', '*/6 * * * *', 'select public.spot_release()');
+-- The desk (spot_admin_list) returns go_at and lists the waiting stories by their hour (migration spot_desk_go_time).
