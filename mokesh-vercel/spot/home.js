@@ -40,22 +40,23 @@ const deskYou = list => list.filter(a => !a.pick && (a.blocks || []).includes('h
 // The home page is about what came in now: a new story gets a push that fades within hours.
 const justIn = a => 3 * Math.exp(-Math.max(0, Date.now() - new Date(a.created_at || a.date || 0)) / 144e5);
 const homeHeat = a => heat(a) + justIn(a);
-// The editor sets the top in the desk: slot 1 is the main story, 2 to 4 are the three beside it. What was set stays
-// until the editor changes it. An empty slot is filled by itself:
-// Not every story can open the site. The top belongs to the stories the desk marked (home-lead, up to
-// three at a time, for two days). Only when none is marked does the biggest story of NOW take its place.
-const isFresh = a => Date.now() - new Date(a.created_at || a.date || 0) < 2 * 864e5;
+// The editor sets the top in the desk: slot 1 is the main story, 2 to 4 are the three beside it. What was set holds
+// for four hours (scripts/spot/front-hold.sql) and then gives its place back. An empty slot is filled by itself:
+// the stories the desk marked (home-lead) come first, then the news of the last twelve hours, the weightiest and newest first.
+const isFresh = a => Date.now() - new Date(a.created_at || a.date || 0) < 432e5;
 const isLead = a => (a.blocks || []).includes('home-lead') && isFresh(a);
 const isBig = a => isFresh(a) && ((a.rank || 3) >= 5 || (a.mag === 'now' && (a.rank || 3) >= 4));
 function opener(list){
-  const can = list.filter(a => !a.pick && a.photo), now = can.filter(a => a.mag === 'now' && isBig(a));
-  const from = [can.filter(isLead), now.filter(a => a.rank >= 5), now].find(l => l.length) || [];
+  const can = list.filter(a => !a.pick && a.photo), now = can.filter(a => a.mag === 'now' && isFresh(a));
+  const from = [can.filter(isLead), now].find(l => l.length) || [];
   return [...from].sort((a, b) => homeHeat(b) - homeHeat(a))[0] || can[0];
 }
-// The three rows under it: the other marked stories, then big ones, and full stories if those run out.
+// The three rows under it, the way the editor builds them: two pieces of today's news, then one good story from a magazine.
 function underLead(list){
   const step = a => isLead(a) ? 0 : isBig(a) ? 1 : (a.rank || 3) >= 4 ? 2 : 3;
-  return list.map(a => [a, step(a)]).sort((p, q) => p[1] - q[1]).map(p => p[0]).slice(0, 3);   // sort keeps the order inside each step
+  const news = list.filter(a => a.mag === 'now' && isFresh(a)).sort((a, b) => homeHeat(b) - homeHeat(a)).slice(0, 2);
+  const rest = list.filter(a => a.mag !== 'now').map(a => [a, step(a)]).sort((p, q) => p[1] - q[1]).map(p => p[0]);   // sort keeps the order inside each step
+  return [...news, ...rest].slice(0, 3);
 }
 // "5 דקות פנויות?" holds only long stories: the ones the desk marked (home-long) first, then the longest
 // there are. A story under three minutes never gets in, and with fewer than three the block stays hidden.
