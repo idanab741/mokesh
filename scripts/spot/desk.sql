@@ -70,3 +70,4 @@ end $f$;
 
 revoke all on function public.spot_admin_one(text, text), public.spot_admin_time(text, text, timestamp) from public, authenticated;
 grant execute on function public.spot_admin_one(text, text), public.spot_admin_time(text, text, timestamp) to anon, service_role;
+-- spot_admin_list (kept in the database): 'mag:<id>' returns only that magazine, on air and waiting (migration spot_desk_mag_list_only_its_own).
