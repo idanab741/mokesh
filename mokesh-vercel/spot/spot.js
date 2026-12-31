@@ -1029,16 +1029,29 @@ function landSpotLogo(){
 // editorial list row — headline on the right, sharp thumbnail on the left
 // The home page's opening: one lead story melting into black, then three rows.
 // Topics are plain words here; the channels' colours start with the cube below.
+// A night that moves around the world (parts.zones): [[country, city, the moment it begins], ...], from east to west.
+// The page knows by itself which city is in the new year and which one is next; nobody has to write that.
+const zonesOf = a => ((a.parts || {}).zones || []).map(([id, name, at]) => ({ id, name, at: +new Date(at) })).sort((x, y) => x.at - y.at);
+const hourOf = t => new Date(t).toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Jerusalem' });
+function zoneNext(a){
+  const z = zonesOf(a), n = z.find(x => x.at > Date.now());
+  return n ? `הבאה בתור: ${n.name}, ${hourOf(n.at)}` : z.length ? 'כל העולם כבר שם' : '';
+}
+function zonesHTML(a){
+  const z = zonesOf(a), n = z.find(x => x.at > Date.now());
+  const left = t => { const m = Math.ceil((t - Date.now()) / 6e4), h = Math.floor(m / 60); return `בעוד ${h ? `${h}:${String(m % 60).padStart(2, '0')} שעות` : `${m} דקות`}`; };
+  return z.map(x => `<li class="${x === n ? 'next' : x.at <= Date.now() ? 'in' : ''}"><time>${hourOf(x.at)}</time>${flagHTML(x)}<b>${esc(x.name)}</b><span>${x === n ? left(x.at) : x.at <= Date.now() ? 'כבר ב־2027' : ''}</span></li>`).join('');
+}
 function leadHTML(arts){
   const [a, ...rest] = arts;
   const topic = x => esc(((SPOT.topics || []).find(t => t.id === x.topic) || {}).label || '');
   const pic = (x, cls) => `<span class="ph ${cls}" data-q="${esc(x.id)}" data-q2="${esc(imgQ2(x))}" data-topic="${esc(x.topic||'')}"><img class="ph-base" src="${esc(cdnFor(x))}"${atOf(x && x.photo)} alt=""></span>`;
-  const meta = x => `<span class="ld-m">${readTime(x)} דק׳ קריאה</span>`;
+  const meta = x => `<span class="ld-m">${zoneNext(x) || `${readTime(x)} דק׳ קריאה`}</span>`;
   return `<section class="lead">
     <a class="ld-main" href="${articleUrl(a)}">${pic(a, 'ld-pic')}
       <span class="ld-t"><span class="ld-k">${topic(a)}</span><h1${a.title.length > 48 ? ' class="long"' : ''}>${esc(a.title)}</h1><span class="ld-s">${esc(a.sub)}</span></span>
     </a>
-    ${rest.map(x => `<a class="ld-row" href="${articleUrl(x)}"><span class="ld-b"><span class="ld-k">${topic(x)}</span><h3>${esc(x.title)}</h3>${meta(x)}</span>${pic(x, 'ld-th')}</a>`).join('')}
+    ${rest.map(x => `<a class="ld-row" href="${articleUrl(x)}"><span class="ld-b"><span class="ld-k">${zonesOf(x).length ? esc(x.strap || '') : topic(x)}</span><h3>${esc(x.title)}</h3>${meta(x)}</span>${pic(x, 'ld-th')}</a>`).join('')}
   </section>`;
 }
 function hotCardHTML(a){

@@ -13,13 +13,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/spot/spot.css?v=713f660e">
+<link rel="stylesheet" href="/spot/spot.css?v=b2a519b5">
 <link rel="stylesheet" href="/spot/wide.css?v=c4e45775" media="(min-width:1000px)">
 </head>
 <body class="art-body">
 <script src="/spot/bar.js?v=85f2e4b5"></script><script>mountBar('home')</script>
 <main id="main"></main>
-<script src="/spot/spot.js?v=6742f2c9"></script>
+<script src="/spot/spot.js?v=f9d13db0"></script>
 <script defer src="/spot/weather.js?v=696c8a64"></script>
 <script src="/spot/comments.js?v=4fec21fa"></script>
 <script>
@@ -85,6 +85,7 @@
   const piece = x => x.p ? `<p>${esc(x.p)}</p>` : x.h ? `<h2>${esc(x.h)}</h2>`
     : x.big ? `<div class="s-big"><b>${esc(x.big)}${x.unit ? `<i>${esc(x.unit)}</i>` : ''}</b><span>${esc(x.say)}</span></div>`
     : x.bars ? barsHTML(x)
+    : x.zones ? `<ol class="s-zones">${zonesHTML(a)}</ol>`
     : x.list ? `<dl>${x.list.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`
     : x.photos ? `<div class="s-pics n${x.photos.length}">${x.photos.map(fig).join('')}</div>`
     : x.quote ? `<blockquote>${esc(x.quote)}<cite>${esc(x.by)}</cite></blockquote>`
@@ -106,6 +107,7 @@
     </article>
     ${more.length ? `<section class="a-more"><h2>עוד בנושא הזה</h2>${more.map(x => `<a class="a-m" href="${articleUrl(x)}">${photo(x)}<b>${esc(x.title)}</b></a>`).join('')}${subject && subject[1] ? `<a class="a-go" href="/spot/feed?about=${encodeURIComponent(subject[0])}">להחליק בנושא ${esc(subject[0])}</a>` : ''}</section>` : ''}`;
 
+  const zones = main.querySelector('.s-zones'); if(zones) setInterval(() => { zones.innerHTML = zonesHTML(a); }, 20000);
   // a platform's own player is fetched only when the reader gets near the post
   const embed = (post, src) => { const el = main.querySelector(post); if(!el) return;
     const near = new IntersectionObserver(es => { if(!es.some(e => e.isIntersecting)) return; near.disconnect();

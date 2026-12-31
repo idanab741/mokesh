@@ -92,6 +92,9 @@ function planHome(arts){
   const set = {}; (SPOT.front || []).forEach(f => { const a = arts.find(x => x.id === f.article_id); if(a) set[f.slot] = a; });
   const held = (SPOT.front || []).find(f => f.slot === 1);
   if(set[1] && arts.some(a => a !== set[1] && a.photo && a.rank === 5 && isSecurity(a) && new Date(a.created_at) > new Date(held.at))) delete set[1];
+  // a story of the whole day keeps the lowest of the three small places (home-side) until its hour (parts.until), unless the editor chose another
+  const side = arts.find(a => (a.blocks || []).includes('home-side') && new Date((a.parts || {}).until || 0) > new Date());
+  if(side && !set[4] && !Object.values(set).includes(side)) set[4] = side;
   const placed = Object.values(set), free = left.filter(a => !placed.includes(a));
   const first = set[1] || opener(free), live = liveEvents(arts), running = live.flatMap(e => e.list), chosen = deskYou(free.filter(a => a !== first && !running.includes(a)));
   const auto = underLead(onePhoto(free.filter(a => !a.pick && a !== first && !chosen.includes(a) && !running.includes(a)), new Set([first, ...placed].filter(Boolean).map(photoKey))));
