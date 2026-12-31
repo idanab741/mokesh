@@ -55,10 +55,13 @@ function enter(first){
 
 /* ---------- loading ---------- */
 const listTab = () => mag ? 'mag:' + mag : part;
+let loadTurn = 0;
 async function load(){
+  const mine = ++loadTurn, inMag = mag, inPart = part;        // an answer for a page that was already left is dropped
   try {
     const [w, l, b, m, f] = await Promise.all([call('list', { p_tab:'wait' }), call('list', { p_tab: view === 'up' || mag ? listTab() : 'up' }), call('board').catch(() => null), call('letters').catch(() => null), call('front').catch(() => null)]);
-    wait = w.items; stats = w; list = l.items.filter(a => part !== 'new' || mag || a.status === 'published'); board = b || board; mail = m || mail; front = f ? f.items : front;
+    if(mine !== loadTurn) return;
+    wait = w.items; stats = w; list = l.items.filter(a => inMag ? magOf(a).id === inMag : inPart !== 'new' || a.status === 'published'); board = b || board; mail = m || mail; front = f ? f.items : front;
     loadedAt = Date.now(); loading = false; draw(); followFront();
   } catch(x){
     if(x.message === 'enter') return;
@@ -72,7 +75,7 @@ function draw(){
   const tabs = Object.entries(VIEWS2).filter(([k]) => k !== 'mail' || n.mail || view === 'mail');
   const y = scrollY, body = { day: dayHTML, wait: waitHTML, up: upHTML, mags: magsHTML, read: readHTML, mail: mailHTML }[view]();
   app.innerHTML = `<header class="bar"><a href="/spot" target="_blank" rel="noopener" aria-label="לפתוח את האתר" style="display:flex">${LOGO}</a>
-    <nav class="nav" aria-label="ניהול">${tabs.map(([k, l]) => `<button data-view="${k}"${k === view ? ' aria-current="page"' : ''}>${icon(k)}${l}${n[k] ? `<em>${num(n[k])}</em>` : ''}</button>`).join('')}</nav>
+    <nav class="nav" aria-label="ניהול">${tabs.map(([k, l]) => `<button data-view="${k}"${k === (mag ? 'mags' : view) ? ' aria-current="page"' : ''}>${icon(k)}${l}${n[k] ? `<em>${num(n[k])}</em>` : ''}</button>`).join('')}</nav>
     <div class="tools"><button data-find aria-label="חיפוש כתבה">${icon('find')}<span>חיפוש</span></button><button data-out aria-label="יציאה">${icon('out')}</button></div></header><main>${body}</main>`;
   scrollTo(0, y);
 }
@@ -80,9 +83,9 @@ function go(v, more = {}){ view = v; mag = more.mag || ''; part = more.part || '
 
 /* ---------- today ---------- */
 const comingUp = () => wait.filter(a => a.go_at).sort((a, b) => new Date(a.go_at) - new Date(b.go_at));
-function rowHTML(a){
+function rowHTML(a, dated){
   const w = a.status === 'waiting', when = w ? a.go_at : a.created_at, seen = (a.reads || 0) + (a.reels || 0);
-  const small = w ? '' : day(when) === day(Date.now()) ? '' : new Date(when).toLocaleDateString('he-IL', { ...ZONE, day:'numeric', month:'numeric' });
+  const small = w && dated !== true ? '' : day(when) === day(Date.now()) ? '' : new Date(when).toLocaleDateString('he-IL', { ...ZONE, day:'numeric', month:'numeric' });
   return `<button class="rw" data-open="${esc(a.id)}"><span class="tm">${when ? clock(when) : 'בלי שעה'}${small ? `<small>${small}</small>` : ''}</span><span class="im">${pic(a.photo)}</span>
     <span class="tt">${badge(magOf(a).id)}<h3>${esc(a.title)}</h3><p>${esc(a.sub || '')}</p></span>
     <span class="en">${w ? (a.go_at ? 'עולה לבד' : 'מחכה לאישור') : a.status === 'hidden' ? 'ירדה מהאתר' : slotOf(a.id) ? '<b>בראש</b>' : `<b>${num(seen)}</b>${seen === 1 ? 'צפייה' : 'צפיות'}`}</span></button>`;
@@ -104,18 +107,20 @@ function stageHTML(){
 function dayHTML(){
   const t = stats.stats, soon = comingUp().slice(0, 7), up = list.filter(a => a.status === 'published').slice(0, 7);
   return `${stageHTML()}<section class="nm" aria-label="המספרים של היום"><div><b>${num(t.visitors)}</b>קוראים היום</div><div><b>${num(t.reads)}</b>כתבות נפתחו</div><div><b>${num(t.reels)}</b>נצפו בפיד רום</div><div><b>${num(board ? board.total.today : 0)}</b>עלו היום</div></section>
-    <div class="pg tw2"><section class="co"><div class="co-h"><h2>עולות בהמשך</h2><button class="lk" data-view="wait">כל ה־${num(stats.counts.wait)}</button></div>${soon.map(rowHTML).join('') || '<p class="none">אין כתבות בתור.</p>'}</section>
-    <section class="co"><div class="co-h"><h2>עלו עכשיו</h2><button class="lk" data-view="up">כל מה שבאוויר</button></div>${up.map(rowHTML).join('') || '<p class="none">עוד לא עלה כלום.</p>'}</section></div>`;
+    <div class="pg tw2"><section class="co"><div class="co-h"><h2>עולות בהמשך</h2><button class="lk" data-view="wait">כל ה־${num(stats.counts.wait)}</button></div>${soon.map(a => rowHTML(a)).join('') || '<p class="none">אין כתבות בתור.</p>'}</section>
+    <section class="co"><div class="co-h"><h2>עלו עכשיו</h2><button class="lk" data-view="up">כל מה שבאוויר</button></div>${up.map(a => rowHTML(a)).join('') || '<p class="none">עוד לא עלה כלום.</p>'}</section></div>`;
 }
 
 /* ---------- the lists ---------- */
 function waitHTML(){
   const days = [], by = {}; [...comingUp(), ...wait.filter(a => !a.go_at)].forEach(a => { const k = a.go_at ? dayName(a.go_at) : 'מחכות לאישור שלך'; if(!by[k]) days.push(k); (by[k] = by[k] || []).push(a); });
-  return `<div class="pg"><div class="pg-h"><div><h1>בדרך לאתר</h1><p>כל כתבה עולה לבד בשעה שלה. לחיצה פותחת אותה: לערוך, להזיז שעה או להוריד.</p></div></div>${days.map(d => `<h2 class="dy">${d}</h2>${by[d].map(rowHTML).join('')}`).join('') || '<p class="none">אין כרגע כתבות בדרך.</p>'}</div>`;
+  return `<div class="pg"><div class="pg-h"><div><h1>בדרך לאתר</h1><p>כל כתבה עולה לבד בשעה שלה. לחיצה פותחת אותה: לערוך, להזיז שעה או להוריד.</p></div></div>${days.map(d => `<h2 class="dy">${d}</h2>${by[d].map(a => rowHTML(a)).join('')}`).join('') || '<p class="none">אין כרגע כתבות בדרך.</p>'}</div>`;
 }
 function upHTML(){
   const c = mag && channelOf(mag), m = mag && board && board.mags.find(x => x.mag === mag), P = [['up', 'הכול'], ['new', `עוד לא עברת עליהן (${num(stats.counts.look)})`], ['down', `ירדו (${num(stats.counts.down)})`]];
-  return `<div class="pg"><div class="pg-h"><div><h1>${c ? `${esc(c.name)}, ${esc(c.heb)}` : 'באוויר'}</h1><p>${m ? `${num(m.up)} כתבות באתר, ${num(m.today)} מהן מהיום` : 'מהחדשה לישנה. לחיצה פותחת את הכתבה.'}</p></div>${c ? '<button class="bo" data-view="mags">כל המגזינים</button>' : `<div class="fl">${P.map(([k, l]) => `<button data-part="${k}" aria-pressed="${k === part}">${l}</button>`).join('')}</div>`}</div>${list.map(rowHTML).join('') || `<p class="none">${loading ? 'טוען' : 'אין כאן כלום כרגע.'}</p>`}</div>`;
+  const soon = c ? list.filter(a => a.status === 'waiting') : [], on = c ? list.filter(a => a.status !== 'waiting') : list;
+  const rows = soon.length ? `<h2 class="dy">בדרך לאתר</h2>${soon.map(a => rowHTML(a, true)).join('')}${on.length ? '<h2 class="dy">באוויר</h2>' : ''}${on.map(a => rowHTML(a)).join('')}` : on.map(a => rowHTML(a)).join('');
+  return `<div class="pg"><div class="pg-h"><div><h1>${c ? `${badge(c.id, 30)}${esc(c.heb)}` : 'באוויר'}</h1><p>${m ? `${num(m.up)} כתבות באתר, ${num(m.today)} מהן מהיום` : 'מהחדשה לישנה. לחיצה פותחת את הכתבה.'}</p></div>${c ? '<button class="bo" data-view="mags">כל המגזינים</button>' : `<div class="fl">${P.map(([k, l]) => `<button data-part="${k}" aria-pressed="${k === part}">${l}</button>`).join('')}</div>`}</div>${rows || `<p class="none">${loading ? 'טוען' : 'אין כאן כלום כרגע.'}</p>`}</div>`;
 }
 const INK_ON = id => ({ play:'#fff', cosmos:'#fff', echo:'#fff', glam:'#fff', earth:'#fff', life:'#fff', buzz:'#fff', look:'#fff', frame:'#0E0E10' })[id] || '#0E0E10';
 function magsHTML(){
