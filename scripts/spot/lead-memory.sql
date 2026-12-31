@@ -1,4 +1,5 @@
 -- The main story of the home page has a memory: once a story led and gave its place, the site never brings it back by itself.
+-- A story with parts.lead_until (a time in UTC) keeps the top until then; only breaking news (NOW, rank 5) that came after it takes its place.
 -- Runs every 30 seconds (cron job flow-lead). The site and the desk read the result from spot_top.
 create table if not exists public.spot_lead (article_id text primary key references public.spot_articles(id) on delete cascade, at timestamptz not null default now());
 alter table public.spot_lead enable row level security;
@@ -8,7 +9,8 @@ create or replace function public.spot_lead_tick() returns void language plpgsql
 declare pin text; cur record; nxt text;
 begin
   perform pg_advisory_xact_lock(771204);
-  select l.article_id, l.at, a.rank, a.created_at, (coalesce(a.blocks,'{}') @> '{security}' and a.mag = 'now') sec into cur
+  select l.article_id, l.at, a.rank, a.created_at, (coalesce(a.blocks,'{}') @> '{security}' and a.mag = 'now') sec,
+      coalesce((a.parts->>'lead_until')::timestamptz > now(), false) held into cur
     from public.spot_lead l join public.spot_articles a on a.id = l.article_id and a.status = 'published' order by l.at desc limit 1;
   select f.article_id into pin from public.spot_front f join public.spot_articles a on a.id = f.article_id and a.status = 'published'
     where f.slot = 1 and f.at > now() - interval '1 hour';
@@ -25,7 +27,8 @@ begin
       and (cur.article_id is null or a.created_at > cur.created_at)                    -- only forward
       and not exists (select 1 from public.spot_lead l where l.article_id = a.id)      -- never one that already led
       and not exists (select 1 from public.spot_front f where f.article_id = a.id and f.at > now() - interval '1 hour')
-      and (cur.article_id is null
+      and (not coalesce(cur.held, false) or (a.mag = 'now' and a.rank = 5))
+      and (cur.article_id is null or cur.held
         or (coalesce(a.blocks,'{}') @> '{security}' and a.mag = 'now' and (a.rank = 5 or not cur.sec or cur.at < now() - interval '45 minutes'))
         or (not cur.sec and (a.rank > cur.rank or cur.at < now() - interval '45 minutes'))
         or cur.at < now() - interval '4 hours')                                        -- security keeps the top, up to four hours without anything new
