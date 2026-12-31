@@ -21,7 +21,8 @@ begin
     return;
   end if;
   select a.id into nxt from public.spot_articles a
-    where a.status = 'published' and a.photo->>'url' is not null and a.rank >= 4
+    where a.status = 'published' and a.photo->>'url' is not null
+      and (a.rank >= 4 or (a.rank = 3 and a.mag = 'now' and cur.at < now() - interval '90 minutes' and not coalesce(a.blocks,'{}') @> '{quiet}'))  -- no big story for an hour and a half: the newest news leads
       and (a.mag = 'now' or coalesce(a.blocks,'{}') @> '{home-lead}') and not coalesce(a.blocks,'{}') @> '{home-side}'
       and a.created_at > now() - interval '4 hours' and a.created_at <= now()
       and (cur.article_id is null or a.created_at > cur.created_at)                    -- only forward
@@ -32,7 +33,7 @@ begin
         or (coalesce(a.blocks,'{}') @> '{security}' and a.mag = 'now' and (a.rank = 5 or not cur.sec or cur.at < now() - interval '45 minutes'))
         or (not cur.sec and (a.rank > cur.rank or cur.at < now() - interval '45 minutes'))
         or cur.at < now() - interval '4 hours')                                        -- security keeps the top, up to four hours without anything new
-    order by (coalesce(a.blocks,'{}') @> '{security}' and a.mag = 'now') desc, a.rank desc, a.created_at desc limit 1;
+    order by (coalesce(a.blocks,'{}') @> '{security}' and a.mag = 'now') desc, a.rank desc, (coalesce(a.blocks,'{}') @> '{now-1}') desc, a.created_at desc limit 1;
   if nxt is not null then insert into public.spot_lead values (nxt, now()); end if;
 end $f$;
 revoke all on function public.spot_lead_tick() from public, anon, authenticated;
