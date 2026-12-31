@@ -49,15 +49,15 @@ const homeHeat = a => heat(a) + justIn(a);
 // for one hour (scripts/spot/front-hold.sql), whatever else comes in, and then gives its place back; an empty slot is filled by itself.
 // The main story never goes back: the database remembers what already led (scripts/spot/lead-memory.sql) and sends it as slot 1; opener() is only for when it sent none.
 // A very big security report (rank 5) that came after the editor's choice is offered to the editor in the desk (newerSecurity).
-// The editor's rule: a security report about Israel always opens the site. Only when the last twelve hours have none
-// does a story the desk marked (home-lead) open it, and after that the weightiest and newest piece of news.
+// The editor's definition of a main story: security, a serious impact on life in Israel (lead:life), a big political
+// event (lead:politics) or a dramatic event that just happened (lead:drama). The database chooses among those.
 const isFresh = a => Date.now() - new Date(a.created_at || a.date || 0) < 432e5;
 const isLead = a => (a.blocks || []).includes('home-lead') && isFresh(a);
 const isSecurity = a => { const b = a.blocks || []; return a.mag === 'now' && isFresh(a) && (b.includes('security') || (b.includes('now-1') && b.some(x => /^live:.*(איראן|לבנון|חיזבאללה|עזה|חמאס|תימן|סוריה)/.test(x)))); };
 const byHeat = (a, b) => homeHeat(b) + shownCost(b) - homeHeat(a) - shownCost(a);   // a refresh does not move the big news from the top; only the leisure place changes
 function opener(list){
   const can = list.filter(a => !a.pick && a.photo), now = can.filter(a => a.mag === 'now' && isFresh(a));
-  const from = [can.filter(isSecurity), can.filter(isLead), now].find(l => l.length) || [];
+  const from = [now.filter(a => isSecurity(a) || (a.blocks || []).some(b => b.startsWith('lead:'))), can.filter(isLead), now].find(l => l.length) || [];
   return [...from].sort(byHeat)[0] || can[0];
 }
 // The three beside it, each place with its own kind: two pieces of today's news, then travel or leisure at the bottom.
@@ -66,7 +66,7 @@ function underLead(list){
   // the two news places only move forward: the big ones by the hour they came in, never by a score that rises and falls
   // and a big one gives its place to newer news after three hours
   const big = a => (a.rank || 3) >= 4 && Date.now() - new Date(a.created_at) < 108e5 ? 1 : 0;
-  // the editor's rule: beside the main story go court, politics and investigations (home-news). Anything else in NOW only when there are none
+  // the editor's rule: beside the main story go court, politics, investigations and the wider world (home-news). Anything else in NOW only when there are none
   const hard = a => (a.blocks || []).includes('home-news') && Date.now() - new Date(a.created_at) < 288e5 ? 1 : 0;
   const news = list.filter(a => a.mag === 'now' && isFresh(a)).sort((a, b) => hard(b) - hard(a) || (hard(a) ? 0 : big(b) - big(a)) || new Date(b.created_at) - new Date(a.created_at)), rest = list.filter(a => a.mag !== 'now');
   const fun = rest.filter(a => a.mag in LEISURE && a.photo).sort((a, b) => homeHeat(b) + LEISURE[b.mag] - homeHeat(a) - LEISURE[a.mag])[0];
