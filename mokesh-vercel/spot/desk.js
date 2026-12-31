@@ -38,9 +38,9 @@ const SLOTS = ['הכתבה הראשית', 'לצידה, למעלה', 'לצידה,
 const thumb = u => /^(https:\/\/|\/spot\/)/.test(u || '') ? `<img src="${esc(u)}" alt="" loading="lazy">` : '<i></i>';
 const slotOf = id => (front.find(f => f.id === id) || {}).slot;
 function frontHTML(){
-  return `<section class="bd" id="front"><h2>ראש האתר</h2><p class="nt">מה שבחרת נשאר עד שמחליפים. מקום ריק מתמלא לבד.</p>
+  return `<section class="bd" id="front"><h2>ראש האתר</h2><p class="nt">מה שבחרת נשאר 4 שעות, ואז המקום חוזר להתעדכן לבד. אפשר לבחור שוב מתי שרוצים.</p>
     ${SLOTS.map((name, i) => { const f = front.find(x => x.slot === i + 1);
-      return `<div class="ld${i ? '' : ' ld1'}">${thumb(f && f.photo)}<div><span>${name}</span><b>${f ? esc(f.title) : 'האתר בוחר לבד'}</b>${f && f.status === 'waiting' ? '<span>תופיע אחרי אישור</span>' : ''}</div><p><button class="k" data-choose="${i + 1}">${f ? 'להחליף' : 'לבחור'}</button>${f ? `<button data-auto="${i + 1}" aria-label="לרוקן: ${name}">לרוקן</button>` : ''}</p></div>`; }).join('')}</section>`;
+      return `<div class="ld${i ? '' : ' ld1'}">${thumb(f && f.photo)}<div><span>${name}${f && f.at ? ` · עד ${new Date(+new Date(f.at) + 144e5).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}` : ''}</span><b>${f ? esc(f.title) : 'האתר בוחר לבד'}</b>${f && f.status === 'waiting' ? '<span>תופיע אחרי אישור</span>' : ''}</div><p><button class="k" data-choose="${i + 1}">${f ? 'להחליף' : 'לבחור'}</button>${f ? `<button data-auto="${i + 1}" aria-label="לרוקן: ${name}">לרוקן</button>` : ''}</p></div>`; }).join('')}</section>`;
 }
 async function setFront(slot, id){
   try { const r = await call('front_set', { p_s: s, p_slot: slot, p_id: id });
