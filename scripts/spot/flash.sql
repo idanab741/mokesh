@@ -80,10 +80,15 @@ create or replace function public.spot_flash_level(t text, echo text[]) returns 
   select (case when n >= 5 then 1 when n >= 3 or public.spot_flash_talk(t) then 2 else 3 end)::smallint from p $f$;
 revoke all on function public.spot_flash_level(text, text[]) from public, anon, authenticated;
 
+-- When a source changes a headline we already told. After another look: a new said, or recheck = null if ours still holds.
+alter table public.spot_flash add column if not exists recheck timestamptz;
+create or replace function public.spot_flash_numbers(t text) returns text[] language sql immutable set search_path = '' as $f$
+  select array(select m[1] from regexp_matches(coalesce(t, ''), '(\d+)', 'g') m order by 1) $f$;
+revoke all on function public.spot_flash_numbers(text) from public, anon, authenticated;
 -- One number for whoever waits to write: how many heavy leads of the last 45 minutes nobody has said or put aside (hidden) yet.
 create or replace function public.spot_pulse() returns json language sql stable security definer set search_path = '' as $f$
   select json_build_object('now', count(*) filter (where level = 1), 'soon', count(*) filter (where level = 2), 'last', coalesce(max(id), 0))
-  from public.spot_flash where said is null and not hidden and level < 3 and seen_at > now() - interval '45 minutes' and at > now() - interval '3 hours' $f$;
+  from public.spot_flash where (said is null and seen_at > now() - interval '45 minutes' or recheck > now() - interval '45 minutes') and not hidden and level < 3 and at > now() - interval '3 hours' $f$;
 revoke all on function public.spot_pulse() from public;
 grant execute on function public.spot_pulse() to anon, authenticated;
 
@@ -107,7 +112,10 @@ declare f record; r record; e bigint; i text; t text; u text; d timestamptz; w t
         if t ~ '^אנשי השנה|תוכן (שיווקי|ממומן|מקודם|פרסומי)|^(בשיתוף|בחסות) ' then continue; end if;   -- paid series, not news
         if f.picky and (length(t) < 32 or t ~ '[?!|…]' or t ~ '^["''״]' or t ~ '(^|[ :])(למה|איך|מה|כמה|מדוע|האם|כך|הכירו|דעה|פרשנות|זה|זמן) ') then continue; end if;
         if exists (select 1 from public.spot_flash x where x.url = u) then
-          update public.spot_flash x set title = t, said = null, level = public.spot_flash_level(t, x.echo) where x.url = u and x.title <> t; continue;   -- the desk there corrected it: say it again
+          -- the desk there changed its headline: ours stays up and asks for another look (recheck). It comes down only if a number changed, or if theirs now reads like ours.
+          update public.spot_flash x set title = t, recheck = now(), level = public.spot_flash_level(t, x.echo),
+            said = case when public.spot_flash_numbers(t) = public.spot_flash_numbers(x.title) and btrim(x.said) <> btrim(t) and not public.spot_flash_copied(x.said, t) then x.said end
+            where x.url = u and x.title <> t; continue;
         end if;
         w := public.spot_flash_words(t);
         select x.id into e from public.spot_flash x                                                      -- told already, by another desk: the story grows
@@ -142,10 +150,10 @@ create or replace function public.spot_flash_copied(ours text, theirs text) retu
   select coalesce(bool_or(position(' ' || array_to_string(o[i:i+4], ' ') || ' ' in t) > 0), false) from w, generate_series(1, greatest(cardinality(o) - 4, 0)) i $f$;
 create or replace function public.spot_flash_own() returns trigger language plpgsql set search_path = '' as $f$ begin
   if new.said is null then new.said_at := null; return new; end if;
-  if tg_op = 'UPDATE' and new.said is not distinct from old.said and new.title = old.title then return new; end if;
+  if tg_op = 'UPDATE' and new.said is not distinct from old.said then return new; end if;
   if length(new.said) not between 12 and 90 then raise exception 'flash %: 12 to 90 letters', new.id; end if;
   if btrim(new.said) = btrim(new.title) or public.spot_flash_copied(new.said, new.title) then raise exception 'flash %: copied from the source, say it in our words', new.id; end if;
-  new.said_at := now(); return new;
+  new.said_at := now(); new.recheck := null; return new;
 end $f$;
 create or replace trigger spot_flash_own before insert or update on public.spot_flash for each row execute function public.spot_flash_own();
 revoke all on function public.spot_flash_copied(text, text), public.spot_flash_own() from public, anon, authenticated;
