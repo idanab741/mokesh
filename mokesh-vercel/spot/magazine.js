@@ -200,7 +200,7 @@ function drawNow(){
   const draw = () => {                                      // every flash of the last hours, NOW's own stories among them
     const l = flashLine(SPOT.articles || [], 20);
     line.hidden = !l.length;
-    line.innerHTML = `<h2>מבזקים</h2>${l.map(f => `<a href="${esc(f.href)}"${f.href[0] === '/' ? '' : ' target="_blank" rel="noopener"'}><time>${clockOf(f.at)}</time><strong>${esc(f.title)}${f.src ? `<small>לפי ${esc(f.src)}</small>` : ''}</strong></a>`).join('')}`;
+    line.innerHTML = `<h2>מבזקים</h2>${l.map(f => `<a href="${esc(f.href)}"${f.href[0] === '/' ? '' : ' target="_blank" rel="noopener"'}><time>${clockOf(f.at)}</time><strong>${esc(f.title)}</strong></a>`).join('')}`;
   };
   draw();
   let first = location.hash === '#flash';

@@ -18,7 +18,7 @@ const LIST = 9;                                             // at most; the scre
 let hotNow = [];                                            // the dramatic events being shown, if any
 function newsList(arts){
   return hotNow.map(a => newsCard(safeLink(a.url), a.title, a.starts_at, true)).join('')
-    + flashLine(arts, LIST).map(f => newsCard(f.href, f.title, f.at, false, f.src)).join('')
+    + flashLine(arts, LIST).map(f => newsCard(f.href, f.title, f.at)).join('')
     + '<a class="nw-all" href="/ch?id=now#flash">לכל המבזקים</a>';
 }
 // The open list is exactly one screen: from the line down to the bottom bar, with the button
