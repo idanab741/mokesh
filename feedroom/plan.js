@@ -66,7 +66,9 @@ function underLead(list){
   // the two news places only move forward: the big ones by the hour they came in, never by a score that rises and falls
   // and a big one gives its place to newer news after three hours
   const big = a => (a.rank || 3) >= 4 && Date.now() - new Date(a.created_at) < 108e5 ? 1 : 0;
-  const news = list.filter(a => a.mag === 'now' && isFresh(a)).sort((a, b) => big(b) - big(a) || new Date(b.created_at) - new Date(a.created_at)), rest = list.filter(a => a.mag !== 'now');
+  // the editor's rule: beside the main story go court, politics and investigations (home-news). Anything else in NOW only when there are none
+  const hard = a => (a.blocks || []).includes('home-news') && Date.now() - new Date(a.created_at) < 288e5 ? 1 : 0;
+  const news = list.filter(a => a.mag === 'now' && isFresh(a)).sort((a, b) => hard(b) - hard(a) || (hard(a) ? 0 : big(b) - big(a)) || new Date(b.created_at) - new Date(a.created_at)), rest = list.filter(a => a.mag !== 'now');
   const fun = rest.filter(a => a.mag in LEISURE && a.photo).sort((a, b) => homeHeat(b) + LEISURE[b.mag] - homeHeat(a) - LEISURE[a.mag])[0];
   const more = rest.filter(a => a !== fun);
   return { 2: news[0] || more.shift(), 3: news[1] || more.shift(), 4: fun || more.shift() };
