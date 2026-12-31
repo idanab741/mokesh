@@ -149,9 +149,9 @@ const cdnFor = a => a && a.photo ? a.photo.url : BLANK;
 const atOf = p => p && /^\d{1,3}% \d{1,3}%$/.test(p.at || '') ? ` style="object-position:${p.at}"` : '';
 function creditHTML(p){
   const link = (url, text) => url ? `<a href="${esc(safeLink(url))}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
-  return p.license
-    ? `<span class="credit">צילום: ${link(p.photographerUrl, p.photographer)} / ${esc(p.source)} / ${link(p.licenseUrl, p.license)}</span>`
-    : `<span class="credit">צילום: ${link(p.photographerUrl, p.photographer)} / ${link(p.unsplashUrl, 'Unsplash')}</span>`;
+  // the photographer, then where the photo is from: Unsplash only for a photo that is really from there
+  const from = p.license ? `${esc(p.source || '')}${p.source ? ' / ' : ''}${link(p.licenseUrl, p.license)}` : p.unsplashUrl ? link(p.unsplashUrl, 'Unsplash') : esc(p.source || '');
+  return `<span class="credit">צילום: ${link(p.photographerUrl, p.photographer)}${from ? ' / ' + from : ''}${p.tag ? ' · ' + esc(p.tag) : ''}</span>`;
 }
 async function loadImage(slot){
   const q1 = slot.dataset.q, base = slot.querySelector('.ph-base');
