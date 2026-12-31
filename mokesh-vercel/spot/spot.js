@@ -153,6 +153,28 @@ function creditHTML(p){
   const from = p.license ? `${esc(p.source || '')}${p.source ? ' / ' : ''}${link(p.licenseUrl, p.license)}` : p.unsplashUrl ? link(p.unsplashUrl, 'Unsplash') : esc(p.source || '');
   return `<span class="credit">צילום: ${link(p.photographerUrl, p.photographer)}${from ? ' / ' + from : ''}${p.tag ? ' · ' + esc(p.tag) : ''}</span>`;
 }
+// A frame of a film trailer comes with a black bar above and below. Each one is measured once, in the browser, and the bars are cut off.
+const BARS = {};
+const barOf = url => BARS[url] ||= new Promise(done => {
+  const im = new Image(); im.crossOrigin = 'anonymous'; im.onerror = () => done(0);
+  im.onload = () => { try {
+    const H = 180, W = 32, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H).data, dark = y => { for(let i = y * W * 4, end = i + W * 4; i < end; i += 4) if(d[i] + d[i + 1] + d[i + 2] > 78) return false; return true; };
+    let up = 0, down = 0; while(up < H && dark(up)) up++; while(down < H && dark(H - 1 - down)) down++;
+    const b = Math.min(up, down);                           // a real bar is the same on both sides; a dark scene is not
+    done(b > 2 && b < 45 && Math.abs(up - down) < 4 ? (Math.max(up, down) + 1) / H : 0);
+  } catch(e){ done(0); } };
+  im.src = url;
+});
+document.addEventListener('load', async e => {
+  const img = e.target; if(img.tagName !== 'IMG') return;
+  const url = img.currentSrc || img.src, film = url.startsWith('https://i.ytimg.com/'), b = film ? await barOf(url) : 0;
+  if((img.currentSrc || img.src) !== url || (!b && !img.dataset.cut)) return;
+  img.dataset.cut = b || '';
+  if(img.closest('.s-pics')) Object.assign(img.style, b ? { objectFit: 'cover', aspectRatio: img.naturalWidth + '/' + Math.round(img.naturalHeight * (1 - 2 * b)) } : { objectFit: '', aspectRatio: '' });
+  else Object.assign(img.style, b ? { clipPath: `inset(${(b * 100).toFixed(1)}%)`, scale: (1 / (1 - 2 * b)).toFixed(3) } : { clipPath: '', scale: '' });
+}, true);
 async function loadImage(slot){
   const q1 = slot.dataset.q, base = slot.querySelector('.ph-base');
   const own = ((window.SPOT && SPOT.articles) || []).find(a => a.id === q1 && a.photo);
