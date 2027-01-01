@@ -247,6 +247,7 @@
 
   let seen = null;                                          // the reels page watches the card; a card drawn again is watched again
   window.WX = {
+    icon: ic,
     // the third slide of the feed, or two after the one on screen if the forecast came late
     slide(feed, watch){
       seen = watch;

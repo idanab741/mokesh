@@ -1188,7 +1188,7 @@ const viewsHTML = n => `<span class="vws" aria-label="${n === 1 ? 'צפייה א
 // A random number kept on this device, hashed again in the database. No name, address or cookie.
 // The editor's own phone is left out (flow_me is set by the approvals page).
 (function measure(){
-  const page = /^\/a\//.test(location.pathname) || /article/.test(location.pathname) ? 'story' : { '': 'home', index: 'home', ch: 'mag', feed: 'feed', discover: 'discover', saved: 'saved', weather: 'weather' }[location.pathname.replace(/^\//, '').replace(/\.html$|\/$/g, '')];
+  const page = /^\/a\//.test(location.pathname) || /article/.test(location.pathname) ? 'story' : { '': 'home', index: 'home', ch: 'mag', feed: 'feed', discover: 'discover', saved: 'saved', weather: 'weather', shabbat: 'shabbat' }[location.pathname.replace(/^\//, '').replace(/\.html$|\/$/g, '')];
   if(!page || navigator.webdriver || FS.get('me').length) return;
   const code = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
   let v = FS.get('v')[0]; if(!v) FS.set('v', [v = code()]);

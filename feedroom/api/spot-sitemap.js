@@ -3,7 +3,7 @@
 import { table, SITE } from './spot-data.js';
 
 const safe = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const PAGES = ['/', '/feed', '/discover', '/weather', '/contact', '/privacy', '/accessibility'];
+const PAGES = ['/', '/feed', '/discover', '/weather', '/shabbat', '/contact', '/privacy', '/accessibility'];
 const MAGS = 'now,go,glam,buzz,frame,echo,play,pixel,gear,rise,deal,bite,life,look,earth,cosmos,spot'.split(',');
 
 export function sitemap(rows, now = Date.now()) {
