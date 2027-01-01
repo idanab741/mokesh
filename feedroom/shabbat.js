@@ -92,7 +92,7 @@
       let box = document.querySelector('.sh-strip');
       if(!on){ if(box) box.remove(); return; }
       if(!box){
-        const after = document.querySelector('.ny') ? document.querySelector('#home .lead') : document.getElementById('newsList'); if(!after) return;
+        const after = document.getElementById('newsList'); if(!after) return;
         after.insertAdjacentHTML('afterend', '<a class="sh-strip" data-vw="0" href="/shabbat"></a>'); box = document.querySelector('.sh-strip');
       }
       const html = `<img src="/assets/shabbat/candles.webp" alt=""><span class="sh-sn"><b>${w.title}</b><small>${PLACES[id][0]}</small></span><span class="sh-st"><i>כניסה<time>${clock(t.in)}</time></i><i>יציאה<time>${clock(t.out)}</time></i></span>`;

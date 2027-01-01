@@ -76,7 +76,7 @@
       ]
     },
     {
-      "source": "/:file(a11y.js|bar.js|blocks.js|comments.js|contact.js|desk.css|desk.js|home.js|magazine.js|new-year.css|new-year.js|pages.js|parasha.js|plan.js|settings.js|shabbat.css|shabbat.js|spot.css|spot.js|weather.js|wide.css)",
+      "source": "/:file(a11y.js|bar.js|blocks.js|comments.js|contact.js|desk.css|desk.js|home.js|magazine.js|pages.js|parasha.js|plan.js|settings.js|shabbat.css|shabbat.js|spot.css|spot.js|weather.js|wide.css)",
       "has": [
         {
           "type": "query",
