@@ -83,11 +83,13 @@ async function pick(query) {
   if (query.find !== undefined) return { rows: [] };
   // the home page: the newest, plus the stories of each country and the editor's pick, however old
   // the top of the page, as the editor set it in the desk: slot 1 is the main story, 2 to 4 are beside it
-  const [fresh, news, world, hot, picks, front] = await Promise.all([
+  const [fresh, news, world, hot, picks, front, marked] = await Promise.all([
     stories(`${NEWEST}&limit=200`), stories(`mag=eq.now&order=created_at.desc&limit=60`), stories(`country=not.is.null&country=neq.il&${NEWEST}&limit=160`), stories(`blocks=ov.{world,home-side}&order=created_at.desc&limit=80`), stories(`pick=is.true&${NEWEST}&limit=2`),
-    table('spot_top', 'select=slot,article_id,at&order=slot').catch(() => [])]);
-  // a running event (blocks holds 'live:<its name>') comes with all of its stories
-  const events = [...new Set([...news, ...fresh].flatMap(a => (a.blocks || []).filter(b => b.startsWith('live:'))))].slice(0, 8);
+    table('spot_top', 'select=slot,article_id,at&order=slot').catch(() => []),
+    table('spot_articles', `select=blocks&status=eq.published&created_at=gt.${new Date(Date.now() - 2 * 864e5).toISOString()}&order=created_at.desc&limit=900`).catch(() => [])]);
+  // a running event (blocks holds 'live:<its name>') comes with all of its stories. It is looked for in two whole days,
+  // because on a busy day the newest sixty do not reach yesterday
+  const events = [...new Set([...marked, ...news, ...fresh].flatMap(a => (a.blocks || []).filter(b => b.startsWith('live:'))))].slice(0, 8);
   const running = await Promise.all(events.map(b => stories(`blocks=cs.{${quoted(b)}}&order=created_at.desc&limit=30`).catch(() => [])));
   const have = new Set([...fresh, ...news, ...world, ...hot, ...picks].map(a => a.id)), miss = front.map(f => f.article_id).filter(id => !have.has(id));
   const top = miss.length ? await stories(`id=in.(${miss.map(quoted).join(',')})`).catch(() => []) : [];
