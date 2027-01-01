@@ -1195,3 +1195,6 @@ html.app,html.app body{touch-action:pan-x pan-y}
 .sh-sn{flex:1;min-width:0}.sh-sn b{display:block;font:900 19px/1.1 Heebo,sans-serif;letter-spacing:-.03em}.sh-sn small{display:block;margin-top:5px;color:#FFC9B0;font:700 15px/1 Assistant,sans-serif}
 .sh-st{display:flex;gap:14px}.sh-st i{display:grid;gap:5px;font:700 14px/1 Assistant,sans-serif;color:#FFC9B0}.sh-st time{color:#fff;font:800 20px/1 Inter,sans-serif;letter-spacing:-.04em}
 @media (min-width:1000px){.sh-strip{gap:22px;padding-left:var(--g);padding-right:var(--g)}.sh-strip img{width:120px}.sh-sn b{display:inline;font-size:25px}.sh-sn small{display:inline;margin-right:14px;font-size:18px}.sh-st{gap:34px}.sh-st i{display:flex;align-items:baseline;gap:9px;font-size:18px}.sh-st time{font-size:27px}}
+
+/* The running text of a story: Apple's own font on its devices, ours everywhere else. Headlines and the opening paragraph stay in ours. */
+.art-body .a-txt p:not(:first-child),.art-body .a-txt :is(dd,li){font-family:-apple-system,BlinkMacSystemFont,Assistant,sans-serif}
