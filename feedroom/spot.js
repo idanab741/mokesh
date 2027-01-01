@@ -1216,14 +1216,15 @@ const viewsHTML = n => `<span class="vws" aria-label="${n === 1 ? 'צפייה א
 
 /* ---------- a running event: one block that keeps its place while its headline changes ---------- */
 // The desk marks each new development with 'live:<name of the event>'. Three stories make a block; two quiet days close it.
+const EVENT_FIRST = 'מלחמה עם איראן';       // while it runs it is always the first tab
 function liveEvents(arts){
   const by = {};
   arts.forEach(a => (a.blocks || []).filter(b => b.startsWith('live:')).forEach(b => (by[b.slice(5)] = by[b.slice(5)] || []).push(a)));
   const at = a => +new Date(a.created_at || a.date || 0);
   return Object.entries(by).map(([name, l]) => ({ name, list: l.sort((a, b) => at(b) - at(a)), last: Math.max(...l.map(at)) }))
-    .filter(e => e.list.length > 2 && Date.now() - e.last < 2 * 864e5).sort((a, b) => b.last - a.last).slice(0, 6);
+    .filter(e => e.list.length > 2 && Date.now() - e.last < 2 * 864e5).sort((a, b) => (b.name === EVENT_FIRST) - (a.name === EVENT_FIRST) || b.last - a.last).slice(0, 6);
 }
-// All running events share one section, NONSTOP: a tab for each, the one that moved last is open.
+// All running events share one section, NONSTOP: a tab for each. The first is open: the chosen event, and after it the one that moved last.
 function liveRow(events, seen){
   const l = events.map(e => ({ name: e.name, body: liveHTML(e, seen), at: new Date(e.last) })).filter(e => e.body); if(!l.length) return '';
   const time = d => d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : `${d.getDate()}.${d.getMonth() + 1}`;
