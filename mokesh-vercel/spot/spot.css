@@ -1186,3 +1186,6 @@ main:focus{outline:0}
 /* two quick taps never zoom the page by accident. Two fingers still do: readers who see less need it, and the accessibility standard asks for it */
 html,body{touch-action:manipulation}
 html.app,html.app body{touch-action:pan-x pan-y}
+
+/* Nothing inside the page may push a phone page wider than its screen. */
+@media (max-width:899px){main{overflow-x:clip}}
