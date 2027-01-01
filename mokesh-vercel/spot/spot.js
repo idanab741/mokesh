@@ -1306,3 +1306,27 @@ if(navigator.standalone || matchMedia('(display-mode:standalone)').matches){
   ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));       // Safari's own two-finger event
   document.addEventListener('touchmove', e => { if(e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 }
+
+/* ---------- a sketch for the editor: the same site in the phone's own font ---------- */
+// Opened only by ?font=ios and kept until the tab is closed. Apple's font is already on its devices, and is not sent from here.
+(function fontSketch(){
+  let on = '';
+  try { const q = new URLSearchParams(location.search).get('font'); if(q !== null) sessionStorage.setItem('flow_font', q); on = sessionStorage.getItem('flow_font') || ''; } catch(e){}
+  if(!/^(ios|ours)$/.test(on)) return;
+  const was = new Map(), OURS = /Heebo|Assistant|Inter/, IOS = '-apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+  const walk = rules => { for(const r of rules){ if(r.style && OURS.test(r.style.fontFamily) && !was.has(r.style)) was.set(r.style, r.style.fontFamily); if(r.cssRules && r.cssRules.length) walk(r.cssRules); } };
+  const put = () => {
+    for(const s of document.styleSheets){ try { walk(s.cssRules); } catch(e){} }      // a sheet from another address cannot be read, and has no rules of ours
+    was.forEach((ours, style) => { style.fontFamily = on === 'ios' ? IOS : ours; });
+  };
+  put();
+  addEventListener('DOMContentLoaded', () => {
+    put();
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.fontSketch = '';
+    b.style.cssText = 'position:fixed;z-index:99999;bottom:calc(env(safe-area-inset-bottom) + 92px);left:50%;transform:translateX(-50%);min-height:44px;padding:0 18px;border:2px solid #fff;background:#0B0B0C;color:#fff;font:700 16px/1 -apple-system,system-ui,sans-serif;white-space:nowrap;cursor:pointer';
+    const say = () => { b.textContent = on === 'ios' ? 'עכשיו: אייפון. להחליף לשלנו' : 'עכשיו: שלנו. להחליף לאייפון'; };
+    b.onclick = () => { on = on === 'ios' ? 'ours' : 'ios'; try { sessionStorage.setItem('flow_font', on); } catch(e){} put(); say(); };
+    say(); document.body.append(b);
+  });
+  addEventListener('load', put);
+})();
