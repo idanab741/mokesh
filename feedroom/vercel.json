@@ -2,6 +2,11 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/a/arad-truck-driver-protesters-nationalist-motive-suspected",
+      "destination": "/a/arad-truck-protest-police-correction-january-1",
+      "permanent": true
+    },
+    {
       "source": "/spot",
       "destination": "/",
       "permanent": true
