@@ -75,6 +75,11 @@
   },
   "redirects": [
     {
+      "source": "/spot/a/arad-truck-driver-protesters-nationalist-motive-suspected",
+      "destination": "/spot/a/arad-truck-protest-police-correction-january-1",
+      "permanent": true
+    },
+    {
       "source": "/parents",
       "destination": "https://lilbaby.vercel.app/",
       "permanent": true

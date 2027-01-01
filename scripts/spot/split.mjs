@@ -44,7 +44,7 @@ const keep = (source, value, has) => ({ source, ...(has && { has }), headers: [{
 put(TO + "vercel.json", JSON.stringify({
   cleanUrls: true,
   // the addresses from before the move
-  redirects: [{ source: "/spot", destination: "/", permanent: true }, { source: "/spot/:path((?!assets/).*)", destination: "/:path", permanent: true }],
+  redirects: [{ source: "/a/arad-truck-driver-protesters-nationalist-motive-suspected", destination: "/a/arad-truck-protest-police-correction-january-1", permanent: true }, { source: "/spot", destination: "/", permanent: true }, { source: "/spot/:path((?!assets/).*)", destination: "/:path", permanent: true }],
   rewrites: [
     { source: "/sitemap.xml", destination: "/api/spot-sitemap" },
     { source: "/a/:id", destination: "/api/spot-story?id=:id" },
