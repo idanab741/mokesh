@@ -1079,7 +1079,7 @@ function zonesHTML(a){
 }
 function leadHTML(arts){
   const [a, ...rest] = arts;
-  const topic = x => esc(((SPOT.topics || []).find(t => t.id === x.topic) || {}).label || '');
+  const topic = x => esc(eventName(x) || ((SPOT.topics || []).find(t => t.id === x.topic) || {}).label || '');
   const pic = (x, cls) => `<span class="ph ${cls}" data-q="${esc(x.id)}" data-q2="${esc(imgQ2(x))}" data-topic="${esc(x.topic||'')}"><img class="ph-base" src="${esc(cdnFor(x))}"${atOf(x && x.photo)} alt=""></span>`;
   const meta = x => `<span class="ld-m">${zoneNext(x) || `${readTime(x)} דק׳ קריאה`}</span>`;
   return `<section class="lead">
@@ -1217,6 +1217,9 @@ const viewsHTML = n => `<span class="vws" aria-label="${n === 1 ? 'צפייה א
 /* ---------- a running event: one block that keeps its place while its headline changes ---------- */
 // The desk marks each new development with 'live:<name of the event>'. Three stories make a block; two quiet days close it.
 const EVENT_FIRST = 'מלחמה עם איראן';       // while it runs it is always the first tab
+// The editor's name for the story of these days: it stands over every headline of the event, and on its tab
+const EVENT_NAME = { [EVENT_FIRST]: 'מתקפה ישראלית־אמריקאית באיראן' }, EVENT_FROM = Date.parse('2027-01-01T22:00:00Z');
+const eventName = x => +new Date(x.created_at || 0) < EVENT_FROM || /^מתקפה/.test(x.title || '') ? '' : EVENT_NAME[((x.blocks || []).find(b => EVENT_NAME[b.slice(5)]) || '').slice(5)] || '';
 function liveEvents(arts){
   const by = {};
   arts.forEach(a => (a.blocks || []).filter(b => b.startsWith('live:')).forEach(b => (by[b.slice(5)] = by[b.slice(5)] || []).push(a)));
@@ -1229,7 +1232,7 @@ function liveRow(events, seen){
   const l = events.map(e => ({ name: e.name, body: liveHTML(e, seen), at: new Date(e.last) })).filter(e => e.body); if(!l.length) return '';
   const time = d => d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) : `${d.getDate()}.${d.getMonth() + 1}`;
   return `<section class="lvs" aria-label="סיפורים שעדיין קורים"><div class="lvs-h"><i></i><b lang="en">NONSTOP</b></div>
-    <div class="lvs-t" role="tablist">${l.map((e, i) => `<button role="tab" id="lvt${i}" aria-controls="lvp${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}><time>${time(e.at)}</time>${esc(e.name)}</button>`).join('')}</div>
+    <div class="lvs-t" role="tablist">${l.map((e, i) => `<button role="tab" id="lvt${i}" aria-controls="lvp${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}><time>${time(e.at)}</time>${esc(EVENT_NAME[e.name] || e.name)}</button>`).join('')}</div>
     ${l.map((e, i) => `<div class="lv" role="tabpanel" id="lvp${i}" aria-labelledby="lvt${i}"${i ? ' hidden' : ''}>${e.body}</div>`).join('')}</section>`;
 }
 function liveTab(b){
