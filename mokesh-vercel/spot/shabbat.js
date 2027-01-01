@@ -39,16 +39,6 @@
   }
   const state = t => Date.now() < t.in ? ['השבת נכנסת', 'בעוד ' + left(t.in - Date.now())] : ['שבת שלום', 'השבת יוצאת בעוד ' + left(t.out - Date.now())];
 
-  const pic = (f, alt, by, lic, url) => `<figure><img src="/spot/assets/shabbat/${f}.webp" alt="${alt}" loading="lazy" decoding="async"><figcaption>צילום: <a href="https://commons.wikimedia.org/wiki/File:${url}" target="_blank" rel="noopener">${by}</a>, ${lic}</figcaption></figure>`;
-  const say = (t, l) => `<details><summary>${t}</summary><div>${l.map(x => `<p>${x}</p>`).join('')}</div></details>`;
-  const ME = 'ברוך אתה ה׳ אלוהינו מלך העולם, ';
-  const TABLE = [
-    ['challah', 'שתי חלות, ולא אחת', 'הן זכר למן שירד במדבר. ביום שישי ירדה מנה כפולה, כדי שלא יצטרכו לאסוף בשבת.', pic('challah', 'חלה קלועה עם שומשום על מגש חגיגי', 'Aviv Hod', 'CC BY 3.0', 'Challah_Bread_Six_Braid_1.JPG'), say('הברכה על החלה', [ME + 'המוציא לחם מן הארץ.'])],
-    ['kiddush', 'לגביע הזה יש סוד', 'הוא הורכב לפני יותר ממאה שנה מחלקי כסף שלא היו קשורים בכלל ליהדות. היום הוא במוזיאון היהודי של שווייץ.', pic('kiddush', 'גביע קידוש מכסף, גבוה ומעוטר', 'Dieter Hofer', 'CC BY-SA 4.0', 'Silver_kiddush_cup.jpg'), say('הקידוש המלא לליל שבת', ['ויהי ערב ויהי בוקר יום השישי. ויכולו השמים והארץ וכל צבאם. ויכל אלוהים ביום השביעי מלאכתו אשר עשה, וישבות ביום השביעי מכל מלאכתו אשר עשה. ויברך אלוהים את יום השביעי ויקדש אותו, כי בו שבת מכל מלאכתו אשר ברא אלוהים לעשות.', 'סברי מרנן. ' + ME + 'בורא פרי הגפן.', ME + 'אשר קידשנו במצוותיו ורצה בנו, ושבת קודשו באהבה וברצון הנחילנו, זיכרון למעשה בראשית. כי הוא יום תחילה למקראי קודש, זכר ליציאת מצרים. כי בנו בחרת ואותנו קידשת מכל העמים, ושבת קודשך באהבה וברצון הנחלתנו. ברוך אתה ה׳, מקדש השבת.', '<small>בין הנוסחים של העדות יש הבדלים קטנים.</small>'])],
-    ['table', 'למה מכסים את החלות?', 'הלחם בדרך כלל מגיע ראשון, אבל בשבת היין מקדים אותו. מכסים את החלות, כך מספרים לילדים, כדי שלא ייעלבו.', pic('table', 'שולחן שבת ערוך: חלות מכוסות, גביע, נרות ופרחים צהובים', 'Crzrussian', 'CC BY-SA 2.5', 'Shabbat_table_setting.jpg'), say('הברכה על הנרות', [ME + 'אשר קידשנו במצוותיו וציוונו להדליק נר של שבת.'])],
-    ['havdalah', 'יין, ריח ואש', 'כך נפרדים מהשבת: גביע יין, בשמים להריח ונר קלוע עם כמה פתילות. מדליקים אותו רק אחרי שהשבת יצאה.', pic('havdalah', 'נר הבדלה קלוע בכחול ולבן, גביע ומגדל בשמים מכסף', 'Olaf Herfurth', 'CC BY-SA 3.0', 'Havdalah.jpg'), say('ברכות ההבדלה', [ME + 'בורא פרי הגפן.', ME + 'בורא מיני בשמים.', ME + 'בורא מאורי האש.', ME + 'המבדיל בין קודש לחול, בין אור לחושך, בין ישראל לעמים, בין יום השביעי לששת ימי המעשה. ברוך אתה ה׳, המבדיל בין קודש לחול.'])],
-  ];
-
   let sky = null;                                           // the forecast, if weather.js has it
   function skyHTML(id, sat){
     if(!sky || !window.WX || !WX.icon) return '';
@@ -68,7 +58,6 @@
         <button type="button" class="sh-send" data-sh-send>לשלוח את השעות למשפחה</button></div></section>
       ${skyHTML(id, sat)}
       ${w.ids.length ? `<section class="sh-por">${portionHTML(w)}</section>` : ''}
-      <section class="sh-tab"><h2>מה יש על השולחן?</h2><div>${TABLE.map(x => `<article class="${x[0]}">${x[3]}<h3>${x[1]}</h3><p>${x[2]}</p>${x[4]}</article>`).join('')}</div></section>
       <section class="sh-list sh-cit"><h2>השעות בכל הארץ</h2><div class="sh-r h"><span></span><span>כניסה</span><span>יציאה</span></div><div class="sh-rows">${SHOWN.map(c => { const h = hours(c, i); return `<button type="button" class="sh-r${c === id ? ' me' : ''}" data-sh-city="${c}"><b>${PLACES[c][0]}</b><time>${clock(h.in)}</time><time>${clock(h.out)}</time></button>`; }).join('')}</div></section>
       <section class="sh-list sh-nx"><h2>השבתות הבאות ב${PLACES[id][0]}</h2><div class="sh-rows">${next.map(([n, h, at]) => `<div class="sh-r"><b>${n.portion || n.own || 'שבת'}<small>${dayMonth(at)}${n.portion && n.own ? ' · ' + n.own : ''}</small></b><time>${clock(h.in)}</time><time>${clock(h.out)}</time></div>`).join('')}</div></section>
       <p class="sh-src">השעות מחושבות לפי השקיעה בכל עיר ולפי המנהג: 40 דקות לפני השקיעה בירושלים, 30 בחיפה ו־18 בשאר הערים. בין לוחות שונים ייתכן הבדל של דקה או שתיים, ולכן כדאי להדליק כמה דקות קודם.</p>`;
@@ -76,8 +65,8 @@
   let drawn = '';
   function draw(){
     const page = document.getElementById('shPage'); if(!page) return;
-    const open = [...page.querySelectorAll('details')].map(d => d.open), html = pageHTML(); if(html === drawn) return;
-    drawn = html; page.innerHTML = html; page.querySelectorAll('details').forEach((d, i) => { d.open = !!open[i]; });
+    const html = pageHTML(); if(html === drawn) return;
+    drawn = html; page.innerHTML = html;
   }
   const choose = id => { FS.set('city', [id]); if(/[?&]city=/.test(location.search)) history.replaceState(null, '', location.pathname); draw(); };
   async function send(b){
