@@ -53,7 +53,7 @@ put(TO + "vercel.json", JSON.stringify({
   functions: { "api/spot-story.js": { includeFiles: "article.html" }, "api/spot-share.js": { includeFiles: "assets/feed-corner.png" }, "api/spot-focus.js": { includeFiles: "api/_faces/**", maxDuration: 30 } },
   headers: [
     { source: "/(.*)", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }] },
-    keep("/(index|feed|discover|saved|weather)?", "public, max-age=120, s-maxage=0, stale-while-revalidate=86400"),
+    keep("/(index|feed|discover|saved|weather|shabbat)?", "public, max-age=120, s-maxage=0, stale-while-revalidate=86400"),
     keep("/assets/(.*)", "public, max-age=604800"), keep("/spot/assets/(.*)", "public, max-age=604800"),
     keep("/:file(" + fs.readdirSync(FROM + "spot").filter((f) => /\.(js|css)$/.test(f)).join("|") + ")", "public, max-age=31536000, immutable", [{ type: "query", key: "v" }]),
   ],

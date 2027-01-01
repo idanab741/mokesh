@@ -19,7 +19,8 @@
         <div class="mn-mags">${mags().map(c => `<button data-mag="${c.id}" aria-pressed="${follow.includes(c.id)}" aria-label="${esc(c.name)}, ${esc(c.heb)}"><i style="background:${CHAN_BG[c.id]}"><img src="${markOf(c)}" alt="" style="height:${Math.round(logoH(c.id, 15))}px"></i><span>${esc(c.heb)}</span></button>`).join('')}</div></section>
       ${subs.length ? `<section><h2>נושאים במעקב</h2><p>נגיעה בנושא מסירה אותו.</p><div class="mn-subs">${subs.map(s => `<button data-sub="${esc(s)}" aria-label="להסיר את ${esc(s)}">${esc(s)}${X}</button>`).join('')}</div></section>` : ''}
       <section><h2>המקום שלי</h2>
-        ${city ? row('city', 'מזג האוויר', esc(city)) : ''}${countries() ? row('world', 'העולם עכשיו', esc(countries())) : ''}</section>
+        ${city ? row('city', 'מזג האוויר', esc(city)) : ''}${countries() ? row('world', 'העולם עכשיו', esc(countries())) : ''}
+        ${window.SHABBAT ? `<a class="mn-row" href="/spot/shabbat"><b>כניסת השבת</b><span>${SHABBAT.time()}</span>${GO}</a>` : ''}</section>
       <section><h2>תצוגה</h2>
         <div class="mn-size" role="group" aria-label="גודל הטקסט בכתבות"><b>גודל הטקסט בכתבות</b><div>${SIZES.map(([k, n]) => `<button data-size="${k}" aria-pressed="${k === size}">${n}</button>`).join('')}</div><p>ככה ייראה הטקסט בכתבה.</p></div>
         ${flip('calm', 'פחות תנועה', 'המגזינים לא יסתובבו לבד', FS.has('calm', 1))}</section>
