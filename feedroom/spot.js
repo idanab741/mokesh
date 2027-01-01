@@ -1306,22 +1306,3 @@ if(navigator.standalone || matchMedia('(display-mode:standalone)').matches){
   ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));       // Safari's own two-finger event
   document.addEventListener('touchmove', e => { if(e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 }
-
-/* ---------- a sketch for the editor: story text in Apple's font, headlines in ours ---------- */
-// Opened only by ?font=mix and kept until the tab is closed. On a device that is not Apple's the text stays in our font.
-(function fontSketch(){
-  let on = '';
-  try { const q = new URLSearchParams(location.search).get('font'); if(q !== null) sessionStorage.setItem('flow_font', q); on = sessionStorage.getItem('flow_font') || ''; } catch(e){}
-  if(!/^(mix|ours)$/.test(on)) return;
-  const put = () => document.documentElement.classList.toggle('font-mix', on === 'mix');
-  document.head.insertAdjacentHTML('beforeend', '<style>.font-mix .a-txt p:not(:first-child),.font-mix .a-txt :is(dd,li){font-family:-apple-system,BlinkMacSystemFont,Assistant,sans-serif!important}</style>');
-  put();
-  addEventListener('DOMContentLoaded', () => {
-    if(!document.body.classList.contains('art-body')) return;
-    const b = document.createElement('button'); b.type = 'button'; b.dataset.fontSketch = '';
-    b.style.cssText = 'position:fixed;z-index:99999;bottom:calc(env(safe-area-inset-bottom) + 92px);left:50%;transform:translateX(-50%);min-height:44px;padding:0 18px;border:2px solid #fff;background:#0B0B0C;color:#fff;font:700 16px/1 Heebo,sans-serif;white-space:nowrap;cursor:pointer';
-    const say = () => { b.textContent = on === 'mix' ? 'הטקסט: אייפון. להחליף לשלנו' : 'הטקסט: שלנו. להחליף לאייפון'; };
-    b.onclick = () => { on = on === 'mix' ? 'ours' : 'mix'; try { sessionStorage.setItem('flow_font', on); } catch(e){} put(); say(); };
-    say(); document.body.append(b);
-  });
-})();
