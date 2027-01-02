@@ -1198,3 +1198,12 @@ html.app,html.app body{touch-action:pan-x pan-y}
 
 /* The running text of a story: Apple's own font on its devices, ours everywhere else. Headlines and the opening paragraph stay in ours. */
 .art-body .a-txt p:not(:first-child),.art-body .a-txt :is(dd,li){font-family:-apple-system,BlinkMacSystemFont,Assistant,sans-serif}
+/* the alerts in Israel, under the flashes */
+.srn{background:#111113;color:#fff;font-family:Heebo,Assistant,sans-serif}.srn[hidden]{display:none}.srn h2,.srn p,.srn ul{margin:0;padding:0}
+.srn-h{display:flex;align-items:center;gap:10px;padding:15px 18px 14px}.srn-h i{flex:none;width:13px;height:13px;background:#FF3305;animation:lvOn 1.6s steps(1) infinite}
+.srn-h h2{font:900 26px/1 Heebo,sans-serif;letter-spacing:-.045em;color:#fff}.srn-h time{margin-inline-start:auto;font:700 14px/1 Heebo,sans-serif;color:rgba(255,255,255,.75)}
+.srn-r{padding:14px 18px 17px}.srn-r p{display:flex;flex-wrap:wrap;gap:0 9px;font-size:17px;line-height:1.35;font-weight:600}.srn-r p b{font-weight:900}
+.srn .srn-r ul{display:flex;flex-wrap:wrap;list-style:none;gap:4px 0;margin:7px -24px 0 0;clip-path:inset(0 24px 0 0)}.srn-r li{font-weight:900;font-size:29px;line-height:1.12;letter-spacing:-.045em}.srn-r li::before{content:"";display:inline-block;width:2px;height:.72em;margin:0 11px;background:currentColor;opacity:.45}
+.srn-alert{background:#D00000;color:#fff}.srn-soon{background:#FF3305;color:#111}.srn-clear{background:#fff;color:#111}.srn-soon li,.srn-clear li{font-size:22px}
+.srn .srn-f{padding:12px 18px 15px;font:500 14px/1.45 Assistant,sans-serif;color:rgba(255,255,255,.82)}.srn-f a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){.srn-h i{animation:none}}

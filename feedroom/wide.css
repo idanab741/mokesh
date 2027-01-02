@@ -290,3 +290,4 @@
 .sv-0{flex-direction:row;align-items:center;gap:26px;padding-top:56px}.sv-0>svg{width:118px;height:118px}.sv-0 h2{font-size:48px}.sv-0 p{font-size:21px}
 .undo{left:auto;right:var(--g);bottom:32px;width:380px}
 .pg .pg-now{top:72px;padding:20px var(--g);margin-bottom:26px}.pg-now h2{font-size:32px}.pg main .pg-now button{padding:12px 18px;font-size:17px}
+.srn-h,.srn-r,.srn .srn-f{padding-inline:var(--g)}.srn-h h2{font-size:32px}.srn-r li{font-size:40px}.srn-soon li,.srn-clear li{font-size:28px}.srn-r p{font-size:19px}.srn .srn-f{font-size:15px}
