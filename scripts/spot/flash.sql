@@ -108,7 +108,7 @@ declare f record; r record; e bigint; i text; t text; u text; d timestamptz; w t
           u := public.spot_flash_text(substring(i from '<link>(.*?)</link>'));
           d := least(public.spot_flash_text(coalesce(substring(i from '<pubDate>(.*?)</pubDate>'), substring(i from '<dc:date>(.*?)</dc:date>')))::timestamptz, now());
         exception when others then continue; end;
-        if u !~ '^https://' or u ~ '/(video|videos|podcasts?|programmes?)/' or length(t) not between case when t ~ 'אזעק(ה|ות)|שיגורים|התרע(ה|ות)|לצאת מה' then 10 else 18 end and 130 or d is null or d < now() - interval '24 hours' then continue; end if;
+        if u !~ '^https://' or u ~ '/(video|videos|podcasts?|programmes?)/' or length(t) not between (case when t ~ 'אזעק(ה|ות)|שיגורים|התרע(ה|ות)|לצאת מה' then 10 else 18 end) and 130 or d is null or d < now() - interval '24 hours' then continue; end if;
         if t ~ '^אנשי השנה|תוכן (שיווקי|ממומן|מקודם|פרסומי)|^(בשיתוף|בחסות) ' then continue; end if;   -- paid series, not news
         if f.picky and (length(t) < 32 or t ~ '[?!|…]' or t ~ '^["''״]' or t ~ '(^|[ :])(למה|איך|מה|כמה|מדוע|האם|כך|הכירו|דעה|פרשנות|זה|זמן) ') then continue; end if;
         if exists (select 1 from public.spot_flash x where x.url = u) then
