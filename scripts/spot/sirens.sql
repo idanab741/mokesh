@@ -6,7 +6,7 @@ language sql stable security definer set search_path = '' as $$
   with f as (
     select x.at, x.title || ' ' || coalesce(x.said, '') as txt,
       case when x.title ~ '(ניתן|אפשר|מותר) לצאת|הסתיים האירוע|האירוע הסתיים' then 'clear'
-           when x.title ~ 'אזעק(ה|ות)' then 'alert'
+           when x.title ~ 'אזעק(ה|ות)' and x.title !~ 'אזעקות צפויות|צפויות אזעקות' then 'alert'
            else 'soon' end as kind
     from public.spot_flash x
     where x.at between p_now - interval '30 minutes' and p_now and not x.hidden and x.title ~ '[א-ת]'
