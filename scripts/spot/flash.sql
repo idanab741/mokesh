@@ -121,7 +121,7 @@ declare f record; r record; e bigint; i text; t text; u text; d timestamptz; w t
         select x.id into e from public.spot_flash x                                                      -- told already, by another desk: the story grows (a siren is never an old story)
              cross join lateral (select public.spot_flash_words(x.title) xw) a
              cross join lateral (select count(*) c from unnest(w) q where q = any(a.xw)) b
-             where t !~ 'אזעק(ה|ות)|זוהו שיגורים|התרע(ה|ות) מקדימ|לצאת מהמרחב' and x.source <> f.source and x.at between d - interval '6 hours' and d + interval '6 hours'
+             where t !~ 'אזעק(ה|ות)|זוהו שיגורים|התרע(ה|ות) מקדימ|לצאת מהמרחב|הסתיים האירוע|האירוע הסתיים' and x.source <> f.source and x.at between d - interval '6 hours' and d + interval '6 hours'
                and b.c >= 3 and b.c * 2 >= least(cardinality(w), cardinality(a.xw)) order by b.c desc limit 1;
         if found then
           update public.spot_flash x set echo = x.echo || f.source, level = public.spot_flash_level(x.title, x.echo || f.source) where x.id = e and f.source <> all(x.echo); continue;
