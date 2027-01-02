@@ -33,7 +33,7 @@ language sql stable security definer set search_path = '' as $$
     select * from last l where l.at > p_now - case when l.n = 99 then interval '15 minutes' when l.kind in ('soon', 'clear') then interval '10 minutes' else interval '30 minutes' end
       and not (l.n = 11 and l.kind <> 'clear' and (select count(distinct k.n) from kept k where k.kind = 'clear' and k.at > l.at and k.n in (6, 9, 10, 14)) >= 2)
   ), live as (
-    select * from fresh l where not (l.n = 11 and l.kind = 'soon' and exists (select 1 from fresh o where o.kind = 'alert' and o.n in (6, 9, 10, 14)))
+    select * from fresh l where not (l.kind <> 'clear' and exists (select 1 from f where f.kind = 'clear' and f.at > l.at and f.txt ~ 'ברחבי הארץ|בכל הארץ')) and not (l.n = 11 and l.kind = 'soon' and exists (select 1 from fresh o where o.kind = 'alert' and o.n in (6, 9, 10, 14)))
   )
   select case when exists (select 1 from live where kind <> 'clear') then jsonb_build_object(
     'alert', coalesce((select jsonb_agg(name order by n) from live where kind = 'alert'), '[]'),
