@@ -307,13 +307,15 @@ const comeBack = () => {
 };
 document.addEventListener('visibilitychange', comeBack);
 // Asks twice a minute while the page is looked at and el is still on it; draw() runs only when something changed.
+let SIRENS = null;                                           // the areas under alert now, drawn by the home page
 function watchFlashes(el, draw){
   let asked = 0, key = JSON.stringify(FLASHES);
   const ask = async () => {
-    if(document.hidden || Date.now() - asked < 29000) return;
+    if(document.hidden || Date.now() - asked < (SIRENS ? 12000 : 29000)) return;       // closer together while there are alerts
     asked = Date.now();
     try {
-      const r = await fetch('/api/spot-flash', { cache:'no-store' }), list = r.ok && (await r.json()).flashes;
+      const r = await fetch('/api/spot-flash', { cache:'no-store' }), got = r.ok ? await r.json() : {}, list = got.flashes;
+      if(Array.isArray(list)){ SIRENS = got.sirens || null; dispatchEvent(new Event('sirens')); }
       if(!Array.isArray(list) || !el.isConnected) return;                       // on a failure, keep what is shown
       const now = JSON.stringify(list);
       if(now !== key){ key = now; FLASHES = list; draw(); }

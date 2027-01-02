@@ -33,7 +33,29 @@ function fitNewsList(tick, inner){
 function tickerHTML(arts){
   return `<section class="tick" aria-label="NOW מבזקים"><button class="tk-open" aria-expanded="false" aria-controls="newsList"><span class="tk-logo"><img src="/assets/chan-now-m.svg" alt="NOW"><b>מבזקים</b></span>
     <span class="tk-win" aria-hidden="true"><span class="tk-run">${tickRun(newsRun(arts))}</span></span><span class="tk-close">סגירה</span><svg class="tk-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg></button><span class="tk-say" role="alert"></span></section>
-    <div class="nw-box" id="newsList" inert><div><div class="nw-in"></div></div></div>`;
+    <div class="nw-box" id="newsList" inert><div><div class="nw-in"></div></div></div><section class="srn" id="sirens" aria-label="התרעות פיקוד העורף" aria-live="polite" hidden></section>`;
+}
+/* ---------- the alerts in Israel: under the flashes, and only while there are any ---------- */
+// The areas come from reports on the Home Front Command's alerts, so they can be late. The block always says it.
+const SIREN_GUIDE = '/a/home-front-command-essential-activity-only-january-2-2027';
+const SIREN_DEMO = { alert:['תל אביב וגוש דן', 'השרון', 'השפלה'], soon:['ירושלים', 'בית שמש'], clear:['חיפה והכרמל'], at: new Date(), iran: true };
+function sirensHTML(s, demo){
+  const row = (kind, title, say, list) => list && list.length ? `<div class="srn-r srn-${kind}"><p><b>${title}</b>${say}</p><ul>${list.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : '';
+  return `<div class="srn-h"><i></i><h2>${demo ? 'הדגמה: ' : ''}${s.iran ? 'תקיפה באיראן' : 'התרעות בישראל'}</h2><time>עודכן ${tickWhen(s.at)}</time></div>
+    ${row('alert', 'אזעקה', 'נכנסים עכשיו למרחב המוגן', s.alert)}${row('soon', 'התרעה מקדימה', 'מתקרבים למרחב המוגן', s.soon)}${row('clear', 'אפשר לצאת', 'לפי פיקוד העורף', s.clear)}
+    <p class="srn-f">לפי דיווחים על התרעות פיקוד העורף, ויכול להיות עיכוב. אזור שלא מופיע כאן לא בהכרח בטוח. קובעים רק היישומון של פיקוד העורף ומוקד <a href="tel:104">104</a>. <a href="${SIREN_GUIDE}">להנחיות המלאות</a></p>`;
+}
+function mountSirens(){
+  const box = document.getElementById('sirens'), demo = new URLSearchParams(location.search).get('sirens') === 'demo';
+  if(!box) return;
+  let shown = '';
+  const draw = () => {
+    if(!box.isConnected) return removeEventListener('sirens', draw);
+    const s = demo ? SIREN_DEMO : SIRENS, key = s ? JSON.stringify(s) : '';
+    if(key === shown) return;
+    shown = key; box.hidden = !s; box.innerHTML = s ? sirensHTML(s, demo) : '';
+  };
+  draw(); addEventListener('sirens', draw);
 }
 // A tap anywhere on the line opens the list under it and pushes the page down; a push only rolls it.
 function mountNewsList(arts){
@@ -299,7 +321,7 @@ function renderHome(){
   if(!WIDE.matches) mountDeck();                           // swiped by a finger; wide.css lays the same stories side by side
   if(window.mountShabbat) mountShabbat();
   startReels();
-  mountTicker(); mountNewsList(arts); mountAlerts(arts); mountStories(); mountWorld(arts);
+  mountTicker(); mountNewsList(arts); mountSirens(); mountAlerts(arts); mountStories(); mountWorld(arts);
   fillImages(); mountTower(); mountTop();
 }
 
