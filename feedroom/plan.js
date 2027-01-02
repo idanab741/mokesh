@@ -101,6 +101,13 @@ function planHome(arts){
   const placed = Object.values(set), free = left.filter(a => !placed.includes(a));
   const first = set[1] || opener(free), live = liveEvents(arts), running = live.flatMap(e => e.list), chosen = deskYou(free.filter(a => a !== first && !running.includes(a)));
   const auto = underLead(onePhoto(free.filter(a => !a.pick && a !== first && !chosen.includes(a) && !running.includes(a)), new Set([first, ...placed].filter(Boolean).map(photoKey))));
+  // while a war leads the page, the three beside it are its own newest stories too, not yesterday's leisure: the big ones of the last three hours first
+  const event = first && isSecurity(first) && live.find(e => e.list.includes(first));
+  if(event){
+    const big = a => (a.rank || 3) >= 4 && Date.now() - new Date(a.created_at) < 108e5 ? 1 : 0;
+    const own = onePhoto(event.list.filter(a => a !== first && a.photo && isFresh(a) && !placed.includes(a)).sort((a, b) => big(b) - big(a) || new Date(b.created_at) - new Date(a.created_at) || (b.rank || 3) - (a.rank || 3)), new Set([first, ...placed].filter(Boolean).map(photoKey)));
+    if(own.length >= 3) [2, 3, 4].forEach((n, k) => auto[n] = own[k]);
+  }
   const lead = take([first, ...[2, 3, 4].map(n => set[n] || auto[n])].filter(Boolean));
   take(running);
   const open = left.filter(a => !chosen.includes(a) && !a.pick);
