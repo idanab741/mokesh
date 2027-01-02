@@ -22,7 +22,7 @@ language sql stable security definer set search_path = '' as $$
   ), hit as (
     select f.at, f.kind, r.n, r.name from f join r on f.txt ~ r.re
     union all
-    select f.at, f.kind, 99, 'אזורים ברחבי הארץ' from f where f.kind <> 'clear' and not exists (select 1 from r where f.txt ~ r.re)
+    select f.at, f.kind, 99, 'אזורים ברחבי הארץ' from f where f.kind <> 'clear' and f.txt !~ 'קטאר|סעודי|בחריין|כווית|אמירויות|דובאי|אבו דאבי|בירדן|בעיראק|בטהרן|קפריסין' and not exists (select 1 from r where f.txt ~ r.re)
   ), kept as (                                                -- "the centre" says nothing new when its parts are named in the same flash
     select * from hit h where h.n <> 11 or not exists (select 1 from hit o where o.at = h.at and o.kind = h.kind and o.n in (6, 9, 10, 14))
   ), last as (                                                -- an early warning does not take an area out of a siren that was not called off
