@@ -5,12 +5,12 @@ create or replace function public.spot_sirens(p_now timestamptz default now()) r
 language sql stable security definer set search_path = '' as $$
   with f as (
     select x.at, x.title || ' ' || coalesce(x.said, '') as txt,
-      case when x.title ~ '(ניתן|אפשר|מותר) לצאת' then 'clear'
+      case when x.title ~ '(ניתן|אפשר|מותר) לצאת|הסתיים האירוע|האירוע הסתיים' then 'clear'
            when x.title ~ 'אזעק(ה|ות)' then 'alert'
            else 'soon' end as kind
     from public.spot_flash x
     where x.at between p_now - interval '30 minutes' and p_now and not x.hidden and x.title ~ '[א-ת]'
-      and (x.title ~ '(ניתן|אפשר|מותר) לצאת' or x.title ~ 'אזעק(ה|ות)' or x.title ~ 'זוהו שיגורים|התרע(ה|ות) מקדימ')
+      and (x.title ~ '(ניתן|אפשר|מותר) לצאת|הסתיים האירוע|האירוע הסתיים' or x.title ~ 'אזעק(ה|ות)' or x.title ~ 'זוהו שיגורים|התרע(ה|ות) מקדימ')
       and x.title !~ 'מד["״]?א|לאחר|אחרי|על האזעק|הנחיות|שווא|תרגיל|אוקראינה|יזומ|נפגע|נחבל'
       and coalesce(x.said, '') !~ 'יזומ|שווא|תרגיל'
   ), r(n, name, re) as (values
