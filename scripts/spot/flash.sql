@@ -108,7 +108,7 @@ declare f record; r record; e bigint; i text; t text; u text; d timestamptz; w t
           u := public.spot_flash_text(substring(i from '<link>(.*?)</link>'));
           d := least(public.spot_flash_text(coalesce(substring(i from '<pubDate>(.*?)</pubDate>'), substring(i from '<dc:date>(.*?)</dc:date>')))::timestamptz, now());
         exception when others then continue; end;
-        if u !~ '^https://' or u ~ '/(video|videos|podcasts?|programmes?)/' or length(t) not between 18 and 130 or d is null or d < now() - interval '24 hours' then continue; end if;
+        if u !~ '^https://' or u ~ '/(video|videos|podcasts?|programmes?)/' or length(t) not between case when t ~ 'אזעק(ה|ות)|שיגורים|התרע(ה|ות)|לצאת מה' then 10 else 18 end and 130 or d is null or d < now() - interval '24 hours' then continue; end if;
         if t ~ '^אנשי השנה|תוכן (שיווקי|ממומן|מקודם|פרסומי)|^(בשיתוף|בחסות) ' then continue; end if;   -- paid series, not news
         if f.picky and (length(t) < 32 or t ~ '[?!|…]' or t ~ '^["''״]' or t ~ '(^|[ :])(למה|איך|מה|כמה|מדוע|האם|כך|הכירו|דעה|פרשנות|זה|זמן) ') then continue; end if;
         if exists (select 1 from public.spot_flash x where x.url = u) then
@@ -118,10 +118,10 @@ declare f record; r record; e bigint; i text; t text; u text; d timestamptz; w t
             where x.url = u and x.title <> t; continue;
         end if;
         w := public.spot_flash_words(t);
-        select x.id into e from public.spot_flash x                                                      -- told already, by another desk: the story grows
+        select x.id into e from public.spot_flash x                                                      -- told already, by another desk: the story grows (a siren is never an old story)
              cross join lateral (select public.spot_flash_words(x.title) xw) a
              cross join lateral (select count(*) c from unnest(w) q where q = any(a.xw)) b
-             where x.source <> f.source and x.at between d - interval '6 hours' and d + interval '6 hours'
+             where t !~ 'אזעק(ה|ות)|זוהו שיגורים|התרע(ה|ות) מקדימ|לצאת מהמרחב' and x.source <> f.source and x.at between d - interval '6 hours' and d + interval '6 hours'
                and b.c >= 3 and b.c * 2 >= least(cardinality(w), cardinality(a.xw)) order by b.c desc limit 1;
         if found then
           update public.spot_flash x set echo = x.echo || f.source, level = public.spot_flash_level(x.title, x.echo || f.source) where x.id = e and f.source <> all(x.echo); continue;
